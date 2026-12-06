@@ -3,14 +3,13 @@
 #include "trace/trace.face.hpp"
 #include "views.crumbs.hpp"
 #include "views.internal.hpp"
+#include "views.letters.hpp"
 #include "views.split.hpp"
 
 namespace {
 using namespace SOUND;
 using VIEWS::SPLIT::BELOW;
 using VIEWS::SPLIT::UPPER;
-
-constexpr STRING::Hot APART = " › ";
 
 struct Door {
   STRING::Hot id = "";
@@ -25,13 +24,11 @@ auto stands(Whole region) -> Flag {
 }
 
 void served(GUI::Handle page, const ::Door &door) {
+  VIEWS::CRUMBS::doors(page, door.id, door.region);
   if (GUI::GET::clicked(page, door.id)) VIEWS::TRACE::unscope(door.region);
-  const String text = VIEWS::CRUMBS::read(door.region);
-  const Flag shown = !text.empty();
+  const Flag shown = !VIEWS::CRUMBS::read(door.region).empty();
   if (GUI::GET::visibility(page, door.id) != shown)
     GUI::set(page, door.id, GUI::Visibility{shown});
-  if (GUI::GET::text(page, door.id) != text)
-    GUI::set(page, door.id, GUI::Text{text});
 }
 
 }  // namespace
@@ -40,7 +37,7 @@ auto SOUND::VIEWS::CRUMBS::read(Whole region) -> String {
   if (!::stands(region)) return {};
   String said;
   for (const String &part : TRACE::crumbs(region))
-    said += (said.empty() ? "" : ::APART) + part;
+    said += (said.empty() ? "" : APART) + part;
   return said;
 }
 

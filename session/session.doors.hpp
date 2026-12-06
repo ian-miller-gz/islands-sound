@@ -36,7 +36,23 @@ auto rewritten() -> Whole;
 
 auto husks() -> Vector<Husk>;
 
+void unhusked();
+
 auto names() -> Vector<String>;
+
+auto exists(const String &name) -> Flag;
+
+auto stale(const String &name) -> Flag;
+
+auto takes(const String &name) -> Vector<String>;
+
+auto erase(const String &name) -> Flag;
+
+auto rename(const String &from, const String &to) -> Flag;
+
+void retitle(const String &name);
+
+void moved(const String &from, const String &to);
 
 void keep(const String &name, const FIELDS::Map &face);
 
@@ -46,6 +62,21 @@ void settle(const String &key, const FIELDS::Map &row);
 
 auto settled(const String &key, FIELDS::Map &row) -> Flag;
 
+auto favourites() -> const Vector<String> &;
+
+auto favour(const String &plugin, Flag on) -> Flag;
+
 void close();
 
 }  // namespace SOUND::SESSION
+
+namespace SOUND::SESSION::PRESETS {
+
+auto names(const String &plugin) -> Vector<String>;
+auto read(const String &plugin, const String &name, Vector<Float> &values)
+  -> Flag;
+void keep(
+  const String &plugin, const String &name, const Vector<Float> &values);
+auto drop(const String &plugin, const String &name) -> Flag;
+
+}  // namespace SOUND::SESSION::PRESETS

@@ -44,10 +44,15 @@ auto SOUND::VIEWS::LANE::faced(const Mark &mark) -> Face & {
   if (mark.track >= tracks.size()) return spare = {};
   const ARRANGEMENT::Track &track = tracks[mark.track];
   if (mark.lane >= track.lanes.size()) return spare = {};
-  const String &lane = track.lanes[mark.lane].name;
+  const String lane = keyed(track, mark.lane);
   for (Face &one : records())
-    if (one.track == track.name && one.lane == lane) return one;
+    if (owns(one, track) && one.lane == lane) {
+      one.track = track.name;
+      one.root = track.root;
+      return one;
+    }
   records().push_back({.track = track.name, .lane = lane});
+  records().back().root = track.root;
   return records().back();
 }
 
@@ -55,4 +60,9 @@ void SOUND::VIEWS::LANE::faces(SHELL::Session &session) {
   if (records().empty()) return;
   session.print(std::format(::COUNT, records().size()));
   for (const Face &one : records()) session.print(::stated(one));
+}
+
+auto SOUND::VIEWS::LANE::owns(const Face &one, const ARRANGEMENT::Track &track)
+  -> Flag {
+  return one.root.empty() ? one.track == track.name : one.root == track.root;
 }

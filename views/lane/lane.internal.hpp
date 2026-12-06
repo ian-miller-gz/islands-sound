@@ -5,6 +5,12 @@
 #include "../views.hpp"
 #include "lane.face.hpp"
 
+namespace SOUND::ARRANGEMENT {
+
+struct Track;
+
+}  // namespace SOUND::ARRANGEMENT
+
 namespace SOUND::ARRANGEMENT::TRACK {
 
 struct Lane;
@@ -40,6 +46,8 @@ auto stored() -> Mark &;
 
 auto records() -> std::deque<Face> &;
 
+auto owns(const Face &one, const SOUND::ARRANGEMENT::Track &track) -> Flag;
+
 void keep(FIELDS::Map &face, Whole n, Face &one);
 
 void restore(const FIELDS::Map &face, Whole n, Face &one);
@@ -54,11 +62,27 @@ void record();
 
 void forget();
 
+void settle();
+
+auto scoped(const Face &one) -> Whole;
+
+void unpin();
+
+void unpin(const Face &one);
+
+auto visited(const Face &one) -> Flag;
+
 auto held() -> Face *;
 
 auto lane(const Face &one) -> const SOUND::ARRANGEMENT::TRACK::Lane *;
 
 void bound();
+
+void returned(GUI::Handle page, Face &one);
+
+constexpr STRING::Hot DRESS = "scopeboard";
+
+void dress(Flag scoped);
 
 void dim();
 void dim(const Clip &clip, const Overview &read, Float rail);
@@ -66,6 +90,14 @@ void dim(const Clip &clip, const Overview &read, Float rail);
 auto spanned(GUI::Handle page, const String &id, Float wide) -> Flag;
 
 void scoped(SHELL::Session &session);
+
+namespace REALS {
+
+void keep(FIELDS::Map &face, Whole n, Face &one);
+
+void restore(const FIELDS::Map &face, Whole n, Face &one);
+
+}  // namespace REALS
 
 namespace SHED {
 

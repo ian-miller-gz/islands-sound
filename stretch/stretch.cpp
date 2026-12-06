@@ -20,7 +20,7 @@ struct Laying {
   Integer last = 0;
 };
 
-auto read(const Vector<Float> &lane, Integer at) -> Float {
+auto drawn(const Vector<Float> &lane, Integer at) -> Float {
   return at >= 0 && Whole(at) < lane.size() ? lane[at] : 0.0f;
 }
 
@@ -37,7 +37,7 @@ auto hann() -> Vector<Float> {
 auto score(const Laying &laying, Whole from, Integer at) -> Float {
   Float sum = 0.0f;
   for (Whole step = 0; step < HOP; ++step)
-    sum += laying.blend[from + step] * ::read(laying.mono, at + Integer(step));
+    sum += laying.blend[from + step] * ::drawn(laying.mono, at + Integer(step));
   return sum;
 }
 
@@ -59,10 +59,10 @@ void lay(Laying &laying, Whole from, Integer at) {
   for (Whole lane = 0; lane < source.lanes.size(); ++lane)
     for (Whole step = 0; step < WINDOW; ++step)
       laying.out.lanes[lane][from + step] +=
-        laying.hann[step] * ::read(source.lanes[lane], at + Integer(step));
+        laying.hann[step] * ::drawn(source.lanes[lane], at + Integer(step));
   for (Whole step = 0; step < WINDOW; ++step) {
     laying.blend[from + step] +=
-      laying.hann[step] * ::read(laying.mono, at + Integer(step));
+      laying.hann[step] * ::drawn(laying.mono, at + Integer(step));
     laying.weights[from + step] += laying.hann[step];
   }
 }
@@ -79,7 +79,8 @@ auto settled(Laying &laying, Whole total) -> Take {
 
 }  // namespace
 
-auto SOUND::STRETCH::scaled(const Take &take, Float scale) -> Take {
+auto SOUND::STRETCH::scaled(const Take &take, Float scale, Halt halt)
+  -> Take {
   const Whole frames = length(take);
   const Whole total = Whole(std::lround(std::max(Float(frames) * scale, 0.0f)));
   const Vector<Float> blank(total + WINDOW, 0.0f);
@@ -91,7 +92,8 @@ auto SOUND::STRETCH::scaled(const Take &take, Float scale) -> Take {
     .weights = blank,
     .out = {take.path, {take.lanes.size(), blank}},
     .last = frames > WINDOW ? Integer(frames - WINDOW) : 0};
-  for (Whole from = 0, index = 0; from < total; from += HOP, ++index)
+  for (Whole from = 0, index = 0; from < total && !halted(halt);
+       from += HOP, ++index)
     ::lay(
       laying, from,
       ::seek(laying, from, Integer(std::lround(Float(index * HOP) / scale))));

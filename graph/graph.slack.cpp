@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
+#include "graph.acted.hpp"
 #include "graph.internal.hpp"
 
 namespace {
@@ -25,6 +28,13 @@ auto taken(Vector<Wire> &wires, const String &node, Side side, Whole port)
     (::on(wire, node, side, port) ? hanging : kept).push_back(wire);
   wires = kept;
   return hanging;
+}
+
+auto among(const Vector<Wire> &wires, const Wire &sought) -> Flag {
+  return std::ranges::any_of(wires, [&](const Wire &wire) {
+    return wire.from == sought.from && wire.out == sought.out &&
+           wire.to == sought.to && wire.in == sought.in;
+  });
 }
 
 }  // namespace
@@ -67,4 +77,12 @@ void SOUND::GRAPH::shed(const String &gone) {
   for (const Wire &wire : standing().slack)
     if (wire.from != gone && wire.to != gone) kept.push_back(wire);
   standing().slack = kept;
+}
+
+auto SOUND::GRAPH::relax(const Wire &wire) -> Flag {
+  if (at(wire.from) == NONE || at(wire.to) == NONE) return false;
+  if (::among(held().wires, wire) || ::among(held().slack, wire)) return false;
+  standing().slack.push_back(wire);
+  stir();
+  return true;
 }

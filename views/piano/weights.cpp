@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
-#include <cmath>
-
-#include <island/graphics/text/text.hpp>
 #include <island/gui/nga.hpp>
 
+#include "../views.weights.hpp"
 #include "piano.pips.hpp"
 #include "piano.weights.hpp"
 
@@ -12,20 +9,10 @@ namespace {
 using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 
-constexpr Float LEAST = 1.0f, STILL = 0.0f;
+constexpr Float STILL = 0.0f;
 
 auto zoomed() -> GUI::NGA::Zoom {
   return GUI::NGA::GET::zoom(VIEWS::document(), ROLL::board().c_str());
-}
-
-auto snapped(Float face) -> Float {
-  const Float scale = GFX::TEXT::GET::scale();
-  return scale <= ::STILL ? face : std::round(face * scale) / scale;
-}
-
-auto whole(Float face) -> Float {
-  const Float scale = GFX::TEXT::GET::scale();
-  return scale <= ::STILL ? face : std::max(::snapped(face), ::LEAST / scale);
 }
 
 auto over(Float face, Float zoom) -> Float {
@@ -35,7 +22,7 @@ auto over(Float face, Float zoom) -> Float {
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Float spaces) -> Float {
-  return ::whole(spaces * SPACE);
+  return VIEWS::WEIGHTS::whole(spaces * SPACE);
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Across weight) -> Float {
@@ -46,6 +33,14 @@ auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Down weight) -> Float {
   return ::over(drawn(weight.spaces), ::zoomed().down);
 }
 
+auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Face weight) -> Float {
+  return ::over(VIEWS::WEIGHTS::whole(weight.units), ::zoomed().value);
+}
+
+auto SOUND::VIEWS::ROLL::WEIGHTS::hair() -> Float {
+  return ::over(VIEWS::WEIGHTS::hair(), ::zoomed().value);
+}
+
 auto SOUND::VIEWS::ROLL::WEIGHTS::seated(Float y) -> Float {
   const GUI::Handle page = VIEWS::document();
   const String id = board();
@@ -54,5 +49,5 @@ auto SOUND::VIEWS::ROLL::WEIGHTS::seated(Float y) -> Float {
   const Float down = ::zoomed().down;
   if (down <= ::STILL) return y;
   const Float face = top + (y - pan) * down;
-  return pan + (::snapped(face) - top) / down;
+  return pan + (VIEWS::WEIGHTS::snapped(face) - top) / down;
 }

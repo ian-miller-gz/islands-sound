@@ -13,7 +13,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot STEM = "head";
 constexpr STRING::Hot PANEL = "panel";
-constexpr STRING::Hot MARKED = "selected";
+constexpr STRING::Hot MARKED = "playhead";
 
 VIEWS::Sided<Flag> stood;
 VIEWS::Sided<Whole> born;

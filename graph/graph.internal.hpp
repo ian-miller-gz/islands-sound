@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include "graph.hpp"
+#include "graph.faults.hpp"
 #include "graph.plan.hpp"
 #include "graph.retire.hpp"
 #include "graph.vetted.hpp"
@@ -24,20 +25,32 @@ struct Stand {
   Tape tapes[2];
   Intake held;
   Intake intakes[2];
+  Vector<AUDIO::PLUGIN::Event> stood;
+  Whole sent = 0;
+  Whole stamps[2] = {0, 0};
+  Whole heard = 0;
   Whole stirred = 1;
+  Whole born = 0;
+  Whole shaped = NONE;
+  void *kept = nullptr;
 };
 
 auto standing() -> Graph &;
 auto stand(Whole at) -> Stand &;
+auto stands() -> Vector<Stand *> &;
 
 auto slot(const Stand &stand) -> Stand &;
 
 void retire(Stand &stand);
 void retire(Whole at);
 
+auto renew(Whole at) -> Stand &;
+
 void reap();
 
 auto added(const Node &node, const Stand &stand) -> String;
+
+void append(Stand &stand, const Handed &entry);
 
 void stir();
 
@@ -45,6 +58,8 @@ void reckon();
 
 auto written(Stand &stand) -> Tape &;
 auto walked(const Stand &stand) -> const Tape &;
+
+auto published(const Stand &stand) -> const Tape &;
 
 void sort(Stand &stand);
 

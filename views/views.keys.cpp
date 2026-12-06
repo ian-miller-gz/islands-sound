@@ -4,6 +4,7 @@
 #include <island/input.hpp>
 
 #include "../commands.hpp"
+#include "../graph.hpp"
 #include "views.hotkeys.hpp"
 #include "views.internal.hpp"
 
@@ -13,6 +14,7 @@ using namespace SOUND;
 constexpr Whole UNDO = 'Z';
 constexpr Whole REDO = 'Y';
 constexpr Whole CASED = 'a' - 'A';
+constexpr Whole BLANK = ' ';
 
 INPUT::KEYS::Event held;
 Flag drained = false;
@@ -32,6 +34,12 @@ auto real(const VIEWS::Chord &chord) -> Flag {
   const Flag keyed = ::held.action == INPUT::KEYS::HOTKEY;
   if (::hot || (keyed && ::held.codepoint == chord.code)) return false;
   return INPUT::GET::pressed(INPUT::KEYS::FUNCTION + chord.code);
+}
+
+auto noted(const INPUT::KEYS::Event &key) -> Flag {
+  if (key.action != INPUT::KEYS::TEXT || key.control || key.alt) return false;
+  if (key.codepoint <= ::BLANK || VIEWS::spelling()) return false;
+  return GRAPH::listening();
 }
 
 struct Journal {
@@ -61,7 +69,7 @@ auto SOUND::VIEWS::journaled(const INPUT::KEYS::Event &key) -> Flag {
 }
 
 auto SOUND::VIEWS::chorded(const Chord &chord) -> Flag {
-  if (::deaf) return false;
+  if (::deaf || WINDOWS::hushed() || ::noted(::held)) return false;
   if (::real(chord)) {
     ::hot = true;
     return true;
@@ -74,15 +82,17 @@ auto SOUND::VIEWS::chorded(const Chord &chord) -> Flag {
 
 void SOUND::VIEWS::polled() {
   GUI::poll();
-  ::held = GUI::GET::keyed(sheet());
+  ::held = WINDOWS::unclaimed();
   ::drained = false;
   ::spent = false;
   ::deaf = false;
   ::hot = false;
+  latched(::held);
 }
 
 auto SOUND::VIEWS::struck() -> INPUT::KEYS::Event {
-  if (::deaf || std::exchange(::drained, true)) return {};
+  if (::deaf || WINDOWS::hushed() || ::noted(::held)) return {};
+  if (std::exchange(::drained, true)) return {};
   return ::held;
 }
 
@@ -91,7 +101,9 @@ void SOUND::VIEWS::listen(Flag on) { ::deaf = !on; }
 auto SOUND::VIEWS::listening() -> Flag { return !::deaf; }
 
 auto SOUND::VIEWS::escaped() -> Flag {
-  if (::held.action != INPUT::KEYS::TEXT) return false;
-  if (::held.codepoint != INPUT::KEYS::ESCAPE) return false;
+  if (::deaf || ::held.action != INPUT::KEYS::TEXT) return false;
+  if (::held.codepoint != INPUT::KEYS::ESCAPE || WINDOWS::hushed())
+    return false;
+  if (lasted()) return false;
   return !std::exchange(::spent, true);
 }

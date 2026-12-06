@@ -12,11 +12,13 @@ using VIEWS::WIRED::deep;
 using VIEWS::WIRED::Seen;
 using VIEWS::WIRED::WIDE;
 
-constexpr Float SPAN = ::WIDE + ::CELL * 2.0f;
+using VIEWS::WIRED::SPAN;
 constexpr Float DROP = 90.0f;
 constexpr Whole ACROSS = 3;
 constexpr Float ORIGIN = 0.0f;
 constexpr Float HALVED = 2.0f;
+
+Vector<String> landing;
 
 auto before(Whole index, const Vector<Seen> &seen) -> Whole {
   for (Whole step = index; step > 0; --step)
@@ -24,37 +26,29 @@ auto before(Whole index, const Vector<Seen> &seen) -> Whole {
   return NONE;
 }
 
-auto crowded(
-  const GUI::Position &at, Float tall, const Vector<Seen> &seen,
-  const String &page) -> Float {
-  const Vector<Node> &nodes = GRAPH::held().nodes;
-  Float under = Float(NONE);
-  for (Whole box = 0; box < nodes.size(); ++box) {
-    const Berth berth = GRAPH::berth(nodes[box].name, page);
-    if (!seen[box].stands || berth.across == Float(NONE)) continue;
-    const Float foot = berth.down + ::deep(nodes[box]);
-    if (at.x >= berth.across + ::WIDE || berth.across >= at.x + ::WIDE)
-      continue;
-    if (at.y >= foot || berth.down >= at.y + tall) continue;
-    under = under == Float(NONE) ? foot : std::max(under, foot);
-  }
-  return under;
-}
-
-auto cleared(
-  GUI::Position at, Float tall, const Vector<Seen> &seen, const String &page,
-  Float top, Float foot) -> GUI::Position {
-  for (Whole step = 0; step <= seen.size(); ++step) {
-    if (at.y + tall > foot) at = {at.x + ::SPAN, top + ::CELL};
-    const Float under = ::crowded(at, tall, seen, page);
-    if (under == Float(NONE)) return at;
-    at = {at.x, under + ::CELL};
-  }
-  return at;
-}
-
 auto stacked(const Berth &held, const Node &prior) -> GUI::Position {
   return {held.across, held.down + ::deep(prior) + ::CELL};
+}
+
+auto fed(const String &node, const String &page) -> Berth {
+  for (const Wire &wire : GRAPH::held().wires) {
+    if (wire.to != node || wire.from == node) continue;
+    const Berth from = GRAPH::berth(wire.from, page);
+    if (from.across != Float(NONE) && from.down != Float(NONE)) return from;
+  }
+  return {};
+}
+
+auto started(Whole index, const Vector<Seen> &seen, const String &page,
+             const GUI::Position &middle) -> GUI::Position {
+  const Vector<Node> &nodes = GRAPH::held().nodes;
+  const Flag landed = std::ranges::contains(::landing, nodes[index].name);
+  const Berth source = landed ? ::fed(nodes[index].name, page) : Berth{};
+  if (source.across != Float(NONE))
+    return {source.across + ::SPAN, source.down};
+  const Whole prior = ::before(index, seen);
+  if (prior == NONE) return middle;
+  return ::stacked(GRAPH::berth(nodes[prior].name, page), nodes[prior]);
 }
 
 auto derived(
@@ -71,18 +65,17 @@ auto derived(
   const Float foot = pan.y + view.h / scale;
   const GUI::Position middle = {
     pan.x + view.w / scale / ::HALVED, (pan.y + foot) / ::HALVED};
-  const Whole prior = ::before(index, seen);
-  const Vector<Node> &nodes = GRAPH::held().nodes;
-  const GUI::Position at =
-    prior == NONE
-      ? middle
-      : ::stacked(GRAPH::berth(nodes[prior].name, page), nodes[prior]);
-  const GUI::Position clear =
-    ::cleared(at, ::deep(nodes[index]), seen, page, pan.y, foot);
+  const GUI::Position at = ::started(index, seen, page, middle);
+  const GUI::Position clear = VIEWS::WIRED::cleared(
+    at, ::deep(GRAPH::held().nodes[index]), seen, page, pan.y, foot);
   return {std::max(::ORIGIN, clear.x), std::max(::ORIGIN, clear.y)};
 }
 
 }  // namespace
+
+void SOUND::VIEWS::WIRED::land(const String &node) {
+  if (!std::ranges::contains(::landing, node)) ::landing.push_back(node);
+}
 
 auto SOUND::VIEWS::WIRED::placed(
   Whole index, const Vector<Seen> &seen,

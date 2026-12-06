@@ -78,6 +78,7 @@ void SOUND::VIEWS::SIGNALS::hands() {
   ::dropped(page);
   ::grabbed(page);
   ::erased(page);
+  VIEWS::SIGNALS::insert(page);
   bend();
 }
 

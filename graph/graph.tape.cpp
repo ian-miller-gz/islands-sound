@@ -33,6 +33,10 @@ auto SOUND::GRAPH::walked(const Stand &stand) -> const Tape & {
   return stand.tapes[::reading];
 }
 
+auto SOUND::GRAPH::published(const Stand &stand) -> const Tape & {
+  return stand.tapes[::face.load(memory_order_relaxed)];
+}
+
 auto SOUND::GRAPH::spare() -> Flag {
   if (::taken.load(memory_order_acquire) != ::counted) return false;
   ::writing = 1 - ::face.load(memory_order_relaxed);

@@ -9,8 +9,9 @@
 namespace {
 using namespace SOUND;
 
-constexpr Float NOWHERE = 0.0f;
 constexpr char SLASH = '/';
+constexpr STRING::Hot KIND = "metre";
+constexpr STRING::Hot FORM = "beats over a note, as 6/8";
 
 auto read(const String &run, Whole &value) -> Flag {
   const char *end = run.data() + run.size();
@@ -26,10 +27,6 @@ auto split(const String &run, Metre &row) -> Flag {
 
 }  // namespace
 
-auto SOUND::VIEWS::CHANGES::beside(const Metre &) -> Float {
-  return ::NOWHERE;
-}
-
 auto SOUND::VIEWS::CHANGES::worded(const Metre &row) -> String {
   return std::format("{}{}{}", row.numerator, ::SLASH, row.denominator);
 }
@@ -41,18 +38,22 @@ auto SOUND::VIEWS::CHANGES::taken(
   GUI::Handle page, const String &id, const Metre &row) -> Flag {
   if (!GUI::GET::committed(page, id.c_str())) return false;
   Metre typed = row;
-  if (::split(GUI::GET::text(page, id.c_str()), typed))
+  const String run = GUI::GET::text(page, id.c_str());
+  if (::split(run, typed))
     COMMANDS::metred(row.at, typed.numerator, typed.denominator);
+  else
+    unread(::KIND, run, ::FORM);
   GUI::edit(page, "");
   return true;
 }
 
 auto SOUND::VIEWS::CHANGES::metred(Whole from, Whole to) -> Flag {
+  if (stands(TRANSPORT::held().metres, to)) return refused(::KIND);
   const Metre held = TRANSPORT::metred(from);
   HISTORY::begin();
-  const Flag carried =
-    COMMANDS::metred(to, held.numerator, held.denominator) &&
-    COMMANDS::metred(from);
+  const Flag carried = COMMANDS::metred(to, held.numerator, held.denominator) &&
+                       COMMANDS::metred(from);
+  filed(std::format("{} {}", ::KIND, worded(held)), from, to);
   HISTORY::end();
   return carried;
 }

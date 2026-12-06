@@ -4,7 +4,6 @@
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
-#include "../../kind.hpp"
 #include "../../shape.hpp"
 #include "signals.bend.hpp"
 
@@ -12,7 +11,8 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot NODE = "node";
-constexpr STRING::Hot PLATED = "plate";
+constexpr STRING::Hot SAID = "signals chosen {}";
+constexpr STRING::Hot ROW = " {}";
 
 VIEWS::Sided<Vector<VIEWS::SIGNALS::Point>> laid;
 VIEWS::Sided<VIEWS::Pool> pool;
@@ -31,29 +31,7 @@ void build(GUI::Handle page, const String &field, Whole count) {
   VIEWS::built(::pool(), count);
 }
 
-void placed(GUI::Handle page, const String &field) {
-  const String skin = VIEWS::SIGNALS::dressed(::PLATED);
-  const Float wide = VIEWS::SIGNALS::wide();
-  const Float deep = VIEWS::SIGNALS::deep();
-  for (Whole row = 0; row < ::laid().size(); ++row) {
-    const String id = ::seat(row);
-    GUI::set(page, id.c_str(), GUI::Style{skin.c_str()});
-    if (GUI::SAC::CARRY::GET::dragged(page, id.c_str())) continue;
-    GUI::set(
-      page, id.c_str(),
-      GUI::Position{
-        VIEWS::SIGNALS::across(::laid()[row].at) - wide * VIEWS::SIGNALS::HALF,
-        VIEWS::SIGNALS::down(::laid()[row].value) -
-          deep * VIEWS::SIGNALS::HALF});
-    GUI::set(page, id.c_str(), GUI::Extent{wide, deep});
-  }
-}
-
 }  // namespace
-
-auto SOUND::VIEWS::SIGNALS::dressed(STRING::Hot stem) -> String {
-  return String(stem) + KIND::spoken(paged());
-}
 
 auto SOUND::VIEWS::SIGNALS::wide() -> Float {
   const Float scale = scaled();
@@ -76,7 +54,8 @@ void SOUND::VIEWS::SIGNALS::plates() {
   VIEWS::light(::pool(), ::seat, wanted.size());
   followed(page, wanted);
   ::laid() = wanted;
-  ::placed(page, field);
+  placed(page);
+  readout();
   segments();
 }
 
@@ -93,11 +72,16 @@ auto SOUND::VIEWS::SIGNALS::shown() -> const Vector<Point> & {
 }
 
 void SOUND::VIEWS::SIGNALS::plates(SHELL::Session &session) {
+  readout(session);
   for (Whole row = 0; row < ::laid().size(); ++row)
     session.print(std::format(
       "plate {} stock {} index {} at {} value {:g} until {} shape {}", row,
       ::laid()[row].stock, ::laid()[row].index, ::laid()[row].at,
       ::laid()[row].value, ::laid()[row].until,
       SHAPE::spoken(::laid()[row].shape)));
+  const Vector<Whole> rows = chosen();
+  String said = std::format(::SAID, rows.size());
+  for (const Whole row : rows) said += std::format(::ROW, row);
+  session.print(said);
   segments(session);
 }

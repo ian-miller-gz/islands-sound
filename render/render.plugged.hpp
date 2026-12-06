@@ -8,4 +8,6 @@ void plugged(Whole node, Whole frames);
 
 void passed(Whole node);
 
+void hushed(Whole node, Whole frames);
+
 }  // namespace SOUND::RENDER

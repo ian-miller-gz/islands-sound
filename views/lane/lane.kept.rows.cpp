@@ -42,6 +42,7 @@ void SOUND::VIEWS::LANE::restore(const FIELDS::Map &face) {
   KEPT::number(face, ::FACES, count);
   records().clear();
   forget();
+  unpin();
   for (Whole n = 0; n < count; ++n) restore(face, n, records().emplace_back());
 }
 

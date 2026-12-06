@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <chrono>
 #include <format>
+#include <utility>
 
 #include "../control.hpp"
 #include "../graph.hpp"
@@ -10,49 +11,79 @@
 #include "../timeline.hpp"
 #include "../transport.hpp"
 #include "../commands.hpp"
+#include "commands.export.hpp"
+#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
 using Clock = std::chrono::steady_clock;
 
-constexpr STRING::Hot UNNAMED = "unnamed";
 constexpr auto PERIOD = std::chrono::seconds(1);
 
-Whole written = NONE;
-Whole seen = NONE;
-Flag primed = false;
+Whole written = NONE, seen = NONE, clean = 0, offered = 0;
+Flag loose = false, owing = false, primed = false;
+Flag stood = false, looked = false;
 Clock::time_point stamp;
-
-auto named() -> String {
-  const String &name = SESSION::held().name;
-  return name.empty() ? String(::UNNAMED) : name;
-}
-
-auto moved() -> Whole { return HISTORY::counted() + INVENTORY::counted(); }
 
 void write() {
   INVENTORY::house(SESSION::held().name);
   SESSION::recover(
     SESSION::held().name, TRANSPORT::held(), TIMELINE::held(),
     INVENTORY::held(), GRAPH::held(), CONTROL::held(), HISTORY::held());
-  ::written = ::moved();
+  ::written = COMMANDS::moved();
+}
+
+auto look() -> Flag {
+  if (std::exchange(::looked, true)) return ::owing;
+  ::owing = SESSION::recovered(SESSION::held().name);
+  if (::owing) ++::offered;
+  return ::owing;
 }
 
 }  // namespace
 
 void SOUND::COMMANDS::settled() {
-  ::written = ::seen = ::moved();
+  ::written = ::seen = ::clean = moved();
   ::stamp = Clock::now();
-  ::primed = false;
+  ::primed = ::loose = false;
+  ::stood = true;
+  ::owing = ::looked = false;
+}
+
+auto SOUND::COMMANDS::offers() -> Whole { return ::offered; }
+
+void SOUND::COMMANDS::leaving() {
+  EXPORTS::cancel(true);
+  if (!::stood || ::look()) return;
+  SESSION::forget(SESSION::held().name);
+  orphaned();
+}
+
+auto SOUND::COMMANDS::dirty() -> Flag { return ::loose || moved() != ::clean; }
+
+auto SOUND::COMMANDS::owed() -> Flag { return ::look(); }
+
+auto SOUND::COMMANDS::answer(Flag take) -> String {
+  if (!::look()) return "no recovery";
+  ::owing = false;
+  if (take) return recover(SESSION::held().name);
+  SESSION::forget(SESSION::held().name);
+  return "recovery discarded";
+}
+
+void SOUND::COMMANDS::loosed() {
+  ::owing = false;
+  ::loose = ::looked = true;
 }
 
 void SOUND::COMMANDS::checkpoint() {
-  const Whole now = ::moved();
+  ::look();
+  const Whole now = moved();
   if (now != ::seen) {
     ::seen = now;
     ::stamp = Clock::now();
   }
-  if (Clock::now() - ::stamp < ::PERIOD) return;
+  if (::owing || Clock::now() - ::stamp < ::PERIOD) return;
   if (!::primed) {
     ::primed = true;
     SESSION::primed();
@@ -61,22 +92,7 @@ void SOUND::COMMANDS::checkpoint() {
   ::write();
 }
 
-void SOUND::COMMANDS::checkpoint(SHELL::Session &session) {
+auto SOUND::COMMANDS::checkpointed() -> Whole {
   ::write();
-  session.print(std::format("checkpoint {} edits {}", ::named(), ::written));
-}
-
-void SOUND::COMMANDS::recovery(SHELL::Session &session) {
-  const Flag standing = SESSION::recovered(SESSION::held().name);
-  session.print(std::format(
-    "recovery {} {}", ::named(), standing ? "standing" : "none"));
-}
-
-void SOUND::COMMANDS::recover(SHELL::Session &session) {
-  const String said = recover(SESSION::held().name);
-  for (Whole from = 0, at = 0; at <= said.size(); ++at)
-    if (at == said.size() || said[at] == '\n') {
-      session.print(said.substr(from, at - from));
-      from = at + 1;
-    }
+  return ::written;
 }

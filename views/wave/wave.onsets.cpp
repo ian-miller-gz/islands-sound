@@ -38,12 +38,15 @@ auto stale(const Entry &entry) -> Flag {
   return entry.stirred != INVENTORY::stirred(entry.stock) || !::named(entry);
 }
 
+const Vector<Whole> NOTHING;
+
 auto made(const WAVE::Clip &clip, Float sense, Whole stirred)
   -> const Vector<Whole> & {
   std::erase_if(::entries, [&clip](const Entry &entry) {
     return ::keyed(entry, clip) || ::stale(entry);
   });
   const TIMELINE::Derived source = TIMELINE::derived(clip.stock, clip);
+  if (source.pending) return ::NOTHING;
   Entry entry = {
     .stock = clip.stock,
     .ratio = clip.ratio,

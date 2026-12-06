@@ -3,6 +3,7 @@
 #include <cctype>
 #include <format>
 
+#include "../../plugin.hpp"
 #include "rig.hpp"
 
 namespace {
@@ -21,7 +22,7 @@ auto digit(char letter) -> Flag {
 
 auto graphic(GUI::Handle page, const AUDIO::PLUGIN::Control &published)
   -> GUI::Dial::Graphic {
-  if (VIEWS::RIG::listed(published)) return GUI::Dial::NONE;
+  if (VIEWS::RIG::listed(published)) return GUI::Dial::DIAL;
   if (published.steps == 1) return GUI::Dial::BAR;
   return GUI::GET::dial(page, ::PATTERN).graphic;
 }
@@ -30,18 +31,32 @@ auto graphic(GUI::Handle page, const AUDIO::PLUGIN::Control &published)
 
 auto SOUND::VIEWS::RIG::dressed(
   GUI::Handle page, const AUDIO::PLUGIN::Control &published) -> GUI::Dial {
+  const Flag tapered = PLUGIN::taper(published) != PLUGIN::TAPER::STRAIGHT;
   return {
-    .least = published.least,
-    .most = published.most,
-    .resting = published.resting,
+    .least = tapered ? 0.0f : published.least,
+    .most = tapered ? 1.0f : published.most,
+    .resting = drawn(published, published.resting),
     .steps = published.steps,
     .graphic = ::graphic(page, published)};
+}
+
+auto SOUND::VIEWS::RIG::drawn(
+  const AUDIO::PLUGIN::Control &published, Float value) -> Float {
+  if (PLUGIN::taper(published) == PLUGIN::TAPER::STRAIGHT) return value;
+  return PLUGIN::placed(published, value) / PLUGIN::FULL;
+}
+
+auto SOUND::VIEWS::RIG::read(
+  const AUDIO::PLUGIN::Control &published, Float held) -> Float {
+  if (PLUGIN::taper(published) == PLUGIN::TAPER::STRAIGHT) return held;
+  return PLUGIN::scaled(published, held * PLUGIN::FULL);
 }
 
 auto SOUND::VIEWS::RIG::worded(
   const AUDIO::PLUGIN::Control &published, Float value) -> String {
   if (::numbered(published))
-    return std::format("{:g}{}", value, published.unit);
+    return std::format(
+      "{:g}{}", value * PLUGIN::percent(published), published.unit);
   return published.labels[stepped(published, value)];
 }
 
@@ -50,7 +65,9 @@ auto SOUND::VIEWS::RIG::worded(
   const String &reading) -> String {
   if (!::numbered(published) || reading.empty())
     return worded(published, value);
-  return std::format("{:.{}f}{}", value, places(reading), published.unit);
+  return std::format(
+    "{:.{}f}{}", value * PLUGIN::percent(published), places(reading),
+    published.unit);
 }
 
 auto SOUND::VIEWS::RIG::places(const String &reading) -> Whole {

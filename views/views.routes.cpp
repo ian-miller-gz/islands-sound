@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#include <format>
+
+#include "../graph.hpp"
+#include "../kind.hpp"
+#include "../timeline.hpp"
+#include "views.routes.hpp"
+
+namespace {
+using namespace SOUND;
+
+constexpr STRING::Hot CHANNEL = "ch {}";
+constexpr Whole FIRST = 1;
+
+}  // namespace
+
+auto SOUND::VIEWS::routed(Whole track, Whole lane) -> Route {
+  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  if (track >= tracks.size() || lane >= tracks[track].lanes.size()) return {};
+  if (!KIND::channelled(tracks[track].lanes[lane].kind)) return {};
+  const String &root = tracks[track].root;
+  Route route;
+  const Whole channel = GRAPH::GET::channel(root, lane);
+  if (channel < KIND::CHANNELS)
+    route.channel = std::format(::CHANNEL, channel + ::FIRST);
+  for (const GRAPH::Destination &each : GRAPH::destinations(root, lane))
+    (each.wired ? route.wires : route.holders).push_back(named(each.node));
+  route.lost = route.holders.empty() && route.wires.empty();
+  return route;
+}

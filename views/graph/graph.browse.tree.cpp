@@ -7,9 +7,6 @@ namespace {
 using namespace SOUND;
 using namespace SOUND::VIEWS::WIRED::BROWSE;
 
-constexpr STRING::Hot CATALOG = "Catalog";
-constexpr STRING::Hot APART = " / ";
-
 auto within(const String &path, const String &filing) -> Flag {
   if (filing.empty()) return !path.empty();
   const String stem = filing + WITHIN;
@@ -78,11 +75,3 @@ auto SOUND::VIEWS::WIRED::BROWSE::planted(
   return false;
 }
 
-void SOUND::VIEWS::WIRED::BROWSE::head(GUI::Handle page, const String &filing) {
-  const String lead = titled().empty() ? String(::CATALOG) : titled();
-  String said = lead;
-  for (String rest = filing; !rest.empty(); rest = up(rest))
-    said.insert(lead.size(), ::APART + ::last(rest));
-  GUI::set(page, HEAD, GUI::Text{said});
-  GUI::set(page, UP, GUI::Visibility{!filing.empty()});
-}

@@ -2,7 +2,9 @@
 #include <island/gui/nga.hpp>
 
 #include "../../boards.hpp"
+#include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
+#include "../views.swatch.hpp"
 #include "lanes.internal.hpp"
 
 namespace {
@@ -10,20 +12,17 @@ using namespace SOUND;
 
 constexpr STRING::Hot HEADED = "header";
 constexpr STRING::Hot DRESSED = "dress";
-constexpr STRING::Hot LABELED = "label";
-constexpr STRING::Hot INK = "muted";
+constexpr STRING::Hot STRIPED = "stripe";
 constexpr STRING::Hot MARK = "lanemark";
-constexpr Float LETTER = 12.0f;
+constexpr Float STRIPE = 4.0f;
 
 VIEWS::Sided<Vector<String>> stood;
 VIEWS::Sided<Whole> born;
 
-auto cell(const String &id) -> String { return id + "." + ::LABELED; }
-
 auto header(const String &id) -> String { return id + "." + ::HEADED; }
 
-auto dress(const String &id) -> String {
-  return ::header(id) + "." + ::DRESSED;
+auto part(const String &id, STRING::Hot name) -> String {
+  return ::header(id) + "." + name;
 }
 
 auto style(
@@ -42,55 +41,52 @@ void heading(const String &id) {
   GUI::set(page, head.c_str(), GUI::Style{::HEADED});
   GUI::set(page, head.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::HEADER});
   GUI::NGA::set(page, head.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
-  BOARDS::place(page, head.c_str(), "panel", ::dress(id), {}, {});
-}
-
-void naming(const String &id) {
-  const GUI::Handle page = VIEWS::document();
-  const String label = ::cell(id);
-  BOARDS::place(
-    page, VIEWS::ARRANGEMENT::board().c_str(), "label", label, {},
-    {VIEWS::ARRANGEMENT::NAMED, ::LETTER});
-  GUI::set(page, label.c_str(), GUI::Style{::INK});
-  GUI::set(page, label.c_str(), GUI::Size{::LETTER});
-  GUI::NGA::set(
-    page, label.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
-  GUI::set(page, label.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::CREST});
+  BOARDS::place(page, head.c_str(), "panel", ::part(id, ::DRESSED), {}, {});
+  const String stripe = ::part(id, ::STRIPED);
+  BOARDS::place(page, head.c_str(), "panel", stripe, {}, {});
+  GUI::set(page, stripe.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
 }
 
 void build(const Vector<VIEWS::ARRANGEMENT::Stand> &stands) {
   const GUI::Handle page = VIEWS::document();
   for (Whole row = stands.size(); row < ::stood().size(); ++row)
     for (const String &part :
-         {::header(::stood()[row]), ::cell(::stood()[row])})
+         {::header(::stood()[row]), VIEWS::ARRANGEMENT::cell(::stood()[row])})
       GUI::NODES::remove(page, part.c_str());
   for (Whole row = ::stood().size(); row < stands.size(); ++row) {
     ::heading(stands[row].id);
-    ::naming(stands[row].id);
+    VIEWS::ARRANGEMENT::naming(stands[row].id);
   }
+}
+
+void laid(
+  const VIEWS::ARRANGEMENT::Stand &stand, Whole row,
+  const VIEWS::LANE::Mark &mark) {
+  namespace BOARD = SOUND::VIEWS::ARRANGEMENT;
+  const GUI::Handle page = VIEWS::document();
+  const String head = ::header(stand.id);
+  const String worn = ::part(stand.id, ::DRESSED);
+  const String stripe = ::part(stand.id, ::STRIPED);
+  const Float deep = BOARD::depth(row);
+  const Whole colour = TIMELINE::held().tracks[stand.track].colour;
+  GUI::set(page, head.c_str(), GUI::Position{0.0f, BOARD::rail(row)});
+  GUI::set(page, head.c_str(), GUI::Extent{BOARD::GUTTER, deep});
+  GUI::set(page, worn.c_str(), GUI::Extent{BOARD::GUTTER, deep});
+  GUI::set(page, worn.c_str(), GUI::Style{::style(stand, mark)});
+  GUI::set(page, stripe.c_str(), GUI::Extent{::STRIPE, deep});
+  GUI::set(page, stripe.c_str(), GUI::Style{VIEWS::stripe(colour).c_str()});
+  BOARD::named(stand, row);
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ARRANGEMENT::cells(const Vector<Stand> &stands) {
-  const GUI::Handle page = VIEWS::document();
   if (VIEWS::reborn(::born())) ::stood().clear();
   if (stands.size() != ::stood().size()) ::build(stands);
   ::stood().clear();
   for (const Stand &stand : stands) ::stood().push_back(stand.id);
-  const LANE::Mark mark = LANE::marked();
-  for (Whole row = 0; row < stands.size(); ++row) {
-    const String head = ::header(stands[row].id);
-    const String worn = ::dress(stands[row].id);
-    GUI::set(page, head.c_str(), GUI::Position{0.0f, rail(row)});
-    GUI::set(page, head.c_str(), GUI::Extent{GUTTER, depth(row)});
-    GUI::set(page, worn.c_str(), GUI::Extent{GUTTER, depth(row)});
-    GUI::set(page, worn.c_str(), GUI::Style{::style(stands[row], mark)});
-    GUI::set(
-      page, ::cell(stands[row].id).c_str(),
-      GUI::Position{INSET, rail(row) + CURB + PAD});
-    GUI::set(
-      page, ::cell(stands[row].id).c_str(),
-      GUI::Text{stands[row].laden ? String(stands[row].kind) : String()});
-  }
+  const LANE::Mark mark = LANE::lit() ? LANE::marked() : LANE::Mark{};
+  for (Whole row = 0; row < stands.size(); ++row)
+    ::laid(stands[row], row, mark);
+  routes(stands);
 }

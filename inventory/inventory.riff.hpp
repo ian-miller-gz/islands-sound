@@ -18,4 +18,8 @@ auto survey(const Vector<Byte> &bytes, Shape &shape) -> Flag;
 
 auto sampled(const Vector<Byte> &bytes, Whole at) -> Integer;
 
+auto valued(const Vector<Byte> &bytes, Whole at, Whole width) -> Float;
+
+auto converted(const Vector<Float> &lane, Whole rate) -> Vector<Float>;
+
 }  // namespace SOUND::INVENTORY::RIFF

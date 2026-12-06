@@ -30,16 +30,28 @@ void rimmed(GUI::Handle page) {
   ::laid(page, RIM, top, ::foot(page, ground) - top);
 }
 
+void outlined(GUI::Handle page) {
+  using namespace VIEWS::SPLIT;
+  const Flag on = RELAY::deferred();
+  ::shown(page, OUTLINE, on);
+  if (!on) return;
+  const Float top = GUI::GET::position(page, BAR).y + ::foot(page, BAND);
+  ::laid(page, OUTLINE, top, ::foot(page, GROUND::LOWER) - top);
+}
+
 }  // namespace
 
 void SOUND::VIEWS::SPLIT::grounded(
   GUI::Handle page, const Seat &seat, Float tall) {
   const Flag on = open();
-  ::shown(page, GROUND::LOWER, on && !doubled());
-  ::shown(page, GROUND::UPPER, on);
-  ::shown(page, RIM, on);
-  if (!on) return;
-  ::laid(page, GROUND::LOWER, seat.foot - tall + seat.bar, tall - seat.bar);
+  ::shown(page, GROUND::LOWER, on && lower() == NONE);
+  ::shown(page, GROUND::UPPER, true);
+  ::shown(page, RIM, on && WINDOWS::current() == WINDOWS::fronted());
   ::laid(page, GROUND::UPPER, seat.foot - seat.depth, seat.depth - tall);
-  ::rimmed(page);
+  if (on) {
+    ::laid(page, GROUND::LOWER, seat.foot - tall + seat.bar, tall - seat.bar);
+    ::rimmed(page);
+    lined(page);
+  }
+  ::outlined(page);
 }

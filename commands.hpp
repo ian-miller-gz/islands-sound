@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include <cartridge/interface.hpp>
-
 #include "commands/commands.aim.hpp"
+#include "commands/commands.channel.hpp"
+#include "commands/commands.colour.hpp"
+#include "commands/commands.hush.hpp"
+#include "commands/commands.events.door.hpp"
+#include "commands/commands.force.hpp"
+#include "commands/commands.group.hpp"
+#include "commands/commands.offer.hpp"
+#include "commands/commands.sounding.hpp"
+#include "commands/commands.script.hpp"
 #include "commands/commands.split.hpp"
+#include "commands/commands.wires.hpp"
 #include "graph.hpp"
 
 namespace SOUND::COMMANDS {
-
 auto table() -> const Vector<SHELL::Command> &;
 
 void document(SHELL::Session &session);
@@ -28,6 +36,30 @@ void recovery(SHELL::Session &session);
 auto recover(const String &name) -> String;
 void recover(SHELL::Session &session);
 
+auto moved() -> Whole;
+void touch();
+auto touched() -> Whole;
+
+auto dirty() -> Flag;
+void unsaved(SHELL::Session &session);
+
+auto owed() -> Flag;
+auto offers() -> Whole;
+auto answer(Flag take) -> String;
+void loosed();
+
+void leaving();
+
+auto unused() -> Whole;
+auto prune() -> String;
+
+auto unfit(const String &name) -> STRING::Hot;
+void shed(const Vector<String> &paths);
+auto erase(const String &name) -> String;
+auto rename(const String &from, const String &to) -> String;
+
+void said(SHELL::Session &session, const String &lines);
+
 void stand(SHELL::Session &session, const Graph &plan);
 
 void tend();
@@ -38,6 +70,8 @@ void play(SHELL::Session &session);
 void stop(SHELL::Session &session);
 void locate(SHELL::Session &session);
 void chase(SHELL::Session &session);
+void click(SHELL::Session &session);
+void count(SHELL::Session &session);
 
 void settings(SHELL::Session &session);
 void scan(SHELL::Session &session);
@@ -83,15 +117,23 @@ void covered(Whole track, Whole lane, Whole opens, Whole closes);
 
 auto admitted(Whole track, Whole lane, Flag on) -> Flag;
 auto recast(Whole track, Whole lane, Whole kind) -> Flag;
+auto bypassed(const String &node, Whole out, Flag on) -> STRING::Hot;
 
 auto unlaned(Whole track, Whole lane) -> Flag;
 
 auto unseated(const String &node) -> Flag;
 auto unseated(const String &node, Vector<String> &gone) -> Flag;
+auto unseated(const String &node, Edit &edit) -> Flag;
+void handed(const Holdings &kept);
 
 void tracks(SHELL::Session &session);
 void track(SHELL::Session &session);
 auto track(const String &name) -> Whole;
+
+auto track(const String &name, Flag routed) -> Whole;
+void pointer(SHELL::Session &session);
+
+void laid(const String &root, const String &master);
 auto tracked(Whole track) -> String;
 void name(SHELL::Session &session);
 void drop(SHELL::Session &session);
@@ -108,9 +150,12 @@ void lift(SHELL::Session &session);
 void restore(SHELL::Session &session);
 
 auto joined(Whole track, Whole lane, Vector<Whole> rows) -> Whole;
+
+auto restored(Whole track, Whole lane, Whole outtake, Whole at) -> Flag;
 void join(SHELL::Session &session);
 
 auto split(Whole track, Whole lane, Whole placement, Whole at) -> Whole;
+auto split(Vector<Placement> seats, Whole at) -> Whole;
 
 auto quantized(
   Whole track, Whole lane, Whole placement, Whole grid, Float sense) -> Whole;
@@ -121,16 +166,34 @@ auto untuned(Whole track, Whole lane, Whole placement) -> Flag;
 struct Export {
   String path;
   Whole frames = 0;
+  Whole clipped = 0;
   String refusal;
+  Flag silent = false;
+  Whole softened = 0;
 };
 
 auto exported(Whole track, const String &path) -> Export;
 void exporting(SHELL::Session &session);
 
+namespace EXPORTS {
+
+auto begin(const Vector<String> &paths) -> Flag;
+
+auto running() -> Flag;
+
+void tend();
+
+void cancel(Flag wait = false);
+
+auto progress() -> String;
+
+auto told() -> String;
+
+}  // namespace EXPORTS
+
 void map(SHELL::Session &session);
 
 auto named(Whole track, Whole lane, const String &name) -> Flag;
-
 auto bussed(Whole track, Flag on) -> Flag;
 
 auto quieted(const String &node, Flag on) -> Flag;
@@ -141,7 +204,6 @@ auto homed(const String &node, const String &page, Float across, Float down)
 auto dialled(const String &node, Whole parameter, Float value) -> Flag;
 
 auto lengthened(Whole stock, Whole length) -> Flag;
-void overrule(const String &node, Whole parameter);
 
 auto paced(Whole at, Float tempo) -> Flag;
 auto paced(Whole at) -> Flag;
@@ -175,8 +237,6 @@ void aim(SHELL::Session &session);
 void plot(SHELL::Session &session);
 void dial(SHELL::Session &session);
 
-void sounding(SHELL::Session &session);
-
 void history(SHELL::Session &session);
 void undo(SHELL::Session &session);
 void redo(SHELL::Session &session);
@@ -204,4 +264,29 @@ void pan(SHELL::Session &session);
 
 void look(SHELL::Session &session);
 
+void preset(SHELL::Session &session);
+
 }  // namespace SOUND::COMMANDS
+
+namespace SOUND::COMMANDS::PRESETS {
+
+constexpr STRING::Hot RESET = "reset";
+constexpr STRING::Hot PASTE = "paste";
+constexpr STRING::Hot LOAD = "preset";
+constexpr STRING::Hot ABSENT = "no such plug";
+constexpr STRING::Hot UNKNOWN = "no such preset";
+
+auto plug(const String &node) -> String;
+auto read(const String &node) -> Vector<Float>;
+auto write(const String &node, const Vector<Float> &values, STRING::Hot act)
+  -> Whole;
+auto reset(const String &node) -> Whole;
+void copy(const String &node);
+auto pastes(const String &node) -> Flag;
+auto paste(const String &node) -> Whole;
+auto keep(const String &node, const String &name) -> STRING::Hot;
+auto load(const String &node, const String &name) -> STRING::Hot;
+auto names(const String &node) -> Vector<String>;
+auto drop(const String &node, const String &name) -> Flag;
+
+}  // namespace SOUND::COMMANDS::PRESETS

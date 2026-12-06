@@ -31,8 +31,11 @@ auto placed(Float frames, Float west, Float scale) -> Float {
 
 auto unplaced(Float place, Float west, Float scale) -> Whole {
   const Float across = place / scale + west;
-  return VIEWS::pulsed(
-    across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ARRANGEMENT::GRAIN)));
+  const Whole frame =
+    across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ARRANGEMENT::GRAIN));
+  const Flag free = !VIEWS::ARRANGEMENT::snapped() ||
+                    GUI::GET::chorded(VIEWS::document()).alt;
+  return VIEWS::pulsed(free ? frame : VIEWS::ARRANGEMENT::runged(frame));
 }
 
 void build(Whole count) {

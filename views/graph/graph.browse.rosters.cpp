@@ -10,8 +10,9 @@
 namespace {
 using namespace SOUND;
 using namespace SOUND::VIEWS::WIRED::BROWSE;
-using SOUND::VIEWS::WIRED::INPUTS, SOUND::VIEWS::WIRED::NOTED,
-  SOUND::VIEWS::WIRED::SINKS, SOUND::VIEWS::WIRED::SOURCES;
+using SOUND::VIEWS::WIRED::HEARD, SOUND::VIEWS::WIRED::INPUTS,
+  SOUND::VIEWS::WIRED::NOTED, SOUND::VIEWS::WIRED::SINKS,
+  SOUND::VIEWS::WIRED::SOURCES;
 
 void paired(
   Vector<Offer> &rows, STRING::Hot directory, const String &name,
@@ -58,11 +59,18 @@ void SOUND::VIEWS::WIRED::BROWSE::surfaced(Vector<Offer> &rows) {
     ::paired(rows, SOURCES, device.name, device.channels, device.rate, "in");
   for (const AUDIO::OUTPUT::Device &device : AUDIO::OUTPUT::GET::devices())
     ::paired(rows, SINKS, device.name, device.channels, device.rate, "out");
-  for (const MIDI::Device &device : MIDI::GET::devices())
+  for (const MIDI::Device &device : MIDI::GET::devices()) {
+    rows.push_back(
+      {.name = device.name,
+       .from = HEARD,
+       .among = NOTED,
+       .reading = HEARD,
+       .device = device.name});
     rows.push_back(
       {.name = device.name,
        .from = NOTED,
        .among = NOTED,
        .reading = "midi out",
        .device = device.name});
+  }
 }

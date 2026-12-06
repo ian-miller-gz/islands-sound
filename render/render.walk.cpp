@@ -4,7 +4,9 @@
 auto SOUND::RENDER::walk(Whole start, Whole frames, const Span &cycle) -> Walk {
   Walk shaped = {.start = start};
   if (start == NONE || cycle.to <= cycle.from) return shaped;
-  if (start >= cycle.to || start + frames < cycle.to) return shaped;
+  if (start >= cycle.to) return shaped;
+  shaped.closes = cycle.to;
+  if (start + frames < cycle.to) return shaped;
   shaped.cut = cycle.to - start;
   shaped.from = cycle.from;
   return shaped;

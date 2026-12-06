@@ -45,6 +45,8 @@ void trimmed(Whole track, Whole lane, Whole at, Whole &opens, Whole &closes) {
 
 }  // namespace
 
+auto SOUND::VIEWS::ROLL::barred() -> Whole { return ::barred(); }
+
 auto SOUND::VIEWS::ROLL::opened(Whole frames) -> Whole {
   return SCORE::pulsed(frames, TRANSPORT::held().tempos);
 }

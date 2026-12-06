@@ -13,7 +13,7 @@ auto reached(const String &node, Whole out) -> GRAPH::Run * {
 auto consumed(const String &node, Whole out) -> const GRAPH::Run * {
   if (!GRAPH::rooted(node)) return nullptr;
   const Vector<GRAPH::Run> &runs =
-    GRAPH::walked(GRAPH::stand(GRAPH::at(node))).runs;
+    GRAPH::published(GRAPH::stand(GRAPH::at(node))).runs;
   return out < runs.size() ? &runs[out] : nullptr;
 }
 

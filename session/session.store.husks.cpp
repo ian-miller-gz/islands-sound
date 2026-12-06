@@ -37,6 +37,8 @@ void SOUND::SESSION::adopted(
   ::carried = fields;
 }
 
+void SOUND::SESSION::unhusked() { adopted({}, {}); }
+
 auto SOUND::SESSION::unread() -> const FIELDS::Map & { return ::carried; }
 
 auto SOUND::SESSION::spliced(const String &text, STRING::Hot half) -> String {

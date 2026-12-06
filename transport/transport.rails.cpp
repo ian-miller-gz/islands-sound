@@ -1,37 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include "transport.internal.hpp"
-
-namespace {
-using std::memory_order_acquire;
-using std::memory_order_relaxed;
-using std::memory_order_release;
-}  // namespace
-
-void SOUND::TRANSPORT::Mirror::publish(const Reading &reading) {
-  const Whole live = face.load(memory_order_relaxed);
-  pair[1 - live] = reading;
-  face.store(1 - live, memory_order_release);
-}
-
-auto SOUND::TRANSPORT::Mirror::read() -> Reading {
-  return pair[face.load(memory_order_acquire)];
-}
-
-void SOUND::TRANSPORT::Deck::publish(const Statement &want) {
-  const Whole live = face.load(memory_order_relaxed);
-  pair[1 - live] = want;
-  face.store(1 - live, memory_order_release);
-}
-
-auto SOUND::TRANSPORT::Deck::read() -> Statement {
-  return pair[face.load(memory_order_acquire)];
-}
 
 void SOUND::TRANSPORT::detach() {
   Clockwork &works = clockwork();
   if (works.locates != works.want.locates) return;
   works.want.mark = works.position;
 }
+
+namespace {
+using namespace SOUND;
+
+auto held(TRANSPORT::Clockwork &works, const TRANSPORT::Statement &want,
+          Whole frames) -> Flag {
+  if (want.click.counts != works.counts) {
+    works.counts = want.click.counts;
+    works.left = want.click.count;
+  }
+  if (!want.playing) works.left = 0;
+  const Flag holding = works.left != 0;
+  works.ticked = holding ? want.click.count - works.left : NONE;
+  works.left -= std::min(works.left, frames);
+  return holding;
+}
+
+}  // namespace
 
 void SOUND::TRANSPORT::advance(Whole frames) {
   Clockwork &works = clockwork();
@@ -40,17 +34,40 @@ void SOUND::TRANSPORT::advance(Whole frames) {
     works.locates = want.locates;
     works.position = want.mark;
   }
+  const Flag holding = ::held(works, want, frames);
   works.taken = want;
+  works.taken.playing = want.playing && !holding;
   works.started = works.position;
-  if (want.playing) works.position += frames;
+  if (works.taken.playing && !works.rolling) works.origin = works.position;
+  works.rolling = works.taken.playing;
+  if (works.taken.playing) works.position += frames;
   const Whole span = want.to > want.from ? want.to - want.from : 0;
-  if (want.looping && span != 0 && works.position >= want.to)
+  if (want.looping && span != 0 && works.position >= want.to) {
+    works.wraps += 1 + (works.position - want.to) / span;
     works.position = want.from + (works.position - want.to) % span;
-  works.mirror.publish({works.position, works.locates});
+  }
+  works.mirror.publish(
+    {works.position, works.locates, works.wraps,
+     holding ? works.counts - 1 : works.counts, works.origin, works.rolling});
 }
+
+auto SOUND::TRANSPORT::counting() -> Whole { return clockwork().ticked; }
+
+auto SOUND::TRANSPORT::pending() -> Whole { return clockwork().left; }
 
 auto SOUND::TRANSPORT::block() -> const Statement & {
   return clockwork().taken;
 }
 
 auto SOUND::TRANSPORT::started() -> Whole { return clockwork().started; }
+
+auto SOUND::TRANSPORT::marker() -> Marker {
+  const Clockwork &works = clockwork();
+  const Reading seen = clockwork().mirror.read();
+  const Flag reached = seen.locates == works.want.locates;
+  const Whole position = reached ? seen.position : works.want.mark;
+  return {
+    position, works.want.playing, works.want.locates, seen.wraps,
+    works.want.playing && seen.counts != works.want.click.counts,
+    reached && seen.rolling ? seen.origin : position};
+}

@@ -7,11 +7,6 @@
 namespace {
 using namespace SOUND;
 
-auto sooner(const AUDIO::PLUGIN::Event &one, const AUDIO::PLUGIN::Event &two)
-  -> Flag {
-  return one.offset < two.offset;
-}
-
 void broken(
   Vector<AUDIO::PLUGIN::Event> &into, const String &root, Whole out,
   const RENDER::Pass &pass) {
@@ -21,15 +16,21 @@ void broken(
 }
 
 void handed(
-  Vector<AUDIO::PLUGIN::Event> &into, const String &root, Whole out,
-  Whole kind) {
+  Vector<AUDIO::PLUGIN::Event> &into, const String &root, Whole out, Whole kind,
+  Whole frames) {
   const GRAPH::Intake &intake = GRAPH::PLAN::taken(GRAPH::PLAN::at(root));
+  Flag struck[GRAPH::PITCHES] = {};
   for (Whole slot = 0; slot < intake.size; ++slot) {
-    const GRAPH::Handed &entry = intake.handed[slot];
-    if (entry.out != out || !KIND::carries(kind, entry.edge.kind)) continue;
-    into.push_back({entry.edge.kind, 0, entry.edge.index, entry.edge.value});
-    if (entry.edge.kind == AUDIO::PLUGIN::Event::NOTE_OFF)
-      RENDER::STRUCK::lifted(root, out, entry.edge.index);
+    const AUDIO::PLUGIN::Event &edge = intake.handed[slot].edge;
+    if (intake.handed[slot].out != out || !KIND::carries(kind, edge.kind))
+      continue;
+    const Flag keyed = edge.index < GRAPH::PITCHES;
+    const Flag lifts = edge.kind == AUDIO::PLUGIN::Event::NOTE_OFF;
+    const Flag tapped = lifts && keyed && struck[edge.index] && frames > 0;
+    if (keyed) struck[edge.index] = edge.kind == AUDIO::PLUGIN::Event::NOTE_ON;
+    into.push_back(edge);
+    into.back().offset = tapped ? frames - 1 : 0;
+    if (lifts) RENDER::STRUCK::lifted(root, out, edge.index);
   }
 }
 
@@ -41,9 +42,8 @@ void taped(
     if (edge.offset < leg.start || edge.offset - leg.start >= leg.frames)
       continue;
     if (!KIND::carries(kind, edge.kind)) continue;
-    into.push_back(
-      {edge.kind, edge.offset - leg.start + leg.offset, edge.index,
-       edge.value});
+    into.push_back(edge);
+    into.back().offset = edge.offset - leg.start + leg.offset;
     RENDER::STRUCK::struck(root, out, edge);
   }
 }
@@ -54,17 +54,21 @@ auto last(const RENDER::Pass &pass, const RENDER::Leg &leg) -> Whole {
 
 void passed(
   Vector<AUDIO::PLUGIN::Event> &into, const String &root, Whole out,
-  const Port &worn, const RENDER::Pass &pass) {
+  const Port &worn, Flag still, const RENDER::Pass &pass) {
   RENDER::Leg legs[RENDER::LEGS];
   const Whole count = RENDER::legs(pass.walk, pass.frames, legs);
+  const Flag keyed = KIND::carries(worn.kind, AUDIO::PLUGIN::Event::NOTE_ON);
   ::broken(into, root, out, pass);
-  ::handed(into, root, out, worn.kind);
-  if (worn.bypassed) RENDER::STRUCK::cut(root, out, 0, into);
-  for (Whole leg = 0; leg < count && !worn.bypassed; ++leg) {
-    if (leg != 0) RENDER::STRUCK::cut(root, out, ::last(pass, legs[leg]), into);
+  ::handed(into, root, out, worn.kind, pass.frames);
+  if (still) RENDER::STRUCK::cut(root, out, 0, into);
+  for (Whole leg = 0; leg < count && !still; ++leg) {
+    const Whole at = ::last(pass, legs[leg]);
+    if (leg != 0) RENDER::STRUCK::cut(root, out, at, into);
+    if (keyed && (leg != 0 || pass.jumped))
+      RENDER::STRUCK::chased(root, out, legs[leg].start, at, into);
     ::taped(into, root, out, worn.kind, legs[leg]);
   }
-  std::stable_sort(into.begin(), into.end(), ::sooner);
+  RENDER::ordered(into);
 }
 
 }  // namespace
@@ -75,6 +79,13 @@ void SOUND::RENDER::rooted(Whole node, const Pass &pass) {
   wave.outs.resize(held.outs.size());
   for (Vector<AUDIO::PLUGIN::Event> &out : wave.outs) out.clear();
   if (held.quiet) return;
-  for (Whole out = 0; out < held.outs.size(); ++out)
-    ::passed(wave.outs[out], held.name, out, held.outs[out], pass);
+  for (Whole out = 0; out < held.outs.size(); ++out) {
+    if (wave.rest.whole)
+      STRUCK::cut(held.name, out, 0, wave.outs[out]);
+    else
+      ::passed(
+        wave.outs[out], held.name, out, held.outs[out], still(wave, held, out),
+        pass);
+    stamped(wave.outs[out], held.outs[out]);
+  }
 }

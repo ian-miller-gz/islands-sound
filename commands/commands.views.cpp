@@ -6,6 +6,7 @@
 
 namespace {
 using namespace SOUND;
+namespace RECALL = SOUND::VIEWS::RECALL;
 
 auto controls(const VIEWS::View &unit) -> String {
   if (unit.controls.empty()) return "none";
@@ -45,7 +46,9 @@ void stated(
 
 void lower(SHELL::Session &session, const VIEWS::View &unit) {
   if (!VIEWS::SPLIT::open()) return session.print("view refused: split shut");
+  RECALL::acted(RECALL::LOWER);
   VIEWS::SPLIT::choose(unit.name);
+  const VIEWS::SPLIT::Turn turn(true);
   ::stated(session, unit, VIEWS::SPLIT::BELOW);
 }
 
@@ -73,6 +76,7 @@ void SOUND::COMMANDS::view(SHELL::Session &session) {
   if (
     session.arguments.size() > 2 && session.arguments[2] == VIEWS::SPLIT::LOWER)
     return ::lower(session, *unit);
+  if (!unit->panel) RECALL::acted(RECALL::UPPER);
   VIEWS::choose(session.arguments[1]);
   ::stated(session, *unit);
 }
@@ -80,6 +84,7 @@ void SOUND::COMMANDS::view(SHELL::Session &session) {
 void SOUND::COMMANDS::panel(SHELL::Session &session) {
   if (session.arguments.size() < 3)
     return session.print("panel <name> <on|off>");
+  RECALL::acted(RECALL::RAISED);
   if (!VIEWS::raise(session.arguments[1], session.arguments[2] == "on"))
     return session.print("panel refused: no such panel");
   const VIEWS::View *unit = VIEWS::found(session.arguments[1]);

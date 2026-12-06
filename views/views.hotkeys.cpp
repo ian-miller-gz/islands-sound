@@ -33,7 +33,10 @@ struct Code {
   STRING::Hot name = "";
 };
 
-constexpr Code CODES[] = {{KEYS::TAB, "Tab"}, {KEYS::ESCAPE, "Esc"}};
+constexpr Whole SPACE = ' ';
+
+constexpr Code CODES[] = {
+  {KEYS::TAB, "Tab"}, {KEYS::ESCAPE, "Esc"}, {::SPACE, "Space"}};
 
 auto rows() -> Vector<Row> & {
   static Vector<Row> filed;

@@ -15,10 +15,12 @@ using VIEWS::SPLIT::BELOW;
 using VIEWS::SPLIT::UPPER;
 
 constexpr STRING::Hot LIST = "tracks";
-constexpr Whole SHEET = 0;
 
 ATTENTION::Slot slots[ATTENTION::SLOTS];
-Whole holds[std::size(VIEWS::SPLIT::REGIONS)] = {};
+struct Held {
+  Whole each[std::size(VIEWS::SPLIT::REGIONS)] = {};
+};
+VIEWS::WINDOWS::Each<Held> holds;
 Whole shown = 0;
 Whole standing = NONE;
 
@@ -29,7 +31,7 @@ auto region(Whole row) -> Whole {
 
 auto drawn() -> Whole {
   if (!VIEWS::SPLIT::open()) return UPPER;
-  if (VIEWS::side() != ::SHEET) return BELOW;
+  if (VIEWS::beneath()) return BELOW;
   return ::standing == NONE ? VIEWS::SPLIT::focused() : ::standing;
 }
 
@@ -41,12 +43,13 @@ auto listed() -> Whole {
 }  // namespace
 
 auto SOUND::VIEWS::ATTENTION::held(Whole region) -> Whole {
-  return region < std::size(::holds) ? ::holds[region] : ::holds[UPPER];
+  return region < std::size(::holds().each) ? ::holds().each[region]
+                                            : ::holds().each[UPPER];
 }
 
 auto SOUND::VIEWS::ATTENTION::hold(Whole region, Whole slot) -> Flag {
-  if (region >= std::size(::holds) || slot >= SLOTS) return false;
-  ::holds[region] = slot;
+  if (region >= std::size(::holds().each) || slot >= SLOTS) return false;
+  ::holds().each[region] = slot;
   return true;
 }
 
@@ -54,9 +57,12 @@ auto SOUND::VIEWS::ATTENTION::get(Whole slot) -> Slot & {
   return ::slots[std::min(slot, SLOTS - 1)];
 }
 
-auto SOUND::VIEWS::ATTENTION::current() -> Slot & {
-  return ::slots[held(SPLIT::focused())];
+auto SOUND::VIEWS::ATTENTION::fronted() -> Whole {
+  const WINDOWS::Stand stand(WINDOWS::fronted());
+  return held(SPLIT::focused());
 }
+
+auto SOUND::VIEWS::ATTENTION::current() -> Slot & { return ::slots[fronted()]; }
 
 auto SOUND::VIEWS::ATTENTION::viewed() -> Slot & {
   return ::slots[held(::drawn())];

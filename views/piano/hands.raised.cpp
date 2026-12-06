@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "piano.hands.hpp"
+#include <cmath>
+
+#include "piano.acts.hpp"
 #include "piano.modes.hpp"
 #include "piano.pips.hpp"
 #include "piano.places.hpp"
@@ -31,16 +34,30 @@ constexpr Step STEPS[] = {::laddered, ::staffed};
 
 }  // namespace
 
+auto SOUND::VIEWS::ROLL::HANDS::snapping() -> Whole {
+  const Bench held = bench();
+  const Flag bypassed = GUI::GET::chorded(document()).alt;
+  return held.free || bypassed ? 0 : held.snap;
+}
+
 auto SOUND::VIEWS::ROLL::HANDS::settled(Whole pulses) -> Whole {
   const Whole snap = bench().snap;
   return (pulses + snap / 2) / snap * snap;
+}
+
+auto SOUND::VIEWS::ROLL::HANDS::travelled(Float units) -> Integer {
+  const Integer pulses = Integer(std::lround(units * Float(GRAIN)));
+  const Integer snap = Integer(snapping());
+  if (snap == 0) return pulses;
+  const Integer steps = (std::abs(pulses) + snap / 2) / snap;
+  return pulses < 0 ? -steps * snap : steps * snap;
 }
 
 auto SOUND::VIEWS::ROLL::HANDS::shifted(
   const Pip &pip, const GUI::SAC::CARRY::Drop &landing) -> Shift {
   const Float seat = landing.at.y - ::LIFTS[GET::notation()];
   return {
-    Integer(settled(across(landing.at.x))) - Integer(pip.at),
+    travelled(landing.at.x - across(pip.at)),
     ::row(seat) - ::row(ROWS::lane(pip.pitch, pip.at))};
 }
 
@@ -55,9 +72,9 @@ auto SOUND::VIEWS::ROLL::HANDS::raised(const Pip &pip, Integer by, Whole at)
 }
 
 auto SOUND::VIEWS::ROLL::watched() -> GUI::SAC::CARRY::Watch {
-  return {
-    board().c_str(),
-    {::WEST, GUI::Walls::NONE, ::NORTH, ROWS::deep() - STEP},
-    HELD,
-    SEATED};
+  GUI::Walls walls = {::WEST, GUI::Walls::NONE, ::NORTH, ROWS::deep() - STEP};
+  const Pip pip = HANDS::held();
+  if (pip.stock != NONE && pip.index != NONE)
+    HANDS::fenced(pip, seated(document()), walls);
+  return {board().c_str(), walls, HELD, SEATED};
 }

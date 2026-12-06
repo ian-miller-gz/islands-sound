@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <threads.hpp>
+
 #include "../stock.hpp"
 
 namespace SOUND::STRETCH {
@@ -14,8 +16,16 @@ struct Span {
   Integer cents = 0;
 };
 
-auto stretched(const Take &take, Float ratio, Integer cents) -> Take;
+using Halt = const THREADS::Shared<Flag> *;
 
-auto spliced(const Take &take, const Vector<Span> &spans) -> Take;
+auto stretched(
+  const Take &take, Float ratio, Integer cents, Halt halt = nullptr) -> Take;
+
+auto spliced(const Take &take, const Vector<Span> &spans, Halt halt = nullptr)
+  -> Take;
+
+auto resampled(
+  const Vector<Float> &lane, Exact step, Whole frames, Halt halt = nullptr)
+  -> Vector<Float>;
 
 }  // namespace SOUND::STRETCH

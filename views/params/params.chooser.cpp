@@ -2,7 +2,7 @@
 #include <format>
 #include <utility>
 
-#include "params.internal.hpp"
+#include "params.group.hpp"
 
 namespace {
 using namespace SOUND;
@@ -20,11 +20,14 @@ void lower(GUI::Handle page) {
   ::drawn = false;
 }
 
+void given(Whole row) {
+  if (head(::whose)) return grouped(::whose, row);
+  moved(::whose, VIEWS::RIG::valued(described(::whose), row));
+}
+
 void took(GUI::Handle page) {
   const Whole row = GUI::GET::cursor(page, WORDS);
-  if (row < ::run.size())
-    VIEWS::RACK::moved(
-      ::whose, VIEWS::RIG::valued(VIEWS::RACK::described(::whose), row));
+  if (row < ::run.size()) ::given(row);
   ::lower(page);
 }
 
@@ -46,12 +49,18 @@ auto SOUND::VIEWS::RACK::choosing() -> Flag {
 
 void SOUND::VIEWS::RACK::raise(
   GUI::Handle page, const String &cell, const Row &row) {
-  if (choosing() && ::claim == cell) return ::lower(page);
   const AUDIO::PLUGIN::Control published = described(row);
-  ::run = published.labels;
+  offer(page, cell, row, published.labels, RIG::stepped(published, held(row)));
+}
+
+void SOUND::VIEWS::RACK::offer(
+  GUI::Handle page, const String &cell, const Row &row,
+  const Vector<String> &run, Whole cursor) {
+  if (choosing() && ::claim == cell) return ::lower(page);
+  ::run = run;
   ::whose = row;
   plate(page, ::run);
-  GUI::set(page, WORDS, GUI::Cursor{RIG::stepped(published, held(row))});
+  GUI::set(page, WORDS, GUI::Cursor{cursor});
   GUI::set(page, PLATE, GUI::Visibility{true});
   seated(page, cell, row);
 }
@@ -71,6 +80,10 @@ void SOUND::VIEWS::RACK::chooser() {
   plate(page, ::run);
   if (GUI::GET::activated(page, WORDS)) return ::took(page);
   if (::elsewhere(page)) ::lower(page);
+}
+
+void SOUND::VIEWS::RACK::shed() {
+  if (choosing()) ::lower(VIEWS::document());
 }
 
 void SOUND::VIEWS::RACK::chooser(SHELL::Session &session) {

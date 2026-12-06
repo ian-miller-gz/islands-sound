@@ -26,6 +26,9 @@ void all(GUI::Handle page);
 
 void dropped(GUI::Handle page);
 
+auto rested(GUI::Handle page) -> Flag;
+void anchor(GUI::Handle page);
+
 struct Step {
   Integer grains = 0, bars = 0, rows = 0, octaves = 0;
 };
@@ -45,9 +48,12 @@ void moved(GUI::Handle page, const Step &step);
 void shifted(Whole slot, Whole at, Whole pitch);
 void doubled(GUI::Handle page);
 void quantized(GUI::Handle page);
+void ended(GUI::Handle page);
 void inverted(GUI::Handle page);
 void reversed(GUI::Handle page);
 
 void mirrors(GUI::Handle page);
+
+void loud(GUI::Handle page);
 
 }  // namespace SOUND::VIEWS::ROLL

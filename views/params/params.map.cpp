@@ -23,7 +23,9 @@ auto listed() -> Vector<Binding> {
   Vector<Binding> rows = CONTROL::MAP::held();
   const Address listen = CONTROL::MAP::listening();
   if (!listen.node.empty())
-    rows.push_back({.address = listen, .channel = CONTROL::chosen().channel});
+    rows.push_back(
+      {.address = listen,
+       .channel = CONTROL::MAP::GET::ear(listen.node).channel});
   return rows;
 }
 
@@ -86,4 +88,9 @@ void SOUND::VIEWS::RACK::type(const Address &address) {
   CONTROL::MAP::arm(address);
   ::typing = address;
   ::seating = true;
+}
+
+auto SOUND::VIEWS::RACK::assigning() -> Flag {
+  return !::typing.node.empty() &&
+         listening({::typing.node, ::typing.parameter});
 }

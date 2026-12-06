@@ -14,6 +14,9 @@ constexpr Float EDGE = 10.0f;
 
 constexpr STRING::Hot HOME = "graph";
 Float authored = 0.0f;
+Float deep = 0.0f;
+constexpr STRING::Hot PALETTE = "graph.palette";
+constexpr Float SEATED = 6.0f;
 
 auto titled(const Offer &offer) -> String {
   return offer.directory ? std::format("{} {}", offer.name, INTO) : offer.name;
@@ -51,8 +54,10 @@ auto SOUND::VIEWS::WIRED::BROWSE::crossed(const Offer &offer) -> String {
 void SOUND::VIEWS::WIRED::BROWSE::listing(
   GUI::Handle page, const Vector<Offer> &rows) {
   if (::authored <= 0.0f) ::authored = GUI::GET::extent(page, PANEL).w;
+  if (::deep <= 0.0f) ::deep = GUI::GET::extent(page, PANEL).h;
   const Fit fit = ::fitted(page, rows);
-  GUI::set(page, PANEL, GUI::Extent{fit.wide, GUI::GET::extent(page, PANEL).h});
+  const VIEWS::Hang hang = VIEWS::hung(page, ::PALETTE, ::deep, ::SEATED);
+  GUI::set(page, PANEL, GUI::Extent{fit.wide, hang.deep});
   GUI::set(page, ROWS, GUI::Rows{rows.size()});
   const Whole first = GUI::GET::first(page, ROWS);
   for (Whole row = 0; first + row < rows.size(); ++row) {

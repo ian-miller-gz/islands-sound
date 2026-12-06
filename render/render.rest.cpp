@@ -51,7 +51,7 @@ void SOUND::RENDER::rested(const Vector<String> &claims) {
   for (const Address &address : ::addressed(spans)) {
     if (std::find(claims.begin(), claims.end(), address.node) == claims.end())
       continue;
-    if (CONTROL::overridden(address)) continue;
+    if (CONTROL::superseded(address)) continue;
     const Float rest = ::resting(address);
     for (const Whole at : ::ends(spans, address))
       GRAPH::dial(address.node, at, address.parameter, rest);
@@ -61,10 +61,15 @@ void SOUND::RENDER::rested(const Vector<String> &claims) {
 void SOUND::RENDER::rest() {
   const Whole at = ::instant();
   for (const Address &address : ::addressed(REST::spanned())) {
-    if (CONTROL::overridden(address)) continue;
+    if (CONTROL::superseded(address)) continue;
     const TIMELINE::Governed governed = RENDER::governed(address, at);
     GRAPH::hand(
       address.node, address.parameter,
       governed.stated ? governed.value : ::resting(address));
   }
+}
+
+void SOUND::RENDER::restore() {
+  for (const Value &stood : CONTROL::held())
+    GRAPH::restore(stood.address.node, stood.address.parameter, stood.value);
 }

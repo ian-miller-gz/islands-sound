@@ -49,15 +49,18 @@ void SOUND::COMMANDS::turn(SHELL::Session &session) {
 
 void SOUND::COMMANDS::bounce(SHELL::Session &session) {
   if (session.arguments.size() < 2)
-    return session.print("bounce <frames> [from]");
+    return session.print("bounce <frames> [from] [step]");
   MASTER::Tally tally;
   const Whole from =
     session.arguments.size() > 2 ? ::counted(session.arguments[2]) : 0;
   if (!MASTER::bounce(from, ::counted(session.arguments[1]), tally))
     return session.print("bounce refused: graph cycle");
-  session.print(std::format(
+  session.print(
+    std::format(
     "bounced {} frames {:.3f} s {} Hz {} channels notes {} digest {:08x}{}",
     tally.frames, Float(tally.frames) / Float(tally.rate), tally.rate,
     tally.channels, tally.notes, tally.digest,
-    from == 0 ? String() : std::format(" from {}", from)));
+    from == 0 ? String() : std::format(" from {}", from)) +
+    (session.arguments.size() > 3 ? std::format(" step {:.4f}", tally.step)
+                                  : String()));
 }

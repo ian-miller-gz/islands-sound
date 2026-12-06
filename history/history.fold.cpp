@@ -58,6 +58,8 @@ void SOUND::HISTORY::folded(Edit &tail, const Edit &fresh) {
                                                             : tail.placements,
     fresh.placements);
   ::joined(tail.gone, fresh.gone);
+  ::joined(tail.relaid, fresh.relaid);
+  ::joined(tail.shelved, fresh.shelved);
   ::joined(tail.swept, fresh.swept);
   ::graphed(tail, fresh);
   ::joined(tail.rows, fresh.rows);
@@ -66,4 +68,10 @@ void SOUND::HISTORY::folded(Edit &tail, const Edit &fresh) {
   ::joined(tail.changes, fresh.changes);
   ::refreshed(tail.notes, fresh.notes);
   ::refreshed(tail.plots, fresh.plots);
+  ::joined(tail.kept.values, fresh.kept.values);
+  ::joined(tail.kept.bindings, fresh.kept.bindings);
+}
+
+void SOUND::HISTORY::act(const String &name) {
+  if (Edit *held = arced(); held != nullptr) held->act = name;
 }

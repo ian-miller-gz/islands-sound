@@ -6,6 +6,7 @@
 #include "inventory.hpp"
 #include "render.hpp"
 #include "session.hpp"
+#include "spectrum.hpp"
 #include "timeline.hpp"
 #include "views.hpp"
 #include "commands.hpp"

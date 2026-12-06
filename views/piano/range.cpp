@@ -5,6 +5,7 @@
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
+#include "../views.flags.hpp"
 #include "piano.internal.hpp"
 #include "piano.paper.hpp"
 
@@ -18,6 +19,7 @@ constexpr STRING::Hot INKED = "rangename";
 constexpr Float LETTER = 14.0f;
 constexpr Float INSET = 5.0f;
 constexpr Float PAD = 3.0f;
+constexpr Float UNDER = VIEWS::HOIST + PAD;
 constexpr Float NAMED = 180.0f;
 constexpr Float NORTH = 0.0f;
 
@@ -50,7 +52,8 @@ void build(GUI::Handle page, Whole count) {
     GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ROLL::LIT});
     const String name = id + "." + ::LETTERED;
     BOARDS::place(
-      page, id.c_str(), "label", name, {::INSET, ::PAD}, {::NAMED, ::LETTER});
+      page, id.c_str(), "label", name, {::INSET, ::UNDER},
+      {::NAMED, ::LETTER});
     GUI::set(page, name.c_str(), GUI::Style{::INKED});
     GUI::set(page, name.c_str(), GUI::Size{::LETTER});
     GUI::set(page, name.c_str(), GUI::Depth{VIEWS::ROLL::CREST});
@@ -86,7 +89,7 @@ void SOUND::VIEWS::ROLL::range() {
       GUI::Extent{closes > opens ? closes - opens : 0.0f, ROWS::deep()});
     const String name = id + "." + ::LETTERED;
     GUI::set(page, name.c_str(), GUI::Text{lit[span].name});
-    GUI::set(page, name.c_str(), GUI::Position{::held(lit[span]), ::PAD});
+    GUI::set(page, name.c_str(), GUI::Position{::held(lit[span]), ::UNDER});
   }
   PAPER::range({bed, lit.size(), ::GROUND});
 }

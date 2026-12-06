@@ -13,7 +13,6 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot LIST = "tracks";
 constexpr STRING::Hot WORD = "import";
 constexpr STRING::Hot HELP = "lands WAVE";
 constexpr STRING::Hot USAGE = "import <path>";
@@ -59,8 +58,8 @@ void load(SHELL::Session &session) {
 auto SOUND::VIEWS::WIRED::BROWSE::land(const String &path) -> String {
   const INVENTORY::Heard heard = INVENTORY::heard(path);
   if (heard.refusal[0] != '\0') return ::refused(heard.refusal);
-  const Whole track = VIEWS::cursor(::LIST);
-  if (track >= TIMELINE::held().tracks.size()) return ::refused(::ALONE);
+  const Whole track = VIEWS::WIRED::steered();
+  if (track == NONE) return ::refused(::ALONE);
   const Whole lane = COMMANDS::landing(track, KIND::AUDIO);
   if (lane == NONE) return ::refused(::ALONE);
   const String name = ::named(path);

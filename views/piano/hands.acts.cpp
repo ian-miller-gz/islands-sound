@@ -16,8 +16,10 @@ constexpr Whole DRAW = 'D';
 constexpr Whole PICK = 'S';
 constexpr Whole ALL = 'A';
 constexpr Whole SNAP = 'Q';
+constexpr Whole ENDS = 'E';
 constexpr Whole INVERT = 'I';
-constexpr Whole REVERSE = 'R';
+constexpr Whole REVERSE = 'B';
+constexpr Whole LOUD = 'V';
 constexpr Whole CASED = 'a' - 'A';
 constexpr Integer FORTH = 1;
 constexpr Integer BACK = -1;
@@ -51,6 +53,7 @@ constexpr Act ACTS[] = {
   {.action = KEYS::DELETE, .act = plucked, .name = ::DELETES},
   {.action = KEYS::ERASE, .act = plucked, .name = ::DELETES},
   {.letter = KEYS::ESCAPE, .act = dropped, .name = "cancel"},
+  {.action = KEYS::ENTER, .act = anchor, .name = "place"},
   {.action = KEYS::UP, .act = ::RAISE, .name = ::NUDGE},
   {.action = KEYS::DOWN, .act = ::LOWER, .name = ::NUDGE},
   {.action = KEYS::UP, .shift = true, .act = ::ABOVE, .name = ::NUDGE},
@@ -61,8 +64,10 @@ constexpr Act ACTS[] = {
   {.action = KEYS::LEFT, .shift = true, .act = ::BEFORE, .name = ::NUDGE},
   {.letter = ::DRAW, .control = true, .act = doubled, .name = "duplicate"},
   {.letter = ::SNAP, .act = quantized, .name = "quantize"},
+  {.letter = ::ENDS, .act = ended, .name = "quantize ends"},
   {.letter = ::INVERT, .act = inverted, .name = "invert"},
   {.letter = ::REVERSE, .act = reversed, .name = "reverse"},
+  {.letter = ::LOUD, .act = loud, .name = "velocity"},
 };
 
 [[maybe_unused]] const Flag listed =

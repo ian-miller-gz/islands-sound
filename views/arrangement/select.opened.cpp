@@ -29,7 +29,7 @@ auto SOUND::VIEWS::ARRANGEMENT::opened(GUI::Handle page, Whole row) -> Flag {
   if (!LANE::editable(box.kind)) return false;
   GUI::set(page, TRACKS::ROWS, GUI::Cursor{box.track});
   LANE::mark(box.track, box.lane);
-  LANE::faced(LANE::marked()).clip = box.placement;
+  LANE::scope(LANE::faced(LANE::marked()), box.placement);
   ::wanted = true;
   return true;
 }

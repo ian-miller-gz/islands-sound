@@ -24,24 +24,11 @@ auto SOUND::TRANSPORT::sections() -> Vector<Section> {
   for (Whole seat = 0; seat < metres.size(); ++seat) {
     const Metre &row = metres[seat];
     const Whole span = ::reached(metres, seat);
-    const Whole bar = PULSES * row.numerator;
-    cuts.push_back({row.at, span, bar, bars, row.numerator, row.denominator});
-    bars += ::counted(span, bar);
-  }
-  return cuts;
-}
-
-auto SOUND::TRANSPORT::framed(const Vector<Section> &sections)
-  -> Vector<Section> {
-  const Vector<Tempo> &tempos = held().tempos;
-  Vector<Section> cuts;
-  for (const Section &one : sections) {
-    const Whole opens = SCORE::framed(one.at, tempos);
-    const Whole closes =
-      one.span == 0 ? opens : SCORE::framed(one.at + one.span, tempos);
+    const Whole beat = beaten(row);
+    const Whole bar = beat * row.numerator;
     cuts.push_back(
-      {opens, closes - opens, bar(one.at), one.bars, one.numerator,
-       one.denominator});
+      {row.at, span, bar, bars, row.numerator, row.denominator, beat});
+    bars += ::counted(span, bar);
   }
   return cuts;
 }

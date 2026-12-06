@@ -32,19 +32,22 @@ void standing(SHELL::Session &session) {
 
 }  // namespace
 
+auto SOUND::COMMANDS::sounded(const Address &address) -> CONTROL::Sounded {
+  const TIMELINE::Governed governed = RENDER::governed(address, ::instant());
+  return CONTROL::sounding(
+    address, {.governed = governed.stated,
+              .curve = governed.value,
+              .memory = GRAPH::remembered(address.node, address.parameter)});
+}
+
 void SOUND::COMMANDS::sounding(SHELL::Session &session) {
   if (session.arguments.size() < 3) return ::standing(session);
   const Address address = {
     .node = session.arguments[1], .parameter = ::counted(session.arguments[2])};
-  const Whole at = ::instant();
-  const TIMELINE::Governed governed = RENDER::governed(address, at);
-  const CONTROL::Sounded sounded = CONTROL::sounding(
-    address, {.governed = governed.stated,
-              .curve = governed.value,
-              .memory = GRAPH::remembered(address.node, address.parameter)});
+  const CONTROL::Sounded sounded = COMMANDS::sounded(address);
   session.print(std::format(
     "sounding node {} parameter {} at {} value {:.3f} from {}", address.node,
-    address.parameter, at, sounded.value, sounded.from));
+    address.parameter, ::instant(), sounded.value, sounded.from));
 }
 
 void SOUND::COMMANDS::overrule(const String &node, Whole parameter) {

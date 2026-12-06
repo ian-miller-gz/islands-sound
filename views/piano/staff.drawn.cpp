@@ -12,15 +12,15 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 constexpr STRING::Hot GROUNDS[] = {"board", "staffpaper"};
 static_assert(SOUND::KIND::named(GROUNDS));
 
-Whole worn = NONE, born = 0;
+VIEWS::Sided<Whole> worn = {{NONE, NONE}}, born;
 
 }  // namespace
 
 void SOUND::VIEWS::ROLL::STAFF::drawn() {
   const GUI::Handle page = document();
-  if (VIEWS::reborn(::born)) ::worn = NONE;
+  if (VIEWS::reborn(::born())) ::worn() = NONE;
   const Whole staffed = ROLL::GET::staffed() ? 1 : 0;
-  if (std::exchange(::worn, staffed) != staffed)
+  if (std::exchange(::worn(), staffed) != staffed)
     GUI::set(page, board().c_str(), GUI::Style{::GROUNDS[staffed]});
   ruled(staffed ? GET::rules() : Vector<Integer>{});
 }

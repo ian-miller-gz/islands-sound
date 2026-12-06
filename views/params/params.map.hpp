@@ -12,8 +12,16 @@ void mapped(SHELL::Session &session);
 
 void type(const Address &address);
 
+auto assigning() -> Flag;
+
 void map(
   GUI::Handle page, STRING::Hot list,
   const Vector<CONTROL::MAP::Binding> &rows);
+
+void picked(
+  GUI::Handle page, const String &cell, const CONTROL::MAP::Binding &binding);
+
+void stamp(
+  GUI::Handle page, const String &row, const CONTROL::MAP::Binding &binding);
 
 }  // namespace SOUND::VIEWS::RACK

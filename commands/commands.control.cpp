@@ -48,26 +48,12 @@ void SOUND::COMMANDS::drive(SHELL::Session &session) {
     if (track >= TIMELINE::held().tracks.size())
       return session.print("drive refused: no such track");
     const Whole lanes = TIMELINE::held().tracks[track].lanes.size();
-    const Whole lane = session.arguments.size() > 2
-                         ? ::counted(session.arguments[2])
-                         : NONE;
+    const Whole lane =
+      session.arguments.size() > 2 ? ::counted(session.arguments[2]) : NONE;
     if (lane != NONE && lane >= lanes)
       return session.print("drive refused: no such lane");
     CONTROL::drive(track, lane);
   }
-  tend();
-  session.print(reeled());
-}
-
-void SOUND::COMMANDS::strike(SHELL::Session &session) {
-  if (session.arguments.size() < 3)
-    return session.print("strike <pitch> <force>");
-  tend();
-  CONTROL::read(MIDI::Message{
-    .kind = MIDI::Message::NOTE_ON,
-    .channel = 0,
-    .first = std::min(::counted(session.arguments[1]), CONTROL::LOUDEST),
-    .second = std::min(::counted(session.arguments[2]), CONTROL::LOUDEST)});
   tend();
   session.print(reeled());
 }

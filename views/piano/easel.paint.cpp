@@ -15,7 +15,7 @@ Cell last;
 Flag written = false;
 
 void ledgered(const ROLL::Aim &aim, const Score &score) {
-  HISTORY::take(aim.stock, INVENTORY::held().stocks[aim.stock]);
+  VIEWS::ROLL::took(aim.stock);
   INVENTORY::score(aim.stock, score);
   HISTORY::wrote(
     EASEL::PAINTED, aim.stock, INVENTORY::held().stocks[aim.stock]);
@@ -29,16 +29,18 @@ void paint(GUI::Handle page, const Cell &fell) {
   const ROLL::Aim aim = ROLL::claimed(at);
   if (aim.stock == NONE) return EASEL::said(page, ::ADRIFT);
   const Whole into = ROLL::inside(aim, at);
+  const Whole length =
+    std::min(span * ROLL::bench().length, ROLL::room(aim, at));
   Score score = INVENTORY::held().stocks[aim.stock].score;
   const Flag corner = ::written && ::last.at == cell.at;
   if (corner && ::last.pitch == cell.pitch) return;
-  if (EASEL::held(score, cell, into, span) != NONE) return;
   const Whole old = corner ? EASEL::held(score, ::last, into, span) : NONE;
   if (old != NONE) SCORE::erase(score, old);
+  if (length == 0 || EASEL::held(score, cell, into, length) != NONE) return;
   SCORE::write(
     score, {.pitch = Whole(cell.pitch),
             .at = into,
-            .length = span,
+            .length = length,
             .velocity = ROLL::bench().loud / ROLL::FULL});
   ::ledgered(aim, score);
   ::last = cell;
@@ -60,14 +62,8 @@ auto SOUND::VIEWS::ROLL::EASEL::celled(const GUI::SAC::STROKE::Cell &cell)
 
 auto SOUND::VIEWS::ROLL::EASEL::held(
   const Score &score, const Cell &cell, Whole at, Whole span) -> Whole {
-  for (Whole index = 0; index < score.notes.size(); ++index) {
-    const Note &note = score.notes[index];
-    if (
-      Integer(note.pitch) == cell.pitch && note.at < at + span &&
-      at < note.at + note.length)
-      return index;
-  }
-  return NONE;
+  if (cell.pitch < 0) return NONE;
+  return SCORE::covering(score, Whole(cell.pitch), at, span);
 }
 
 auto SOUND::VIEWS::ROLL::grained() -> Whole {

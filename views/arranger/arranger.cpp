@@ -12,20 +12,15 @@ using namespace SOUND::VIEWS::ARRANGER;
 using VIEWS::SPLIT::BELOW;
 using VIEWS::SPLIT::UPPER;
 
-constexpr STRING::Hot TOOLS = "tools";
 constexpr STRING::Hot MARKED = "selected";
 constexpr STRING::Hot PLAIN = "icon";
 constexpr STRING::Hot SESSION = "session";
 
 auto page() -> Whole { return VIEWS::ARRANGER::turned(); }
 
-auto standers() -> Vector<const VIEWS::View *> {
-  return {&VIEWS::ARRANGEMENT::face(), &VIEWS::LANE::face()};
-}
+auto stander() -> const VIEWS::View & { return facing(region()); }
 
-auto stander() -> const VIEWS::View & {
-  return ::page() == NONE ? VIEWS::ARRANGEMENT::face() : VIEWS::LANE::face();
-}
+auto lowered() -> Flag { return faced(BELOW) != nullptr; }
 
 void band(GUI::Handle page) {
   const String id = String(NAME) + "." + ::SESSION;
@@ -33,47 +28,29 @@ void band(GUI::Handle page) {
   GUI::set(page, id.c_str(), GUI::Style{::page() == NONE ? ::MARKED : ::PLAIN});
 }
 
-void gated(GUI::Handle page) {
-  const VIEWS::View &stands = ::stander();
-  for (const VIEWS::View *unit : ::standers()) {
-    const Flag on = unit == &stands;
-    VIEWS::show(*unit, on);
-    GUI::set(
-      page, (String(unit->name) + "." + ::TOOLS).c_str(), GUI::Visibility{on});
-  }
-}
-
 void run() {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::SPLIT::shared() && !VIEWS::ARRANGER::seen(BELOW))
-    VIEWS::ARRANGER::turned(
-      BELOW, VIEWS::ARRANGER::paged(UPPER) == NONE
-               ? VIEWS::ARRANGER::offered().kind
-               : NONE);
+  if (region() == BELOW && !seen(BELOW))
+    turned(BELOW, paged(UPPER) == NONE ? offered().kind : NONE);
+  VIEWS::ARRANGER::follow();
   ::band(page);
   VIEWS::ARRANGER::label(page);
   VIEWS::ARRANGER::TOOLS::seat(page);
-  if (VIEWS::SPLIT::shared()) return VIEWS::ARRANGER::shared(page);
-  VIEWS::ARRANGER::joined(page);
-  ::gated(page);
-  if (::page() != NONE) VIEWS::LANE::paged(::page());
-  ::stander().run();
+  VIEWS::ARRANGER::stand(page);
 }
 
 void state(SHELL::Session &session) {
   const VIEWS::View &stands = ::stander();
   session.print(std::format(
     "arranger page {} face {}", VIEWS::ARRANGER::spoken(), stands.name));
-  const VIEWS::View &lane = VIEWS::LANE::face();
-  if (VIEWS::SPLIT::shared())
+  if (::lowered())
     session.print(std::format(
-      "arranger lower {} focus {}", VIEWS::ARRANGER::spoken(BELOW),
-      VIEWS::ARRANGER::facing(VIEWS::SPLIT::focused()).name));
+      "arranger lower {} focus {}", spoken(BELOW),
+      facing(VIEWS::SPLIT::focused()).name));
+  VIEWS::ARRANGER::TOOLS::state(session);
   VIEWS::LANE::marked(session);
   VIEWS::LANE::faces(session);
   if (stands.state != nullptr) stands.state(session);
-  if (VIEWS::SPLIT::shared() && &stands != &lane && lane.state != nullptr)
-    lane.state(session);
 }
 
 [[maybe_unused]] const Flag offered = VIEWS::offer(
@@ -86,17 +63,13 @@ void state(SHELL::Session &session) {
    .state = ::state,
    .words = VIEWS::ARRANGER::words(),
    .faced = VIEWS::ARRANGER::faced,
-   .twinned = VIEWS::ARRANGER::twinned,
    .keep = VIEWS::ARRANGER::keep,
    .restore = VIEWS::ARRANGER::restore,
-   .shed = VIEWS::ARRANGER::shed});
-[[maybe_unused]] const Flag hosted = VIEWS::SPLIT::host(NAME);
+   .shed = VIEWS::ARRANGER::shed,
+   .carry = VIEWS::ARRANGER::carry,
+   .carried = VIEWS::ARRANGER::carried});
 [[maybe_unused]] const Flag owned = VIEWS::ARRANGER::own();
 
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGER::faced() -> const View * {
-  const View *held =
-    VIEWS::SPLIT::shared() ? faced(VIEWS::SPLIT::focused()) : nullptr;
-  return held != nullptr ? held : &::stander();
-}
+auto SOUND::VIEWS::ARRANGER::faced() -> const View * { return &::stander(); }

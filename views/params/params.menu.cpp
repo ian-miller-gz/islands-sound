@@ -4,7 +4,10 @@
 #include "../../control.hpp"
 #include "../views.menu.acts.hpp"
 #include "params.internal.hpp"
+#include "params.menu.hpp"
 #include "params.map.hpp"
+#include "params.overruled.hpp"
+#include "params.panels.hpp"
 
 namespace {
 using namespace SOUND;
@@ -17,67 +20,76 @@ constexpr STRING::Hot ARMS = "Arm";
 constexpr STRING::Hot DISARMS = "Disarm";
 constexpr STRING::Hot NUMBERS = "Number";
 constexpr STRING::Hot RESTORES = "Restore";
+constexpr STRING::Hot RELEASES = "Release";
 
-auto stands(Whole n) -> Flag {
+auto stands(Whole) -> Flag {
   const Vector<RACK::Row> rows = RACK::rows();
-  return n < rows.size() && !RACK::head(rows[n]);
+  const Whole row = RACK::asked();
+  return row < rows.size() && !RACK::head(rows[row]);
 }
 
+template <auto ACT>
+auto held(Whole) {
+  return ACT(RACK::asked());
+}
+
+auto row() -> RACK::Row { return RACK::rows()[RACK::asked()]; }
+
 void reset(Whole n) {
-  if (!::stands(n)) return;
-  const RACK::Row row = RACK::rows()[n];
-  RACK::moved(row, RACK::described(row).resting);
+  if (::stands(n)) RACK::moved(::row(), RACK::described(::row()).resting);
 }
 
 void type(Whole n) {
   const GUI::Handle page = VIEWS::document();
-  const Whole first = GUI::GET::first(page, ::ROWS);
-  if (!::stands(n) || n < first) return;
-  const String cell = std::format("{}.{}.{}", ::ROWS, n - first, RACK::DIALLED);
+  const String seat = RACK::celled(page, RACK::planned(page), RACK::asked());
+  if (!::stands(n) || seat.empty()) return;
+  if (RACK::listed(::row()))
+    return RACK::raise(page, seat + "." + RACK::STEPPED, ::row());
+  const String cell = seat + "." + RACK::DIALLED;
   if (GUI::edit(page, cell.c_str()) != 0) return;
   const Whole end = GUI::GET::text(page, cell.c_str()).size();
   GUI::set(page, cell.c_str(), GUI::Caret{.at = end, .from = 0});
 }
 
 auto idle(Whole n) -> Flag {
-  if (!::stands(n)) return false;
-  const RACK::Row row = RACK::rows()[n];
-  return !RACK::listening(row) &&
-         CONTROL::MAP::bound(RACK::addressed(row)).number == NONE;
+  return ::stands(n) && !RACK::listening(::row()) &&
+         CONTROL::MAP::bound(RACK::addressed(::row())).number == NONE;
 }
 
 auto engaged(Whole n) -> Flag { return ::stands(n) && !::idle(n); }
 
 void arm(Whole n) {
-  if (::stands(n)) CONTROL::MAP::arm(RACK::addressed(RACK::rows()[n]));
+  if (::stands(n)) CONTROL::MAP::arm(RACK::addressed(::row()));
 }
 
 void assign(Whole n) {
-  if (::idle(n)) RACK::type(RACK::addressed(RACK::rows()[n]));
+  if (::idle(n)) RACK::type(RACK::addressed(::row()));
 }
 
 void disarm(Whole n) {
-  if (::stands(n)) CONTROL::MAP::disarm(RACK::addressed(RACK::rows()[n]));
+  if (::stands(n)) CONTROL::MAP::disarm(RACK::addressed(::row()));
 }
 
-auto overridden(Whole n) -> Flag {
-  return ::stands(n) && CONTROL::overridden(RACK::addressed(RACK::rows()[n]));
-}
-
-void restore(Whole n) {
-  if (::overridden(n)) CONTROL::restore(RACK::addressed(RACK::rows()[n]));
-}
-
-const Vector<VIEWS::MENU::Act> ACTS = {
+const Vector<VIEWS::MENU::Act> DIALS = {
   {.word = ::RESETS, .act = ::reset, .shown = ::stands},
   {.word = ::TYPES, .act = ::type, .shown = ::stands},
   {.word = ::ARMS, .act = ::arm, .shown = ::idle},
   {.word = ::NUMBERS, .act = ::assign, .shown = ::idle},
   {.word = ::DISARMS, .act = ::disarm, .shown = ::engaged},
-  {.word = ::RESTORES, .act = ::restore, .shown = ::overridden}};
+  {.word = ::RESTORES,
+   .act = ::held<RACK::HELD::restore>,
+   .shown = ::held<RACK::HELD::overridden>},
+  {.word = ::RELEASES,
+   .act = ::held<RACK::HELD::release>,
+   .shown = ::held<RACK::HELD::scripted>}};
 
 }  // namespace
 
 void SOUND::VIEWS::RACK::menu(GUI::Handle page) {
-  VIEWS::MENU::offer(page, ::ROWS, ::ACTS);
+  static const Vector<VIEWS::MENU::Act> acts = [] {
+    Vector<VIEWS::MENU::Act> all = ::DIALS;
+    for (const VIEWS::MENU::Act &act : RACK::plugged()) all.push_back(act);
+    return all;
+  }();
+  VIEWS::MENU::offer(page, ::ROWS, acts);
 }

@@ -26,7 +26,7 @@ struct Faced {
 constexpr Faced FACES[] = {
   {KIND::NOTES, VIEWS::ROLL::face}, {KIND::AUDIO, VIEWS::WAVE::face}};
 
-Whole paged = KIND::NOTES;
+VIEWS::Sided<Whole> paged = {{KIND::NOTES, KIND::NOTES}};
 
 auto faces() -> Vector<const VIEWS::View *> {
   return {&VIEWS::ROLL::face(), &VIEWS::SIGNALS::face(), &VIEWS::WAVE::face()};
@@ -49,9 +49,10 @@ void shed() {
 
 void run() {
   ::gated(VIEWS::document());
-  VIEWS::LANE::swap(::paged);
+  VIEWS::LANE::swap(::paged());
+  VIEWS::LANE::settle();
   if (VIEWS::LANE::faced() == &VIEWS::SIGNALS::face())
-    VIEWS::SIGNALS::paged(::paged);
+    VIEWS::SIGNALS::paged(::paged());
   VIEWS::LANE::minimap();
   VIEWS::LANE::faced()->run();
   VIEWS::LANE::bound();
@@ -60,7 +61,7 @@ void run() {
 void state(SHELL::Session &session) {
   const VIEWS::View *stands = VIEWS::LANE::faced();
   session.print(
-    std::format("lane page {} face {}", KIND::spoken(::paged), stands->name));
+    std::format("lane page {} face {}", KIND::spoken(::paged()), stands->name));
   VIEWS::LANE::scoped(session);
   if (stands->state != nullptr) stands->state(session);
   VIEWS::LANE::minimap(session);
@@ -79,16 +80,19 @@ auto SOUND::VIEWS::LANE::face() -> const View & {
   return unit;
 }
 
-void SOUND::VIEWS::LANE::paged(Whole kind) { ::paged = kind; }
+void SOUND::VIEWS::LANE::paged(Whole kind) { ::paged() = kind; }
 
 auto SOUND::VIEWS::LANE::editable(Whole kind) -> Flag {
-  return std::ranges::find(::EDITABLE, kind) != std::end(::EDITABLE);
+  return std::ranges::find(::EDITABLE, kind) != std::end(::EDITABLE) &&
+         !KIND::resting(kind);
 }
 
-auto SOUND::VIEWS::LANE::faced() -> const View * { return faced(::paged); }
+auto SOUND::VIEWS::LANE::faced() -> const View * { return faced(::paged()); }
 
 auto SOUND::VIEWS::LANE::faced(Whole kind) -> const View * {
   for (const ::Faced &row : ::FACES)
     if (row.kind == kind) return &row.face();
   return &SIGNALS::face();
 }
+
+void SOUND::VIEWS::LANE::scripted() { ROLL::scripted(true); }

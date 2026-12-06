@@ -20,7 +20,7 @@ struct Held {
 };
 
 VIEWS::Sided<Vector<Held>> held;
-String carrying;
+VIEWS::Sided<String> carrying;
 
 auto grip(const CHANGES::Mark &mark) -> String {
   return mark.id + "." + ::GRIP;
@@ -59,21 +59,23 @@ void rebuilt(
 
 void pressing(GUI::Handle page, const Held &held) {
   if (!GUI::GET::pressed(page)) return;
-  ::carrying.clear();
+  ::carrying().clear();
   for (const GUI::Event &event : GUI::GET::events(page))
     for (const String &id : held.grips)
       if (event.kind == GUI::Event::PRESSED && id == String(event.id))
-        ::carrying = id;
+        ::carrying() = id;
 }
 
 void landed(const CHANGES::Tape &tape, const CHANGES::Mark &mark) {
   const GUI::Handle page = VIEWS::document();
   const String id = ::grip(mark);
   if (!GUI::GET::moved(page, id.c_str())) return;
-  ::carrying.clear();
+  ::carrying().clear();
   const Float place =
     GUI::GET::position(page, id.c_str()).x + CHANGES::HANDLE + ::AIR - mark.east;
-  const Whole pulses = tape.pulsed(place);
+  Whole pulses = tape.pulsed(place);
+  if (tape.frames && mark.lifted != nullptr)
+    pulses = mark.lifted(mark.at, VIEWS::framed(pulses));
   const Whole snapped = (pulses + PULSES / 2) / PULSES * PULSES;
   if (snapped == 0 || snapped == mark.at) return;
   mark.move(mark.at, snapped);
@@ -90,7 +92,7 @@ void SOUND::VIEWS::CHANGES::handled(
   for (const Mark &mark : marks) {
     const String id = ::grip(mark);
     ::landed(tape, mark);
-    if (id == ::carrying) continue;
+    if (id == ::carrying()) continue;
     const GUI::Position at = GUI::GET::position(page, mark.id.c_str());
     GUI::set(page, id.c_str(), GUI::Position{at.x - HANDLE - ::AIR, at.y});
   }

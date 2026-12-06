@@ -13,12 +13,17 @@ auto spanned(std::istringstream &line) -> Placement {
   return one;
 }
 
+auto latest(Placement &one) -> ARRANGEMENT::TRACK::LANE::Clip * {
+  return one.was.frames != 0 ? &one.was : &one.span;
+}
+
 auto tuning(Edit &edit) -> ARRANGEMENT::TRACK::LANE::Clip * {
   if (!edit.rows.empty() || !edit.lanes.empty()) return nullptr;
+  if (!edit.shelved.empty()) return ::latest(edit.shelved.back());
+  if (!edit.relaid.empty()) return ::latest(edit.relaid.back());
   if (!edit.gone.empty()) return &edit.gone.back().span;
   if (edit.placements.empty()) return nullptr;
-  Placement &one = edit.placements.back();
-  return one.was.frames != 0 ? &one.was : &one.span;
+  return ::latest(edit.placements.back());
 }
 
 auto placed(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
@@ -26,10 +31,18 @@ auto placed(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
     edit.placements.push_back(::spanned(line));
   else if (tag == "z")
     edit.gone.push_back(::spanned(line));
+  else if (tag == "yr")
+    edit.relaid.push_back(::spanned(line));
+  else if (tag == "yo")
+    edit.shelved.push_back(::spanned(line));
+  else if (tag == "w" && !edit.shelved.empty())
+    edit.shelved.back().was = SESSION::spanned(line);
+  else if (tag == "w" && !edit.relaid.empty())
+    edit.relaid.back().was = SESSION::spanned(line);
   else if (tag == "w" && !edit.placements.empty())
     edit.placements.back().was = SESSION::spanned(line);
-  else if (tag == "pt" && ::tuning(edit) != nullptr)
-    SESSION::tune(line, *::tuning(edit));
+  else if (SESSION::hangs(tag) && ::tuning(edit) != nullptr)
+    SESSION::tune(tag, line, *::tuning(edit));
   else
     return false;
   return true;
@@ -85,5 +98,6 @@ auto SOUND::SESSION::edited(
   const String &tag, std::istringstream &line, Edit &edit) -> Flag {
   return ::placed(tag, line, edit) || ::headed(tag, line, edit) ||
          ::worded(tag, line, edit) || ::parted(tag, line, edit) ||
-         rowed(tag, line, edit) || content(tag, line, edit);
+         rowed(tag, line, edit) || content(tag, line, edit) ||
+         kept(tag, line, edit);
 }

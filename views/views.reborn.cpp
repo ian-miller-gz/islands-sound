@@ -104,13 +104,19 @@ void restored() {
 
 void SOUND::VIEWS::rebirth() {
   const Whole count = GUI::GET::generation(sheet());
-  if (count != ::standing && ::standing != 0) ::restored();
+  if (count != ::standing && ::standing != 0) {
+    ::restored();
+    REBORN::laid(sheet());
+  }
   ::standing = count;
   ::recorded();
+  REBORN::kept(sheet());
 }
 
 auto SOUND::VIEWS::reborn(Whole &born) -> Flag {
-  if (born == ::standing) return false;
-  born = ::standing;
+  const Flag home = WINDOWS::current() == WINDOWS::HOME;
+  const Whole now = home ? ::standing : WINDOWS::generation();
+  if (born == now) return false;
+  born = now;
   return true;
 }

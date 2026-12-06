@@ -12,3 +12,16 @@ void SOUND::VIEWS::ROLL::dropped(GUI::Handle page) {
   discard(slots);
   GUI::SAC::CARRY::follow(page, {});
 }
+
+auto SOUND::VIEWS::ROLL::rested(GUI::Handle page) -> Flag {
+  const Vector<Loose> &afloat = loose();
+  if (afloat.empty()) return false;
+  if (!GUI::SAC::CARRY::GET::carried(page).empty()) return true;
+  Vector<Fallen> fallen;
+  for (Whole slot = 0; slot < afloat.size(); ++slot)
+    fallen.push_back({slot, afloat[slot].at, afloat[slot].pitch});
+  follow(land(page, fallen));
+  return true;
+}
+
+void SOUND::VIEWS::ROLL::anchor(GUI::Handle page) { rested(page); }

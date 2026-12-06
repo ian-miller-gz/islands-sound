@@ -31,7 +31,7 @@ void stated(GUI::Handle page) {
     ::drawing
       ? GUI::SAC::STROKE::
           Mode{board.c_str(), ::worded(), {VIEWS::SIGNALS::across(VIEWS::SIGNALS::grain()), VIEWS::SIGNALS::STEP}, GUI::SAC::STROKE::Mode::BOARD}
-      : VIEWS::SIGNALS::bow());
+      : GUI::SAC::STROKE::Mode{});
   GUI::SAC::CARRY::watch(
     page, ::drawing ? GUI::SAC::CARRY::Watch{} : VIEWS::SIGNALS::watched());
 }

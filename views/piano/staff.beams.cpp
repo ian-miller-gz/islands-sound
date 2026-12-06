@@ -13,8 +13,7 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 namespace WEIGHTS = SOUND::VIEWS::ROLL::WEIGHTS;
 
-constexpr STRING::Hot UPRIGHT = "stem";
-constexpr STRING::Hot ACROSS = "beam";
+constexpr STRING::Hot UPRIGHT = "stem", ACROSS = "beam";
 constexpr STRING::Hot INK = "staffstem";
 constexpr STRING::Hot PANEL = "panel", STROKE = "stroke";
 VIEWS::Sided<VIEWS::Pool> upright, across;
@@ -39,6 +38,7 @@ void build(
     const String id = named(at);
     BOARDS::place(page, ROLL::board().c_str(), kind, id, {}, {});
     GUI::set(page, id.c_str(), GUI::Style{::INK});
+    GUI::set(page, id.c_str(), GUI::Depth{ROLL::RULED});
   }
   VIEWS::built(pool, count);
 }

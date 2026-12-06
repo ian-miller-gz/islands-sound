@@ -11,8 +11,11 @@ using VIEWS::SPLIT::UPPER;
 
 constexpr STRING::Hot SESSION = "session";
 
-Whole paging[std::size(VIEWS::SPLIT::REGIONS)] = {NONE, NONE};
-Flag seen[std::size(VIEWS::SPLIT::REGIONS)] = {true, false};
+struct Paged {
+  Whole paging[std::size(VIEWS::SPLIT::REGIONS)] = {NONE, NONE};
+  Flag seen[std::size(VIEWS::SPLIT::REGIONS)] = {true, false};
+};
+VIEWS::WINDOWS::Each<Paged> paged;
 
 }  // namespace
 
@@ -20,17 +23,18 @@ auto SOUND::VIEWS::ARRANGER::region() -> Whole {
   return VIEWS::document() == SPLIT::second() ? BELOW : UPPER;
 }
 
-auto SOUND::VIEWS::ARRANGER::turned() -> Whole { return ::paging[region()]; }
+auto SOUND::VIEWS::ARRANGER::turned() -> Whole {
+  return ::paged().paging[region()];
+}
 
 auto SOUND::VIEWS::ARRANGER::paged(Whole region) -> Whole {
-  return ::paging[region];
+  return ::paged().paging[region];
 }
 
 auto SOUND::VIEWS::ARRANGER::turned(Whole region, Whole kind) -> Flag {
   if (kind != NONE && !LANE::editable(kind)) return false;
-  ::paging[region] = kind;
-  ::seen[region] = true;
-  own();
+  ::paged().paging[region] = kind;
+  ::paged().seen[region] = true;
   return true;
 }
 
@@ -39,7 +43,7 @@ auto SOUND::VIEWS::ARRANGER::turned(Whole kind) -> Flag {
 }
 
 auto SOUND::VIEWS::ARRANGER::seen(Whole region) -> Flag {
-  return ::seen[region];
+  return ::paged().seen[region];
 }
 
 auto SOUND::VIEWS::ARRANGER::spoken() -> STRING::Hot {
@@ -47,10 +51,6 @@ auto SOUND::VIEWS::ARRANGER::spoken() -> STRING::Hot {
 }
 
 auto SOUND::VIEWS::ARRANGER::spoken(Whole region) -> STRING::Hot {
-  const Whole page = ::paging[region];
+  const Whole page = ::paged().paging[region];
   return page == NONE ? ::SESSION : KIND::spoken(page);
-}
-
-auto SOUND::VIEWS::ARRANGER::twinned() -> Flag {
-  return SPLIT::shared() && ::seen[BELOW] && ::paging[UPPER] == ::paging[BELOW];
 }

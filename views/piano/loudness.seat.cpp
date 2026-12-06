@@ -6,6 +6,7 @@
 
 #include "piano.loudness.hpp"
 #include "piano.modes.hpp"
+#include "piano.pips.hpp"
 #include "piano.staff.hpp"
 
 namespace {
@@ -23,6 +24,10 @@ auto inked() -> Float {
   Float lowest = STAFF::deep();
   for (const STAFF::Stem &stem : STAFF::GET::stems())
     lowest = std::max(lowest, stem.tip);
+  for (const ROLL::Pip &pip : ROLL::plates()) {
+    const ROLL::Box box = ROLL::boxed(pip);
+    lowest = std::max(lowest, box.at.y + box.size.h);
+  }
   return lowest;
 }
 

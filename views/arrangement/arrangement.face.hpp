@@ -6,6 +6,8 @@ namespace SOUND::VIEWS::ARRANGEMENT {
 
 auto face() -> const View &;
 
+void spare(GUI::Handle page, Float east);
+
 namespace GET {
 
 auto opened() -> Flag;

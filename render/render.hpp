@@ -3,6 +3,7 @@
 #include <cartridge/plugin.hpp>
 
 #include "../score.hpp"
+#include "render.tally.hpp"
 
 namespace SOUND {
 struct Address;
@@ -36,11 +37,15 @@ struct Walk {
   Whole start = NONE;
   Whole cut = 0;
   Whole from = 0;
+  Whole closes = 0;
+  Float tempo = 0.0f, beats = 0.0f, turned = 0.0f;
 };
 
 auto walk(Whole start, Whole frames, const Span &cycle) -> Walk;
 
 auto walk(Whole start, Whole frames) -> Walk;
+
+auto walk(Whole start, Whole frames, Flag cycling) -> Walk;
 
 auto after(const Walk &walk, Whole frames) -> Whole;
 
@@ -50,7 +55,14 @@ auto block(Whole start, Whole frames) -> Flag;
 
 void forget();
 
+void restore();
+
 auto sounded(const String &node)
+  -> const Vector<Vector<AUDIO::PLUGIN::Sample>> &;
+
+auto resting() -> Whole;
+
+auto poured(const String &root, Whole out)
   -> const Vector<Vector<AUDIO::PLUGIN::Sample>> &;
 
 auto landed(const String &node, Whole in)

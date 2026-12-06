@@ -45,26 +45,19 @@ auto SOUND::VIEWS::SPLIT::hung(GUI::Handle page, const View &unit) -> Float {
 }
 
 auto SOUND::VIEWS::SPLIT::depth(Whole region) -> Float {
-  const Seat seat = measured(sheet());
+  const Seat seat = measured(home());
   const Float tall = std::min(height(), seat.room);
   if (region == BELOW) return std::max(tall - seat.bar - seat.least, SHUT);
   return seat.depth - tall;
 }
 
-void SOUND::VIEWS::SPLIT::rooted(
-  GUI::Handle page, const Seat &seat, Float tall) {
-  const Whole below = lower();
-  const Flag whole = shared();
+void SOUND::VIEWS::SPLIT::rooted(GUI::Handle page, const Seat &, Float tall) {
+  const Flag split = lower() != NONE;
   const Vector<View> &units = roster();
-  for (Whole row = 0; row < units.size(); ++row) {
-    if (units[row].panel) continue;
-    if (below != NONE && row == chosen())
-      ::placed(page, units[row].name, SHUT, whole ? SHUT : tall);
-    else if (row == below)
-      ::placed(page, units[row].name, ::above(seat, tall), SHUT);
-    else
-      ::placed(page, units[row].name, SHUT, SHUT);
-  }
+  for (Whole row = 0; row < units.size(); ++row)
+    if (!units[row].panel)
+      ::placed(
+        page, units[row].name, SHUT, split && row == chosen() ? tall : SHUT);
 }
 
 auto SOUND::VIEWS::SPLIT::top() -> Float {

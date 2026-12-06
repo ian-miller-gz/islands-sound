@@ -19,14 +19,8 @@ struct Row {
 
 constexpr Row<String> WORDS[] = {
   {"track", [](LANE::Face &one) -> String & { return one.track; }},
-  {"lane", [](LANE::Face &one) -> String & { return one.lane; }}};
-
-constexpr Row<Float> REALS[] = {
-  {"x", [](LANE::Face &one) -> Float & { return one.pan.x; }},
-  {"y", [](LANE::Face &one) -> Float & { return one.pan.y; }},
-  {"across", [](LANE::Face &one) -> Float & { return one.zoom.value; }},
-  {"down", [](LANE::Face &one) -> Float & { return one.zoom.down; }},
-  {"sense", [](LANE::Face &one) -> Float & { return one.sense; }}};
+  {"lane", [](LANE::Face &one) -> String & { return one.lane; }},
+  {"root", [](LANE::Face &one) -> String & { return one.root; }}};
 
 constexpr Row<Whole> COUNTS[] = {
   {"number", [](LANE::Face &one) -> Whole & { return one.number; }},
@@ -35,7 +29,12 @@ constexpr Row<Whole> COUNTS[] = {
   {"clip", [](LANE::Face &one) -> Whole & { return one.clip; }},
   {"onsets", [](LANE::Face &one) -> Whole & { return one.onsets; }},
   {"notes", [](LANE::Face &one) -> Whole & { return one.notes; }},
-  {"loudness", [](LANE::Face &one) -> Whole & { return one.loudness; }}};
+  {"loudness", [](LANE::Face &one) -> Whole & { return one.loudness; }},
+  {"level", [](LANE::Face &one) -> Whole & { return one.level; }},
+  {"spectrum", [](LANE::Face &one) -> Whole & { return one.spectrum; }},
+  {"size", [](LANE::Face &one) -> Whole & { return one.size; }},
+  {"scale", [](LANE::Face &one) -> Whole & { return one.scale; }},
+  {"map", [](LANE::Face &one) -> Whole & { return one.map; }}};
 
 auto read(const FIELDS::Map &face, const String &key, String &value) -> Flag {
   return KEPT::text(face, key, value);
@@ -65,7 +64,7 @@ void read(
 
 void SOUND::VIEWS::LANE::keep(FIELDS::Map &face, Whole n, Face &one) {
   ::write(face, n, one, ::WORDS);
-  ::write(face, n, one, ::REALS);
+  REALS::keep(face, n, one);
   ::write(face, n, one, ::COUNTS);
   const String mapped = KEPT::join(::FACES, n, ::MAPPED);
   face[mapped] = one.mapped.size();
@@ -76,7 +75,7 @@ void SOUND::VIEWS::LANE::keep(FIELDS::Map &face, Whole n, Face &one) {
 
 void SOUND::VIEWS::LANE::restore(const FIELDS::Map &face, Whole n, Face &one) {
   ::read(face, n, one, ::WORDS);
-  ::read(face, n, one, ::REALS);
+  REALS::restore(face, n, one);
   ::read(face, n, one, ::COUNTS);
   const String mapped = KEPT::join(::FACES, n, ::MAPPED);
   Whole count = 0;

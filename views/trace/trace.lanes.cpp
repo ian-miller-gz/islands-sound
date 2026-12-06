@@ -30,7 +30,7 @@ auto acted(GUI::Handle page, const String &cell, Whole track, Whole lane)
     return false;
   }
   if (!GUI::GET::clicked(page, (cell + "." + ::SHED).c_str())) return false;
-  return COMMANDS::unlaned(track, lane);
+  return TRACE::shed(track, lane);
 }
 
 void rowed(GUI::Handle page, Whole track) {
@@ -44,29 +44,18 @@ void rowed(GUI::Handle page, Whole track) {
     if (::acted(page, cell, track, first + row)) return;
     GUI::set(
       page, (cell + "." + ::NAMED).c_str(), GUI::Text{lanes[first + row].name});
+    const String kind = KIND::spoken(lanes[first + row].kind);
     GUI::set(
       page, (cell + "." + ::KIND).c_str(),
-      GUI::Text{KIND::spoken(lanes[first + row].kind)});
+      GUI::Text{kind == lanes[first + row].name ? String() : kind});
+    TRACE::routes(page, cell, track, first + row);
+    TRACE::rested(page, cell, lanes[first + row].kind);
   }
 }
 
 }  // namespace
 
 auto SOUND::VIEWS::TRACE::adding() -> Whole { return ::adding; }
-
-auto SOUND::VIEWS::TRACE::kinded(
-  GUI::Handle page, STRING::Hot door, STRING::Hot whose, Whole &kind) -> Flag {
-  const Whole row = VIEWS::MENU::taken(whose);
-  if (row != NONE && row <= KIND::DATA) kind = row;
-  if (GUI::GET::clicked(page, door)) {
-    Vector<String> rows;
-    for (Whole each = KIND::AUDIO; each <= KIND::DATA; ++each)
-      rows.push_back(String(KIND::spoken(each)));
-    VIEWS::MENU::raise(rows, whose, door);
-  }
-  GUI::set(page, door, GUI::Text{KIND::spoken(kind)});
-  return row != NONE;
-}
 
 void SOUND::VIEWS::TRACE::lanes() {
   const GUI::Handle page = document();
@@ -76,6 +65,7 @@ void SOUND::VIEWS::TRACE::lanes() {
     GUI::set(page, LANES, GUI::Rows{0});
     return;
   }
+  shedding();
   ::rowed(page, track);
   ::grown(page, track);
   asked(page);

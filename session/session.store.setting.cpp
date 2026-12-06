@@ -22,6 +22,7 @@ auto SOUND::SESSION::written(const Setting &setting) -> String {
       row.text.empty() ? String() : " " + row.text);
   if (setting.ends.to > setting.ends.from)
     text += std::format("e {} {}\n", setting.ends.from, setting.ends.to);
+  if (setting.looping && !setting.loops.empty()) text += "c\n";
   return text;
 }
 
@@ -34,6 +35,7 @@ void SOUND::SESSION::taken(
   setting.tags.clear();
   setting.loops.clear();
   setting.ends = Span{};
+  setting.looping = false;
   Whole at = 0;
   for (String held; std::getline(lines, held); ++at) {
     std::istringstream line(held);
@@ -64,6 +66,8 @@ void SOUND::SESSION::taken(
       setting.loops.push_back(row);
     } else if (tag == "e") {
       line >> setting.ends.from >> setting.ends.to;
+    } else if (tag == "c") {
+      setting.looping = true;
     } else {
       husked(held, at, husks);
     }

@@ -8,12 +8,12 @@
 #include "../../boards.hpp"
 #include "../../graph.hpp"
 #include "../../timeline.hpp"
+#include "../views.attention.hpp"
 #include "graph.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot LIST = "tracks";
 constexpr Float UNMEASURED = 0.0f;
 
 Map<GUI::Handle, String> followed;
@@ -46,7 +46,7 @@ auto SOUND::VIEWS::WIRED::steering() -> String {
 }
 
 auto SOUND::VIEWS::WIRED::steered() -> Whole {
-  const Whole track = VIEWS::cursor(::LIST);
+  const Whole track = VIEWS::ATTENTION::attended();
   return track < TIMELINE::held().tracks.size() ? track : NONE;
 }
 

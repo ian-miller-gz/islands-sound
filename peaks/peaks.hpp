@@ -8,6 +8,8 @@ constexpr Whole GRAIN = 256;
 
 struct Peak {
   Float least = 0.0f, most = 0.0f;
+  Float power = 0.0f;
+  auto operator==(const Peak &) const -> Flag = default;
 };
 
 struct Level {

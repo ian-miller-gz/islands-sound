@@ -32,19 +32,18 @@ auto marked(Whole paged) -> Whole {
   return 0;
 }
 
-void seated(GUI::Handle page) {
-  const GUI::Position at = GUI::GET::origin(page, ::DOOR);
+void seated(GUI::Handle page, Float tall) {
+  const VIEWS::Hang hang = VIEWS::hung(page, ::DOOR, tall, ::AIR);
   const GUI::Position home = GUI::GET::origin(page, ::BAND);
-  const Float foot = GUI::GET::measured(page, ::DOOR).h + ::AIR;
-  GUI::set(page, ::PANEL, GUI::Position{0.0f, at.y - home.y + foot});
+  GUI::set(page, ::PANEL, GUI::Extent{::WIDE, hang.deep});
+  GUI::set(page, ::PANEL, GUI::Position{0.0f, hang.at - home.y});
 }
 
 void plate(GUI::Handle page) {
   const Float step =
     GUI::GET::pitch(page, ::ROWS) + GUI::GET::pad(page, ::ROWS);
   const Float deep = Float(std::min(::run.size(), ::WINDOW)) * step;
-  GUI::set(page, ::PANEL, GUI::Extent{::WIDE, ::FRAME + deep});
-  ::seated(page);
+  ::seated(page, ::FRAME + deep);
   const Vector<Whole> shown = VIEWS::SIGNALS::seats(::ROWS, ::run.size());
   for (Whole seat = 0; seat < shown.size(); ++seat) {
     const String cell = std::format("{}.{}", ::ROWS, seat);

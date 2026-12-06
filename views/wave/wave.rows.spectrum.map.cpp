@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+#include <format>
+#include <iterator>
+
+#include "../lane/lane.face.hpp"
+#include "wave.rows.hpp"
+#include "wave.spectrum.hpp"
+
+namespace {
+using namespace SOUND;
+namespace WAVE = SOUND::VIEWS::WAVE;
+namespace LANE = SOUND::VIEWS::LANE;
+namespace RIG = SOUND::VIEWS::RIG;
+
+constexpr STRING::Hot NAME = "Map";
+constexpr STRING::Hot LABELS[] = {"Warm", "Grey"};
+constexpr Whole STEPS = std::size(LABELS) - 1;
+static_assert(std::size(LABELS) == std::size(WAVE::PREFIXES));
+
+auto labels() -> Vector<String> {
+  return {std::begin(::LABELS), std::end(::LABELS)};
+}
+
+auto published() -> AUDIO::PLUGIN::Control {
+  return {.steps = ::STEPS, .labels = ::labels(), .most = Float(::STEPS)};
+}
+
+auto read() -> Float { return Float(WAVE::map()); }
+
+void write(Float value) {
+  LANE::faced(WAVE::laned()).map = RIG::stepped(::published(), value);
+}
+
+}  // namespace
+
+auto SOUND::VIEWS::WAVE::map() -> Whole {
+  return std::min(LANE::faced(laned()).map, ::STEPS);
+}
+
+auto SOUND::VIEWS::WAVE::LEGEND::chooser() -> RIG::Source {
+  return {
+    .name = ::NAME,
+    .published = ::published,
+    .read = ::read,
+    .write = ::write,
+    .choice = true};
+}
+
+void SOUND::VIEWS::WAVE::LEGEND::door(GUI::Handle page, Whole row) {
+  const String cell = std::format("{}.{}", ROWS, row);
+  const Whole taken = VIEWS::MENU::taken(cell.c_str());
+  if (taken != NONE) ::write(Float(taken));
+  if (!GUI::GET::visibility(page, cell.c_str())) return;
+  const String door = cell + "." + RIG::STEPPED;
+  GUI::set(page, door.c_str(), GUI::Visibility{true});
+  if (RIG::asked(page, cell))
+    VIEWS::MENU::raise(::labels(), cell.c_str(), door.c_str());
+}

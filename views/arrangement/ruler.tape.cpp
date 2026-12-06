@@ -27,5 +27,5 @@ auto pulsed(Float place) -> Whole {
 }  // namespace
 
 auto SOUND::VIEWS::ARRANGEMENT::tape() -> VIEWS::CHANGES::Tape {
-  return {strip(), GUTTER, ::placed, ::pulsed};
+  return {strip(), GUTTER, ::placed, ::pulsed, true};
 }

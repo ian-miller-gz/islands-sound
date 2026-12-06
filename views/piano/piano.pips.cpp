@@ -78,6 +78,13 @@ auto SOUND::VIEWS::ROLL::boxed(const Pip &pip) -> Box {
   return ::boxed(pip, GET::staffed(), ROWS::GET::ladder());
 }
 
+auto SOUND::VIEWS::ROLL::shaded(const Pip &pip) -> Box {
+  const Box box = boxed(pip);
+  if (!GET::staffed()) return box;
+  const Float inset = (SPACE - STEP) * HALF;
+  return {{box.at.x + inset, box.at.y + inset}, {STEP, STEP}};
+}
+
 auto SOUND::VIEWS::ROLL::pips() -> Vector<Pip> {
   const LANE::Mark mark = LANE::edited(KIND::NOTES);
   Vector<Pip> wanted;
@@ -92,7 +99,7 @@ void SOUND::VIEWS::ROLL::seat(
   dressed(page, wanted, shown);
   ::placed(page, wanted, shown.size());
   HEADS::seat(page, wanted);
-  ghosts(page);
+  shadows(page);
 }
 
 auto SOUND::VIEWS::ROLL::wide(Whole length) -> Float {

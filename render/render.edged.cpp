@@ -13,8 +13,28 @@ auto SOUND::RENDER::edged(const TIMELINE::Sent &edge, Whole at)
   return {AUDIO::PLUGIN::Event::PROGRAM, at, edge.number, 0};
 }
 
+static_assert(SOUND::TRANSPORT::SHORTEST >= SOUND::RENDER::BLOCK);
+
+namespace {
+using namespace SOUND;
+
+auto beats(Whole frame) -> Float {
+  return Float(SCORE::pulsed(frame, TRANSPORT::held().tempos)) / Float(PULSES);
+}
+
+}  // namespace
+
 auto SOUND::RENDER::walk(Whole start, Whole frames) -> Walk {
-  const Span cycle =
-    TRANSPORT::held().looping ? TRANSPORT::cycled(start) : Span{};
-  return walk(start, frames, cycle);
+  return walk(start, frames, true);
+}
+
+auto SOUND::RENDER::walk(Whole start, Whole frames, Flag cycling) -> Walk {
+  const Flag cycled = cycling && TRANSPORT::held().looping;
+  Walk shaped = walk(start, frames, cycled ? TRANSPORT::cycled(start) : Span{});
+  if (start == NONE) return shaped;
+  const Vector<Tempo> &tempos = TRANSPORT::held().tempos;
+  shaped.tempo = TRANSPORT::paced(SCORE::pulsed(start, tempos));
+  shaped.beats = ::beats(start);
+  shaped.turned = ::beats(shaped.from);
+  return shaped;
 }

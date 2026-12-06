@@ -6,8 +6,10 @@
 #include <island/gui/rows.hpp>
 
 #include "../../boards.hpp"
+#include "../../control.hpp"
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
+#include "../lane/lane.mark.hpp"
 #include "lanes.internal.hpp"
 
 namespace {
@@ -16,7 +18,7 @@ using namespace SOUND;
 constexpr STRING::Hot STEM = "band";
 constexpr STRING::Hot CARRY = "carry";
 constexpr STRING::Hot WASHED = "wash";
-constexpr STRING::Hot CABLED = "cable";
+constexpr STRING::Hot CABLED = "idle";
 constexpr STRING::Hot CURBED = "curbhead";
 constexpr STRING::Hot SILLED = "curbfoot";
 
@@ -40,7 +42,7 @@ auto sill(const String &id) -> String { return id + "." + ::SILLED; }
 
 auto deep(const VIEWS::ARRANGEMENT::Stand &stand) -> Float {
   if (!stand.laden) return VIEWS::ARRANGEMENT::CABLE;
-  return VIEWS::ARRANGEMENT::shut(stand.name, stand.standing)
+  return VIEWS::ARRANGEMENT::shut(stand.root, stand.fold)
            ? VIEWS::ARRANGEMENT::SHUT
            : VIEWS::ARRANGEMENT::OPEN;
 }
@@ -53,11 +55,18 @@ auto dressed(Flag laden, STRING::Hot kind) -> String {
   return (laden ? String(::WASHED) : String(::CABLED)) + kind;
 }
 
+auto held(Whole row) -> Flag {
+  return row < ::lifts().size() &&
+         ::lifts()[row] >= VIEWS::ARRANGEMENT::SHUT - VIEWS::ARRANGEMENT::CABLE;
+}
+
 void opened(Vector<GUI::SAC::ROWS::Row> &rows) {
   const VIEWS::ARRANGEMENT::Draft drawing = VIEWS::ARRANGEMENT::drafting();
+  const Whole carried = VIEWS::ARRANGEMENT::carrying();
   if (::lifts().size() != rows.size()) ::lifts().assign(rows.size(), 0.0f);
   for (Whole row = 0; row < rows.size(); ++row) {
-    const Flag under = drawing.track != NONE && drawing.band == row;
+    const Flag under =
+      (drawing.track != NONE && drawing.band == row) || carried == row;
     const Float wanted =
       under ? std::max(0.0f, VIEWS::ARRANGEMENT::OPEN - rows[row].depth) : 0.0f;
     ::lifts()[row] = VIEWS::eased(::lifts()[row], wanted);
@@ -71,13 +80,18 @@ auto stands(Vector<GUI::SAC::ROWS::Row> &rows)
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   for (Whole track = 0; track < tracks.size(); ++track) {
     const Vector<ARRANGEMENT::TRACK::Lane> &lanes = tracks[track].lanes;
+    const Flag bare = std::ranges::all_of(
+      lanes, [](const auto &lane) { return lane.clips.empty(); });
     for (Whole lane = 0; lane < lanes.size(); ++lane) {
       const Flag laden = !lanes[lane].clips.empty();
       const STRING::Hot kind = KIND::spoken(lanes[lane].kind);
+      const Flag washed = laden || ::held(wanted.size());
       wanted.push_back(
         {track, lane, ::band(wanted.size()), tracks[track].name,
-         lanes[lane].name, kind, ::dressed(laden, kind), laden,
-         lanes[lane].kind == KIND::AUDIO, !lanes[lane].outtakes.empty()});
+         lanes[lane].name, kind, ::dressed(washed, kind), laden,
+         lanes[lane].kind == KIND::AUDIO, !lanes[lane].outtakes.empty(),
+         tracks[track].root.empty() ? tracks[track].name : tracks[track].root,
+         VIEWS::LANE::keyed(tracks[track], lane), bare});
       rows.push_back(
         {::deep(wanted.back()) +
            (wanted.back().shelved ? VIEWS::ARRANGEMENT::SHELF : 0.0f),
@@ -116,8 +130,7 @@ void grounds() {
     GUI::set(page, head.c_str(), GUI::Extent{east, curbed});
     GUI::set(page, head.c_str(), GUI::Style{worn.c_str()});
     GUI::set(
-      page, foot.c_str(),
-      GUI::Position{0.0f, ::seating()[row].depth - curbed});
+      page, foot.c_str(), GUI::Position{0.0f, ::seating()[row].depth - curbed});
     GUI::set(page, foot.c_str(), GUI::Extent{east, curbed});
     GUI::set(page, foot.c_str(), GUI::Style{worn.c_str()});
   }
@@ -144,9 +157,14 @@ auto SOUND::VIEWS::ARRANGEMENT::row(Float down) -> Row {
   return {::stood()[band].track, ::stood()[band].lane, band};
 }
 
+auto SOUND::VIEWS::ARRANGEMENT::seated(Whole band) -> Row {
+  if (band >= ::stood().size()) return {};
+  return {::stood()[band].track, ::stood()[band].lane, band};
+}
+
 auto SOUND::VIEWS::ARRANGEMENT::shut(Whole band) -> Flag {
   return band < ::stood().size() &&
-         shut(::stood()[band].name, ::stood()[band].standing);
+         shut(::stood()[band].root, ::stood()[band].fold);
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::rail(Whole band) -> Float {
@@ -225,8 +243,11 @@ void SOUND::VIEWS::ARRANGEMENT::bands(SHELL::Session &session) {
       row, ::stood()[row].track, ::stood()[row].name, ::stood()[row].lane,
       ::stood()[row].standing, String(::stood()[row].kind),
       !::stood()[row].laden                                ? "cable"
-      : shut(::stood()[row].name, ::stood()[row].standing) ? "shut"
+      : shut(::stood()[row].root, ::stood()[row].fold) ? "shut"
                                                            : "open",
       ::seating()[row].top, ::seating()[row].depth, ::stood()[row].dress,
       ::carried(::stood()[row])));
+  const Whole armed = banded(CONTROL::driven(), CONTROL::laned());
+  if (armed != NONE && CONTROL::reel().armed)
+    session.print(std::format("armed band {}", armed));
 }

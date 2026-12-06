@@ -36,3 +36,10 @@ void SOUND::INVENTORY::stir(Whole stock) {
   if (std::find(stocks.begin(), stocks.end(), stock) == stocks.end())
     stocks.push_back(stock);
 }
+
+void SOUND::INVENTORY::derived(Whole stock) {
+  ++::counted;
+  Vector<Whole> &stocks = ::held.stocks;
+  if (std::find(stocks.begin(), stocks.end(), stock) == stocks.end())
+    stocks.push_back(stock);
+}

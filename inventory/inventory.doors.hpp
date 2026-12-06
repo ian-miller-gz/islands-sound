@@ -14,6 +14,8 @@ auto touched() -> const Touched &;
 
 void settled();
 
+void derived(Whole stock);
+
 auto length(const Stock &stock) -> Whole;
 
 auto carried(const Stock &stock) -> Whole;
@@ -58,12 +60,26 @@ auto bend(Whole stock, Whole row, Float bend) -> Flag;
 
 auto take(Whole stock, const Vector<Vector<Float>> &lanes) -> STRING::Hot;
 
-auto house(const String &session) -> Whole;
+struct Housed {
+  Whole lost = 0;
+  Vector<String> left;
+};
+
+auto house(const String &session, Flag follow = false) -> Housed;
+
+auto owned(const String &path) -> Flag;
+
+auto housed(const String &path) -> Flag;
 
 namespace RIFF {
 
-auto write(const String &path, Whole rate, const Vector<Vector<Float>> &lanes)
-  -> Flag;
+auto write(
+  const String &path, Whole rate, const Vector<Vector<Float>> &lanes,
+  Flag exact = false) -> Flag;
+
+auto clipped(const Vector<Vector<Float>> &lanes) -> Whole;
+
+auto silent(const Vector<Vector<Float>> &lanes) -> Flag;
 
 }  // namespace RIFF
 

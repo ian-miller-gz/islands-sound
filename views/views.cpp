@@ -13,10 +13,22 @@ using namespace SOUND;
 constexpr STRING::Hot LAYOUT = "sound.gui";
 
 auto running(Whole row) -> Flag {
-  const Flag up = VIEWS::standings()[row] || row == VIEWS::chosen();
-  const Flag on = up || row == VIEWS::SPLIT::lower();
+  const Flag on = VIEWS::standings()[row] || row == VIEWS::chosen();
   return on && VIEWS::registry()[row].run != nullptr &&
          !VIEWS::SPLIT::RELAY::still(row);
+}
+
+void regions() {
+  const VIEWS::WINDOWS::Regional regional;
+  VIEWS::SPLIT::frame();
+}
+
+void run(Whole row) {
+  if (VIEWS::registry()[row].panel) return VIEWS::ATTENTION::run(row);
+  const VIEWS::WINDOWS::Regional regional;
+  const VIEWS::Hearing hearing(VIEWS::SPLIT::UPPER);
+  VIEWS::ATTENTION::run(row);
+  VIEWS::WINDOWS::settle();
 }
 
 }  // namespace
@@ -26,7 +38,10 @@ auto SOUND::VIEWS::open(STRING::Hot assets) -> Status {
   settled();
   sheet() = GUI::mount(assets, ::LAYOUT);
   if (sheet() == GUI::NONE) return 1;
+  GUI::wary(true);
+  GUI::level(true);
   SPLIT::mount(assets, ::LAYOUT);
+  WINDOWS::mount(assets);
   Vector<View> &units = registry();
   for (Whole row = 0; row < units.size(); ++row) {
     standings()[row] = units[row].panel;
@@ -41,7 +56,7 @@ auto SOUND::VIEWS::choose(const String &name) -> Flag {
   const Vector<View> &units = registry();
   for (Whole row = 0; row < units.size(); ++row)
     if (name == units[row].name && !units[row].panel) {
-      SPLIT::traded(row);
+      SPLIT::focus(SPLIT::UPPER);
       chosen() = row;
       show();
       return true;
@@ -54,15 +69,16 @@ void SOUND::VIEWS::frame() {
   dressed();
   rebirth();
   glide();
-  GUI::focus(sheet(), true);
+  WINDOWS::keyed();
   const GFX::Viewport viewport = GFX::WINDOWS::MAIN::viewport();
   GUI::place(sheet(), viewport);
   lift();
   polled();
+  WINDOWS::fronting();
   chose();
   deck();
   column();
-  SPLIT::frame();
+  ::regions();
   ATTENTION::frame();
   wheeled();
   MENU::frame();
@@ -71,15 +87,17 @@ void SOUND::VIEWS::frame() {
   exporting();
   settings();
   scan();
+  presets();
   recovery();
   doors();
   for (Whole row = 0; row < registry().size(); ++row)
-    if (::running(row)) ATTENTION::run(row);
+    if (::running(row)) ::run(row);
   show();
   draw(viewport);
 }
 
 void SOUND::VIEWS::close() {
+  WINDOWS::shut();
   if (sheet() != GUI::NONE) GUI::remove(sheet());
   sheet() = GUI::NONE;
 }

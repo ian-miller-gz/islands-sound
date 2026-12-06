@@ -11,8 +11,8 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot WHOSE = "arrangement";
-constexpr STRING::Hot TRACKED = "Track";
-constexpr STRING::Hot BUSSED = "Bus";
+constexpr STRING::Hot TRACKED = "Make track";
+constexpr STRING::Hot BUSSED = "Make bus";
 constexpr Whole BUS = 1;
 
 struct Subject {

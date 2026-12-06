@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#include <format>
+#include <string>
+
+#include "../views.letters.hpp"
+#include "params.map.hpp"
+
+namespace {
+using namespace SOUND;
+
+constexpr STRING::Hot CHANNEL = ".channel";
+constexpr STRING::Hot DEVICE = ".device";
+constexpr Whole COUNTED = 1;
+constexpr Float LETTER = 13.0f;
+
+auto tuned(Whole channel) -> String {
+  return channel == NONE ? String(MIDIIN::ANY)
+                         : std::to_string(channel + ::COUNTED);
+}
+
+}  // namespace
+
+void SOUND::VIEWS::RACK::stamp(
+  GUI::Handle page, const String &row, const CONTROL::MAP::Binding &binding) {
+  const String id = row + ::DEVICE;
+  GUI::set(
+    page, id.c_str(),
+    GUI::Text{LETTERS::cropped(
+      binding.device, GUI::GET::extent(page, id.c_str()).w, ::LETTER)});
+  GUI::set(
+    page, (row + ::CHANNEL).c_str(),
+    GUI::Text{std::format("ch {}", ::tuned(binding.channel))});
+}

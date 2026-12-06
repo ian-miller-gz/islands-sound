@@ -5,8 +5,7 @@
 #include "../inventory.hpp"
 #include "../kind.hpp"
 #include "../score.hpp"
-#include "../shape.hpp"
-#include "../commands.hpp"
+#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -21,10 +20,12 @@ auto measured(const Stock &stock) -> String {
       "frames {}", stock.take.lanes.empty() ? 0 : stock.take.lanes[0].size());
   if (stock.kind == KIND::LOGIC)
     return std::format(
-      "points {} node {} parameter {}", stock.curve.points.size(),
+      "points {} node {} parameter {}{}", stock.curve.points.size(),
       stock.curve.address.node.empty() ? String("none")
                                        : stock.curve.address.node,
-      stock.curve.address.parameter);
+      stock.curve.address.parameter,
+      stock.events.empty() ? String()
+                           : std::format(" events {}", stock.events.size()));
   if (stock.kind == KIND::CONTROL)
     return std::format("turns {}", stock.turns.size());
   if (stock.kind == KIND::PROGRAM)
@@ -38,23 +39,9 @@ auto stocked(Whole index, const Stock &stock) -> String {
     ::measured(stock));
 }
 
-template <typename Node>
-auto said(const Node &node) -> String {
-  return std::format(
-    "value {:g} shape {} bend {:g}", node.value, SHAPE::spoken(node.shape),
-    node.bend);
-}
-
 void listed(SHELL::Session &session, Whole index, const Stock &stock) {
   session.print(::stocked(index, stock));
-  for (Whole row = 0; row < stock.turns.size(); ++row)
-    session.print(std::format(
-      "turn {} at {} number {} {}", row, stock.turns[row].at,
-      stock.turns[row].number, ::said(stock.turns[row])));
-  for (Whole row = 0; row < stock.curve.points.size(); ++row)
-    session.print(std::format(
-      "point {} at {} {}", row, stock.curve.points[row].at,
-      ::said(stock.curve.points[row])));
+  COMMANDS::rows(session, stock);
 }
 
 }  // namespace

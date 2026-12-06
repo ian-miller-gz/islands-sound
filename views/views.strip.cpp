@@ -21,9 +21,11 @@ void SOUND::VIEWS::show(const View &unit, Flag on) {
 void SOUND::VIEWS::show() {
   const Vector<View> &units = registry();
   for (Whole row = 0; row < units.size(); ++row) {
-    const Flag on = units[row].panel ? standings()[row]
-                                     : row == chosen() || row == SPLIT::lower();
-    show(units[row], on);
+    const Flag on = units[row].panel ? standings()[row] : row == chosen();
+    if (on || units[row].panel || row != SPLIT::lower())
+      show(units[row], on);
+    else
+      GUI::set(sheet(), units[row].name, GUI::Visibility{false});
     if (units[row].panel || units[row].door != nullptr) continue;
     light(
       sheet(), icon(units[row].name),
@@ -36,6 +38,7 @@ void SOUND::VIEWS::doors() {
     if (unit.door != nullptr) unit.door();
   ATTENTION::doors();
   CRUMBS::frame();
+  WINDOWS::doors();
 }
 
 void SOUND::VIEWS::chose() {

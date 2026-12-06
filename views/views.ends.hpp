@@ -18,6 +18,7 @@ struct Bed {
   Float deep = 0.0f, scale = 1.0f;
   Whole grain = 1;
   Whole snap = 0;
+  Float under = 0.0f;
 };
 
 struct Pool {
@@ -26,9 +27,12 @@ struct Pool {
 };
 
 constexpr STRING::Hot BED = "end";
+constexpr STRING::Hot GRIP = "grip";
 constexpr STRING::Hot HEAD = "head";
 constexpr STRING::Hot RUN = "run";
+constexpr STRING::Hot LOOP = "bed";
 constexpr Float HEADED = 8.0f;
+constexpr Float LAID = 0.5f;
 
 auto bedded(const Bed &bed) -> String;
 
@@ -42,5 +46,10 @@ void lay(
 void bare(GUI::Handle page, const Bed &bed, Pool &pool);
 
 auto named(const Bed &bed, Whole row) -> String;
+
+auto placed(const Bed &bed, const Line &line) -> Float;
+
+void spread(GUI::Handle page, const Bed &bed, Whole row);
+void spread(GUI::Handle page, const Bed &bed, const Line &line, Whole row);
 
 }  // namespace SOUND::VIEWS::ENDS

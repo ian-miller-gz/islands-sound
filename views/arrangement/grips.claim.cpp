@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../timeline.hpp"
+#include "../views.warp.hpp"
 #include "grips.internal.hpp"
 
 namespace {
@@ -20,14 +21,9 @@ auto ended(const Box &box, Whole at) -> Whole {
   return closes <= opens ? 1 : 0;
 }
 
-auto runged(Whole at) -> Whole {
-  const Whole step = VIEWS::ARRANGEMENT::rung().span;
-  return step == 0 ? at : (at + step / 2) / step * step;
-}
-
 auto settled(const Box &box, Whole at) -> Whole {
   const Whole step = VIEWS::ARRANGEMENT::rung().span;
-  Whole best = ::runged(at);
+  Whole best = VIEWS::ARRANGEMENT::runged(at);
   Whole closest = step + 1;
   for (const Whole mark : VIEWS::ARRANGEMENT::marks(box)) {
     const Whole notch = box.at + mark;
@@ -44,7 +40,10 @@ auto carried(Box box, Whole press, Whole to, Flag settle) -> Box {
   const Whole at = to >= press           ? box.at + (to - press)
                    : box.at > press - to ? box.at - (press - to)
                                          : 0;
-  box.at = settle ? ::runged(at) : at;
+  const Whole landed = settle ? VIEWS::ARRANGEMENT::runged(at) : at;
+  if (box.kind == KIND::NOTES)
+    box.frames = VIEWS::WARP::carried(box.at, box.frames, landed);
+  box.at = landed;
   return box;
 }
 
@@ -57,7 +56,7 @@ auto shaped(Box box, Flag east, Whole landed) -> Box {
   if (landed >= box.at + box.frames) return box;
   const Whole moved = VIEWS::ARRANGEMENT::stocked(
     box, landed < box.at ? box.at - landed : landed - box.at);
-  box.from = landed < box.at ? (box.from > moved ? box.from - moved : 0)
+  box.from = landed < box.at ? VIEWS::ARRANGEMENT::earlier(box, moved)
                              : box.from + moved;
   box.frames = box.at + box.frames - landed;
   box.at = landed;
@@ -111,7 +110,7 @@ auto SOUND::VIEWS::ARRANGEMENT::landing(
   if (claim.end == NONE) return ::moved(box, gesture, settle);
   const Whole to = framed(gesture.to.at.x);
   const Flag east = claim.end == 1;
-  const Whole aimed = !settle ? to : east ? ::settled(box, to) : ::runged(to);
+  const Whole aimed = !settle ? to : east ? ::settled(box, to) : runged(to);
   const Box cut = ::shaped(box, east, walled(claim, aimed));
   return cut.frames == 0 ? box : cut;
 }

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <string>
-
+#include "timeline.colour.hpp"
 #include "timeline.internal.hpp"
 
 namespace {
@@ -11,17 +10,6 @@ auto reached(Whole index) -> SOUND::ARRANGEMENT::Track * {
   return index < ::stage.tracks.size() ? &::stage.tracks[index] : nullptr;
 }
 
-auto stamped(const SOUND::ARRANGEMENT::Track &track, Whole kind) -> String {
-  const String word = String(SOUND::KIND::spoken(kind));
-  for (Whole count = 1;; ++count) {
-    const String said = count == 1 ? word : word + std::to_string(count);
-    Flag worn = false;
-    for (const SOUND::ARRANGEMENT::TRACK::Lane &lane : track.lanes)
-      worn = worn || lane.name == said;
-    if (!worn) return said;
-  }
-}
-
 }  // namespace
 
 auto SOUND::TIMELINE::held() -> const Arrangement & { return ::stage; }
@@ -29,9 +17,12 @@ auto SOUND::TIMELINE::standing() -> Arrangement & { return ::stage; }
 
 void SOUND::TIMELINE::adopt(const Arrangement &tracks) {
   ::stage = tracks;
-  for (ARRANGEMENT::Track &track : ::stage.tracks)
+  for (ARRANGEMENT::Track &track : ::stage.tracks) {
     for (ARRANGEMENT::TRACK::Lane &lane : track.lanes)
-      if (lane.name.empty()) lane.name = ::stamped(track, lane.kind);
+      if (lane.name.empty()) lane.name = stamped(track, lane.kind);
+    born(track);
+  }
+  painted();
 }
 
 auto SOUND::TIMELINE::track(const String &name) -> Whole {
@@ -40,23 +31,9 @@ auto SOUND::TIMELINE::track(const String &name) -> Whole {
   for (Whole at = 0; at < ::stage.tracks.size(); ++at)
     if (!::stage.tracks[at].bus) index = at + 1;
   ::stage.tracks.insert(::stage.tracks.begin() + index, {.name = name});
-  for (Whole kind = KIND::AUDIO; kind <= KIND::LOGIC; ++kind) lane(index, kind);
+  for (Whole kind : KIND::GET::born()) lane(index, kind);
+  painted();
   return index;
-}
-
-auto SOUND::TIMELINE::bus(const String &name) -> Whole {
-  if (name.empty()) return NONE;
-  ::stage.tracks.push_back({.name = name, .bus = true});
-  const Whole index = ::stage.tracks.size() - 1;
-  lane(index, KIND::AUDIO);
-  return index;
-}
-
-auto SOUND::TIMELINE::bus(Whole track, Flag on) -> Flag {
-  ARRANGEMENT::Track *held = ::reached(track);
-  if (held == nullptr) return false;
-  held->bus = on;
-  return true;
 }
 
 auto SOUND::TIMELINE::kinds(Whole track) -> Vector<Whole> {
@@ -92,26 +69,14 @@ auto SOUND::TIMELINE::kind(Whole track, Whole lane, Whole kind) -> Flag {
   if (!laned.clips.empty() || !laned.outtakes.empty()) return false;
   laned.kind = kind;
   laned.map.clear();
+  laned.channel = ARRANGEMENT::TRACK::LANE::UNSTATED;
+  born(*held);
   return true;
 }
 
 auto SOUND::TIMELINE::drop(Whole track) -> Flag {
   if (::reached(track) == nullptr) return false;
   ::stage.tracks.erase(::stage.tracks.begin() + track);
-  return true;
-}
-
-auto SOUND::TIMELINE::lane(Whole track, Whole kind) -> Whole {
-  ARRANGEMENT::Track *held = ::reached(track);
-  if (held == nullptr || kind > KIND::DATA) return NONE;
-  held->lanes.push_back({.kind = kind, .name = ::stamped(*held, kind)});
-  return held->lanes.size() - 1;
-}
-
-auto SOUND::TIMELINE::unlane(Whole track, Whole lane) -> Flag {
-  ARRANGEMENT::Track *held = ::reached(track);
-  if (held == nullptr || lane >= held->lanes.size()) return false;
-  held->lanes.erase(held->lanes.begin() + lane);
   return true;
 }
 

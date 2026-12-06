@@ -1,80 +1,85 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/seat.hpp>
+#include <algorithm>
+#include <format>
 
-#include "../../history.hpp"
-#include "../../inventory.hpp"
 #include "../../timeline.hpp"
-#include "../../transport.hpp"
-#include "arrangement.internal.hpp"
+#include "../views.attention.hpp"
+#include "../views.warp.hpp"
+#include "grips.internal.hpp"
 #include "keys.internal.hpp"
 
 namespace {
 using namespace SOUND;
+using VIEWS::ARRANGEMENT::Box;
+using VIEWS::ARRANGEMENT::Copied;
 
-struct Copied {
-  Flag full = false;
-  String track, lane;
-  ARRANGEMENT::TRACK::LANE::Clip span;
+struct Held {
+  Whole document = NONE;
+  Vector<Copied> clips;
 };
 
-Copied carried;
+Held carried;
 
-constexpr Whole HALVED = 2;
-
-auto runged(Whole at) -> Whole {
-  const Whole step = VIEWS::ARRANGEMENT::rung().span;
-  if (!VIEWS::ARRANGEMENT::snapped() || step == 0) return at;
-  return (at + step / ::HALVED) / step * step;
+auto gathered(const Vector<Whole> &rows) -> Vector<Copied> {
+  const Vector<Box> &laid = VIEWS::ARRANGEMENT::boxes();
+  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  Vector<Copied> clips;
+  for (const Whole row : rows) {
+    if (row >= laid.size() || laid[row].track >= tracks.size()) continue;
+    const Box &box = laid[row];
+    const Vector<ARRANGEMENT::TRACK::LANE::Clip> spans =
+      TIMELINE::spans(box.track, box.lane);
+    if (box.placement < spans.size())
+      clips.push_back(
+        {tracks[box.track].root, box.lane, box.kind, box.band,
+         spans[box.placement]});
+  }
+  return clips;
 }
 
-auto landing(Whole frames) -> Whole {
-  const Whole at = TRANSPORT::marker().position;
-  const VIEWS::ARRANGEMENT::Seen view = VIEWS::ARRANGEMENT::seen();
-  if (view.closes <= view.opens) return at;
-  if (at >= view.opens && at < view.closes) return at;
-  const Whole centre = (view.opens + view.closes) / ::HALVED;
-  const Whole half = frames / ::HALVED;
-  return ::runged(centre > half ? centre - half : 0);
+auto phrased(STRING::Hot verb, Whole count) -> String {
+  return std::format("{} {} clip{}", verb, count, count == 1 ? "" : "s");
 }
 
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGEMENT::chosen(GUI::Handle page) -> Whole {
-  const Whole chose = GUI::SAC::SEAT::selected(page, board().c_str());
-  return chose < boxes().size() ? chose : NONE;
+auto SOUND::VIEWS::ARRANGEMENT::picked(GUI::Handle) -> Whole {
+  const Vector<Whole> rows = chosen();
+  return rows.size() == 1 ? rows.front() : NONE;
 }
 
-void SOUND::VIEWS::ARRANGEMENT::copy(GUI::Handle page) {
-  const Whole chose = chosen(page);
-  if (chose == NONE) return;
-  const Box &held = boxes()[chose];
-  const Vector<SOUND::ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  if (
-    held.track >= tracks.size() || held.lane >= tracks[held.track].lanes.size())
-    return;
-  const SOUND::ARRANGEMENT::TRACK::Lane &lane =
-    tracks[held.track].lanes[held.lane];
-  if (held.placement >= lane.clips.size()) return;
-  ::carried = {
-    true, tracks[held.track].name, lane.name, lane.clips[held.placement]};
+auto SOUND::VIEWS::ARRANGEMENT::clipboard() -> const Vector<Copied> & {
+  if (::carried.document != ATTENTION::cleared()) ::carried = {};
+  return ::carried.clips;
 }
 
-void SOUND::VIEWS::ARRANGEMENT::paste(GUI::Handle) {
-  if (!::carried.full) return;
-  const Vector<SOUND::ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  for (Whole track = 0; track < tracks.size(); ++track) {
-    if (tracks[track].name != ::carried.track) continue;
-    for (Whole lane = 0; lane < tracks[track].lanes.size(); ++lane) {
-      if (tracks[track].lanes[lane].name != ::carried.lane) continue;
-      SOUND::ARRANGEMENT::TRACK::LANE::Clip span = ::carried.span;
-      span.at = ::landing(span.frames);
-      const Whole index = TIMELINE::place(INVENTORY::held(), track, lane, span);
-      if (index == NONE) return;
-      HISTORY::record(
-        {.act = "clip",
-         .placements = {
-           {.track = track, .lane = lane, .placement = index, .span = span}}});
-      return;
-    }
+void SOUND::VIEWS::ARRANGEMENT::copy(GUI::Handle) {
+  const Vector<Copied> clips = ::gathered(chosen());
+  if (!clips.empty()) ::carried = {ATTENTION::cleared(), clips};
+}
+
+void SOUND::VIEWS::ARRANGEMENT::cut(GUI::Handle page) {
+  if (chosen().empty()) return;
+  copy(page);
+  lifted(chosen());
+}
+
+void SOUND::VIEWS::ARRANGEMENT::duplicate(GUI::Handle) {
+  const Vector<Whole> rows = chosen();
+  const Vector<Box> &laid = boxes();
+  Whole opens = NONE, closes = 0;
+  for (const Whole row : rows) {
+    opens = std::min(opens, laid[row].at);
+    closes = std::max(closes, laid[row].at + laid[row].frames);
   }
+  Vector<Placement> landing;
+  for (const Whole row : rows) {
+    Box cut = laid[row];
+    cut.at += closes - opens;
+    if (cut.kind == KIND::NOTES)
+      cut.frames = WARP::carried(laid[row].at, cut.frames, cut.at);
+    landing.push_back({cut.track, cut.lane, NONE, clip(cut, laid[row])});
+  }
+  if (!landing.empty())
+    lodged("clip", ::phrased("duplicate", landing.size()), landing, {});
 }

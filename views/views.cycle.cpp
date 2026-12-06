@@ -29,20 +29,24 @@ auto nearest(Whole head, Whole tail) -> Whole {
   return near;
 }
 
+auto reach(const Span &loop, Whole head, Whole tail) -> Span {
+  if (head >= loop.to) return {loop.from, tail};
+  if (tail <= loop.from) return {head, loop.to};
+  if (::apart(head, loop.from) <= ::apart(tail, loop.to))
+    return {head, loop.to};
+  return {loop.from, tail};
+}
+
 void stretched(Whole near, Whole head, Whole tail) {
-  const Span loop{
-    VIEWS::framed(TRANSPORT::held().loops[near].from),
-    VIEWS::framed(TRANSPORT::held().loops[near].to)};
+  const Span held = TRANSPORT::held().loops[near];
+  const Span to = ::reach(
+    {VIEWS::framed(held.from), VIEWS::framed(held.to)}, head, tail);
+  const Span pulses{VIEWS::pulsed(to.from), VIEWS::pulsed(to.to)};
+  if (pulses.from == held.from && pulses.to == held.to) return;
   HISTORY::begin();
-  COMMANDS::looped(TRANSPORT::held().loops[near].from);
-  if (head >= loop.to)
-    ::dropped(loop.from, tail);
-  else if (tail <= loop.from)
-    ::dropped(head, loop.to);
-  else if (::apart(head, loop.from) <= ::apart(tail, loop.to))
-    ::dropped(head, loop.to);
-  else
-    ::dropped(loop.from, tail);
+  COMMANDS::looped(held.from);
+  if (!COMMANDS::looped(pulses.from, pulses.to, held.text))
+    COMMANDS::looped(held.from, held.to, held.text);
   HISTORY::end();
 }
 
@@ -69,8 +73,8 @@ void SOUND::VIEWS::cycled(Integer at, Whole span) {
 void SOUND::VIEWS::cycled() {
   const Setting &setting = TRANSPORT::held();
   if (!setting.loops.empty()) return TRANSPORT::loop(!setting.looping);
-  const Whole span = TRANSPORT::bar();
-  if (span == 0) return;
-  const Whole mark = TRANSPORT::mark(), head = mark - mark % span;
-  ::dropped(head, head + span);
+  const Span bar =
+    TRANSPORT::barred(TRANSPORT::pulsed(TRANSPORT::marker().position));
+  if (bar.to <= bar.from) return;
+  if (COMMANDS::looped(bar.from, bar.to, String())) TRANSPORT::loop(true);
 }

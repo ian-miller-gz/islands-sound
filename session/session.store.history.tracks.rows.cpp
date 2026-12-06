@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "session.store.history.tracks.lanes.hpp"
 #include "session.store.internal.hpp"
 #include "session.store.span.hpp"
 
 using namespace SOUND;
 
 namespace {
-
-auto standing(Edit &edit) -> ARRANGEMENT::TRACK::Lane * {
-  if (!edit.lanes.empty()) return &edit.lanes.back().row;
-  if (edit.rows.empty() || edit.rows.back().row.lanes.empty()) return nullptr;
-  return &edit.rows.back().row.lanes.back();
-}
 
 auto opened(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
   if (tag == "tt") {
@@ -31,34 +26,35 @@ auto opened(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
   return true;
 }
 
+auto headed(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
+  if (edit.rows.empty()) return true;
+  ARRANGEMENT::Track &row = edit.rows.back().row;
+  if (tag == "tb")
+    row.bus = true;
+  else if (tag == "tc")
+    line >> row.colour;
+  else
+    row.root = SESSION::rest(line);
+  return true;
+}
+
+auto hushed(const String &tag, Edit &edit) -> Flag {
+  const String bare = tag.substr(1);
+  ARRANGEMENT::TRACK::Lane *lane = SESSION::standing(edit);
+  if (lane != nullptr && SESSION::hush(bare, *lane)) return true;
+  if (!edit.rows.empty()) SESSION::hush(bare, edit.rows.back().row);
+  return true;
+}
+
 auto hung(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
-  if (tag == "tb" || tag == "tk") {
-    if (edit.rows.empty()) return true;
-    if (tag == "tb")
-      edit.rows.back().row.bus = true;
-    else
-      edit.rows.back().row.root = SESSION::rest(line);
-    return true;
-  }
-  if (tag == "tl") {
-    if (!edit.lanes.empty()) {
-      line >> edit.lanes.back().row.kind;
-      edit.lanes.back().row.name = SESSION::rest(line);
-      return true;
-    }
-    if (edit.rows.empty()) return true;
-    ARRANGEMENT::TRACK::Lane row;
-    line >> row.kind;
-    row.name = SESSION::rest(line);
-    edit.rows.back().row.lanes.push_back(row);
-    return true;
-  }
-  ARRANGEMENT::TRACK::Lane *row = ::standing(edit);
+  if (tag.starts_with("t") && SESSION::hushes(tag.substr(1)))
+    return ::hushed(tag, edit);
+  if (tag == "tb" || tag == "tk" || tag == "tc")
+    return ::headed(tag, line, edit);
+  ARRANGEMENT::TRACK::Lane *row = SESSION::standing(edit);
   if (row == nullptr) return true;
-  if (tag == "tm")
-    row->map = SESSION::rest(line);
-  else if (tag == "pt")
-    SESSION::tune(line, *row);
+  if (SESSION::hangs(tag))
+    SESSION::tune(tag, line, *row);
   else if (tag == "tp")
     row->clips.push_back(SESSION::spanned(line));
   else
@@ -70,10 +66,10 @@ auto hung(const String &tag, std::istringstream &line, Edit &edit) -> Flag {
 
 auto SOUND::SESSION::rowed(
   const String &tag, std::istringstream &line, Edit &edit) -> Flag {
-  if (::opened(tag, line, edit)) return true;
+  if (::opened(tag, line, edit) || laned(tag, line, edit)) return true;
   if (
-    tag != "tb" && tag != "tk" && tag != "tl" && tag != "tm" && tag != "tp" &&
-    tag != "to" && tag != "pt")
+    tag != "tb" && tag != "tk" && tag != "tc" && tag != "tp" && tag != "to" &&
+    !hangs(tag) && !(tag.starts_with("t") && hushes(tag.substr(1))))
     return false;
   return ::hung(tag, line, edit);
 }

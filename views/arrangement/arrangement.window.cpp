@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include <island/gui/nga.hpp>
 #include <island/gui/window.hpp>
 
@@ -7,6 +9,8 @@
 namespace {
 
 constexpr Float STILL = 0.0f;
+constexpr Whole AHEAD = 2;
+constexpr Float CLOSE = 4.0f;
 
 }  // namespace
 
@@ -28,7 +32,17 @@ auto SOUND::VIEWS::ARRANGEMENT::window() -> Float {
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::least() -> GUI::Extent {
+  Whole reach = REACH;
+  for (const Box &box : boxes())
+    reach = std::max(reach, (box.at + box.frames) * ::AHEAD);
   const GUI::Extent seen = GUI::GET::measured(document(), board().c_str());
-  const Float floor = GUI::SAC::WINDOW::least(seen.w, across(TEN_HOURS));
+  const Float floor = GUI::SAC::WINDOW::least(seen.w, across(reach));
   return {floor, floor};
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::most() -> GUI::Extent {
+  const GUI::Extent seen = GUI::GET::measured(document(), board().c_str());
+  const Float ceiling =
+    std::max(GUI::SAC::WINDOW::least(seen.w, across(beat())), ::CLOSE);
+  return {ceiling, ceiling};
 }

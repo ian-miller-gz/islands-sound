@@ -44,39 +44,46 @@ auto pieced(const Vector<Clip> &clips, Vector<Whole> rows, Whole kind)
   return pieces;
 }
 
-template <typename Row>
-auto inside(const ::Piece &piece, const Row &row) -> Flag {
-  return row.at >= piece.span.from && row.at - piece.span.from < piece.held;
+template <typename Row, typename Put>
+void sounded(const ::Piece &piece, Whole cycle, Row row, Put put) {
+  if (cycle == 0 && row.at < piece.span.from) return;
+  Whole elapsed = cycle == 0 ? row.at - piece.span.from
+                             : TIMELINE::opened(row.at, piece.span.from, cycle);
+  for (; elapsed < piece.held; elapsed += cycle) {
+    row.at = piece.offset + elapsed;
+    put(row, piece.held - elapsed);
+    if (cycle == 0) return;
+  }
 }
 
-template <typename Row>
-auto moved(const ::Piece &piece, Row row) -> Row {
-  row.at = piece.offset + row.at - piece.span.from;
-  return row;
+auto cycled(const ::Piece &piece, const Inventory &pool) -> Whole {
+  return INVENTORY::length(pool.stocks[piece.span.stock]);
 }
 
 void scored(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
   Score score;
   for (const ::Piece &piece : pieces)
     for (const Note &note : pool.stocks[piece.span.stock].score.notes)
-      if (::inside(piece, note)) score.notes.push_back(::moved(piece, note));
+      ::sounded(piece, ::cycled(piece, pool), note, [&](Note one, Whole left) {
+        one.length = std::min(one.length, left);
+        score.notes.push_back(one);
+      });
+  std::ranges::sort(score.notes, {}, &Note::at);
   INVENTORY::score(stock, score);
 }
 
 void taken(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
-  const ::Piece &last = pieces.back();
-  const Whole frames = last.offset + last.held;
+  const Whole frames = pieces.back().offset + pieces.back().held;
   Vector<Vector<Float>> lanes;
   for (const ::Piece &piece : pieces) {
-    const Take &take = pool.stocks[piece.span.stock].take;
-    if (lanes.size() < take.lanes.size()) lanes.resize(take.lanes.size());
-    for (Whole lane = 0; lane < take.lanes.size(); ++lane) {
-      lanes[lane].resize(frames, 0.0f);
-      for (Whole frame = 0; frame < piece.held; ++frame)
-        if (piece.span.from + frame < take.lanes[lane].size())
-          lanes[lane][piece.offset + frame] =
-            take.lanes[lane][piece.span.from + frame];
-    }
+    Clip span = piece.span;
+    if (&piece != &pieces.front()) span.in = {};
+    if (&piece != &pieces.back()) span.out = {};
+    const Vector<Vector<Float>> heard = TIMELINE::sounded(pool, span);
+    if (lanes.size() < heard.size()) lanes.resize(heard.size());
+    for (Vector<Float> &lane : lanes) lane.resize(frames, 0.0f);
+    for (Whole lane = 0; lane < heard.size(); ++lane)
+      std::ranges::copy(heard[lane], lanes[lane].begin() + piece.offset);
   }
   INVENTORY::take(stock, lanes);
 }
@@ -85,16 +92,22 @@ void curved(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
   INVENTORY::aim(stock, pool.stocks[pieces.front().span.stock].curve.address);
   for (const ::Piece &piece : pieces)
     for (const Point &point : pool.stocks[piece.span.stock].curve.points)
-      if (::inside(piece, point)) INVENTORY::plot(stock, ::moved(piece, point));
+      ::sounded(piece, ::cycled(piece, pool), point, [&](Point one, Whole) {
+        INVENTORY::plot(stock, one);
+      });
 }
 
 void turned(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
   for (const ::Piece &piece : pieces) {
+    const Whole cycle = ::cycled(piece, pool);
     for (const Turn &turn : pool.stocks[piece.span.stock].turns)
-      if (::inside(piece, turn)) INVENTORY::turn(stock, ::moved(piece, turn));
+      ::sounded(piece, cycle, turn, [&](Turn one, Whole) {
+        INVENTORY::turn(stock, one);
+      });
     for (const Choice &choice : pool.stocks[piece.span.stock].choices)
-      if (::inside(piece, choice))
-        INVENTORY::choose(stock, ::moved(piece, choice));
+      ::sounded(piece, cycle, choice, [&](Choice one, Whole) {
+        INVENTORY::choose(stock, one);
+      });
   }
 }
 
@@ -149,6 +162,10 @@ auto SOUND::COMMANDS::joined(Whole track, Whole lane, Vector<Whole> rows)
   Clip joined = first.span;
   joined.stock = stock;
   joined.from = 0;
+  joined.out = last.span.out;
+  joined.ratio = Clip{}.ratio;
+  joined.cents = 0;
+  joined.tunes.clear();
   joined.frames = last.span.at + last.span.frames - first.span.at;
   HISTORY::begin();
   HISTORY::said(std::format("join {} clips", rows.size()));

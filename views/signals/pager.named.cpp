@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
+#include <cmath>
 #include <format>
 
 #include "../../graph.hpp"
 #include "../../kind.hpp"
-#include "../../plugin.hpp"
 #include "../../render.hpp"
 #include "../lane/lane.mark.hpp"
 #include "signals.plotted.hpp"
@@ -13,17 +12,19 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot NOTHING = "none";
+constexpr STRING::Hot MISSING = "missing";
+constexpr Float THOUSAND = 1000.0f;
+constexpr Float TENTHS = 10.0f;
+constexpr Float HALF = 0.5f;
+constexpr Float WHOLE = TENTHS - HALF / TENTHS;
+constexpr Float ONE = 1.0f - HALF / (TENTHS * TENTHS);
 
-auto describes(AUDIO::PLUGIN::Control &out) -> Flag {
-  if (VIEWS::SIGNALS::paged() == KIND::LOGIC) {
-    const Address aim = VIEWS::SIGNALS::addressed();
-    return !aim.node.empty() &&
-           GRAPH::INSTANCE::described(aim.node, aim.parameter, out);
-  }
-  const String node = VIEWS::SIGNALS::governs();
-  const Whole number = VIEWS::SIGNALS::number();
-  if (!node.empty()) return GRAPH::INSTANCE::described(node, number, out);
-  return GRAPH::described(VIEWS::SIGNALS::mapped(), number, out);
+auto figures(Float value) -> String {
+  const Float size = std::fabs(value);
+  if (size >= ::WHOLE) return std::format("{:.0f}", value);
+  if (size >= ::ONE)
+    return std::format("{:g}", std::round(value * ::TENTHS) / ::TENTHS);
+  return std::format("{:.2g}", value);
 }
 
 auto counted(const String &node, const String &plugin) -> Whole {
@@ -55,30 +56,18 @@ auto SOUND::VIEWS::SIGNALS::named() -> String {
   if (paged() != KIND::LOGIC) return ::spelled(governs(), mapped(), number());
   const Address aim = addressed();
   if (aim.node.empty()) return ::NOTHING;
+  if (orphaned()) return std::format("{} {}", aim.node, ::MISSING);
   return std::format("{} {}", aim.node, VIEWS::named(aim.node, aim.parameter));
 }
 
-auto SOUND::VIEWS::SIGNALS::unit() -> String {
-  AUDIO::PLUGIN::Control published;
-  return ::describes(published) ? published.unit : String();
-}
-
-auto SOUND::VIEWS::SIGNALS::delivered(Float value) -> Float {
-  AUDIO::PLUGIN::Control published;
-  return ::describes(published) ? PLUGIN::scaled(published, value) : value;
-}
-
-auto SOUND::VIEWS::SIGNALS::crossed(Float quantity) -> Float {
-  AUDIO::PLUGIN::Control published;
-  const Flag bound = ::describes(published) && published.most > published.least;
-  const Float drawn = bound ? (quantity - published.least) /
-                                (published.most - published.least) * Float(FULL)
-                            : quantity;
-  return std::clamp(drawn, 0.0f, Float(FULL));
+auto SOUND::VIEWS::SIGNALS::compact(Float value) -> String {
+  if (std::fabs(value) >= ::THOUSAND - ::HALF)
+    return ::figures(value / ::THOUSAND) + "k";
+  return ::figures(value);
 }
 
 auto SOUND::VIEWS::SIGNALS::spoken(Float value) -> String {
-  return std::format("{:g}", delivered(value));
+  return std::format("{:g}", read(value));
 }
 
 auto SOUND::VIEWS::SIGNALS::worded() -> Vector<Word> {

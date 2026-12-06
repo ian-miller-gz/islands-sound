@@ -1,75 +1,57 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../control.hpp"
-#include "../inventory.hpp"
-#include "../score.hpp"
+#include "../history.hpp"
 #include "../timeline.hpp"
 #include "commands.internal.hpp"
+#include "commands.landed.hpp"
 
 namespace {
 using namespace SOUND;
+using ARRANGEMENT::TRACK::Lane;
+using ARRANGEMENT::TRACK::LANE::Clip;
 
-auto written(const CONTROL::Take &take) -> Score {
-  Score score;
-  for (const CONTROL::Played &note : take.notes)
-    SCORE::write(
-      score, {.pitch = note.pitch,
-              .at = SCORE::pulsed(note.at, take.tempo),
-              .length = SCORE::pulsed(note.length, take.tempo),
-              .velocity = note.velocity});
-  return score;
+auto same(const Clip &one, const Clip &two) -> Flag {
+  return one.stock == two.stock && one.at == two.at && one.from == two.from &&
+         one.frames == two.frames;
 }
 
-auto seat(const CONTROL::Take &take) -> Whole {
-  const Whole track = CONTROL::driven();
-  if (take.notes.empty() || track >= TIMELINE::held().tracks.size())
-    return NONE;
-  const Whole lane = COMMANDS::landing(track, KIND::NOTES);
-  if (lane == NONE) return NONE;
-  const Whole stock = INVENTORY::add(
-    std::format("take-{}", INVENTORY::held().stocks.size()), KIND::NOTES);
-  if (stock == NONE) return NONE;
-  INVENTORY::score(stock, ::written(take));
-  INVENTORY::length(stock, SCORE::pulsed(take.frames, take.tempo));
-  COMMANDS::covered(track, lane, take.at, take.at + take.frames);
-  return TIMELINE::place(
-    INVENTORY::held(), track, lane,
-    {.stock = stock, .at = take.at, .from = 0, .frames = take.frames});
-}
-
-auto same(const Address &one, const Address &two) -> Flag {
-  return one.node == two.node && one.parameter == two.parameter;
-}
-
-auto met(const Vector<Address> &seen, const Address &address) -> Flag {
-  for (const Address &held : seen)
-    if (::same(held, address)) return true;
+auto held(const Vector<Clip> &clips, const Clip &clip) -> Flag {
+  for (const Clip &one : clips)
+    if (::same(one, clip)) return true;
   return false;
 }
 
-void turn(const CONTROL::Take &take) {
-  const Whole track = CONTROL::driven();
-  if (take.turned.empty() || track >= TIMELINE::held().tracks.size()) return;
-  const Whole lane = COMMANDS::landing(track, KIND::LOGIC);
-  if (lane == NONE) return;
-  COMMANDS::covered(track, lane, take.at, take.at + take.frames);
-  Vector<Address> seen;
-  for (const CONTROL::Turned &first : take.turned) {
-    if (::met(seen, first.address)) continue;
-    seen.push_back(first.address);
-    const Whole stock = INVENTORY::add(
-      std::format("take-{}", INVENTORY::held().stocks.size()), KIND::LOGIC);
-    if (stock == NONE) continue;
-    INVENTORY::aim(stock, first.address);
-    INVENTORY::length(stock, take.frames);
-    for (const CONTROL::Turned &move : take.turned)
-      if (::same(move.address, first.address))
-        INVENTORY::plot(stock, {.at = move.at, .value = move.value});
-    TIMELINE::place(
-      INVENTORY::held(), track, lane,
-      {.stock = stock, .at = take.at, .from = 0, .frames = take.frames});
+void parted(
+  Vector<Placement> &into, Whole track, Whole lane, const Vector<Clip> &of,
+  const Vector<Clip> &against) {
+  for (Whole at = 0; at < of.size(); ++at)
+    if (!::held(against, of[at]))
+      into.push_back(
+        {.track = track, .lane = lane, .placement = at, .span = of[at]});
+}
+
+void passed(
+  Vector<Placement> &into, Whole track, Whole lane, const Lane &stands,
+  const Vector<Lane> &stood) {
+  const Lane before = lane < stood.size() ? stood[lane] : Lane();
+  for (const Clip &out : stands.outtakes)
+    if (!::held(before.outtakes, out) && !::held(before.clips, out))
+      into.push_back({.track = track, .lane = lane, .span = out});
+}
+
+void recorded(Whole track, const Vector<Lane> &stood) {
+  const Vector<Lane> &stands = TIMELINE::held().tracks[track].lanes;
+  Edit edit = {.act = String(COMMANDS::LANDED::ACT)};
+  for (Whole lane = 0; lane < stands.size(); ++lane) {
+    const Vector<Clip> before =
+      lane < stood.size() ? stood[lane].clips : Vector<Clip>();
+    ::parted(edit.gone, track, lane, before, stands[lane].clips);
+    ::parted(edit.placements, track, lane, stands[lane].clips, before);
+    ::passed(edit.gone, track, lane, stands[lane], stood);
   }
+  if (edit.gone.empty() && edit.placements.empty()) return;
+  HISTORY::record(edit);
+  HISTORY::act(COMMANDS::LANDED::ACT);
 }
 
 }  // namespace
@@ -92,8 +74,29 @@ void SOUND::COMMANDS::covered(
 
 void SOUND::COMMANDS::land() {
   const CONTROL::Take &take = CONTROL::landed();
-  ::seat(take);
+  const Whole track = CONTROL::driven();
+  if (track >= TIMELINE::held().tracks.size()) return;
+  const Vector<Lane> stood = TIMELINE::held().tracks[track].lanes;
+  HISTORY::begin();
+  LANDED::noted(take);
   landed(take);
-  ::turn(take);
+  LANDED::curved(take);
   dialled(take);
+  ::recorded(track, stood);
+  HISTORY::end();
+}
+
+void SOUND::COMMANDS::LANDED::spared(const Edit &edit, Flag back) {
+  if (edit.act == RESTORED)
+    for (const Placement &one : edit.placements)
+      if (back)
+        TIMELINE::spare(one.track, one.lane, one.was);
+      else
+        TIMELINE::unspare(one.track, one.lane, one.was);
+  if (edit.act != ACT) return;
+  for (const Placement &one : edit.gone)
+    if (back)
+      TIMELINE::unspare(one.track, one.lane, one.span);
+    else
+      TIMELINE::spare(one.track, one.lane, one.span);
 }

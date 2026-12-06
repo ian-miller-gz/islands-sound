@@ -10,8 +10,12 @@ auto length(const Take &take) -> Whole;
 
 auto summed(const Take &take) -> Vector<Float>;
 
-auto scaled(const Take &take, Float scale) -> Take;
+inline auto halted(Halt halt) -> Flag {
+  return halt != nullptr && halt->load(std::memory_order_relaxed);
+}
 
-auto resampled(const Take &take, Whole frames) -> Take;
+auto scaled(const Take &take, Float scale, Halt halt) -> Take;
+
+auto resampled(const Take &take, Whole frames, Halt halt) -> Take;
 
 }  // namespace SOUND::STRETCH

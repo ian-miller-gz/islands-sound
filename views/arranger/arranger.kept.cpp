@@ -11,6 +11,7 @@ constexpr STRING::Hot PAGE = "page";
 constexpr STRING::Hot LOWER = "lower.page";
 constexpr STRING::Hot X = ".x";
 constexpr STRING::Hot Y = ".y";
+constexpr STRING::Hot DOCKED = ".session";
 
 auto key(STRING::Hot leaf) -> String {
   return String(VIEWS::ARRANGER::NAME) + "." + leaf;
@@ -27,24 +28,31 @@ void turned(const FIELDS::Map &face, Whole region, Whole kind) {
   VIEWS::ARRANGER::turned(region, NONE);
 }
 
+auto seat(Whole at) -> String {
+  const Whole regions = std::size(VIEWS::SPLIT::REGIONS);
+  const String stem = ::key(VIEWS::SPLIT::REGIONS[at % regions]);
+  return at < regions ? stem : stem + ::DOCKED;
+}
+
 void placed(FIELDS::Map &face) {
   const auto places = VIEWS::ARRANGER::TOOLS::GET::places();
   for (Whole at = 0; at < places.size(); ++at) {
-    const String stem = ::key(VIEWS::SPLIT::REGIONS[at]);
-    face[stem + ::X] = places[at].x;
-    face[stem + ::Y] = places[at].y;
+    face[::seat(at) + ::X] = places[at].x;
+    face[::seat(at) + ::Y] = places[at].y;
   }
 }
 
 void placed(const FIELDS::Map &face) {
-  GUI::Position places[std::size(VIEWS::SPLIT::REGIONS)];
-  Flag whole = true;
-  for (Whole at = 0; at < std::size(places); ++at) {
-    const String stem = ::key(VIEWS::SPLIT::REGIONS[at]);
-    whole = VIEWS::KEPT::number(face, stem + ::X, places[at].x) && whole;
-    whole = VIEWS::KEPT::number(face, stem + ::Y, places[at].y) && whole;
-  }
-  if (whole) VIEWS::ARRANGER::TOOLS::restore(places);
+  const Whole regions = std::size(VIEWS::SPLIT::REGIONS);
+  const auto held = VIEWS::ARRANGER::TOOLS::GET::places();
+  Vector<GUI::Position> places(held.begin(), held.end());
+  Flag found[std::size(VIEWS::SPLIT::REGIONS)] = {true, true};
+  for (Whole at = 0; at < places.size(); ++at)
+    found[at / regions] =
+      VIEWS::KEPT::number(face, ::seat(at) + ::X, places[at].x) &&
+      VIEWS::KEPT::number(face, ::seat(at) + ::Y, places[at].y) &&
+      found[at / regions];
+  if (found[0]) VIEWS::ARRANGER::TOOLS::restore(places, found[1]);
 }
 
 }  // namespace
@@ -56,12 +64,21 @@ void SOUND::VIEWS::ARRANGER::keep(FIELDS::Map &face) {
   LANE::keep(face);
 }
 
+void SOUND::VIEWS::ARRANGER::carry(Whole region, FIELDS::Map &facts) {
+  facts[::key(::PAGE)] = String(spoken(region));
+}
+
+void SOUND::VIEWS::ARRANGER::carried(Whole region, const FIELDS::Map &facts) {
+  String page;
+  if (KEPT::text(facts, ::key(::PAGE), page)) turned(region, KIND::meant(page));
+}
+
 void SOUND::VIEWS::ARRANGER::restore(const FIELDS::Map &face) {
   LANE::restore(face);
   ::placed(face);
-  String word;
-  if (KEPT::text(face, ::key(::PAGE), word))
-    ::turned(face, SPLIT::UPPER, KIND::meant(word));
-  if (KEPT::text(face, ::key(::LOWER), word))
-    ::turned(face, SPLIT::BELOW, KIND::meant(word));
+  String said;
+  if (KEPT::text(face, ::key(::PAGE), said))
+    ::turned(face, SPLIT::UPPER, KIND::meant(said));
+  if (KEPT::text(face, ::key(::LOWER), said))
+    ::turned(face, SPLIT::BELOW, KIND::meant(said));
 }

@@ -4,9 +4,14 @@
 #include <cstdlib>
 
 #include "rig.hpp"
+#include "rig.typed.hpp"
 
 namespace {
 using namespace SOUND;
+
+constexpr char COMMA = ',';
+constexpr char POINT = '.';
+constexpr STRING::Hot BLANKS = " \t";
 
 auto worded(
   const AUDIO::PLUGIN::Control &published, const String &run,
@@ -21,10 +26,30 @@ auto worded(
   return false;
 }
 
-auto numbered(const String &run, Float &value) -> Flag {
+auto trimmed(const String &text) -> String {
+  const auto first = text.find_first_not_of(::BLANKS);
+  if (first == String::npos) return {};
+  return text.substr(first, text.find_last_not_of(::BLANKS) - first + 1);
+}
+
+auto pointed(String text) -> String {
+  if (text.find(::POINT) == String::npos)
+    std::ranges::replace(text, ::COMMA, ::POINT);
+  return text;
+}
+
+auto numbered(
+  const AUDIO::PLUGIN::Control &published, const String &run,
+  Float &value) -> Flag {
+  const String text = ::pointed(run);
   char *end = nullptr;
-  value = std::strtof(run.c_str(), &end);
-  return end != run.c_str() && std::isfinite(value);
+  const Float number = std::strtof(text.c_str(), &end);
+  if (end == text.c_str() || !std::isfinite(number)) return false;
+  const String suffix = ::trimmed(String(end));
+  Float scaled = 0.0f;
+  if (!VIEWS::RIG::suffixed(published, number, suffix, scaled)) return false;
+  value = scaled;
+  return std::isfinite(value);
 }
 
 auto settled(const AUDIO::PLUGIN::Control &published, Float value) -> Float {
@@ -34,10 +59,20 @@ auto settled(const AUDIO::PLUGIN::Control &published, Float value) -> Float {
 
 }  // namespace
 
-auto SOUND::VIEWS::RIG::parsed(
+auto SOUND::VIEWS::RIG::reading(
+  const AUDIO::PLUGIN::Control &published, const String &run) -> Reading {
+  const String text = ::trimmed(run);
+  Float value = 0.0f;
+  if (!::worded(published, text, value) && !::numbered(published, text, value))
+    return {};
+  const Float settled = ::settled(published, value);
+  return {.read = true, .value = settled, .held = settled != value};
+}
+
+auto SOUND::VIEWS::RIG::refused(
   const AUDIO::PLUGIN::Control &published, const String &run,
-  Float &value) -> Flag {
-  if (!::worded(published, run, value) && !::numbered(run, value)) return false;
-  value = ::settled(published, value);
-  return true;
+  const Reading &reading) -> String {
+  if (!reading.read) return "cannot read \"" + ::trimmed(run) + "\"";
+  if (!reading.held) return {};
+  return "past the range, set to " + worded(published, reading.value);
 }

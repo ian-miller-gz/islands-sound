@@ -28,3 +28,11 @@ void SOUND::GRAPH::threaded(const String &node) {
   Stand &stand = GRAPH::stand(stood);
   written(stand).stamp = stand.stirred;
 }
+
+void SOUND::GRAPH::FAULTS::COUNT::carried(Stand &stand) {
+  const Whole runs = stand.tapes[0].runs.size();
+  const Flag moved = runs != stand.shaped || stand.instance != stand.kept;
+  if (stand.shaped != NONE && moved) edited();
+  stand.shaped = runs;
+  stand.kept = stand.instance;
+}

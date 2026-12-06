@@ -27,7 +27,7 @@ auto placed(Whole frames) -> Float {
 auto SOUND::VIEWS::ROLL::overview() -> VIEWS::Overview {
   Overview read;
   read.placed = ::placed;
-  read.reach = PULSES * TRANSPORT::metred().numerator;
+  read.reach = TRANSPORT::barred(0).to;
   const ROWS::Ladder &ladder = ROWS::GET::ladder();
   const Float deep = ladder.deep();
   for (const Pip &note : plates()) {

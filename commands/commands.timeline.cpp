@@ -7,6 +7,7 @@
 #include "../kind.hpp"
 #include "../timeline.hpp"
 #include "../commands.hpp"
+#include "commands.hush.hpp"
 #include "commands.retouch.hpp"
 
 namespace {
@@ -52,36 +53,14 @@ void SOUND::COMMANDS::tracks(SHELL::Session &session) {
     for (Whole lane = 0; lane < track.lanes.size(); ++lane) {
       const ARRANGEMENT::TRACK::Lane &held = track.lanes[lane];
       session.print(std::format(
-        "lane {} {} {} {} placements", lane, held.name, KIND::spoken(held.kind),
-        held.clips.size()));
+        "lane {} {} {} {} placements{}", lane, held.name,
+        KIND::spoken(held.kind), held.clips.size(), hushed(index, lane)));
       for (Whole span = 0; span < held.clips.size(); ++span)
         session.print(::placed(span, held.clips[span]));
       for (Whole out = 0; out < held.outtakes.size(); ++out)
         session.print(::bumped(out, held.outtakes[out]));
     }
   }
-}
-
-void SOUND::COMMANDS::lane(SHELL::Session &session) {
-  if (session.arguments.size() < 3)
-    return session.print(
-      "lane <track> <audio|notes|control|program|logic|data>");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole kind = KIND::meant(session.arguments[2]);
-  const Whole lane = laned(track, kind);
-  if (lane == NONE) return session.print("lane refused: no such track, kind");
-  session.print(
-    std::format("lane {} {} on track {}", lane, KIND::spoken(kind), track));
-}
-
-void SOUND::COMMANDS::unlane(SHELL::Session &session) {
-  if (session.arguments.size() < 3)
-    return session.print("unlane <track> <lane>");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
-  if (!unlaned(track, lane))
-    return session.print("unlane refused: no such lane");
-  session.print(std::format("unlaned {} on track {}", lane, track));
 }
 
 void SOUND::COMMANDS::place(SHELL::Session &session) {
@@ -131,13 +110,13 @@ void SOUND::COMMANDS::restore(SHELL::Session &session) {
     return session.print("restore <track> <lane> <outtake> <at>");
   const Whole track = ::counted(session.arguments[1]);
   const Whole lane = ::counted(session.arguments[2]);
-  const Whole index = TIMELINE::restore(
-    track, lane, ::counted(session.arguments[3]),
-    ::counted(session.arguments[4]));
-  if (index == NONE)
+  if (!restored(
+        track, lane, ::counted(session.arguments[3]),
+        ::counted(session.arguments[4])))
     return session.print("restore refused: no outtake, neighbour crossed");
-  session.print(
-    ::placed(index, TIMELINE::held().tracks[track].lanes[lane].clips[index]));
+  const Vector<ARRANGEMENT::TRACK::LANE::Clip> clips =
+    TIMELINE::spans(track, lane);
+  session.print(::placed(clips.size() - 1, clips.back()));
 }
 
 void SOUND::COMMANDS::lift(SHELL::Session &session) {

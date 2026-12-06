@@ -38,18 +38,6 @@ auto switched(const String &said, Flag &on) -> Flag {
 
 }  // namespace
 
-auto SOUND::COMMANDS::admitted(Whole track, Whole lane, Flag on) -> Flag {
-  const String root = ::rooted(track);
-  return !root.empty() && GRAPH::admit(root, lane, on);
-}
-
-auto SOUND::COMMANDS::recast(Whole track, Whole lane, Whole kind) -> Flag {
-  if (!TIMELINE::kind(track, lane, kind)) return false;
-  const String root = ::rooted(track);
-  if (!root.empty()) GRAPH::recast(root, lane, kind);
-  return true;
-}
-
 void SOUND::COMMANDS::kind(SHELL::Session &session) {
   if (session.arguments.size() < 4)
     return session.print("kind <track> <lane> <kind>");
@@ -57,6 +45,9 @@ void SOUND::COMMANDS::kind(SHELL::Session &session) {
   const Whole lane = ::counted(session.arguments[2]);
   const Whole kind = KIND::meant(session.arguments[3]);
   if (kind == NONE) return session.print("kind refused: no such kind");
+  const STRING::Hot rest = KIND::GET::rest(kind);
+  if (rest[0] != '\0')
+    return session.print(std::format("kind refused: {}", rest));
   if (!recast(track, lane, kind))
     return session.print("kind refused: no lane, clips held");
   session.print(::stated(track, lane));
@@ -92,7 +83,7 @@ void SOUND::COMMANDS::bypass(SHELL::Session &session) {
   if (session.arguments.size() > 3) {
     if (!::switched(session.arguments[3], on))
       return session.print("bypass <node> <out> [on|off]");
-    const STRING::Hot refused = GRAPH::bypass(node, out, on);
+    const STRING::Hot refused = bypassed(node, out, on);
     if (refused[0] != '\0')
       return session.print(std::format("bypass refused: {}", refused));
   }

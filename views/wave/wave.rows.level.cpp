@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+#include <format>
+#include <iterator>
+
+#include "../lane/lane.face.hpp"
+#include "wave.peaks.hpp"
+#include "wave.rows.hpp"
+
+namespace {
+using namespace SOUND;
+namespace WAVE = SOUND::VIEWS::WAVE;
+namespace LANE = SOUND::VIEWS::LANE;
+namespace RIG = SOUND::VIEWS::RIG;
+
+constexpr STRING::Hot NAME = "Level";
+constexpr STRING::Hot LABELS[] = {"Linear", "dB"};
+constexpr STRING::Hot READINGS[] = {"linear", "db"};
+constexpr STRING::Hot LINE = "wave level {}";
+constexpr Whole STEPS = std::size(LABELS) - 1;
+
+auto labels() -> Vector<String> {
+  return {std::begin(::LABELS), std::end(::LABELS)};
+}
+
+auto published() -> AUDIO::PLUGIN::Control {
+  return {.steps = ::STEPS, .labels = ::labels(), .most = Float(::STEPS)};
+}
+
+auto read() -> Float { return Float(WAVE::level()); }
+
+void write(Float value) {
+  LANE::faced(WAVE::laned()).level = RIG::stepped(::published(), value);
+}
+
+}  // namespace
+
+auto SOUND::VIEWS::WAVE::level() -> Whole {
+  return std::min(LANE::faced(WAVE::laned()).level, ::STEPS);
+}
+
+void SOUND::VIEWS::WAVE::level(SHELL::Session &session) {
+  session.print(std::format(::LINE, ::READINGS[level()]));
+}
+
+auto SOUND::VIEWS::WAVE::LEVEL::source() -> RIG::Source {
+  return {
+    .name = ::NAME,
+    .published = ::published,
+    .read = ::read,
+    .write = ::write,
+    .choice = true};
+}
+
+void SOUND::VIEWS::WAVE::LEVEL::door(GUI::Handle page, Whole row) {
+  const String cell = std::format("{}.{}", ROWS, row);
+  const Whole taken = VIEWS::MENU::taken(cell.c_str());
+  if (taken != NONE) ::write(Float(taken));
+  if (!GUI::GET::visibility(page, cell.c_str())) return;
+  const String door = cell + "." + RIG::STEPPED;
+  GUI::set(page, door.c_str(), GUI::Visibility{true});
+  if (RIG::asked(page, cell))
+    VIEWS::MENU::raise(::labels(), cell.c_str(), door.c_str());
+}

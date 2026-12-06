@@ -21,6 +21,7 @@ constexpr STRING::Hot DEVICE = "device";
 
 constexpr Float WIDE = 190.0f;
 constexpr Float CELL = 20.0f;
+constexpr Float SPAN = WIDE + CELL * 2.0f;
 
 constexpr STRING::Hot NOTICE = "graph.notice";
 
@@ -37,6 +38,14 @@ void label(
   const GUI::Extent &size, Float letter, const Port &worn);
 
 auto worded(const Port &worn) -> String;
+
+constexpr STRING::Hot RESTING = "○";
+
+void fill(
+  const String &box, const String &socket, const GUI::Position &at,
+  const GUI::Extent &size, Float letter, const Port &worn);
+
+void filled(const Node &node, const String &box);
 
 void title(
   const String &box, const GUI::Position &at, const GUI::Extent &band,
@@ -56,6 +65,12 @@ struct Seen {
 };
 
 auto picture() -> Vector<Seen>;
+
+void land(const String &node);
+
+auto cleared(
+  GUI::Position at, Float tall, const Vector<Seen> &seen, const String &page,
+  Float top, Float foot) -> GUI::Position;
 
 void follow(Flag again);
 
@@ -77,6 +92,7 @@ constexpr STRING::Hot TRACKS = "tracks";
 constexpr STRING::Hot SOURCES = "in";
 constexpr STRING::Hot SINKS = "out";
 constexpr STRING::Hot NOTED = "midi";
+constexpr STRING::Hot HEARD = "midi in";
 constexpr STRING::Hot INPUTS = "inputs";
 
 constexpr STRING::Hot DOORS = "graph.palette.door";

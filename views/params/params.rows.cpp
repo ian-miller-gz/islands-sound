@@ -3,10 +3,13 @@
 
 #include "../../control.hpp"
 #include "../../graph.hpp"
+#include "params.bypass.hpp"
 #include "params.internal.hpp"
 
 namespace {
 using namespace SOUND;
+
+constexpr STRING::Hot QUIET = "bypassed";
 
 auto plug(const String &node) -> String {
   const Whole stood = GRAPH::at(node);
@@ -16,7 +19,7 @@ auto plug(const String &node) -> String {
 }  // namespace
 
 auto SOUND::VIEWS::RACK::aimed() -> String {
-  const String node = CONTROL::aimed();
+  const String node = ATTENTION::aimed();
   return GRAPH::at(node) == NONE ? String() : node;
 }
 
@@ -39,7 +42,9 @@ auto SOUND::VIEWS::RACK::head(const Row &row) -> Flag {
 auto SOUND::VIEWS::RACK::headed(const Row &row) -> String {
   const String name = VIEWS::named(row.node);
   const String worn = ::plug(row.node);
-  return worn == name ? name : std::format("{} {}", name, worn);
+  const String said = worn == name ? name : std::format("{} {}", name, worn);
+  const String lacking = VIEWS::lacking(row.node);
+  return lacking.empty() ? said : std::format("{}: {}", said, lacking);
 }
 
 auto SOUND::VIEWS::RACK::named(const Row &row) -> String {
@@ -48,6 +53,10 @@ auto SOUND::VIEWS::RACK::named(const Row &row) -> String {
 }
 
 auto SOUND::VIEWS::RACK::stated(const Row &row) -> String {
+  if (head(row) && bypassed(row))
+    return std::format("{} {}", named(row), ::QUIET);
+  const String lacking = head(row) ? VIEWS::lacking(row.node) : String();
+  if (!lacking.empty()) return std::format("{} {}", named(row), lacking);
   if (head(row)) return named(row);
   const String said = std::format("{} {}", named(row), shown(row));
   return listed(row) ? said + " chooser" : said;

@@ -12,22 +12,28 @@
 #include "../views.hpp"
 #include "../commands.hpp"
 #include "commands.internal.hpp"
+#include "commands.fire.hpp"
+#include "commands.quiet.hpp"
 
 using namespace SOUND;
 
 namespace {
 
-void reread() {
+void reread(SHELL::Session &told) {
   for (Whole index = 0; index < INVENTORY::held().stocks.size(); ++index) {
     const Stock &stock = INVENTORY::held().stocks[index];
     if (stock.kind != KIND::AUDIO || stock.take.path.empty()) continue;
-    INVENTORY::take(index, String(stock.take.path));
+    const String path = stock.take.path;
+    const STRING::Hot refused = INVENTORY::take(index, path);
+    if (refused[0] != '\0')
+      told.print(std::format(
+        "take refused: {} {} {}", stock.name, path, refused));
   }
 }
 
 void reasserted() {
   for (const Value &value : SESSION::held().values)
-    GRAPH::hand(value.address.node, value.address.parameter, value.value);
+    GRAPH::give(value.address.node, value.address.parameter, value.value);
 }
 
 auto said(const COMMANDS::Gathered &told) -> String {
@@ -46,8 +52,13 @@ static auto landed(STRING::Hot word) -> String {
   TIMELINE::adopt(SESSION::held().arrangement);
   INVENTORY::adopt(SESSION::held().inventory);
   HISTORY::adopt(SESSION::held().history);
-  ::reread();
+  ::reread(told);
   GRAPH::close();
+  COMMANDS::QUIET::forget();
+  GRAPH::ACTED::forget();
+  COMMANDS::LOOP::forget();
+  COMMANDS::RUNS::forget();
+  COMMANDS::GATED::forget();
   stand(told, SESSION::held().graph);
   CONTROL::adopt(SESSION::held().values);
   ::reasserted();
@@ -55,6 +66,7 @@ static auto landed(STRING::Hot word) -> String {
     told.print(std::format("rewritten from schema {}", SESSION::rewritten()));
   const Vector<Husk> husks = SESSION::husks();
   if (!husks.empty()) told.print(std::format("held {} husks", husks.size()));
+  VIEWS::ATTENTION::clear();
   FIELDS::Map face;
   if (SESSION::kept(SESSION::held().name, face)) VIEWS::keep(face);
   COMMANDS::settled();
@@ -63,6 +75,8 @@ static auto landed(STRING::Hot word) -> String {
 }
 
 auto SOUND::COMMANDS::open(const String &name) -> String {
+  if (!SESSION::exists(name)) return "open refused: no such session";
+  leaving();
   const STRING::Hot refused = SESSION::open(name);
   if (refused[0] != '\0') return std::format("open refused: {}", refused);
   return ::landed("opened");
@@ -71,5 +85,7 @@ auto SOUND::COMMANDS::open(const String &name) -> String {
 auto SOUND::COMMANDS::recover(const String &name) -> String {
   const STRING::Hot refused = SESSION::restore(name);
   if (refused[0] != '\0') return std::format("recover refused: {}", refused);
-  return ::landed("recovered");
+  const String told = ::landed("recovered");
+  loosed();
+  return told;
 }

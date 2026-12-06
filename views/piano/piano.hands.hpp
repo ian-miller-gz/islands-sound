@@ -13,6 +13,18 @@ struct Shift {
 
 auto settled(Whole pulses) -> Whole;
 
+auto snapping() -> Whole;
+
+auto travelled(Float units) -> Integer;
+
+auto walled(const Vector<Pip> &pips, Integer by) -> Integer;
+
+auto bounded(const Pip &pip, Whole length) -> Whole;
+
+void fenced(const Pip &leader, const Vector<Pip> &mates, GUI::Walls &walls);
+
+auto held() -> Pip;
+
 auto shifted(const Pip &pip, const GUI::SAC::CARRY::Drop &landing) -> Shift;
 
 auto moved(Whole at, Integer by) -> Whole;
@@ -26,6 +38,11 @@ auto resting(Whole length) -> Float;
 void grip(GUI::Handle page, const Vector<Pip> &drawn);
 
 void erased(GUI::Handle page);
+
+auto kept(
+  GUI::Handle page, const Vector<Pip> &was, const Vector<Pip> &wanted)
+  -> Vector<Flag>;
+void restated(GUI::Handle page, const Vector<Flag> &marks);
 
 auto strayed(GUI::Handle page, Whole row, GUI::Position at) -> Flag;
 

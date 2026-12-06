@@ -6,16 +6,13 @@
 
 #include "../../boards.hpp"
 #include "../../transport.hpp"
-#include "signals.internal.hpp"
+#include "signals.grid.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot STEM = "grid";
-constexpr STRING::Hot BARRED = "bar";
-constexpr STRING::Hot BEATEN = "beat";
 constexpr STRING::Hot PANEL = "panel";
-constexpr Float CROWD = 20.0f;
 
 VIEWS::Sided<VIEWS::Pool> pool;
 
@@ -24,34 +21,19 @@ auto mark(Whole at) -> String {
 }
 
 auto span() -> Whole {
-  return GUI::SAC::LADDER::climb(
-    VIEWS::SIGNALS::beat(), VIEWS::SIGNALS::COARSER,
-    VIEWS::SIGNALS::scaled() / Float(VIEWS::SIGNALS::GRAIN), ::CROWD,
-    VIEWS::SIGNALS::window() * Float(VIEWS::SIGNALS::GRAIN));
-}
-
-auto dressed() -> Vector<GUI::SAC::LADDER::Mark> {
-  const Float grain = Float(VIEWS::SIGNALS::GRAIN);
-  const Float west =
-    GUI::NGA::GET::pan(VIEWS::document(), VIEWS::SIGNALS::board().c_str()).x;
-  return VIEWS::dressed(
-    VIEWS::SIGNALS::sections(), {VIEWS::SIGNALS::beat()},
-    VIEWS::SIGNALS::COARSER, VIEWS::SIGNALS::scaled() / grain, ::CROWD,
-    west * grain, VIEWS::SIGNALS::window() * grain);
-}
-
-auto dress(Flag opens) -> String {
-  return String(::STEM) + (opens ? ::BARRED : ::BEATEN);
+  return VIEWS::WARP::stepped(VIEWS::SIGNALS::axis(VIEWS::SIGNALS::GRID::CROWD));
 }
 
 void build(Whole count) {
   const GUI::Handle page = VIEWS::document();
   for (Whole at = count; at < ::pool().stood; ++at)
     BOARDS::drop(page, ::mark(at));
-  for (Whole at = ::pool().stood; at < count; ++at)
+  for (Whole at = ::pool().stood; at < count; ++at) {
     BOARDS::place(
       page, VIEWS::SIGNALS::board().c_str(), ::PANEL, ::mark(at), {},
       {VIEWS::SIGNALS::HAIR, VIEWS::SIGNALS::DEEP});
+    GUI::set(page, ::mark(at).c_str(), GUI::Depth{VIEWS::SIGNALS::RULED});
+  }
   VIEWS::built(::pool(), count);
 }
 
@@ -61,17 +43,17 @@ auto SOUND::VIEWS::SIGNALS::beat() -> Whole {
   return SCORE::framed(PULSES, TRANSPORT::held().tempos);
 }
 
-auto SOUND::VIEWS::SIGNALS::sections() -> Vector<TRANSPORT::Section> {
-  return TRANSPORT::framed(TRANSPORT::sections());
-}
-
 auto SOUND::VIEWS::SIGNALS::opening() -> TRANSPORT::Section {
-  const Float pan =
-    GUI::NGA::GET::pan(document(), board().c_str()).x * Float(GRAIN);
-  return VIEWS::standing(sections(), pan <= 0.0f ? 0 : Whole(pan));
+  const Float pan = axis(GRID::CROWD).pan;
+  return VIEWS::standing(
+    TRANSPORT::sections(), pan <= 0.0f ? 0 : TRANSPORT::pulsed(Whole(pan)));
 }
 
-auto SOUND::VIEWS::SIGNALS::bar() -> Whole { return opening().bar; }
+auto SOUND::VIEWS::SIGNALS::bar() -> Whole {
+  const Float pan = axis(GRID::CROWD).pan;
+  const SOUND::Span bar = WARP::barred(pan <= 0.0f ? 0 : Whole(pan));
+  return bar.to - bar.from;
+}
 
 void SOUND::VIEWS::SIGNALS::SHED::grid() {
   VIEWS::reborn(::pool());
@@ -80,7 +62,7 @@ void SOUND::VIEWS::SIGNALS::SHED::grid() {
 
 void SOUND::VIEWS::SIGNALS::grid() {
   const GUI::Handle page = document();
-  const Vector<GUI::SAC::LADDER::Mark> marks = ::dressed();
+  const Vector<GUI::SAC::LADDER::Mark> marks = GRID::dressed();
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), marks.size(), window());
   if (seats != ::pool().stood) ::build(seats);
@@ -89,13 +71,13 @@ void SOUND::VIEWS::SIGNALS::grid() {
     const String id = ::mark(at);
     GUI::set(
       page, id.c_str(), GUI::Position{across(Whole(marks[at].at)), NORTH});
-    GUI::set(page, id.c_str(), GUI::Style{::dress(marks[at].opens).c_str()});
+    GUI::set(page, id.c_str(), GUI::Style{GRID::dress(marks[at].opens)});
   }
 }
 
 void SOUND::VIEWS::SIGNALS::grid(SHELL::Session &session) {
   const Whole step = ::span();
-  const Vector<GUI::SAC::LADDER::Mark> marks = ::dressed();
+  const Vector<GUI::SAC::LADDER::Mark> marks = GRID::dressed();
   const TRANSPORT::Section one = opening();
   session.print(std::format(
     "grid marks {} beat {} step {} bar {} first {} metre {}/{}", ::pool().lit,

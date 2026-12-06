@@ -4,12 +4,17 @@
 #include "../commands.hpp"
 #include "../control.hpp"
 #include "../history.hpp"
+#include "../master.hpp"
 #include "commands.held.hpp"
 
 namespace SOUND::HISTORY::WORD {
 
 constexpr STRING::Hot DIAL = "dial";
 constexpr STRING::Hot LENGTH = "length";
+constexpr STRING::Hot COLOUR = "colour";
+constexpr STRING::Hot ADMIT = "admit";
+constexpr STRING::Hot BYPASS = "bypass";
+constexpr STRING::Hot KIND = "kind";
 
 }  // namespace SOUND::HISTORY::WORD
 
@@ -28,6 +33,9 @@ auto homed(const Change &change, const String &value) -> Flag;
 
 auto quieted(const Change &change) -> String;
 auto quieted(const Change &change, const String &value) -> Flag;
+
+auto scripted(const Change &change) -> String;
+auto scripted(const Change &change, const String &value) -> Flag;
 
 auto paced(const Change &change) -> String;
 auto paced(const Change &change, const String &value) -> Flag;
@@ -53,6 +61,29 @@ auto dialled(const Change &change, const String &value) -> Flag;
 auto lengthened(const Change &change) -> String;
 auto lengthened(const Change &change, const String &value) -> Flag;
 
+auto admitted(const Change &change) -> String;
+auto admitted(const Change &change, const String &value) -> Flag;
+
+auto bypassed(const Change &change) -> String;
+auto bypassed(const Change &change, const String &value) -> Flag;
+
+auto kinded(const Change &change) -> String;
+auto kinded(const Change &change, const String &value) -> Flag;
+
+auto relays(const Change &change) -> Flag;
+auto laid(const Change &change, Flag shelved = false) -> Vector<Placement>;
+auto relaid(Vector<Placement> laid, Flag shelved = false)
+  -> Vector<Placement>;
+
+struct Carry {
+  Vector<Tempo> stood;
+  Vector<ARRANGEMENT::TRACK::LANE::Clip> rulers;
+};
+
+auto carrying(const Change &change) -> Carry;
+
+void carried(const Carry &carry, Flag written);
+
 }  // namespace CHANGE
 
 auto stated(const Change &change) -> String;
@@ -67,6 +98,8 @@ void dialled(const CONTROL::Take &take);
 
 auto reeled() -> String;
 
+void rows(SHELL::Session &session, const Stock &stock);
+
 void loops(SHELL::Session &session);
 
 auto lined(Whole index, const Edit &edit) -> String;
@@ -75,7 +108,11 @@ void rowed(const Edit &edit, Flag standing);
 
 void rewrote(const Edit &edit, Flag back);
 
-void rewired(SHELL::Session &session, const Edit &edit, Flag back);
+auto berthed(const String &page) -> Vector<Change>;
+
+auto shedding() -> Edit &;
+void rehanded(const Edit &taken, Flag back);
+void rewired(SHELL::Session &session, const Edit &edit, Flag back, Edit &shed);
 
 auto walked(SHELL::Session &session, Flag back) -> String;
 
@@ -85,6 +122,22 @@ struct Asked {
 };
 
 auto asked(const SHELL::Session &session) -> Asked;
+
+auto spanned() -> Span;
+
+auto bounced(
+  const Vector<MASTER::Source> &sources, Span span,
+  Vector<Vector<Float>> &lanes) -> Flag;
+
+void route(const String &root);
+
+auto leaving(const String &root) -> Vector<MASTER::Source>;
+
+auto unnamed(Vector<String> paths) -> Vector<String>;
+
+void orphaned();
+
+auto checkpointed() -> Whole;
 
 struct Gathered : SHELL::Session {
   Vector<String> lines;

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
 #include <charconv>
 #include <format>
 
@@ -11,9 +10,10 @@ namespace {
 using namespace SOUND;
 
 constexpr Whole SMOOTH = 0;
-constexpr Float NOWHERE = 0.0f;
+constexpr STRING::Hot KIND = "tempo";
+constexpr STRING::Hot FORM = "beats a minute, as 120";
 
-Flag dialling = false, moved = false;
+Flag dialling = false;
 
 auto read(const String &run, Float &value) -> Flag {
   const char *end = run.data() + run.size();
@@ -23,15 +23,11 @@ auto read(const String &run, Float &value) -> Flag {
 
 void turned(Whole at, Float tempo) {
   if (!::dialling) HISTORY::begin();
-  ::dialling = ::moved = true;
+  ::dialling = true;
   COMMANDS::paced(at, tempo);
 }
 
 }  // namespace
-
-auto SOUND::VIEWS::CHANGES::beside(const Tempo &) -> Float {
-  return ::NOWHERE;
-}
 
 auto SOUND::VIEWS::CHANGES::worded(const Tempo &row) -> String {
   return std::format("{:g}", row.tempo);
@@ -57,25 +53,27 @@ auto SOUND::VIEWS::CHANGES::taken(
   }
   if (!GUI::GET::committed(page, id.c_str())) return false;
   Float tempo = row.tempo;
-  if (::read(GUI::GET::text(page, id.c_str()), tempo))
-    COMMANDS::paced(
-      row.at, std::clamp(tempo, TRANSPORT::SLOWEST, TRANSPORT::FASTEST));
+  const String run = GUI::GET::text(page, id.c_str());
+  if (::read(run, tempo))
+    COMMANDS::paced(row.at, bounded(tempo));
+  else
+    unread(::KIND, run, ::FORM);
   GUI::edit(page, "");
   return true;
 }
 
 auto SOUND::VIEWS::CHANGES::paced(Whole from, Whole to) -> Flag {
+  if (stands(TRANSPORT::held().tempos, to)) return refused(::KIND);
   const Float tempo = TRANSPORT::paced(from);
   HISTORY::begin();
   const Flag carried = COMMANDS::paced(to, tempo) && COMMANDS::paced(from);
+  filed(std::format("{} {:g}", ::KIND, tempo), from, to);
   HISTORY::end();
   return carried;
 }
 
 void SOUND::VIEWS::CHANGES::settled() {
-  if (::dialling && !::moved) {
-    HISTORY::end();
-    ::dialling = false;
-  }
-  ::moved = false;
+  if (!::dialling || GUI::GET::held(document())) return;
+  HISTORY::end();
+  ::dialling = false;
 }

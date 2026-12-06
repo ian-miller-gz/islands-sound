@@ -3,9 +3,9 @@ entry: libsound.so
 assets: assets
 splash: true
 size: 1280x800
-version: 4
-islands: 0.4.19
-release: 0.2.14
+version: 5
+islands: 0.4.20
+release: 0.2.15
 gui:
   tip: true
   ladder: true

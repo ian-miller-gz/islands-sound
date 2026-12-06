@@ -87,6 +87,7 @@ constexpr Float FULL = Float(HIGHEST);
 struct Bench {
   Whole snap = 0, length = 0;
   Float loud = 0.0f;
+  Flag free = false;
 };
 auto bench() -> Bench;
 
@@ -111,6 +112,7 @@ auto grained() -> Whole;
 
 struct Aim {
   Whole stock = NONE, from = 0, opens = 0;
+  Whole closes = 0, turns = 0;
 };
 auto aimed() -> Aim;
 auto aimed(Whole at) -> Aim;
@@ -134,25 +136,42 @@ void built(
   STRING::Hot kind, STRING::Hot dress);
 void lined(GUI::Handle page, const Vector<Whole> &flush, Whole &stood);
 constexpr STRING::Hot EDGE = "edge";
+constexpr STRING::Hot BED = "seam";
 void bared(GUI::Handle page, const String &bed, Whole &stood);
 }  // namespace SEAMS
 
 struct Span {
   Whole stock = NONE, opens = 0, closes = 0;
   String name;
+  Whole turns = 0;
 };
 auto spans() -> Vector<Span>;
+
+auto turned(const LANE::Clip &span) -> Whole;
+
+auto room(const Aim &aim, Whole pulse) -> Whole;
+
+void took(Whole stock);
+
+auto barred() -> Whole;
+
+void said(STRING::Hot text);
+constexpr STRING::Hot WALLED =
+  "a note stays inside its clip and on the keyboard";
+constexpr STRING::Hot COVERED = "a note stands there already";
 
 void range();
 void range(SHELL::Session &session);
 
-constexpr Float LIT = 0.5f;
-constexpr Float CREST = 1.0f;
+constexpr Float LIT = 0.5f, CREST = 1.0f;
+constexpr Float RULED = 0.25f, BEDDED = 0.125f;
 
 auto opened(Whole frames) -> Whole;
 
 constexpr auto inside(const Aim &aim, Whole pulse) -> Whole {
-  return pulse > aim.opens ? aim.from + (pulse - aim.opens) : aim.from;
+  const Whole into =
+    pulse > aim.opens ? aim.from + (pulse - aim.opens) : aim.from;
+  return aim.turns == 0 ? into : into % aim.turns;
 }
 
 constexpr STRING::Hot NOTICE = "piano.notice";
@@ -165,6 +184,7 @@ constexpr Float LOOSE = 2.0f;
 struct Pip {
   Whole stock = NONE, index = NONE, pitch = 0, at = 0, length = 0;
   Whole track = NONE;
+  auto operator==(const Pip &) const -> Bool = default;
 };
 
 struct Loose {
@@ -217,7 +237,7 @@ void keyed();
 
 auto watched() -> GUI::SAC::CARRY::Watch;
 
-void steadied(GUI::Handle page, Vector<Pip> &wanted);
+void steadied(GUI::Handle page, Vector<Pip> &wanted, const Vector<Flag> &kept);
 
 void grid();
 void grid(SHELL::Session &session);

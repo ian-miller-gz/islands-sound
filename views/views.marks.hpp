@@ -13,7 +13,8 @@ constexpr Whole SIGNALS = 4;
 constexpr Whole WAVE = 4;
 }  // namespace OFFER
 
-using Ladder = Vector<GUI::SAC::LADDER::Rung> (*)(Whole bar);
+using Ladder =
+  Vector<GUI::SAC::LADDER::Rung> (*)(const TRANSPORT::Section &section);
 
 auto dressed(
   const Vector<TRANSPORT::Section> &sections, Ladder ladder, Float scale,

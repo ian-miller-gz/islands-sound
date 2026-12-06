@@ -11,8 +11,11 @@ namespace {
 
 constexpr Float ORIGIN = 0.0f;
 constexpr STRING::Hot RULER = "ruler";
+constexpr Float CLOSEST = 32.0f;
+constexpr Float TALLEST = 4.0f;
 
-Float kept = SOUND::VIEWS::ROLL::RAILED;
+SOUND::VIEWS::Sided<Float> kept = {
+  {SOUND::VIEWS::ROLL::RAILED, SOUND::VIEWS::ROLL::RAILED}};
 
 }  // namespace
 
@@ -32,8 +35,8 @@ auto SOUND::VIEWS::ROLL::least() -> GUI::Extent {
 }
 
 auto SOUND::VIEWS::ROLL::most() -> GUI::Extent {
-  if (GET::staffed()) return {.h = STAFF::SCALE};
-  return {};
+  if (GET::staffed()) return {::CLOSEST, STAFF::SCALE};
+  return {::CLOSEST, ::TALLEST};
 }
 
 auto SOUND::VIEWS::ROLL::scaled() -> Float {
@@ -49,9 +52,9 @@ void SOUND::VIEWS::ROLL::bound() {
   GUI::NGA::set(
     page, id.c_str(),
     GUI::NGA::Bounds{west, GUI::NGA::Bounds::NONE, ::ORIGIN, ROWS::deep()});
-  if (margin() > ::kept && pan.x == walled)
+  if (margin() > ::kept() && pan.x == walled)
     GUI::NGA::set(page, id.c_str(), GUI::NGA::Pan{west, pan.y});
-  ::kept = margin();
+  ::kept() = margin();
 }
 
 auto SOUND::VIEWS::ROLL::strip() -> String {

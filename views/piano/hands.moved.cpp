@@ -14,7 +14,8 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 constexpr STRING::Hot NUDGED = "nudge";
 
 auto barred(Whole at) -> Integer {
-  return Integer(SCORE::pulsed(TRANSPORT::bar(at), TRANSPORT::paced(at)));
+  const Span bar = TRANSPORT::barred(at);
+  return Integer(bar.to - bar.from);
 }
 
 auto travel(const ROLL::Step &step, Whole at) -> Integer {
@@ -70,7 +71,7 @@ auto SOUND::VIEWS::ROLL::clipped(const Pip &pip, Integer by) -> Whole {
   for (const Span &span : spans()) {
     if (span.stock != pip.stock || pip.at < span.opens) continue;
     if (pip.at >= span.closes) continue;
-    if (wanted < Integer(span.opens) || wanted >= Integer(span.closes))
+    if (wanted < Integer(span.opens) || HANDS::walled({pip}, by) != by)
       return NONE;
     return Whole(wanted);
   }
@@ -83,7 +84,9 @@ void SOUND::VIEWS::ROLL::moved(GUI::Handle page, const Step &step) {
   const Flag floating = !pips.empty();
   if (!floating) pips = seated(page);
   Vector<Landing> landings;
-  if (!::planned(pips, step, landings)) return;
+  if (pips.empty()) return;
+  if (!::planned(pips, step, landings)) return said(WALLED);
+  said("");
   if (floating) return ::floated(landings);
   landed(landings, ::NUDGED);
 }

@@ -28,6 +28,8 @@ auto removed(Vector<Key> &keys, Whole at) -> Flag;
 
 auto scales() -> Vector<STRING::Hot>;
 
+auto forced(const Force &force, Float velocity) -> Float;
+
 auto degree(const Key &key, Whole pitch) -> Whole;
 
 auto snapped(const Key &key, Whole pitch) -> Whole;
@@ -49,6 +51,8 @@ struct Landing {
 auto land(Score &score, const Vector<Landing> &set) -> Vector<Whole>;
 
 auto stretch(Score &score, Whole index, Whole length) -> Flag;
+
+auto covering(const Score &score, Whole pitch, Whole at, Whole length) -> Whole;
 
 auto erase(Score &score, Whole index) -> Flag;
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../kind.hpp"
 #include "../../score.hpp"
@@ -24,7 +25,7 @@ void SOUND::VIEWS::ARRANGEMENT::DRAFT::landed(
   const GUI::SAC::STROKE::Gesture &gesture) {
   const Row seat = seated(gesture);
   if (!gesture.dragged || seat.track == NONE) return;
-  const Run run = pulled(gesture, step.span, snapped());
+  const Run run = pulled(gesture, step.span, snapping());
   if (
     run.closes <= run.opens ||
     TIMELINE::crossed(seat.track, seat.lane, run.opens, run.closes, NONE))
@@ -35,10 +36,19 @@ void SOUND::VIEWS::ARRANGEMENT::DRAFT::landed(
     kind);
   if (stock == NONE) return;
   INVENTORY::length(stock, ::stated(kind, run.opens, run.closes));
-  TIMELINE::place(
-    INVENTORY::held(), seat.track, seat.lane,
-    {.stock = stock,
-     .at = run.opens,
-     .from = 0,
-     .frames = run.closes - run.opens});
+  const SOUND::ARRANGEMENT::TRACK::LANE::Clip span = {
+    .stock = stock,
+    .at = run.opens,
+    .from = 0,
+    .frames = run.closes - run.opens};
+  const Whole index =
+    TIMELINE::place(INVENTORY::held(), seat.track, seat.lane, span);
+  if (index == NONE) return;
+  HISTORY::record(
+    {.act = "clip",
+     .placements = {
+       {.track = seat.track,
+        .lane = seat.lane,
+        .placement = index,
+        .span = span}}});
 }

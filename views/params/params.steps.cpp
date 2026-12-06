@@ -9,7 +9,8 @@ void SOUND::VIEWS::RACK::door(
   GUI::Handle page, const String &cell, const Row &row) {
   if (head(row)) return;
   const String id = cell + "." + STEPPED;
-  GUI::set(page, id.c_str(), GUI::Visibility{listed(row)});
-  if (GUI::GET::clicked(page, id.c_str())) return raise(page, id, row);
+  const Flag shown = listed(row);
+  GUI::set(page, id.c_str(), GUI::Visibility{shown});
+  if (shown && RIG::asked(page, cell)) return raise(page, id, row);
   seated(page, id, row);
 }

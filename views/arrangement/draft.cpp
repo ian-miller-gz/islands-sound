@@ -25,7 +25,7 @@ auto SOUND::VIEWS::ARRANGEMENT::DRAFT::pulled(
   const Whole opens = Whole(west * grain);
   const Whole closes = Whole(east * grain);
   if (step == 0 || !settle) return {opens, closes};
-  return {opens / step * step, (closes + step - 1) / step * step};
+  return {floored(opens), ceiled(closes)};
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::DRAFT::pencilled(
@@ -46,7 +46,7 @@ auto SOUND::VIEWS::ARRANGEMENT::DRAFT::seated(
 
 void SOUND::VIEWS::ARRANGEMENT::draft() {
   const GUI::SAC::LADDER::Rung step = rung();
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
+  const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
   VIEWS::draw(
     {board().c_str(),
      drawing(gesture) ? ::MODE : ::PICKED,
@@ -57,12 +57,12 @@ void SOUND::VIEWS::ARRANGEMENT::draft() {
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::drafting() -> Draft {
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
+  const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
   if (!gesture.standing || !drawing(gesture) || !DRAFT::pencilled(gesture))
     return {};
   const Row seat = DRAFT::seated(gesture);
   if (seat.track == NONE) return {};
-  const DRAFT::Run run = DRAFT::pulled(gesture, rung().span, false);
+  const DRAFT::Run run = DRAFT::pulled(gesture, rung().span, snapping());
   return {seat.track, seat.lane,
           seat.band,  TIMELINE::held().tracks[seat.track].lanes[seat.lane].kind,
           run.opens,  run.closes > run.opens ? run.closes - run.opens : 0};

@@ -1,92 +1,84 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <format>
+
 #include "../commands.hpp"
-#include "../session.hpp"
+#include "views.ask.hpp"
+#include "views.file.hpp"
+#include "views.hotkeys.hpp"
 #include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
+namespace FILE = VIEWS::FILE;
 
 constexpr STRING::Hot DOOR = "file";
-constexpr STRING::Hot ASK = "file.ask";
-constexpr STRING::Hot NAME = "file.name";
-constexpr STRING::Hot KEEP = "file.keep";
 constexpr STRING::Hot FILED = "file";
-constexpr STRING::Hot PICKS = "files";
 
-const Vector<String> ROWS = {"New", "Open", "Save", "Save as"};
+const Vector<String> ROWS = {"New",     "Open",     "Save",
+                            "Save as", "Clean up", "Quit"};
+constexpr STRING::Hot PRUNE = "file.prune";
 
-enum Raised : Whole { DOWN, MAIN, PICK };
-Whole raised = DOWN;
-Vector<String> offered;
+struct Key {
+  VIEWS::Chord chord;
+  Whole row = 0;
+  STRING::Hot name = "";
+};
 
-void menu(const Vector<String> &rows, STRING::Hot whose) {
-  VIEWS::MENU::raise(rows, whose, ::DOOR);
+constexpr Key KEYS[] = {
+  {{.code = 'N', .control = true}, 0, "new session"},
+  {{.code = 'O', .control = true}, 1, "open session"},
+  {{.code = 'S', .control = true}, 2, "save"},
+  {{.code = 'S', .control = true, .shift = true}, 3, "save as"}};
+
+[[maybe_unused]] const Flag listed =
+  VIEWS::HOTKEYS::offer(VIEWS::HOTKEYS::FAMILY::SESSION, ::KEYS);
+
+Flag raised = false;
+
+void mained(Whole row) {
+  if (row == 0) return FILE::ask(FILE::FRESH);
+  if (row == 1) return FILE::shelve();
+  if (row == 2) return FILE::save();
+  if (row == 3) return FILE::sheet(true);
+  if (row == 5) return FILE::ask(FILE::QUIT);
+  VIEWS::ASK::raise(
+    ::PRUNE,
+    {"Remove unused clips",
+     std::format("{} unused, undo history cleared", COMMANDS::unused()),
+     {"Remove", "Cancel"}, true});
 }
 
-void sheet(GUI::Handle page, Flag on) {
-  GUI::set(page, ::ASK, GUI::Visibility{on});
-  if (!on) return;
-  const String name = SESSION::held().name;
-  GUI::set(page, ::NAME, GUI::Text{name});
-  GUI::edit(page, ::NAME);
-  GUI::set(page, ::NAME, GUI::Caret{name.size(), 0});
+void took() {
+  if (VIEWS::ASK::taken(::PRUNE) == 0) VIEWS::TOLD::say(COMMANDS::prune());
+  if (!::raised) return;
+  const Whole row = VIEWS::MENU::taken(::FILED);
+  if (!VIEWS::MENU::standing()) ::raised = false;
+  if (row != NONE) ::mained(row);
 }
 
-void mained(GUI::Handle page, Whole row) {
-  if (row == 0) return COMMANDS::fresh();
-  if (row == 1) {
-    ::offered = SESSION::names();
-    if (::offered.empty()) return;
-    ::menu(::offered, ::PICKS);
-    ::raised = PICK;
-    return;
-  }
-  if (row == 2 && !SESSION::held().name.empty())
-    return void(COMMANDS::save(String(SESSION::held().name)));
-  ::sheet(page, true);
-}
-
-void took(GUI::Handle page) {
-  if (::raised == MAIN) {
-    const Whole row = VIEWS::MENU::taken(::FILED);
-    if (row == NONE) return;
-    ::raised = DOWN;
-    ::mained(page, row);
-  } else if (::raised == PICK) {
-    const Whole row = VIEWS::MENU::taken(::PICKS);
-    if (row == NONE) return;
-    ::raised = DOWN;
-    if (row < ::offered.size()) COMMANDS::open(::offered[row]);
-  }
-}
-
-void asked(GUI::Handle page) {
-  if (!GUI::GET::visibility(page, ::ASK)) return;
-  if (GUI::GET::committed(page, ::NAME) || GUI::GET::clicked(page, ::KEEP)) {
-    const String name = GUI::GET::text(page, ::NAME);
-    GUI::edit(page, "");
-    if (name.empty()) return;
-    COMMANDS::save(name);
-    ::sheet(page, false);
-    return;
-  }
-  if (VIEWS::escaped()) ::sheet(page, false);
+void keyed() {
+  if (FILE::sheeted() || FILE::shelved() || VIEWS::ASK::busy()) return;
+  for (const ::Key &key : ::KEYS)
+    if (VIEWS::chorded(key.chord)) return ::mained(key.row);
 }
 
 }  // namespace
 
 void SOUND::VIEWS::file() {
   const GUI::Handle page = document();
-  ::asked(page);
-  ::took(page);
-  if (::raised != DOWN && !VIEWS::MENU::standing()) ::raised = DOWN;
+  ASK::frame();
+  TOLD::frame();
+  FILE::named();
+  FILE::guard(FILE::asked());
+  FILE::shelf();
+  ::took();
+  ::keyed();
   if (!GUI::GET::clicked(page, ::DOOR)) return;
-  if (::raised != DOWN) {
+  if (::raised) {
     VIEWS::MENU::lower();
-    ::raised = DOWN;
+    ::raised = false;
     return;
   }
-  ::sheet(page, false);
-  ::menu(::ROWS, ::FILED);
-  ::raised = MAIN;
+  VIEWS::MENU::raise(::ROWS, ::FILED, ::DOOR);
+  ::raised = true;
 }

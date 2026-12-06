@@ -13,8 +13,9 @@ using namespace SOUND;
 constexpr STRING::Hot RESTING = "off";
 constexpr STRING::Hot STEMS[] = {".metre.", ".key."};
 static_assert(SOUND::KIND::named(STEMS));
-constexpr Float NOWHERE = 0.0f;
 constexpr char SPACE = ' ';
+constexpr STRING::Hot KIND = "key";
+constexpr STRING::Hot FORM = "a tonic and a scale, as C major";
 
 String seat;
 
@@ -43,12 +44,6 @@ auto typed(const String &strip, const String &editing) -> Flag {
 
 }  // namespace
 
-auto SOUND::VIEWS::CHANGES::beside(const Key &row) -> Float {
-  for (const Metre &metre : TRANSPORT::held().metres)
-    if (metre.at == row.at) return TYPED + INSET;
-  return ::NOWHERE;
-}
-
 auto SOUND::VIEWS::CHANGES::worded(const Key &row) -> String {
   if (SCORE::degree(row, row.tonic) == NONE) return String(::RESTING);
   return std::format("{} {}", SCORE::classed(row.tonic), row.scale);
@@ -60,17 +55,22 @@ auto SOUND::VIEWS::CHANGES::taken(
   GUI::Handle page, const String &id, const Key &row) -> Flag {
   if (!GUI::GET::committed(page, id.c_str())) return false;
   Key typed = row;
-  if (::split(GUI::GET::text(page, id.c_str()), typed))
+  const String run = GUI::GET::text(page, id.c_str());
+  if (::split(run, typed))
     COMMANDS::keyed(row.at, typed.tonic, typed.scale);
+  else
+    unread(::KIND, run, ::FORM);
   GUI::edit(page, "");
   return true;
 }
 
 auto SOUND::VIEWS::CHANGES::keyed(Whole from, Whole to) -> Flag {
+  if (stands(TRANSPORT::held().keys, to)) return refused(::KIND);
   const Key held = TRANSPORT::keyed(from);
   HISTORY::begin();
   const Flag carried =
     COMMANDS::keyed(to, held.tonic, held.scale) && COMMANDS::keyed(from);
+  filed(std::format("{} {}", ::KIND, worded(held)), from, to);
   HISTORY::end();
   return carried;
 }

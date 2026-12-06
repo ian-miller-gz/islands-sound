@@ -42,6 +42,14 @@ void clips(SHELL::Session &session);
 auto adding() -> Whole;
 
 void lanes();
+
+void routes(GUI::Handle page, const String &cell, Whole track, Whole lane);
+
+void rested(GUI::Handle page, const String &cell, Whole kind);
+
+auto shed(Whole track, Whole lane) -> Flag;
+
+void shedding();
 void lanes(SHELL::Session &session);
 
 void marked(GUI::Handle page);

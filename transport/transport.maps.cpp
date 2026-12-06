@@ -65,5 +65,6 @@ auto SOUND::TRANSPORT::keyed(Whole at) -> Key {
 auto SOUND::TRANSPORT::bar() -> Whole { return bar(0); }
 
 auto SOUND::TRANSPORT::bar(Whole at) -> Whole {
-  return SCORE::framed(PULSES, paced(at)) * metred(at).numerator;
+  const Metre metre = metred(at);
+  return SCORE::framed(beaten(metre), paced(at)) * metre.numerator;
 }

@@ -18,8 +18,7 @@ auto stood(const Address &address) -> Value * {
 void mark(Value &value, Flag on) {
   if (value.overridden == on) return;
   value.overridden = on;
-  if (std::ranges::find(::moved, value.address.node) == ::moved.end())
-    ::moved.push_back(value.address.node);
+  CONTROL::shift(value.address.node);
 }
 
 }  // namespace
@@ -48,6 +47,11 @@ void SOUND::CONTROL::restore(const Address &address) {
 
 void SOUND::CONTROL::restore() {
   for (Value &value : values()) ::mark(value, false);
+}
+
+void SOUND::CONTROL::shift(const String &node) {
+  if (std::ranges::find(::moved, node) == ::moved.end())
+    ::moved.push_back(node);
 }
 
 auto SOUND::CONTROL::shifted() -> Vector<String> {

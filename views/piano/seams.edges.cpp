@@ -10,7 +10,6 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot INKED = "seamline";
-constexpr Float HAIR = 2.0f;
 constexpr Float NORTH = 0.0f;
 constexpr Float HALF = 0.5f;
 constexpr Float STILL = 0.0f;
@@ -35,17 +34,22 @@ auto haired(const Vector<Whole> &flush) -> Vector<::Hair> {
   const Vector<VIEWS::ROLL::Span> lit = VIEWS::ROLL::spans();
   const Float scale =
     VIEWS::ROLL::scaled() > ::STILL ? VIEWS::ROLL::scaled() : 1.0f;
-  const Float wide = ::HAIR / scale;
   Vector<::Hair> hairs;
   for (const VIEWS::ROLL::Span &span : lit) {
     ::haired(
       hairs, VIEWS::ROLL::across(span.opens), ::flushed(flush, span.opens),
       scale);
     ::haired(
-      hairs, VIEWS::ROLL::across(span.closes) - wide,
-      ::flushed(flush, span.closes), scale);
+      hairs, VIEWS::ROLL::across(span.closes), ::flushed(flush, span.closes),
+      scale);
   }
   return hairs;
+}
+
+auto weight(GUI::Handle page) -> Float {
+  const Float border = GUI::GET::style(page, ::INKED).border;
+  const Float scale = VIEWS::ROLL::scaled();
+  return scale > ::STILL ? border / scale : border;
 }
 
 }  // namespace
@@ -77,12 +81,12 @@ void SOUND::VIEWS::ROLL::SEAMS::lined(
   GUI::Handle page, const Vector<Whole> &flush, Whole &stood) {
   const String bed = VIEWS::ROLL::board() + "." + SEAMS::EDGE;
   const Vector<::Hair> hairs = ::haired(flush);
-  built(page, bed, hairs.size(), stood, "panel", ::INKED);
-  const Float scale = VIEWS::ROLL::scaled();
-  const Float wide = scale > ::STILL ? ::HAIR / scale : ::HAIR;
+  built(page, bed, hairs.size(), stood, "stroke", ::INKED);
+  const Float weight = ::weight(page);
   for (Whole hair = 0; hair < hairs.size(); ++hair) {
     const String id = GUI::SAC::SEAT::named(bed.c_str(), hair);
     GUI::set(page, id.c_str(), GUI::Position{hairs[hair].x, hairs[hair].y});
-    GUI::set(page, id.c_str(), GUI::Extent{wide, hairs[hair].h});
+    GUI::set(page, id.c_str(), GUI::Ends{{::NORTH, hairs[hair].h}});
+    GUI::set(page, id.c_str(), GUI::Border{weight});
   }
 }

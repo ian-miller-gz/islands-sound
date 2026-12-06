@@ -3,5 +3,6 @@
 #include "render/render.hpp"
 #include "render/render.governs.hpp"
 #include "render/render.voice.hpp"
+#include "render/render.click.hpp"
 #include "render/render.words.hpp"
 #include "render/render.plan.hpp"

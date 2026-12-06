@@ -48,16 +48,6 @@ constexpr Gather GATHERS[] = {
   {KIND::PROGRAM, ::chosen},
   {KIND::LOGIC, VIEWS::SIGNALS::plotted}};
 
-auto gathered(const ARRANGEMENT::TRACK::LANE::Clip &span)
-  -> Vector<VIEWS::SIGNALS::Point> {
-  const Inventory &pool = INVENTORY::held();
-  if (span.stock >= pool.stocks.size()) return {};
-  for (const ::Gather &row : ::GATHERS)
-    if (row.kind == VIEWS::SIGNALS::paged())
-      return row.gather(pool.stocks[span.stock], span);
-  return {};
-}
-
 void stands(Vector<VIEWS::SIGNALS::Point> &wanted, Whole closes) {
   for (Whole row = 0; row < wanted.size(); ++row)
     wanted[row].until = row + 1 < wanted.size() ? wanted[row + 1].at : closes;
@@ -74,11 +64,20 @@ void trimmed(
 
 }  // namespace
 
+auto SOUND::VIEWS::SIGNALS::passed(const ARRANGEMENT::TRACK::LANE::Clip &span)
+  -> Vector<Point> {
+  const Inventory &pool = INVENTORY::held();
+  if (span.stock >= pool.stocks.size()) return {};
+  for (const ::Gather &row : ::GATHERS)
+    if (row.kind == paged()) return row.gather(pool.stocks[span.stock], span);
+  return {};
+}
+
 auto SOUND::VIEWS::SIGNALS::gather(const Span &lit) -> Vector<Point> {
   Vector<Point> wanted;
   for (const ARRANGEMENT::TRACK::LANE::Clip &span :
        TIMELINE::spans(attended(), laned())) {
-    Vector<Point> rows = ::gathered(span);
+    Vector<Point> rows = passed(span);
     ::stands(rows, span.at + span.frames);
     ::trimmed(rows, lit);
     wanted.insert(wanted.end(), rows.begin(), rows.end());

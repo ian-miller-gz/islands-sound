@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "../../kind.hpp"
+#include "graph.browse.favourites.hpp"
 #include "graph.browse.internal.hpp"
 #include "graph.keys.hpp"
 
@@ -12,6 +13,7 @@ namespace WIRED = SOUND::VIEWS::WIRED;
 
 constexpr Whole FIRST = '!';
 constexpr Whole LAST = '~';
+constexpr STRING::Hot SOUGHT = "graph.browse.sought";
 constexpr STRING::Hot ROSTERS[] = {WIRED::TRACKS,  WIRED::BUSES, WIRED::INPUTS,
                                    WIRED::SOURCES, WIRED::SINKS, WIRED::NOTED};
 static_assert(SOUND::KIND::named(ROSTERS));
@@ -58,10 +60,12 @@ auto SOUND::VIEWS::WIRED::BROWSE::found(const String &run) -> Vector<Offer> {
 
 auto SOUND::VIEWS::WIRED::BROWSE::shown(const String &filing) -> Vector<Offer> {
   const String run = GUI::GET::text(VIEWS::document(), FIND);
-  return run.empty() ? rows(filing) : found(run);
+  return run.empty() ? favoured(filing, rows(filing)) : found(run);
 }
 
 void SOUND::VIEWS::WIRED::BROWSE::sought(GUI::Handle page) {
+  GUI::set(
+    page, ::SOUGHT, GUI::Visibility{GUI::GET::text(page, FIND).empty()});
   if (GUI::GET::edited(page, FIND)) GUI::set(page, ROWS, GUI::Cursor{0});
   if (GUI::GET::committed(page, FIND))
     return took(page, shown(VIEWS::WIRED::filed()));

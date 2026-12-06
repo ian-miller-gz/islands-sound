@@ -45,6 +45,16 @@ void SOUND::GRAPH::retire(Whole at) {
   retire(*::seated[at]);
   ::seated.erase(::seated.begin() + static_cast<Integer>(at));
 }
+
+auto SOUND::GRAPH::stands() -> Vector<Stand *> & { return ::seated; }
+
+auto SOUND::GRAPH::renew(Whole at) -> Stand & {
+  Stand &fresh = slot(*::seated[at]);
+  retire(*::seated[at]);
+  ::seated[at] = &fresh;
+  PLAN::owe();
+  return fresh;
+}
 auto SOUND::GRAPH::held() -> const Graph & {
   ::touched = true;
   return ::wiring;
@@ -76,17 +86,6 @@ auto SOUND::GRAPH::seat(const String &plugin, const String &name) -> String {
      .ins = ::ported(row->surface->ins),
      .outs = ::ported(row->surface->outs)},
     {.offer = row, .instance = instance});
-}
-
-auto SOUND::GRAPH::root(const Vector<Whole> &kinds) -> String {
-  return root(kinds, "root");
-}
-
-auto SOUND::GRAPH::root(const Vector<Whole> &kinds, const String &name)
-  -> String {
-  const String node = added({.seat = Node::ROOT, .name = stamped(name)}, {});
-  for (Whole kind : kinds) grow(node, kind);
-  return node;
 }
 
 void SOUND::GRAPH::close() {

@@ -10,7 +10,7 @@ using SPLIT::BELOW;
 
 constexpr STRING::Hot HINT = ".hint";
 
-Whole born = 0;
+VIEWS::WINDOWS::Each<Whole> born;
 
 auto stands(Whole region) -> Flag {
   if (region != BELOW) return String(VIEWS::standing()) == ARRANGER::NAME;
@@ -27,7 +27,7 @@ void asked(GUI::Handle page, const ARRANGER::Half &half) {
 }
 
 void worded(GUI::Handle page) {
-  if (!VIEWS::reborn(::born)) return;
+  if (!VIEWS::reborn(::born())) return;
   const String strip = ARRANGER::paired(SPLIT::UPPER).door + ::HINT;
   const String band = ARRANGER::paired(BELOW).door + ::HINT;
   GUI::set(page, band.c_str(), GUI::Text{GUI::GET::text(page, strip.c_str())});
@@ -38,10 +38,6 @@ void worded(GUI::Handle page) {
 auto SOUND::VIEWS::ARRANGER::faced(Whole region) -> const View * {
   if (!::stands(region)) return nullptr;
   return paged(region) == NONE ? &ARRANGEMENT::face() : &LANE::face();
-}
-
-auto SOUND::VIEWS::ARRANGER::arranged(Whole region) -> Flag {
-  return ::stands(region) && paged(region) == NONE;
 }
 
 void SOUND::VIEWS::ARRANGER::ask(Whole region, const View &face) {

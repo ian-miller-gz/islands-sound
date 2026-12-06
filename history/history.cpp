@@ -89,6 +89,11 @@ void SOUND::HISTORY::redone() {
   ::ledger.undone -= 1;
 }
 
+void SOUND::HISTORY::keep(Flag back, const Holdings &kept) {
+  const Whole at = ::cursor() - (back ? 1 : 0);
+  if (at < ::ledger.edits.size()) ::ledger.edits[at].kept = kept;
+}
+
 void SOUND::HISTORY::trim(Whole keep) {
   Vector<Edit> &edits = ::ledger.edits;
   if (keep >= edits.size()) return;

@@ -10,4 +10,6 @@ auto face() -> const View &;
 
 auto words() -> Vector<SHELL::Command>;
 
+void scripted(Flag on);
+
 }  // namespace SOUND::VIEWS::ROLL

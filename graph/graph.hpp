@@ -3,53 +3,7 @@
 #include "../kind.hpp"
 #include "../plugin.hpp"
 #include "../score.hpp"
-
-namespace SOUND {
-
-struct Port {
-  Whole kind = KIND::AUDIO;
-  String name;
-  String type;
-  Whole lane = NONE;
-  Flag bypassed = false;
-};
-
-struct Berth {
-  String page;
-  Float across = NONE, down = NONE;
-};
-
-struct Node {
-  enum Seat : Whole { PLUGIN, ROOT, RECORD };
-  Whole seat = PLUGIN;
-  String name;
-  String plugin;
-  Vector<Port> ins, outs;
-  Float across = NONE, down = NONE;
-  String claim;
-  Flag quiet = false;
-  String device;
-  Whole lane = 0;
-  Flag clock = false;
-  Vector<Berth> berths;
-};
-
-struct Wire {
-  String from;
-  Whole out = 0;
-  String to;
-  Whole in = 0;
-};
-
-enum class Side { IN, OUT };
-
-struct Graph {
-  Vector<Node> nodes;
-  Vector<Wire> wires;
-  Vector<Wire> slack;
-};
-
-}  // namespace SOUND
+#include "graph.model.hpp"
 
 namespace SOUND::GRAPH {
 
@@ -58,6 +12,7 @@ auto held() -> const Graph &;
 auto counted() -> Whole;
 
 auto at(const String &name) -> Whole;
+void shift(const String &name, Whole place);
 
 auto clock() -> String;
 
@@ -120,6 +75,7 @@ auto claimed(const String &node) -> String;
 auto quiet(const String &node, Flag on) -> Flag;
 
 auto quieted(const String &node) -> Flag;
+auto script(const String &node, const String &text) -> Flag;
 
 auto unseat(const String &node) -> Flag;
 
@@ -189,8 +145,9 @@ auto develop(
   const String &node, Whole out, Whole at,
   const Vector<Vector<Float>> &lanes) -> Flag;
 
-auto dial(const String &node, Whole at, Whole parameter, Float value)
-  -> STRING::Hot;
+auto dial(
+  const String &node, Whole at, Whole parameter, Float value,
+  Whole channel = NONE) -> STRING::Hot;
 
 void sort();
 
@@ -238,6 +195,8 @@ void hush(const String &node);
 
 auto handed(const String &node) -> const Intake &;
 
+void flush(Flag alone);
+
 void take();
 
 auto remembered(const String &node, Whole parameter) -> Float;
@@ -246,10 +205,17 @@ void clear(const String &node);
 
 void listen();
 
+auto listening() -> Flag;
+
 auto offered(const String &node) -> const PLUGIN::Offer *;
+auto starved(const String &node) -> Whole;
 auto instance(const String &node) -> void *;
 
 void rest();
+
+auto restore(const String &node, Whole parameter, Float value) -> Flag;
+
+auto give(const String &node, Whole parameter, Float value) -> Flag;
 
 void close();
 

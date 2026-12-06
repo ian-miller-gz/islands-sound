@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+#include <format>
 #include <utility>
 
 #include "../views.split.regions.hpp"
@@ -7,66 +8,102 @@
 
 namespace {
 using namespace SOUND;
+using VIEWS::SPLIT::BELOW;
+using VIEWS::SPLIT::UPPER;
 
-constexpr Float ORIGIN = 0.0f;
+constexpr STRING::Hot GRIP = "arranger.handle";
+constexpr STRING::Hot SHOWN = "shown";
+constexpr STRING::Hot HIDDEN = "hidden";
 
-GUI::Position places[std::size(VIEWS::SPLIT::REGIONS)];
-GUI::Position written;
-Flag known = false, stale = true;
-Whole born = 0;
+struct Seat {
+  GUI::Position written;
+  Whole region = UPPER;
+  Whole born = 0;
+  Flag known = false;
+  Flag stale = true;
+  Flag shown = false;
+};
 
-auto top(Whole region) -> Float {
-  return region == VIEWS::SPLIT::BELOW ? VIEWS::SPLIT::top() : ::ORIGIN;
+struct Placed {
+  GUI::Position each[VIEWS::ARRANGER::TOOLS::SEATS];
+  Flag docks = false;
+};
+VIEWS::WINDOWS::Each<Placed> placed;
+VIEWS::Sided<Seat> seats;
+
+auto unknown() -> Flag {
+  return std::ranges::none_of(::seats.here(), &Seat::known);
 }
 
-auto seated(Whole region) -> GUI::Position {
-  return {::places[region].x, ::top(region) + ::places[region].y};
+auto served() -> Whole { return VIEWS::beneath() ? BELOW : UPPER; }
+
+void heard(GUI::Handle page, Whole seat) {
+  if (!GUI::GET::moved(page, ::GRIP)) return;
+  ::placed().each[seat] = GUI::GET::position(page, ::GRIP);
+  ::seats().written = ::placed().each[seat];
 }
 
-auto roomed(GUI::Handle page, Whole region, GUI::Position wanted)
-  -> GUI::Position {
-  const VIEWS::View *unit = VIEWS::found(VIEWS::ARRANGER::NAME);
-  if (unit == nullptr) return wanted;
-  const Float spare =
-    VIEWS::SPLIT::depth(region) - VIEWS::SPLIT::hung(page, *unit);
-  if (spare < ::ORIGIN) return wanted;
-  const Float top = ::top(region);
-  return {wanted.x, std::clamp(wanted.y, top, top + spare)};
+void founded(GUI::Handle page) {
+  const Whole regions = std::size(VIEWS::SPLIT::REGIONS);
+  ::Placed &held = ::placed();
+  if (::unknown())
+    std::fill_n(held.each, regions, GUI::GET::position(page, ::GRIP));
+  if (!std::exchange(held.docks, true))
+    std::fill_n(
+      held.each + regions, regions, VIEWS::ARRANGER::TOOLS::docked(page));
 }
 
-void heard(GUI::Handle page, Whole region) {
-  if (!GUI::GET::moved(page, VIEWS::ARRANGER::TOOLS::HANDLE)) return;
-  const GUI::Position at =
-    GUI::GET::position(page, VIEWS::ARRANGER::TOOLS::HANDLE);
-  ::places[region] = {at.x, at.y - ::top(region)};
-  ::written = at;
+void said(SHELL::Session &session, const Seat &seat) {
+  session.print(std::format(
+    "palette {} {}", VIEWS::SPLIT::REGIONS[seat.region],
+    seat.shown ? ::SHOWN : ::HIDDEN));
+}
+
+void lit(GUI::Handle page, Whole region) {
+  ::Seat &seat = ::seats();
+  const Flag on =
+    !VIEWS::ARRANGER::doubled() || VIEWS::SPLIT::focused() == region;
+  seat.region = region;
+  if (!seat.stale && on == seat.shown) return;
+  GUI::set(page, ::GRIP, GUI::Visibility{on});
+  seat.shown = on;
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ARRANGER::TOOLS::seat(GUI::Handle page) {
-  if (VIEWS::reborn(::born)) ::stale = true;
-  if (!std::exchange(::known, true))
-    std::ranges::fill(
-      ::places, GUI::GET::position(page, VIEWS::ARRANGER::TOOLS::HANDLE));
-  const Whole at = SPLIT::shared() ? SPLIT::focused() : SPLIT::UPPER;
-  ::heard(page, at);
-  const GUI::Position wanted = ::roomed(page, at, ::seated(at));
-  ::places[at].y = wanted.y - ::top(at);
-  if (!::stale && wanted == ::written) return;
-  GUI::set(page, VIEWS::ARRANGER::TOOLS::HANDLE, wanted);
-  ::written = wanted;
-  ::stale = false;
+  ::Seat &seat = ::seats();
+  if (VIEWS::reborn(seat.born)) seat.stale = true;
+  const Flag session = turned() == NONE;
+  fit(page, session);
+  ::founded(page);
+  seat.known = true;
+  const Whole region = ::served();
+  const Whole place = seated(region, session);
+  ::heard(page, place);
+  ::lit(page, region);
+  const GUI::Position wanted = roomed(page, region, ::placed().each[place]);
+  ::placed().each[place].y = wanted.y;
+  beside(page, session, wanted);
+  if (!seat.stale && wanted == seat.written) return;
+  GUI::set(page, ::GRIP, wanted);
+  seat.written = wanted;
+  seat.stale = false;
+}
+
+void SOUND::VIEWS::ARRANGER::TOOLS::state(SHELL::Session &session) {
+  if (!doubled()) return ::said(session, ::seats());
+  for (const ::Seat &seat : ::seats.here()) ::said(session, seat);
 }
 
 auto SOUND::VIEWS::ARRANGER::TOOLS::GET::places()
   -> std::span<const GUI::Position> {
-  return ::places;
+  return ::placed().each;
 }
 
 void SOUND::VIEWS::ARRANGER::TOOLS::restore(
-  std::span<const GUI::Position> kept) {
-  std::ranges::copy(kept.first(std::size(::places)), ::places);
-  ::known = true;
-  ::stale = true;
+  std::span<const GUI::Position> kept, Flag docks) {
+  std::ranges::copy(kept.first(std::size(::placed().each)), ::placed().each);
+  ::placed().docks = docks;
+  for (::Seat &seat : ::seats.each) seat.known = seat.stale = true;
 }

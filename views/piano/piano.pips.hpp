@@ -28,12 +28,21 @@ struct Box {
   auto operator==(const Box &) const -> Bool = default;
 };
 auto boxed(const Pip &pip) -> Box;
+auto shaded(const Pip &pip) -> Box;
 
 void gathered(const LANE::Clip &span, Whole track, Vector<Pip> &wanted);
+
+auto inside(const Vector<Pip> &pips) -> Vector<Pip>;
 
 auto ghosts() -> Vector<Pip>;
 void ghosts(GUI::Handle page);
 void ghosts(SHELL::Session &session);
+
+auto repeats() -> Vector<Pip>;
+void repeats(GUI::Handle page);
+void repeats(SHELL::Session &session);
+
+void shadows(GUI::Handle page);
 
 namespace HEADS {
 
@@ -83,6 +92,7 @@ void seat(GUI::Handle page, const Vector<Pip> &wanted);
 namespace SHED {
 void heads();
 void ghosts();
+void repeats();
 }  // namespace SHED
 
 }  // namespace SOUND::VIEWS::ROLL

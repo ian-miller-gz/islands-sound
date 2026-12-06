@@ -20,6 +20,8 @@ constexpr STRING::Hot NODE = "node";
 constexpr STRING::Hot PARAMETER = "parameter";
 constexpr STRING::Hot NUMBER = "number";
 constexpr STRING::Hot CHANNEL = "channel";
+constexpr STRING::Hot PICKUP = "pickup";
+constexpr STRING::Hot DEVICE = "device";
 
 constexpr auto STANDING = std::to_array<std::string_view>(
   {GRAPH::VETTED::CLEAN, GRAPH::VETTED::PLUGIN});
@@ -35,6 +37,13 @@ auto read(const FIELDS::Map &face, Whole n, Binding &binding) -> Flag {
          KEPT::number(face, ::key(n, ::PARAMETER), binding.address.parameter) &&
          KEPT::number(face, ::key(n, ::NUMBER), binding.number) &&
          KEPT::number(face, ::key(n, ::CHANNEL), binding.channel);
+}
+
+auto picked(const FIELDS::Map &face, Whole n) -> Flag {
+  const auto found = face.find(::key(n, ::PICKUP));
+  if (found == face.end()) return false;
+  const Flag *held = std::get_if<Flag>(&found->second);
+  return held != nullptr && *held;
 }
 
 auto standing(const Binding &binding) -> Flag {
@@ -53,6 +62,8 @@ void SOUND::VIEWS::RACK::keep(FIELDS::Map &face) {
     face[::key(n, ::PARAMETER)] = bindings[n].address.parameter;
     face[::key(n, ::NUMBER)] = bindings[n].number;
     face[::key(n, ::CHANNEL)] = bindings[n].channel;
+    face[::key(n, ::PICKUP)] = bindings[n].pickup;
+    face[::key(n, ::DEVICE)] = bindings[n].device;
   }
 }
 
@@ -64,6 +75,8 @@ void SOUND::VIEWS::RACK::restore(const FIELDS::Map &face) {
   for (Whole n = 0; n < count; ++n) {
     Binding binding;
     if (!::read(face, n, binding)) continue;
+    binding.pickup = ::picked(face, n);
+    KEPT::text(face, ::key(n, ::DEVICE), binding.device);
     (::standing(binding) ? bindings : ::skipped).push_back(binding);
   }
   CONTROL::MAP::adopt(bindings);

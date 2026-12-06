@@ -4,6 +4,7 @@
 #include <island/gui/ladder.hpp>
 #include <island/gui/stroke.hpp>
 
+#include "../views.warp.hpp"
 #include "../../history.hpp"
 #include "../../score.hpp"
 #include "../../shape.hpp"
@@ -21,11 +22,9 @@ constexpr Float DEEP = Float(FULL + 1) * STEP;
 constexpr Whole REACH = Whole(10) * 3600 * RATE;
 
 constexpr Float PLATE = 8.0f;
-constexpr Float TREAD = 2.0f;
 constexpr Float HAIR = 2.0f;
-constexpr Float LAID = 0.5f;
-constexpr Float SEATED = 1.0f;
-constexpr Float BLADE = 2.0f;
+constexpr Float LAID = 0.5f, SEATED = 1.0f, BLADE = 2.0f;
+constexpr Float RULED = 0.25f, BEDDED = 0.125f;
 constexpr Float NORTH = 0.0f;
 constexpr Float ORIGIN = 0.0f;
 constexpr Float HALF = 0.5f;
@@ -38,6 +37,8 @@ constexpr auto across(Whole frames) -> Float {
 constexpr auto down(Float value) -> Float {
   return (Float(FULL) - value) * STEP;
 }
+
+auto up(Float y) -> Float;
 
 constexpr auto valued(Integer row) -> Float {
   const Integer top = Integer(FULL);
@@ -97,6 +98,9 @@ auto write(Whole stock, const Row &laid) -> Flag;
 void plates();
 void plates(SHELL::Session &session);
 
+void readout();
+void readout(SHELL::Session &session);
+
 auto plated() -> Whole;
 
 auto wide() -> Float;
@@ -138,6 +142,8 @@ void bench(SHELL::Session &session);
 
 auto grain() -> Whole;
 
+auto settled(Whole frames) -> Whole;
+
 void easel();
 void easel(SHELL::Session &session);
 
@@ -167,6 +173,8 @@ void drafted(Vector<Point> &wanted);
 
 void hands();
 
+void insert(GUI::Handle page);
+
 auto watched() -> GUI::SAC::CARRY::Watch;
 
 void land(GUI::Handle page, const Point &held, Whole row);
@@ -192,7 +200,19 @@ auto governs() -> String;
 auto unit() -> String;
 
 auto spoken(Float value) -> String;
+
+auto compact(Float value) -> String;
 auto delivered(Float value) -> Float;
+auto read(Float value) -> Float;
+
+struct Range {
+  Float least = 0.0f, most = 0.0f;
+  Flag bound = false;
+  auto operator==(const Range &other) const -> Flag = default;
+};
+auto ranged() -> Range;
+
+auto orphaned() -> Flag;
 
 auto laned() -> Whole;
 
@@ -230,7 +250,7 @@ auto mapped() -> String;
 auto beat() -> Whole;
 auto bar() -> Whole;
 
-auto sections() -> Vector<TRANSPORT::Section>;
+auto axis(Float crowd) -> WARP::Axis;
 auto opening() -> TRANSPORT::Section;
 
 void grid();

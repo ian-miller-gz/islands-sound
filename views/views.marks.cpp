@@ -36,7 +36,7 @@ auto SOUND::VIEWS::dressed(
   for (Whole seat = 0; seat < sections.size(); ++seat)
     ::gathered(
       marks, sections[seat],
-      GUI::SAC::LADDER::climb(ladder(sections[seat].bar), scale, crowd),
+      GUI::SAC::LADDER::climb(ladder(sections[seat]), scale, crowd),
       seat == 0, pan, seen);
   return marks;
 }

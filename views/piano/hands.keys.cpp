@@ -7,6 +7,7 @@
 #include "piano.acts.hpp"
 #include "piano.hands.hpp"
 #include "piano.internal.hpp"
+#include "piano.loudness.hpp"
 
 #include <algorithm>
 
@@ -16,7 +17,7 @@ using namespace SOUND;
 constexpr STRING::Hot ERASED = "erase";
 
 void taken(Whole stock) {
-  HISTORY::take(stock, INVENTORY::held().stocks[stock]);
+  VIEWS::ROLL::took(stock);
 }
 
 void wrote(Whole stock) {
@@ -45,6 +46,7 @@ auto SOUND::VIEWS::ROLL::pluck(GUI::Handle page, Whole row) -> Flag {
 void SOUND::VIEWS::ROLL::HANDS::erased(GUI::Handle page) {
   const String board = VIEWS::ROLL::board();
   if (!GUI::GET::activated(page, board.c_str())) return;
+  if (rested(page)) return;
   pluck(page, GUI::SAC::SEAT::selected(page, board.c_str()));
 }
 
@@ -81,6 +83,7 @@ void SOUND::VIEWS::ROLL::plucked(GUI::Handle page) {
 void SOUND::VIEWS::ROLL::keyed() {
   const GUI::Handle page = VIEWS::document();
   const INPUT::KEYS::Event key = VIEWS::struck();
+  if (key.action != INPUT::KEYS::TEXT || key.codepoint != 0) LOUDNESS::rested();
   if (VIEWS::journaled(key)) return;
   VIEWS::ROLL::acted(page, key);
 }

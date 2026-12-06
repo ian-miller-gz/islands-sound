@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cmath>
 #include <format>
 
 #include <island/gui/nga.hpp>
 
+#include "../views.internal.hpp"
+#include "../views.lit.hpp"
+#include "piano.acts.hpp"
 #include "piano.loudness.hpp"
 #include "piano.notation.hpp"
 
@@ -15,6 +17,7 @@ namespace LOUDNESS = SOUND::VIEWS::ROLL::LOUDNESS;
 constexpr STRING::Hot DOOR = "piano.loudness.door";
 constexpr STRING::Hot OPEN = "open";
 constexpr STRING::Hot SHUT = "shut";
+constexpr STRING::Hot PLACE = "place";
 constexpr STRING::Hot LINE = "loudness {} stems {}";
 constexpr STRING::Hot STEM = "stem {} note {} loud {}";
 constexpr Whole SHOWN = 1, HIDDEN = 0;
@@ -24,20 +27,22 @@ constexpr Float ORIGIN = 0.0f;
 auto opened() -> Flag { return ROLL::faced().loudness == ::SHOWN; }
 
 auto shown(GUI::Handle page) -> Flag {
-  if (GUI::GET::clicked(page, ::DOOR))
-    ROLL::faced().loudness = ::opened() ? ::HIDDEN : ::SHOWN;
+  if (GUI::GET::clicked(page, ::DOOR)) LOUDNESS::toggle();
   const Flag open = ::opened();
   LOUDNESS::inset(page, open);
-  if (GUI::GET::visibility(page, LOUDNESS::STRIP) != open)
-    GUI::set(page, LOUDNESS::STRIP, GUI::Visibility{open});
+  if (GUI::GET::visibility(page, LOUDNESS::STRIP) == open) return open;
+  GUI::set(page, LOUDNESS::STRIP, GUI::Visibility{open});
+  VIEWS::light(page, ::DOOR, open ? VIEWS::MARK : ::PLACE);
   return open;
 }
 
 void viewed(GUI::Handle page) {
   const String board = ROLL::board();
   const Float run = GUI::GET::measured(page, board.c_str()).w;
-  if (GUI::GET::measured(page, LOUDNESS::STRIP).w != run)
-    GUI::set(page, LOUDNESS::STRIP, GUI::Extent{run, LOUDNESS::deep()});
+  const Float tall = LOUDNESS::tall(page);
+  const Flag stale = GUI::GET::extent(page, LOUDNESS::STRIP).h != tall;
+  if (stale || GUI::GET::measured(page, LOUDNESS::STRIP).w != run)
+    GUI::set(page, LOUDNESS::STRIP, GUI::Extent{run, tall});
   const Float across = GUI::NGA::GET::zoom(page, board.c_str()).value;
   const Float x = GUI::NGA::GET::pan(page, board.c_str()).x;
   const GUI::NGA::Zoom zoom = GUI::NGA::GET::zoom(page, LOUDNESS::STRIP);
@@ -49,21 +54,7 @@ void viewed(GUI::Handle page) {
   GUI::NGA::set(page, LOUDNESS::STRIP, GUI::NGA::Pan{x, ::ORIGIN});
 }
 
-auto loud(Float velocity) -> Whole {
-  return Whole(std::lround(velocity * ROLL::FULL));
-}
-
 }  // namespace
-
-auto SOUND::VIEWS::ROLL::LOUDNESS::gathered() -> Vector<Stem> {
-  Vector<Stem> stems;
-  const Vector<Pip> &plates = ROLL::plates();
-  for (Whole row = 0; row < plates.size(); ++row)
-    if (plates[row].stock != NONE && plates[row].index != NONE)
-      stems.push_back(
-        {row, plates[row].stock, plates[row].index, across(plates[row].at)});
-  return stems;
-}
 
 auto SOUND::VIEWS::ROLL::LOUDNESS::deep() -> Float {
   return GUI::GET::measured(document(), STRIP).h;
@@ -71,11 +62,15 @@ auto SOUND::VIEWS::ROLL::LOUDNESS::deep() -> Float {
 
 void SOUND::VIEWS::ROLL::loudness() {
   const GUI::Handle page = document();
-  if (!::shown(page)) return LOUDNESS::bare(page);
+  const Flag open = ::shown(page);
+  LOUDNESS::edge(page, open);
+  if (!open) return LOUDNESS::bare(page);
   ::viewed(page);
   const Vector<LOUDNESS::Stem> stems = LOUDNESS::gathered();
   LOUDNESS::stroke(page, stems);
+  LOUDNESS::wheel(page, stems);
   LOUDNESS::seat(page, stems);
+  LOUDNESS::value(page, stems);
 }
 
 void SOUND::VIEWS::ROLL::loudness(SHELL::Session &session) {
@@ -85,8 +80,17 @@ void SOUND::VIEWS::ROLL::loudness(SHELL::Session &session) {
   if (!::opened()) return;
   for (Whole at = 0; at < stems.size(); ++at)
     session.print(std::format(
-      ::STEM, at, stems[at].index, ::loud(LOUDNESS::velocity(stems[at]))));
+      ::STEM, at, stems[at].index,
+      LOUDNESS::loud(LOUDNESS::velocity(stems[at]))));
+  LOUDNESS::edited(session);
+  LOUDNESS::value(session);
 }
+
+void SOUND::VIEWS::ROLL::LOUDNESS::toggle() {
+  ROLL::faced().loudness = ::opened() ? ::HIDDEN : ::SHOWN;
+}
+
+void SOUND::VIEWS::ROLL::loud(GUI::Handle) { LOUDNESS::toggle(); }
 
 void SOUND::VIEWS::ROLL::loudness(Flag on) {
   ROLL::faced().loudness = on ? ::SHOWN : ::HIDDEN;

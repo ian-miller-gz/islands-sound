@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../../commands.hpp"
 #include "../../graph.hpp"
 #include "../../history.hpp"
 #include "../../kind.hpp"
+#include "../../script.hpp"
 #include "../../session.hpp"
 #include "graph.door.wired.hpp"
-#include "graph.internal.hpp"
+#include "graph.replace.hpp"
 
 namespace {
 using namespace SOUND;
@@ -28,17 +30,32 @@ auto covered(const String &node) -> Graph {
   return facts;
 }
 
+auto lanes(const String &node, const String &root) -> Vector<Whole> {
+  Vector<Whole> outs;
+  if (!GRAPH::rooted(root)) return outs;
+  for (const Port &in : VIEWS::WIRED::held(node).ins)
+    outs.push_back(
+      KIND::channelled(in.kind)
+        ? VIEWS::WIRED::laned(VIEWS::WIRED::held(root), in.kind)
+        : NONE);
+  return outs;
+}
+
 }  // namespace
 
-void SOUND::VIEWS::WIRED::take(const String &plugin) {
+void SOUND::VIEWS::WIRED::take(const String &plugin) { take(plugin, String()); }
+
+void SOUND::VIEWS::WIRED::take(const String &plugin, const String &lines) {
   HISTORY::begin();
   const String node = GRAPH::seat(plugin);
   STRING::Hot said = ::REFUSED;
   if (!node.empty()) {
     SESSION::seated(plugin);
     GRAPH::claim(node, steering());
+    SCRIPT::write(node, lines);
     HISTORY::record({.act = "seat", .graph = ::covered(node)});
     said = wired(node);
+    land(node);
   }
   HISTORY::end();
   GUI::set(document(), NOTICE, GUI::Text{said});
@@ -50,7 +67,8 @@ void SOUND::VIEWS::WIRED::surface(
   if (!node.empty()) {
     GRAPH::claim(node, steering());
     if (lane != 0) GRAPH::lane(node, lane);
-    HISTORY::record({.act = "surface", .graph = ::covered(node)});
+    HISTORY::record(
+      COMMANDS::feed(node, steering(), ::lanes(node, steering())));
   }
   GUI::set(document(), NOTICE, GUI::Text{node.empty() ? ::UNOPENED : ""});
 }

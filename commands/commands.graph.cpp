@@ -5,10 +5,11 @@
 #include "../graph.hpp"
 #include "../history.hpp"
 #include "../kind.hpp"
-#include "../session.hpp"
 #include "../timeline.hpp"
 #include "../views.hpp"
 #include "../commands.hpp"
+#include "commands.graph.wire.hpp"
+#include "commands.script.hpp"
 
 namespace {
 using namespace SOUND;
@@ -64,40 +65,37 @@ auto hushed(const String &name) -> String {
     GRAPH::missing(name) ? " missing" : "");
 }
 
-auto seated(const String &name) -> String {
+}  // namespace
+
+auto SOUND::COMMANDS::seated(const String &name) -> String {
   const Whole stood = GRAPH::at(name);
   if (stood == NONE) return std::format("node {} gone", name);
   const Node &node = GRAPH::held().nodes[stood];
-  const STRING::Hot seat = ::spoken(node.seat);
   const String seats = node.plugin.empty() || node.plugin == node.name
                          ? String()
                          : " " + node.plugin;
   const String device = node.device.empty() ? String() : " on " + node.device;
   return std::format(
-    "node {} {}{}{}{}{}{}{}{}", node.name, seat, seats,
+    "node {} {}{}{}{}{}{}{}{}", node.name, ::spoken(node.seat), seats,
     ::crossing(Side::IN, node, node.ins),
     ::crossing(Side::OUT, node, node.outs), ::claimed(name), ::hushed(name),
     device, node.clock ? " clock" : "");
 }
 
-auto worded(STRING::Hot word, const Wire &wire) -> String {
-  const Node &source = GRAPH::held().nodes[GRAPH::at(wire.from)];
-  return std::format(
-    "{} {} {} {} {} {}{}", word, wire.from, wire.out, wire.to, wire.in,
-    KIND::spoken(source.outs[wire.out].kind),
-    GRAPH::dormant(wire) ? " dormant" : "");
-}
-
-auto drawn(const Wire &wire) -> String { return ::worded("wire", wire); }
-
-auto covered(const String &node) -> Graph {
+auto SOUND::COMMANDS::covered(const String &node) -> Graph {
   Graph facts = {.nodes = {GRAPH::held().nodes[GRAPH::at(node)]}};
   for (const Wire &wire : GRAPH::held().wires)
     if (wire.from == node || wire.to == node) facts.wires.push_back(wire);
   return facts;
 }
 
-}  // namespace
+auto SOUND::COMMANDS::wired(STRING::Hot head, const Wire &wire) -> String {
+  const Node &source = GRAPH::held().nodes[GRAPH::at(wire.from)];
+  return std::format(
+    "{} {} {} {} {} {}{}", head, wire.from, wire.out, wire.to, wire.in,
+    KIND::spoken(source.outs[wire.out].kind),
+    GRAPH::dormant(wire) ? " dormant" : "");
+}
 
 void SOUND::COMMANDS::offers(SHELL::Session &session) {
   const Vector<String> names = GRAPH::offers();
@@ -106,31 +104,9 @@ void SOUND::COMMANDS::offers(SHELL::Session &session) {
     session.print(std::format("{} {}", name, VIEWS::WIRED::among(name)));
 }
 
-void SOUND::COMMANDS::seat(SHELL::Session &session) {
-  if (session.arguments.size() < 2)
-    return session.print("seat <plugin> [track]");
-  String root;
-  if (session.arguments.size() > 2) {
-    const Whole track = ::counted(session.arguments[2]);
-    if (track >= TIMELINE::held().tracks.size())
-      return session.print("seat refused: no such track");
-    root = TIMELINE::held().tracks[track].root;
-    if (!GRAPH::rooted(root))
-      return session.print("seat refused: track lacks root");
-  }
-  if (GRAPH::bound(session.arguments[1]))
-    return session.print("seat refused: surface plugin");
-  const String node = GRAPH::seat(session.arguments[1]);
-  if (node.empty()) return session.print("no such plugin");
-  SESSION::seated(session.arguments[1]);
-  GRAPH::claim(node, root);
-  HISTORY::record({.act = "seat", .graph = ::covered(node)});
-  session.print(::seated(node));
-}
-
 void SOUND::COMMANDS::root(SHELL::Session &session) {
   if (session.arguments.size() < 2)
-    return session.print(::seated(GRAPH::root({})));
+    return session.print(seated(GRAPH::root({})));
   const Whole track = ::counted(session.arguments[1]);
   if (track >= TIMELINE::held().tracks.size())
     return session.print("root refused: no such track");
@@ -140,40 +116,8 @@ void SOUND::COMMANDS::root(SHELL::Session &session) {
     TIMELINE::root(track, node);
   }
   GRAPH::record(node);
-  session.print(::seated(node));
+  session.print(seated(node));
   session.print(std::format("root {} on track {}", node, track));
-}
-
-void SOUND::COMMANDS::wire(SHELL::Session &session) {
-  if (session.arguments.size() < 5)
-    return session.print("wire <from> <out> <to> <in>");
-  const String &from = session.arguments[1];
-  const Whole out = ::counted(session.arguments[2]);
-  const String &to = session.arguments[3];
-  const Whole in = ::counted(session.arguments[4]);
-  const STRING::Hot refused = GRAPH::refusal(from, out, to, in);
-  if (refused[0] != '\0')
-    return session.print(std::format("wire refused: {}", refused));
-  GRAPH::hookup(from, out, to, in);
-  HISTORY::record(
-    {.act = "wire", .graph = {.wires = {GRAPH::held().wires.back()}}});
-  session.print(::drawn(GRAPH::held().wires.back()));
-}
-
-void SOUND::COMMANDS::unwire(SHELL::Session &session) {
-  if (session.arguments.size() < 5)
-    return session.print("unwire <from> <out> <to> <in>");
-  const String &from = session.arguments[1];
-  const Whole out = ::counted(session.arguments[2]);
-  const String &to = session.arguments[3];
-  const Whole in = ::counted(session.arguments[4]);
-  if (!GRAPH::unwire(from, out, to, in))
-    return session.print("unwire refused: no such wire");
-  HISTORY::record(
-    {.act = "unwire",
-     .verb = Edit::REMOVED,
-     .graph = {.wires = {{.from = from, .out = out, .to = to, .in = in}}}});
-  session.print(std::format("unwired {} {} {} {}", from, out, to, in));
 }
 
 void SOUND::COMMANDS::quiet(SHELL::Session &session) {
@@ -184,7 +128,7 @@ void SOUND::COMMANDS::quiet(SHELL::Session &session) {
   const String &node = session.arguments[1];
   if (!quieted(node, said == HISTORY::WORD::ON))
     return session.print("quiet refused: no such node, root");
-  session.print(::seated(node));
+  session.print(seated(node));
 }
 
 void SOUND::COMMANDS::unseat(SHELL::Session &session) {
@@ -196,9 +140,8 @@ void SOUND::COMMANDS::unseat(SHELL::Session &session) {
     return session.print("unseat refused: track command unseats track");
   if (GRAPH::held().nodes[GRAPH::at(node)].seat == Node::RECORD)
     return session.print("unseat refused: recorder follows track");
-  Edit edit = {
-    .act = "unseat", .verb = Edit::REMOVED, .graph = ::covered(node)};
-  if (!unseated(node, edit.swept)) return session.print("unseat refused");
+  Edit edit = {.act = "unseat", .verb = Edit::REMOVED, .graph = covered(node)};
+  if (!unseated(node, edit)) return session.print("unseat refused");
   HISTORY::record(edit);
   session.print(std::format(
     "unseated {} nodes {} wires {}", node, GRAPH::held().nodes.size(),
@@ -206,6 +149,16 @@ void SOUND::COMMANDS::unseat(SHELL::Session &session) {
 }
 
 void SOUND::COMMANDS::home(SHELL::Session &session) {
+  if (session.arguments.size() == 3) {
+    const Vector<String> &said = session.arguments;
+    const Berth stood = GRAPH::berth(said[1], said[2]);
+    return session.print(
+      stood.across == NONE
+        ? std::format("berth {} on {} none", said[1], said[2])
+        : std::format(
+            "berth {} on {} {:g} {:g}", said[1], said[2], stood.across,
+            stood.down));
+  }
   if (session.arguments.size() < 4)
     return session.print("home <node> <across> <down> [<page>]");
   const String &node = session.arguments[1];
@@ -224,9 +177,10 @@ void SOUND::COMMANDS::wiring(SHELL::Session &session) {
   session.print(std::format(
     "graph {} nodes {} wires", GRAPH::held().nodes.size(),
     GRAPH::held().wires.size()));
-  for (const Node &node : GRAPH::held().nodes)
-    session.print(::seated(node.name));
-  for (const Wire &wire : GRAPH::held().wires) session.print(::drawn(wire));
+  for (const Node &node : GRAPH::held().nodes) session.print(seated(node.name));
+  scripts(session);
+  for (const Wire &wire : GRAPH::held().wires)
+    session.print(wired("wire", wire));
   for (const Wire &wire : GRAPH::held().slack)
-    session.print(::worded("slack", wire));
+    session.print(wired("slack", wire));
 }

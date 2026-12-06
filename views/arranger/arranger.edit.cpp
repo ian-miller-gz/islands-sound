@@ -16,6 +16,7 @@ constexpr STRING::Hot HELP = "opens lane editor: edit <lane>";
 constexpr STRING::Hot ANSWER = "edit track {} lane {} {}";
 constexpr STRING::Hot ABSENT = "edit refused: no such lane";
 constexpr STRING::Hot BARE = "edit refused: lane lacks editor";
+constexpr STRING::Hot RESTS = "edit refused: {}";
 constexpr STRING::Hot ATTENDED = "tracks";
 constexpr Whole SHOWN = 1;
 constexpr Whole SAID = 2;
@@ -40,7 +41,10 @@ void edit(SHELL::Session &session) {
   const Whole lane = words.size() == ::SAID ? ::number(words[1]) : NONE;
   const ARRANGEMENT::TRACK::Lane *one = ::laned(track, lane);
   if (one == nullptr) return session.print(::ABSENT);
+  const STRING::Hot rest = KIND::GET::rest(one->kind);
+  if (rest[0] != '\0') return session.print(std::format(::RESTS, rest));
   if (!ARRANGER::edit(track, lane)) return session.print(::BARE);
+  VIEWS::LANE::scripted();
   session.print(std::format(::ANSWER, track, lane, KIND::spoken(one->kind)));
 }
 
@@ -51,21 +55,21 @@ auto SOUND::VIEWS::ARRANGER::editable(Whole kind) -> Flag {
 }
 
 auto SOUND::VIEWS::ARRANGER::edit(Whole track, Whole lane) -> Flag {
+  return edit(SPLIT::focused(), track, lane);
+}
+
+auto SOUND::VIEWS::ARRANGER::edit(Whole region, Whole track, Whole lane)
+  -> Flag {
   const ARRANGEMENT::TRACK::Lane *one = ::laned(track, lane);
   if (one == nullptr) return false;
   if (!LANE::editable(one->kind)) return false;
   LANE::mark(track, lane);
-  const Whole focused = SPLIT::open() ? SPLIT::focused() : SPLIT::UPPER;
-  const Whole region = !SPLIT::shared()               ? focused
-                       : paged(SPLIT::BELOW) != NONE ? SPLIT::BELOW
-                       : paged(SPLIT::UPPER) != NONE ? SPLIT::UPPER
-                                                     : focused;
   turned(region, one->kind);
-  LANE::paged(one->kind);
-  if (SPLIT::shared()) {
-    SPLIT::focus(region);
-    return true;
-  }
+  return region == SPLIT::BELOW ? SPLIT::choose(NAME) : VIEWS::choose(NAME);
+}
+
+auto SOUND::VIEWS::ARRANGER::session(Whole region) -> Flag {
+  turned(region, NONE);
   return region == SPLIT::BELOW ? SPLIT::choose(NAME) : VIEWS::choose(NAME);
 }
 

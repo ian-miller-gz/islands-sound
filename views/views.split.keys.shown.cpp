@@ -9,6 +9,7 @@ constexpr STRING::Hot LIST = "split.keys";
 }  // namespace
 
 void SOUND::VIEWS::SPLIT::HOLD::shown(Flag on) {
+  if (on) leaping();
   const GUI::Handle page = sheet();
   if (GUI::GET::visibility(page, ::LIST) != on)
     GUI::set(page, ::LIST, GUI::Visibility{on});

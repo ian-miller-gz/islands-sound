@@ -38,14 +38,15 @@ auto SOUND::TIMELINE::bump(
   return true;
 }
 
-auto SOUND::TIMELINE::restore(Whole track, Whole lane, Whole outtake, Whole at)
-  -> Whole {
+auto SOUND::TIMELINE::restore(
+  Whole track, Whole lane, Whole outtake, Whole at, Whole frames) -> Whole {
   Vector<ARRANGEMENT::Track> &tracks = standing().tracks;
   if (track >= tracks.size() || lane >= tracks[track].lanes.size()) return NONE;
   ARRANGEMENT::TRACK::Lane &held = tracks[track].lanes[lane];
   if (outtake >= held.outtakes.size()) return NONE;
   ARRANGEMENT::TRACK::LANE::Clip span = held.outtakes[outtake];
   span.at = at;
+  if (frames != 0) span.frames = frames;
   if (crossed(track, lane, span.at, span.at + span.frames, NONE)) return NONE;
   held.outtakes.erase(held.outtakes.begin() + static_cast<Integer>(outtake));
   held.clips.push_back(span);

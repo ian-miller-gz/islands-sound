@@ -21,7 +21,7 @@ void wrote(const LOUDNESS::Hold &hold, Whole stock) {
     moved = true;
   }
   if (!moved) return;
-  HISTORY::take(stock, INVENTORY::held().stocks[stock]);
+  VIEWS::ROLL::took(stock);
   INVENTORY::score(stock, score);
   HISTORY::wrote(::ACT, stock, INVENTORY::held().stocks[stock]);
 }

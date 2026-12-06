@@ -68,7 +68,7 @@ void written(Vector<::Fall> &falls, const ::Copy &copy) {
 
 void laid(::Fall &fall, Vector<ROLL::Pip> &following) {
   const Vector<Whole> stood = SCORE::land(fall.score, fall.landings);
-  HISTORY::take(fall.stock, INVENTORY::held().stocks[fall.stock]);
+  VIEWS::ROLL::took(fall.stock);
   INVENTORY::score(fall.stock, fall.score);
   HISTORY::wrote(::DOUBLED, fall.stock, INVENTORY::held().stocks[fall.stock]);
   for (const Whole index : stood)

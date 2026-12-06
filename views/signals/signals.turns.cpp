@@ -12,6 +12,7 @@ struct Key {
   Whole opens = 0, closes = 0, kind = NONE, number = NONE, counted = NONE;
   Whole track = NONE, lane = NONE;
   Vector<Whole> clips;
+  VIEWS::SIGNALS::Range range;
   auto operator==(const Key &other) const -> Flag = default;
 };
 
@@ -28,6 +29,7 @@ auto keyed() -> Key {
     INVENTORY::counted(),
     VIEWS::SIGNALS::attended(),
     VIEWS::SIGNALS::laned()};
+  now.range = VIEWS::SIGNALS::ranged();
   for (const ARRANGEMENT::TRACK::LANE::Clip &span :
        TIMELINE::spans(now.track, now.lane))
     now.clips.insert(

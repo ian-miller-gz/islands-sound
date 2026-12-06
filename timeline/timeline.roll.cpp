@@ -7,28 +7,37 @@
 namespace {
 using namespace SOUND;
 
+struct Clock {
+  const Vector<Tempo> &tempos;
+  Whole at = 0, base = 0, zero = 0;
+  auto framed(Whole elapsed) const -> Whole {
+    return at + SCORE::framed(base + elapsed, tempos) - zero;
+  }
+};
+
+auto clocked(Whole at, const Vector<Tempo> &tempos) -> Clock {
+  const Whole base = SCORE::pulsed(at, tempos);
+  return {tempos, at, base, SCORE::framed(base, tempos)};
+}
+
 void sounded(
   Vector<TIMELINE::Sounding> &run, const Stock &stock, Whole track,
   const String &root, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &span,
   Whole from, Whole until, const Vector<Tempo> &tempos) {
   const Whole carried = INVENTORY::length(stock);
-  const Whole ends = std::min(span.at + span.frames, until);
+  const Whole closes = span.at + span.frames;
+  const Whole ends = std::min(closes, until);
   const Flag turns = carried > 0 && SCORE::framed(carried, tempos) > 0;
+  const Clock clock = clocked(span.at, tempos);
   for (const Note &note : stock.score.notes)
     for (Whole elapsed = TIMELINE::opened(note.at, span.from, carried);;
          elapsed += carried) {
-      const Whole at = span.at + SCORE::framed(elapsed, tempos);
+      const Whole at = clock.framed(elapsed);
       if (at >= ends) break;
+      const Whole lifts = std::min(clock.framed(elapsed + note.length), closes);
       if (at >= from)
         run.push_back(
-          {.track = track,
-           .root = root,
-           .lane = lane,
-           .at = at,
-           .pitch = note.pitch,
-           .length = std::min(
-             SCORE::framed(note.length, tempos), span.at + span.frames - at),
-           .velocity = note.velocity});
+          {track, root, lane, at, note.pitch, lifts - at, note.velocity});
       if (!turns) break;
     }
 }
@@ -59,5 +68,6 @@ auto SOUND::TIMELINE::roll(
     }
   }
   std::stable_sort(run.begin(), run.end(), ::sooner);
+  parted(run);
   return run;
 }

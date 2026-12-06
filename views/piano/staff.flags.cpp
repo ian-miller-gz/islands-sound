@@ -11,7 +11,7 @@ namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 
 constexpr STRING::Hot NAME = "flag", INK = "staffstem";
 constexpr STRING::Hot LABEL = "label", STROKE = "stroke";
-VIEWS::Pool up, down;
+VIEWS::Sided<VIEWS::Pool> up, down;
 
 auto hung(Whole at) -> String {
   return std::format("{}.{}.{}", ROLL::board(), ::NAME, at);
@@ -30,18 +30,19 @@ void build(
     const String id = named(at);
     BOARDS::place(page, ROLL::board().c_str(), kind, id, {}, {});
     GUI::set(page, id.c_str(), GUI::Style{::INK});
+    GUI::set(page, id.c_str(), GUI::Depth{ROLL::RULED});
   }
   VIEWS::built(pool, count);
 }
 
 void build(Whole stems) {
-  VIEWS::reborn(::up);
-  VIEWS::reborn(::down);
+  VIEWS::reborn(::up());
+  VIEWS::reborn(::down());
   const Float seen = ROLL::window().w;
-  ::build(::up, ::hung, ::LABEL, VIEWS::sized(::up, stems, seen));
+  ::build(::up(), ::hung, ::LABEL, VIEWS::sized(::up(), stems, seen));
   ::build(
-    ::down, ::bowed, ::STROKE,
-    VIEWS::sized(::down, stems * STAFF::DEPTH, seen));
+    ::down(), ::bowed, ::STROKE,
+    VIEWS::sized(::down(), stems * STAFF::DEPTH, seen));
 }
 
 auto counted(const Vector<STAFF::Beam> &beams, Whole stems) -> Vector<Whole> {
@@ -60,7 +61,7 @@ auto light(const String &id, Flag lit) -> Flag {
 
 void hang(const Vector<STAFF::Stem> &stems, const Vector<Whole> &flags) {
   const STAFF::Scale scale = STAFF::scaled();
-  for (Whole at = 0; at < ::up.stood; ++at) {
+  for (Whole at = 0; at < ::up().stood; ++at) {
     const Flag lit = at < stems.size() && !stems[at].foot && flags[at] > 0;
     if (::light(::hung(at), lit)) STAFF::hang(::hung(at), stems[at], scale);
   }
@@ -68,7 +69,7 @@ void hang(const Vector<STAFF::Stem> &stems, const Vector<Whole> &flags) {
 
 void bow(const Vector<STAFF::Stem> &stems, const Vector<Whole> &flags) {
   const STAFF::Scale scale = STAFF::scaled();
-  for (Whole at = 0; at < ::down.stood; ++at) {
+  for (Whole at = 0; at < ::down().stood; ++at) {
     const Whole stem = at / STAFF::DEPTH, rank = at % STAFF::DEPTH;
     const Flag lit =
       stem < stems.size() && stems[stem].foot && rank < flags[stem];

@@ -106,8 +106,7 @@ void taken(
     migrated(row, schema, document, husks);
   else
     current(row, schema, document, husks);
-  if (schema >= KINDED && schema < OPTED)
-    SOUND::SESSION::culled(document.arrangement, document.graph);
+  SOUND::SESSION::culled(schema, document.arrangement, document.graph);
   if (schema < MASTERED)
     SOUND::SESSION::mastered(document.arrangement, document.graph);
   SOUND::SESSION::admitted(schema, document.arrangement, document.graph);

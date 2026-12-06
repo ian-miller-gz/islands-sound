@@ -6,22 +6,27 @@ namespace {
 
 auto initialize(STRING::Hot assets) -> Status {
   SOUND::COMMANDS::fresh();
+  SOUND::SPECTRUM::open();
   return SOUND::VIEWS::open(assets);
 }
 
 void frame() {
+  const SOUND::TIMELINE::DERIVE::Deferred deferred;
+  SOUND::TIMELINE::DERIVE::tend();
   SOUND::COMMANDS::tend();
   SOUND::COMMANDS::checkpoint();
   SOUND::VIEWS::frame();
 }
 
 void close() {
-  SOUND::SESSION::forget(SOUND::SESSION::held().name);
+  SOUND::COMMANDS::leaving();
   SOUND::RENDER::VOICE::drop();
   SOUND::VIEWS::close();
   SOUND::CONTROL::close();
   SOUND::GRAPH::close();
+  SOUND::TIMELINE::DERIVE::close();
   SOUND::TIMELINE::close();
+  SOUND::SPECTRUM::close();
   SOUND::INVENTORY::close();
   SOUND::HISTORY::close();
   SOUND::SESSION::close();

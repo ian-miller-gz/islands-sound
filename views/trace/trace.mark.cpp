@@ -7,7 +7,10 @@ namespace LANE = SOUND::VIEWS::LANE;
 
 void SOUND::VIEWS::TRACE::marked(GUI::Handle page) {
   const Whole cursor = GUI::GET::cursor(page, LANES);
-  if (GUI::GET::selected(page, LANES)) LANE::mark(attended(), cursor);
+  if (GUI::GET::selected(page, LANES)) {
+    LANE::mark(attended(), cursor);
+    LANE::unscope(LANE::marked());
+  }
   if (GUI::GET::activated(page, LANES)) ARRANGER::edit(attended(), cursor);
   const LANE::Mark mark = LANE::marked();
   if (mark.lane != NONE && mark.lane != cursor)

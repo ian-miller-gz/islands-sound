@@ -5,6 +5,8 @@
 #include "../control.hpp"
 #include "../graph.hpp"
 #include "../inventory.hpp"
+#include "../transport.hpp"
+#include "commands.dial.hpp"
 #include "commands.internal.hpp"
 
 namespace {
@@ -21,7 +23,19 @@ auto measured(const String &token) -> Float {
 auto refused(Whole stock) -> STRING::Hot {
   const Inventory &pool = INVENTORY::held();
   if (stock >= pool.stocks.size()) return "no such stock";
-  return pool.stocks[stock].kind == KIND::LOGIC ? "" : "stock carries no curve";
+  const Whole kind = pool.stocks[stock].kind;
+  return kind == KIND::LOGIC ? KIND::GET::rest(kind) : "stock carries no curve";
+}
+
+void pinned(const Address &address) {
+  if (TRANSPORT::acting())
+    CONTROL::resting(
+      address, GRAPH::remembered(address.node, address.parameter));
+}
+
+void kept(const Address &address, Float value) {
+  if (TRANSPORT::acting()) return CONTROL::SCRIPT::hold(address, value);
+  CONTROL::turn(address, value);
 }
 
 }  // namespace
@@ -61,14 +75,18 @@ void SOUND::COMMANDS::plot(SHELL::Session &session) {
 void SOUND::COMMANDS::dial(SHELL::Session &session) {
   if (session.arguments.size() < 4)
     return session.print("dial <node> <parameter> <value>");
+  const Whole parameter = DIAL::parameter(session.arguments);
+  if (parameter == NONE)
+    return session.print(std::format("dial refused: {}", DIAL::ABSENT));
   const Address address = {
-    .node = session.arguments[1], .parameter = ::counted(session.arguments[2])};
-  const Float value = ::measured(session.arguments[3]);
+    .node = session.arguments[1], .parameter = parameter};
+  const Float value = ::measured(session.arguments.back());
   tend();
+  ::pinned(address);
   const STRING::Hot why = GRAPH::hand(address.node, address.parameter, value);
   if (why[0] != '\0')
     return session.print(std::format("dial refused: {}", why));
-  CONTROL::turn(address, value);
+  ::kept(address, value);
   session.print(std::format(
     "dialled node {} parameter {} to {:.3f} run {}", address.node,
     address.parameter, value, GRAPH::handed(address.node).size));

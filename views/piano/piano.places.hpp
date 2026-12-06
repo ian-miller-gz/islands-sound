@@ -6,7 +6,7 @@
 
 namespace SOUND::VIEWS::ROLL::STAFF {
 
-constexpr Integer TOP = -6, FOOT = 13, STRAYS = 14;
+constexpr Integer TOP = -12, FOOT = 13, STRAYS = 14, HEADROOM = 4;
 constexpr Integer NOWHERE = std::numeric_limits<Integer>::min();
 constexpr Integer LINES[] = {0, 2, 4, 6, 8};
 constexpr Integer GRAND[] = {0, 2, 4, 6, 8, 12, 14, 16, 18, 20};

@@ -22,4 +22,16 @@ constexpr auto meant(const String &token) -> Whole {
 
 auto carries(Whole kind, Whole family) -> Flag;
 
+auto resting(Whole kind) -> Flag;
+auto wake(Whole kind) -> Flag;
+
 }  // namespace SOUND::KIND
+
+namespace SOUND::KIND::GET {
+
+auto rest(Whole kind) -> STRING::Hot;
+auto resting() -> Vector<Whole>;
+auto born() -> Vector<Whole>;
+auto awake() -> Vector<Whole>;
+
+}  // namespace SOUND::KIND::GET

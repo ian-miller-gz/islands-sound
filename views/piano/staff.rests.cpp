@@ -40,6 +40,7 @@ void build(Whole count) {
     const String id = ::named(at);
     BOARDS::place(page, ROLL::board().c_str(), ::LABEL, id, {}, {});
     GUI::set(page, id.c_str(), GUI::Style{::INK});
+    GUI::set(page, id.c_str(), GUI::Depth{ROLL::RULED});
   }
   VIEWS::built(::pool(), count);
 }

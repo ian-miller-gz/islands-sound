@@ -75,6 +75,7 @@ auto matched(const ::Stroke &stroke, const KEYS::Event &key) -> Flag {
 }  // namespace
 
 void SOUND::VIEWS::WIRED::keys() {
+  if (browsing()) VIEWS::lettering();
   const KEYS::Event key = VIEWS::struck();
   if (VIEWS::journaled(key)) return;
   for (const ::Stroke &stroke : ::STROKES)

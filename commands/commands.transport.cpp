@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <format>
 
+#include "../control.hpp"
 #include "../render.hpp"
 #include "../score.hpp"
 #include "../transport.hpp"
@@ -44,8 +45,10 @@ void SOUND::COMMANDS::timing(SHELL::Session &session) {
 }
 
 void SOUND::COMMANDS::play(SHELL::Session &session) {
+  if (RENDER::VOICE::lent())
+    return session.print("play refused: an export is running");
   RENDER::spool();
-  TRANSPORT::play();
+  TRANSPORT::play(CONTROL::reel().armed);
   session.print(::stated());
 }
 

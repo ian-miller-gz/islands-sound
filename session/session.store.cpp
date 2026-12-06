@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
 #include <store.hpp>
 
 #include "session.doors.hpp"
@@ -14,11 +13,14 @@ constexpr STRING::Hot TABLE = "sessions";
 
 STORE::Handle database;
 Whole arrived = 0;
+String stamped;
 
 void forward(const String &name, Whole schema, const SOUND::Session &document) {
   ::arrived = 0;
   if (schema >= SCHEMA) return;
-  STORE::put(store(), TABLE, name.c_str(), written(document));
+  FIELDS::Map row = written(document);
+  if (!::stamped.empty()) row[FIELD::STAMP] = ::stamped;
+  STORE::put(store(), TABLE, name.c_str(), row);
   ::arrived = schema;
 }
 
@@ -48,7 +50,11 @@ auto SOUND::SESSION::save(
     .setting = setting,
     .values = values,
     .recents = held().recents};
-  STORE::put(opened, TABLE, name.c_str(), written(document));
+  FIELDS::Map row = written(document);
+  const String minted = mint();
+  row[FIELD::STAMP] = minted;
+  if (STORE::put(opened, TABLE, {{name, row}}) != 0) return false;
+  ::stamped = minted;
   adopt(document);
   return true;
 }
@@ -63,18 +69,18 @@ auto SOUND::SESSION::open(const String &name) -> STRING::Hot {
   taken(row, schema, document, husks);
   adopted(husks, unspoken(row));
   adopt(document);
+  ::stamped = stamp(row);
   ::forward(name, schema, document);
   return "";
 }
 
 auto SOUND::SESSION::rewritten() -> Whole { return ::arrived; }
 
-auto SOUND::SESSION::names() -> Vector<String> {
-  Vector<String> kept;
-  for (const STORE::Row &row : STORE::scan(store(), TABLE))
-    kept.push_back(row.key);
-  std::sort(kept.begin(), kept.end());
-  return kept;
+auto SOUND::SESSION::stale(const String &name) -> Flag {
+  FIELDS::Map row;
+  if (name != held().name || !STORE::get(store(), TABLE, name.c_str(), row))
+    return false;
+  return stamp(row) != ::stamped;
 }
 
 void SOUND::SESSION::close() {

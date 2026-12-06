@@ -15,7 +15,7 @@ using ARRANGEMENT::TRACK::LANE::Fade;
 constexpr Whole HALVED = 2;
 
 auto cuts(const Clip &clip, Float sense) -> Vector<Whole> {
-  const TIMELINE::Derived source = TIMELINE::derived(clip.stock, clip);
+  const TIMELINE::Derived source = TIMELINE::derive(clip.stock, clip);
   if (source.take == nullptr) return {};
   Vector<Whole> offsets;
   for (Whole at : TIMELINE::placed(clip, ONSET::found(*source.take, sense)))

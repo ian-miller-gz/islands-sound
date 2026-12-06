@@ -27,6 +27,12 @@ auto clip(const Box &cut, const Box &was)
 
 void relaid(Vector<Carry> moved);
 
+auto lodged(
+  STRING::Hot act, const String &said, const Vector<Placement> &landing,
+  const Vector<Placement> &stood) -> Vector<Placement>;
+
+void spanned(const Vector<Carry> &carried);
+
 auto claimed(const GUI::SAC::STROKE::Gesture &gesture) -> Claim;
 
 auto gripped(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;

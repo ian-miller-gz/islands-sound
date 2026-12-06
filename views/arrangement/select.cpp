@@ -112,6 +112,7 @@ auto SOUND::VIEWS::ARRANGEMENT::chosen() -> Vector<Whole> {
 }
 
 void SOUND::VIEWS::ARRANGEMENT::chosen(const Vector<Whole> &rows) {
+  choosing(rows);
   const GUI::Handle page = VIEWS::document();
   const String board = VIEWS::ARRANGEMENT::board();
   for (Whole row = 0; row < boxes().size(); ++row)
@@ -126,11 +127,7 @@ auto SOUND::VIEWS::ARRANGEMENT::mates(Whole row) -> Vector<Whole> {
   const Vector<Box> &laid = boxes();
   if (row >= laid.size()) return {};
   if (std::find(rows.begin(), rows.end(), row) == rows.end()) return {row};
-  Vector<Whole> along;
-  for (const Whole one : rows)
-    if (laid[one].track == laid[row].track && laid[one].lane == laid[row].lane)
-      along.push_back(one);
-  return along;
+  return rows;
 }
 
 void SOUND::VIEWS::ARRANGEMENT::marquee() {
@@ -142,7 +139,7 @@ void SOUND::VIEWS::ARRANGEMENT::marquee() {
     GUI::set(page, ::BAND, GUI::Depth{::HELD});
     ::stood() = true;
   }
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
+  const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
   const Flag picking = !drawing(gesture) && ::grounded(gesture);
   ::shown(
     page, gesture.standing && picking ? gesture : GUI::SAC::STROKE::Gesture{});

@@ -11,7 +11,7 @@ using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 
-Vector<STAFF::Line> kept;
+VIEWS::Sided<Vector<STAFF::Line>> kept;
 Key keyed;
 Vector<STAFF::Line> spelt;
 Vector<Whole> signs;
@@ -40,19 +40,19 @@ auto same(const STAFF::Line &one, const STAFF::Line &two) -> Flag {
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::STAFF::GET::lines() -> const Vector<Line> & {
-  return ::kept;
+  return ::kept();
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::placed(Whole pitch) -> Integer {
-  for (const Line &line : ::kept)
+  for (const Line &line : ::kept())
     if (line.note == pitch) return line.place;
   return NOWHERE;
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::relined() -> Flag {
   Vector<Line> lines = ::composed();
-  if (std::ranges::equal(lines, ::kept, ::same)) return false;
-  ::kept = std::move(lines);
+  if (std::ranges::equal(lines, ::kept(), ::same)) return false;
+  ::kept() = std::move(lines);
   return true;
 }
 
@@ -79,7 +79,7 @@ auto SOUND::VIEWS::ROLL::STAFF::accidental(Whole pitch) -> Whole {
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::top() -> Integer {
-  if (!ROLL::GET::pitched() || ::kept.empty()) return TOP;
-  const Integer highest = ::kept.front().place;
-  return highest - (highest % 2 + 2) % 2;
+  if (!ROLL::GET::pitched() || ::kept().empty()) return TOP;
+  const Integer highest = ::kept().front().place;
+  return highest - (highest % 2 + 2) % 2 - HEADROOM;
 }

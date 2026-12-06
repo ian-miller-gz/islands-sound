@@ -10,7 +10,7 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot STROKE = "stroke";
-constexpr STRING::Hot TREADED = "wash";
+constexpr STRING::Hot CURVE = "curve";
 constexpr STRING::Hot STEM = "segment";
 
 VIEWS::Sided<VIEWS::Pool> pool;
@@ -38,6 +38,13 @@ auto bent(Whole row) -> String {
 
 }  // namespace
 
+auto SOUND::VIEWS::SIGNALS::weight(GUI::Handle page) -> Float {
+  const String dress = dressed(::CURVE);
+  const Float border = GUI::GET::style(page, dress.c_str()).border;
+  const Float scale = scaled();
+  return scale > ORIGIN ? border / scale : border;
+}
+
 void SOUND::VIEWS::SIGNALS::SHED::segments() {
   VIEWS::reborn(::pool());
   ::build(0);
@@ -50,13 +57,15 @@ void SOUND::VIEWS::SIGNALS::segments() {
   const Whole seats = VIEWS::sized(::pool(), rows.size(), window());
   if (seats != ::pool().stood) ::build(seats);
   VIEWS::light(::pool(), ::segment, rows.size());
-  const String skin = worn(::TREADED);
+  const String skin = worn(::CURVE);
+  const Float weight = VIEWS::SIGNALS::weight(page);
   for (Whole row = 0; row < rows.size(); ++row) {
     const String id = ::segment(row);
     traced(page, id, rows, row);
     GUI::set(page, id.c_str(), GUI::Style{skin.c_str()});
-    GUI::set(page, id.c_str(), GUI::Border{TREAD});
+    GUI::set(page, id.c_str(), GUI::Border{weight});
   }
+  handles();
 }
 
 void SOUND::VIEWS::SIGNALS::segments(SHELL::Session &session) {
@@ -65,4 +74,5 @@ void SOUND::VIEWS::SIGNALS::segments(SHELL::Session &session) {
     session.print(std::format(
       "segment {} at {} until {} shape {}{}", row, rows[row].at,
       rows[row].until, SHAPE::spoken(rows[row].shape), ::bent(row)));
+  chosen(session);
 }

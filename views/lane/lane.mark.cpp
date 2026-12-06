@@ -3,6 +3,7 @@
 
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
+#include "../views.split.regions.hpp"
 #include "lane.internal.hpp"
 
 namespace {
@@ -10,6 +11,7 @@ using namespace SOUND;
 namespace LANE = SOUND::VIEWS::LANE;
 
 constexpr STRING::Hot LINE = "mark track {} lane {} kind {}";
+constexpr STRING::Hot LIT = "lit track {} lane {}";
 
 auto attended() -> Whole {
   const Whole track = VIEWS::ATTENTION::attended();
@@ -54,6 +56,11 @@ void SOUND::VIEWS::LANE::marked(SHELL::Session &session) {
   if (mark.lane == NONE) return;
   session.print(
     std::format(::LINE, mark.track, mark.lane, KIND::spoken(mark.kind)));
+  if (lit()) session.print(std::format(::LIT, mark.track, mark.lane));
+}
+
+auto SOUND::VIEWS::LANE::lit() -> Flag {
+  return (VIEWS::beneath() ? SPLIT::BELOW : SPLIT::UPPER) == SPLIT::focused();
 }
 
 auto SOUND::VIEWS::LANE::edited(Whole kind) -> Mark {

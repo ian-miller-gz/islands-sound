@@ -15,6 +15,8 @@ auto SOUND::SESSION::held() -> const Session & { return standing; }
 
 void SOUND::SESSION::adopt(const Session &document) { standing = document; }
 
+void SOUND::SESSION::retitle(const String &name) { standing.name = name; }
+
 void SOUND::SESSION::seated(const String &plugin) {
   if (plugin.empty()) return;
   Vector<String> &kept = standing.recents;

@@ -94,6 +94,9 @@ auto lift(Whole track, Whole lane, Whole placement) -> Flag;
 
 auto ended() -> Whole;
 
+auto called(const Inventory &pool, const ARRANGEMENT::TRACK::LANE::Clip &clip)
+  -> String;
+
 auto spans(Whole track, Whole lane) -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
 
 auto covered(Whole track, Whole lane, Whole at)
@@ -104,7 +107,12 @@ auto bump(
   Vector<ARRANGEMENT::TRACK::LANE::Clip> &moved,
   Vector<ARRANGEMENT::TRACK::LANE::Clip> &deleted) -> Flag;
 
-auto restore(Whole track, Whole lane, Whole outtake, Whole at) -> Whole;
+auto restore(Whole track, Whole lane, Whole outtake, Whole at, Whole frames = 0)
+  -> Whole;
+
+void spare(Whole track, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &clip);
+void unspare(
+  Whole track, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &clip);
 
 auto roll(
   const Inventory &pool, Whole from, Whole frames, const Vector<Tempo> &tempos,
@@ -113,6 +121,9 @@ auto roll(
 auto lay(
   const Inventory &pool, Whole from, Whole frames,
   const Vector<String> &claims) -> Vector<Laid>;
+
+auto sounded(const Inventory &pool, const ARRANGEMENT::TRACK::LANE::Clip &clip)
+  -> Vector<Vector<Float>>;
 
 auto send(
   const Inventory &pool, Whole from, Whole frames, Whole grain,
@@ -128,6 +139,29 @@ auto valued(const Turn &one, const Turn &two, Whole at) -> Float;
 
 auto govern(const Inventory &pool, const Address &address, Whole at)
   -> Governed;
+
+auto guarded() -> Whole;
+
+auto musical(Whole kind) -> Flag;
+
+auto crossed(
+  Whole frame, const Vector<Tempo> &stood,
+  const Vector<Tempo> &stands) -> Whole;
+
+auto carried(
+  const ARRANGEMENT::TRACK::LANE::Clip &clip, Whole offset,
+  const Vector<Tempo> &stood, const Vector<Tempo> &stands) -> Whole;
+
+auto ruling() -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
+
+auto shelved(Whole track, Whole lane)
+  -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
+
+void relay(const Vector<Tempo> &stood, const Vector<Tempo> &stands);
+
+auto restate(
+  Whole track, Whole lane, Whole placement,
+  const ARRANGEMENT::TRACK::LANE::Clip &clip, Flag shelved = false) -> Flag;
 
 void close();
 

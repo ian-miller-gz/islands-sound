@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "../../timeline.hpp"
 #include "../views.hpp"
 
 namespace SOUND::VIEWS::TRACE {
@@ -11,6 +12,8 @@ constexpr STRING::Hot CLIPS = "trace.clips";
 auto faced() -> Whole;
 
 auto crumbs(Whole region) -> Vector<String>;
+
+void enter(Whole region, Whole crumb);
 
 void unscope(Whole region);
 

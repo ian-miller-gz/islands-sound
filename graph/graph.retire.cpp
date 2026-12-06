@@ -28,10 +28,13 @@ void destroyed(GRAPH::Stand &stand) {
 }  // namespace
 
 auto SOUND::GRAPH::slot(const Stand &stand) -> Stand & {
-  if (::spares.empty()) return ::pool.emplace_back(stand);
+  if (::spares.empty()) ::spares.push_back(&::pool.emplace_back());
   Stand &spare = *::spares.back();
   ::spares.pop_back();
   spare = stand;
+  spare.born = PLAN::written();
+  spare.shaped = NONE;
+  spare.kept = nullptr;
   return spare;
 }
 
@@ -57,9 +60,40 @@ auto SOUND::GRAPH::retired() -> Whole { return ::retirees.size(); }
 void SOUND::GRAPH::rest() {
   for (Whole at = 0; at < held().nodes.size(); ++at) {
     Stand &half = stand(at);
+    half.stood.clear();
+    half.heard = 0;
     if (half.offer == nullptr) continue;
     if (half.instance != nullptr) half.offer->surface->destroy(half.instance);
     half.instance = half.offer->surface->create(RATE, CHANNELS);
+    half.kept = half.instance;
   }
   rebind();
+}
+
+auto SOUND::GRAPH::restore(const String &node, Whole parameter, Float value)
+  -> Flag {
+  if (vetted(node, parameter)[0] != '\0') return false;
+  Vector<AUDIO::PLUGIN::Event> &stood = stand(at(node)).stood;
+  for (AUDIO::PLUGIN::Event &turn : stood)
+    if (turn.index == parameter) return turn.value = value, true;
+  stood.push_back({AUDIO::PLUGIN::Event::CONTROLLER, 0, parameter, value});
+  return true;
+}
+
+auto SOUND::GRAPH::give(const String &node, Whole parameter, Float value)
+  -> Flag {
+  if (vetted(node, parameter)[0] != '\0') return false;
+  if (stand(at(node)).born == PLAN::written())
+    return restore(node, parameter, value);
+  return hand(node, parameter, value)[0] == '\0';
+}
+
+auto SOUND::GRAPH::PLAN::stood(Whole node) -> Vector<AUDIO::PLUGIN::Event> * {
+  const Vector<Stand *> &stands = played().stands;
+  return node < stands.size() ? &stands[node]->stood : nullptr;
+}
+
+auto SOUND::GRAPH::PLAN::heard(Whole node) -> Whole * {
+  const Vector<Stand *> &stands = played().stands;
+  return node < stands.size() ? &stands[node]->heard : nullptr;
 }

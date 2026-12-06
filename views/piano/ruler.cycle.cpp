@@ -5,6 +5,7 @@
 
 #include "../../transport.hpp"
 #include "../views.internal.hpp"
+#include "piano.hands.hpp"
 #include "piano.internal.hpp"
 
 namespace {
@@ -76,7 +77,9 @@ auto pulsed(Whole pulses) -> Whole { return pulses; }
 
 auto unfolded(Float place, Float west, Float scale) -> Whole {
   const Float across = place / scale + west;
-  return across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ROLL::GRAIN));
+  const Whole pulse =
+    across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ROLL::GRAIN));
+  return TRANSPORT::snapped(pulse, VIEWS::ROLL::HANDS::snapping());
 }
 
 }  // namespace

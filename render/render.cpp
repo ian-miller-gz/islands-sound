@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "render.cuts.hpp"
 #include "render.internal.hpp"
 #include "render.plugged.hpp"
 
@@ -30,14 +31,17 @@ auto SOUND::RENDER::landed(const String &node, Whole in)
 
 auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
   GRAPH::PLAN::adopt();
+  CUTS::owed();
   const GRAPH::Plan &plan = GRAPH::played();
   if (!plan.whole) return false;
   GRAPH::take();
-  const Pass pass = {
+  Pass pass = {
     .walk = walk,
     .frames = frames,
     .jumped = STRUCK::jumped(walk, frames),
     .swapped = GRAPH::adopt()};
+  pass.stated = stated(pass);
+  pass.risen = WRAP::opened(walk, frames, pass.jumped);
   TAP::adopt();
   ::handed = 0;
   for (const Whole node : plan.order) {
@@ -45,7 +49,7 @@ auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
     const Node &held = plan.nodes[node];
     if (held.seat != Node::PLUGIN) continue;
     if (held.quiet)
-      passed(node);
+      hushed(node, frames);
     else
       plugged(node, frames);
   }

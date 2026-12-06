@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include "../graph.hpp"
+#include "../kind.hpp"
 #include "../timeline.hpp"
 #include "render.hpp"
+#include "render.hush.hpp"
 
 namespace SOUND::RENDER {
 
@@ -13,6 +15,11 @@ struct Wave {
   Vector<Vector<Vector<AUDIO::PLUGIN::Sample>>> ins;
   Vector<AUDIO::PLUGIN::Event> events;
   Vector<Vector<AUDIO::PLUGIN::Event>> outs;
+  Vector<Vector<Vector<AUDIO::PLUGIN::Sample>>> pours;
+  Whole restored = 0;
+  Tally tally;
+  Whole fed = NONE;
+  HUSH::Rest rest;
 };
 
 struct Pass {
@@ -20,6 +27,8 @@ struct Pass {
   Whole frames = 0;
   Flag jumped = false;
   Flag swapped = false;
+  Whole stated = 0;
+  Whole risen = NONE;
 };
 
 struct Leg {
@@ -32,15 +41,70 @@ constexpr Whole LEGS = 2;
 
 auto legs(const Walk &walk, Whole frames, Leg (&out)[LEGS]) -> Whole;
 
+constexpr Whole EVENTS = 1024;
+
+inline void ordered(Vector<AUDIO::PLUGIN::Event> &events) {
+  for (Whole at = 1; at < events.size(); ++at) {
+    const AUDIO::PLUGIN::Event held = events[at];
+    Whole place = at;
+    for (; place > 0 && held.offset < events[place - 1].offset; --place)
+      events[place] = events[place - 1];
+    events[place] = held;
+  }
+}
+
 auto carried() -> Vector<Wave> &;
 
 auto delivery() -> Whole &;
 
 auto side(const Node &node, Whole in) -> Flag;
 
+inline auto still(const Wave &wave, const Node &node, Whole out) -> Flag {
+  return node.outs[out].bypassed ||
+         (out < wave.rest.outs.size() && wave.rest.outs[out]);
+}
+
+inline auto mute(const Wave &given, const Node &source, const Node &sink)
+  -> Flag {
+  return source.seat == Node::ROOT && given.rest.whole &&
+         sink.seat != Node::RECORD;
+}
+
+inline auto deaf(const Wave &wave, const Node &sink, Whole kind) -> Flag {
+  return sink.seat == Node::ROOT && wave.rest.whole && kind != KIND::AUDIO;
+}
+
 void gather(Whole node, const Pass &pass);
 
 void rooted(Whole node, const Pass &pass);
+
+void stamped(Vector<AUDIO::PLUGIN::Event> &out, const Port &port);
+
+void inherited(Whole channel, Vector<AUDIO::PLUGIN::Event> &made);
+
+namespace GET {
+
+auto channel(const Vector<AUDIO::PLUGIN::Event> &events, Whole kept) -> Whole;
+
+}  // namespace GET
+
+void own(Wave &wave, Whole node, const Pass &pass);
+
+auto stated(const Pass &pass) -> Whole;
+
+void told(Wave &wave, Whole node, const Pass &pass);
+
+void pour(Wave &wave, Whole node, const Pass &pass);
+
+namespace WRAP {
+
+auto opened(const Walk &walk, Whole frames, Flag jumped) -> Whole;
+
+auto gain(const Pass &pass, Whole start, Whole frame, Flag turned) -> Float;
+
+void forget();
+
+}  // namespace WRAP
 
 namespace STRUCK {
 
@@ -48,11 +112,17 @@ void struck(const String &root, Whole out, const AUDIO::PLUGIN::Event &edge);
 
 void lifted(const String &root, Whole out, Whole pitch);
 
+auto held(const String &root, Whole out, Whole pitch) -> Flag;
+
 void cut(
   const String &root, Whole out, Whole at, Vector<AUDIO::PLUGIN::Event> &into);
 
 void swapped(
   const String &root, Whole out, Whole start,
+  Vector<AUDIO::PLUGIN::Event> &into);
+
+void chased(
+  const String &root, Whole out, Whole start, Whole at,
   Vector<AUDIO::PLUGIN::Event> &into);
 
 auto jumped(const Walk &walk, Whole frames) -> Flag;

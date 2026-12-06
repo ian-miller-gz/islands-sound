@@ -14,8 +14,6 @@ namespace {
 using namespace SOUND;
 using VIEWS::ROLL::SEAMS::Seam;
 
-constexpr STRING::Hot BED = "seam";
-
 VIEWS::Sided<Whole> stood;
 VIEWS::Sided<Whole> edged;
 VIEWS::Sided<Whole> born;
@@ -25,7 +23,9 @@ auto attended() -> Whole {
   return track < TIMELINE::held().tracks.size() ? track : NONE;
 }
 
-auto bed() -> String { return VIEWS::ROLL::board() + "." + ::BED; }
+auto bed() -> String {
+  return VIEWS::ROLL::board() + "." + VIEWS::ROLL::SEAMS::BED;
+}
 
 auto ordered(Whole track, Whole lane) -> Vector<Whole> {
   const auto &clips = TIMELINE::held().tracks[track].lanes[lane].clips;
@@ -52,7 +52,8 @@ auto seamed() -> Vector<::Seam> {
       closes < east.at ? closes + (east.at - closes) / 2 : east.at;
     seams.push_back(
       {rows[next - 1], rows[next], VIEWS::ROLL::opened(between),
-       closes >= east.at});
+       closes >= east.at,
+       closes >= east.at && VIEWS::ROLL::SEAMS::lined(west, east)});
   }
   return seams;
 }
@@ -60,7 +61,7 @@ auto seamed() -> Vector<::Seam> {
 auto flushed(const Vector<::Seam> &seams) -> Vector<Whole> {
   Vector<Whole> pulses;
   for (const ::Seam &seam : seams)
-    if (seam.flush) pulses.push_back(seam.at);
+    if (seam.flush && !seam.lined) pulses.push_back(seam.at);
   return pulses;
 }
 

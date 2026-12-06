@@ -10,6 +10,7 @@
 #include "../transport.hpp"
 #include "../views.hpp"
 #include "../commands.hpp"
+#include "commands.internal.hpp"
 
 using namespace SOUND;
 
@@ -35,20 +36,29 @@ void SOUND::COMMANDS::document(SHELL::Session &session) {
 }
 
 auto SOUND::COMMANDS::save(const String &name) -> String {
-  INVENTORY::house(name);
+  const STRING::Hot unfit = COMMANDS::unfit(name);
+  if (unfit[0] != '\0') return std::format("save refused: {}", unfit);
+  const String before = SESSION::held().name;
+  const INVENTORY::Housed housed = INVENTORY::house(name, name != before);
+  Vector<String> gone = name == before ? SESSION::takes(name) : housed.left;
   if (!SESSION::save(
         name, TRANSPORT::held(), TIMELINE::held(), INVENTORY::held(),
         GRAPH::held(), CONTROL::held(), HISTORY::held()))
-    return "save refused";
+    return "save refused: store write failed";
   SESSION::keep(SESSION::held().name, VIEWS::kept());
-  SESSION::forget(SESSION::held().name);
+  SESSION::forget(before);
+  SESSION::forget(name);
+  if (before.empty() || name == before) shed(unnamed(gone));
   settled();
-  return std::format("saved {}", SESSION::held().name);
+  String told = std::format("saved {}", SESSION::held().name);
+  if (housed.lost != 0)
+    told += std::format("\ntake refused: {} not written", housed.lost);
+  return told;
 }
 
 void SOUND::COMMANDS::save(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print("save <name>");
-  session.print(save(::named(session)));
+  said(session, save(::named(session)));
 }
 
 void SOUND::COMMANDS::husks(SHELL::Session &session) {
@@ -67,10 +77,13 @@ void SOUND::COMMANDS::saved(SHELL::Session &session) {
 
 void SOUND::COMMANDS::open(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print("open <name>");
-  const String said = open(::named(session));
-  for (Whole from = 0, at = 0; at <= said.size(); ++at)
-    if (at == said.size() || said[at] == '\n') {
-      session.print(said.substr(from, at - from));
+  said(session, open(::named(session)));
+}
+
+void SOUND::COMMANDS::said(SHELL::Session &session, const String &lines) {
+  for (Whole from = 0, at = 0; at <= lines.size(); ++at)
+    if (at == lines.size() || lines[at] == '\n') {
+      session.print(lines.substr(from, at - from));
       from = at + 1;
     }
 }

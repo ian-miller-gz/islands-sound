@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
 #include "../../kind.hpp"
 #include "../views.internal.hpp"
+#include "signals.bend.hpp"
+#include "signals.events.hpp"
 #include "signals.overridden.hpp"
 #include "signals.plotted.hpp"
 
@@ -16,16 +16,18 @@ constexpr STRING::Hot RULER = "ruler";
 constexpr STRING::Hot RAIL = "rail";
 
 void run() {
-  VIEWS::SIGNALS::hands();
+  const Flag written = !VIEWS::SIGNALS::orphaned();
+  if (written) VIEWS::SIGNALS::hands();
+  VIEWS::SIGNALS::EVENTS::run(VIEWS::document());
   VIEWS::SIGNALS::keyed();
-  VIEWS::SIGNALS::menu();
+  if (written) VIEWS::SIGNALS::menu();
   VIEWS::SIGNALS::bound();
   VIEWS::SIGNALS::chase();
   VIEWS::SIGNALS::pager();
   VIEWS::SIGNALS::mapping();
   VIEWS::SIGNALS::numbers();
   VIEWS::SIGNALS::bench();
-  VIEWS::SIGNALS::easel();
+  if (written) VIEWS::SIGNALS::easel();
   VIEWS::SIGNALS::ruler();
   VIEWS::asked(
     VIEWS::SIGNALS::strip(), VIEWS::SIGNALS::marks(), VIEWS::SIGNALS::rung(),
@@ -36,6 +38,7 @@ void run() {
   VIEWS::SIGNALS::ends();
   VIEWS::SIGNALS::head();
   VIEWS::SIGNALS::plates();
+  VIEWS::SIGNALS::repeats(VIEWS::document());
   VIEWS::SIGNALS::restore();
 }
 
@@ -60,8 +63,10 @@ void state(SHELL::Session &session) {
   VIEWS::SIGNALS::range(session);
   VIEWS::SIGNALS::head(session);
   VIEWS::SIGNALS::plates(session);
+  VIEWS::SIGNALS::repeats(session);
   VIEWS::SIGNALS::plotted(session);
   VIEWS::SIGNALS::restore(session);
+  VIEWS::SIGNALS::EVENTS::state(session);
 }
 
 }  // namespace
@@ -89,12 +94,4 @@ auto SOUND::VIEWS::SIGNALS::strip() -> String {
 
 auto SOUND::VIEWS::SIGNALS::column() -> String {
   return String(::NAME) + "." + ::RAIL;
-}
-
-auto SOUND::VIEWS::SIGNALS::scaled() -> Float {
-  return GUI::NGA::GET::zoom(document(), board().c_str()).value;
-}
-
-auto SOUND::VIEWS::SIGNALS::sunk() -> Float {
-  return GUI::NGA::GET::zoom(document(), board().c_str()).down;
 }

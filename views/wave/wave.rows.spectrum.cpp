@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+#include <format>
+#include <iterator>
+
+#include "../lane/lane.face.hpp"
+#include "wave.rows.hpp"
+#include "wave.spectrum.hpp"
+
+namespace {
+using namespace SOUND;
+namespace WAVE = SOUND::VIEWS::WAVE;
+namespace LANE = SOUND::VIEWS::LANE;
+namespace RIG = SOUND::VIEWS::RIG;
+
+constexpr STRING::Hot NAME = "Show";
+constexpr STRING::Hot LABELS[] = {"Wave", "Spectrum", "Both"};
+constexpr WAVE::Show SHOWS[] = {
+  {.name = "wave", .peaks = true, .rms = true, .cells = false},
+  {.name = "spectrum", .peaks = false, .rms = false, .cells = true},
+  {.name = "both",
+   .peaks = true,
+   .rms = false,
+   .cells = true,
+   .ink = WAVE::BOTH}};
+constexpr Whole STEPS = std::size(LABELS) - 1;
+static_assert(std::size(SHOWS) == std::size(LABELS));
+
+auto labels() -> Vector<String> {
+  return {std::begin(::LABELS), std::end(::LABELS)};
+}
+
+auto published() -> AUDIO::PLUGIN::Control {
+  return {.steps = ::STEPS, .labels = ::labels(), .most = Float(::STEPS)};
+}
+
+auto chosen() -> Whole {
+  return std::min(LANE::faced(WAVE::laned()).spectrum, ::STEPS);
+}
+
+auto read() -> Float { return Float(::chosen()); }
+
+void write(Float value) {
+  LANE::faced(WAVE::laned()).spectrum = RIG::stepped(::published(), value);
+}
+
+}  // namespace
+
+auto SOUND::VIEWS::WAVE::show() -> const Show& { return ::SHOWS[::chosen()]; }
+
+auto SOUND::VIEWS::WAVE::SHOW::source() -> RIG::Source {
+  return {
+    .name = ::NAME, .published = ::published, .read = ::read, .write = ::write};
+}
+
+void SOUND::VIEWS::WAVE::SHOW::door(GUI::Handle page, Whole row) {
+  const String cell = std::format("{}.{}", ROWS, row);
+  const Whole taken = VIEWS::MENU::taken(cell.c_str());
+  if (taken != NONE) ::write(Float(taken));
+  if (!GUI::GET::visibility(page, cell.c_str())) return;
+  const String door = cell + "." + RIG::STEPPED;
+  GUI::set(page, door.c_str(), GUI::Visibility{true});
+  if (RIG::asked(page, cell))
+    VIEWS::MENU::raise(::labels(), cell.c_str(), door.c_str());
+}

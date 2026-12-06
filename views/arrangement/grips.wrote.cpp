@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include <island/gui/stroke.hpp>
 
 #include "../../history.hpp"
 #include "../../timeline.hpp"
+#include "../views.ask.hpp"
 #include "grips.internal.hpp"
 
 namespace {
 using namespace SOUND;
+
+constexpr STRING::Hot KIND = "Drop refused: other lane kind";
 using VIEWS::ARRANGEMENT::Box;
 using VIEWS::ARRANGEMENT::Carry;
 
@@ -19,10 +24,18 @@ auto moved(const Box &cut, const Box &was) -> Placement {
     .was = VIEWS::ARRANGEMENT::clip(was, was)};
 }
 
-void spanned(const Vector<Carry> &carried) {
+auto still(const Box &cut, const Box &was) -> Flag {
+  return cut.track == was.track && cut.lane == was.lane && cut.at == was.at &&
+         cut.from == was.from && cut.frames == was.frames;
+}
+
+}  // namespace
+
+void SOUND::VIEWS::ARRANGEMENT::spanned(const Vector<Carry> &carried) {
   Vector<Placement> shaped;
   for (const Carry &carry : carried) {
     const Box was = VIEWS::ARRANGEMENT::boxes()[carry.row];
+    if (::still(carry.cut, was)) continue;
     if (TIMELINE::span(
           carry.cut.track, carry.cut.lane, carry.cut.placement,
           VIEWS::ARRANGEMENT::clip(carry.cut, was)))
@@ -35,7 +48,10 @@ void spanned(const Vector<Carry> &carried) {
        .placements = shaped});
 }
 
+namespace {
+
 void shaped(const Box &cut, const Box &was) {
+  if (::still(cut, was)) return;
   if (!TIMELINE::span(
         cut.track, cut.lane, cut.placement, VIEWS::ARRANGEMENT::clip(cut, was)))
     return;
@@ -45,24 +61,35 @@ void shaped(const Box &cut, const Box &was) {
      .placements = {::moved(cut, was)}});
 }
 
+auto strange(const Box &box, Float down) -> Flag {
+  const VIEWS::ARRANGEMENT::Row seat = VIEWS::ARRANGEMENT::row(down);
+  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  if (seat.track >= tracks.size()) return false;
+  if (seat.lane >= tracks[seat.track].lanes.size()) return false;
+  return tracks[seat.track].lanes[seat.lane].kind != box.kind;
+}
+
 }  // namespace
 
 void SOUND::VIEWS::ARRANGEMENT::grips() {
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
+  const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
   if (!gesture.closed || !gesture.dragged) return;
   const Claim claim = claimed(gesture);
   if (claim.row == NONE) return;
   HISTORY::begin();
   if (claim.end != NONE) {
-    ::shaped(landing(claim, gesture, snapped()), boxes()[claim.row]);
+    ::shaped(landing(claim, gesture, snapping()), boxes()[claim.row]);
     return HISTORY::end();
   }
-  const Vector<Carry> carried = travelled(claim, gesture, snapped());
+  if (::strange(boxes()[claim.row], gesture.to.at.y)) VIEWS::TOLD::say(::KIND);
+  const Vector<Carry> carried = travelled(claim, gesture, snapping());
   if (carried.empty()) return HISTORY::end();
-  const Box was = boxes()[claim.row];
-  const Box &now = carried.front().cut;
-  if (now.track == was.track && now.lane == was.lane && !crowded(carried))
-    ::spanned(carried);
+  const Flag stayed = std::ranges::all_of(carried, [](const Carry &carry) {
+    const Box &was = boxes()[carry.row];
+    return carry.cut.track == was.track && carry.cut.lane == was.lane;
+  });
+  if (stayed && !crowded(carried))
+    spanned(carried);
   else
     relaid(carried);
   HISTORY::end();

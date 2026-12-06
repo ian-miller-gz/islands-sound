@@ -13,9 +13,12 @@ constexpr Whole CYCLE = 6, TAKE = 8;
 constexpr Whole PANEL = 'J';
 constexpr Whole FIRST = '1', SECOND = '2', THIRD = '3', FOURTH = '4';
 
-Flag hold = false;
-Float before = VIEWS::SPLIT::SHUT;
-String asked;
+struct Keyed {
+  Flag hold = false;
+  Float before = VIEWS::SPLIT::SHUT;
+  String asked;
+};
+VIEWS::WINDOWS::Each<Keyed> keyed;
 
 struct Key {
   VIEWS::Chord chord;
@@ -29,16 +32,17 @@ void cycled(Whole) {
 }
 
 void taken(Whole) {
-  if (!::hold) VIEWS::SPLIT::HOLD::take();
-  ::hold = true;
+  if (!::keyed().hold) VIEWS::SPLIT::HOLD::take();
+  ::keyed().hold = true;
 }
 
 void toggled(Whole) { VIEWS::SPLIT::toggle(); }
 
 void widened(Whole) {
   const Float room = VIEWS::SPLIT::measured(VIEWS::sheet()).room;
-  if (VIEWS::SPLIT::height() >= room) return VIEWS::SPLIT::seat(::before);
-  ::before = VIEWS::SPLIT::height();
+  if (VIEWS::SPLIT::height() >= room)
+    return VIEWS::SPLIT::seat(::keyed().before);
+  ::keyed().before = VIEWS::SPLIT::height();
   VIEWS::SPLIT::seat(room);
 }
 
@@ -49,7 +53,7 @@ auto icon(const VIEWS::View &unit, Whole region) -> String {
 
 void picked(const VIEWS::View &unit, const String &id, Whole region) {
   if (unit.door != nullptr)
-    ::asked = id;
+    ::keyed().asked = id;
   else if (region == BELOW)
     VIEWS::SPLIT::choose(unit.name);
   else
@@ -84,15 +88,15 @@ constexpr Key KEYS[] = {
 }  // namespace
 
 void SOUND::VIEWS::SPLIT::keyed() {
-  ::asked.clear();
+  ::keyed().asked.clear();
   for (const ::Key &row : ::KEYS)
     if (chorded(row.chord)) row.act(row.chord.code);
-  if (::hold) ::hold = HOLD::keyed();
-  HOLD::shown(::hold);
+  if (::keyed().hold) ::keyed().hold = HOLD::keyed();
+  HOLD::shown(::keyed().hold);
 }
 
-auto SOUND::VIEWS::SPLIT::held() -> Flag { return ::hold; }
+auto SOUND::VIEWS::SPLIT::held() -> Flag { return ::keyed().hold; }
 
 auto SOUND::VIEWS::SPLIT::struck(const String &id) -> Flag {
-  return !::asked.empty() && ::asked == id;
+  return !::keyed().asked.empty() && ::keyed().asked == id;
 }

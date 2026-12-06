@@ -9,11 +9,15 @@
 namespace SOUND::VIEWS::HOTKEYS::FAMILY {
 
 constexpr STRING::Hot ROLL = "roll";
+constexpr STRING::Hot WAVE = "wave";
+constexpr STRING::Hot CURVE = "curve";
 constexpr STRING::Hot ARRANGEMENT = "arrangement";
 constexpr STRING::Hot GRAPH = "graph";
 constexpr STRING::Hot SPLIT = "split";
 constexpr STRING::Hot SESSION = "session";
-constexpr STRING::Hot ORDER[] = {ROLL, ARRANGEMENT, GRAPH, SPLIT, SESSION};
+constexpr STRING::Hot TRANSPORT = "transport";
+constexpr STRING::Hot ORDER[] = {ROLL,  WAVE,  CURVE,   ARRANGEMENT,
+                                 GRAPH, SPLIT, SESSION, TRANSPORT};
 static_assert(SOUND::KIND::named(ORDER));
 
 }  // namespace SOUND::VIEWS::HOTKEYS::FAMILY

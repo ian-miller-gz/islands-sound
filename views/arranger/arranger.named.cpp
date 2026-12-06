@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <island/gui/tip.hpp>
+
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
+#include "../views.letters.hpp"
 #include "arranger.internal.hpp"
 
 namespace {
@@ -9,6 +12,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot LEAF = "lane";
 constexpr STRING::Hot SEPARATOR = " · ";
+constexpr Float LETTER = 14.0f;
 
 const String LABEL = String(VIEWS::ARRANGER::NAME) + "." + ::LEAF;
 
@@ -25,7 +29,7 @@ auto scoped(const String &named) -> String {
   const Inventory &pool = INVENTORY::held();
   if (named.empty() || clip == nullptr || clip->stock >= pool.stocks.size())
     return named;
-  return named + ::SEPARATOR + pool.stocks[clip->stock].name;
+  return named + ::SEPARATOR + TIMELINE::called(pool, *clip);
 }
 
 }  // namespace
@@ -34,6 +38,9 @@ void SOUND::VIEWS::ARRANGER::label(GUI::Handle page) {
   const Whole kind = turned();
   const String text =
     kind == NONE ? String() : ::scoped(::named(LANE::edited(kind)));
+  const String shown = VIEWS::LETTERS::cropped(
+    text, GUI::GET::extent(page, ::LABEL.c_str()).w, ::LETTER);
   GUI::set(page, ::LABEL.c_str(), GUI::Visibility{!text.empty()});
-  GUI::set(page, ::LABEL.c_str(), GUI::Text{text});
+  GUI::set(page, ::LABEL.c_str(), GUI::Text{shown});
+  GUI::TIP::note(page, ::LABEL.c_str(), shown == text ? String() : text);
 }

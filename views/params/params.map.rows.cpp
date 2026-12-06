@@ -7,6 +7,8 @@
 
 #include "params.internal.hpp"
 #include "params.map.hpp"
+#include "params.panels.hpp"
+#include "params.unheard.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,10 +18,9 @@ namespace RACK = VIEWS::RACK;
 constexpr STRING::Hot RACKED = "params.rows";
 constexpr STRING::Hot HINT = "bindrow.drop.hint";
 constexpr STRING::Hot NAME = ".name";
-constexpr STRING::Hot CHANNEL = ".channel";
 constexpr STRING::Hot NUMBER = ".number";
 constexpr STRING::Hot DROP = ".drop";
-constexpr Whole COUNTED = 1;
+constexpr STRING::Hot WARN = ".warn";
 
 auto spoken(Whole number) -> String {
   return number == NONE ? String() : std::to_string(number);
@@ -33,12 +34,12 @@ void show(GUI::Handle page, const String &row, const Binding &binding) {
     GUI::Text{std::format(
       "{} {}", VIEWS::named(address.node),
       RACK::titled({address.node, address.parameter}))});
-  GUI::set(
-    page, (row + ::CHANNEL).c_str(),
-    GUI::Text{std::format("ch {}", binding.channel + ::COUNTED)});
+  RACK::stamp(page, row, binding);
   if (String(GUI::GET::editing(page)) != number)
     GUI::set(page, number.c_str(), GUI::Text{::spoken(binding.number)});
   GUI::TIP::note(page, (row + ::DROP).c_str(), GUI::GET::text(page, ::HINT));
+  GUI::set(
+    page, (row + ::WARN).c_str(), GUI::Visibility{RACK::orphaned(binding)});
 }
 
 void commit(GUI::Handle page, const String &cell, const Address &address) {
@@ -52,13 +53,14 @@ void commit(GUI::Handle page, const String &cell, const Address &address) {
 }
 
 void reveal(GUI::Handle page, const Address &address) {
-  CONTROL::aim(address.node);
+  VIEWS::ATTENTION::aim(address.node);
   const Vector<RACK::Row> rows = RACK::rows();
   const auto found =
     std::ranges::find(rows, RACK::Row{address.node, address.parameter});
   if (found == rows.end()) return;
-  const Whole row = Whole(found - rows.begin());
-  GUI::set(page, ::RACKED, GUI::Rows{rows.size()});
+  const RACK::Plan plan = RACK::planned(page);
+  const Whole row = RACK::banded(plan, Whole(found - rows.begin()));
+  GUI::set(page, ::RACKED, GUI::Rows{plan.bands.size()});
   const Whole first = GUI::GET::first(page, ::RACKED);
   if (row < first || row >= first + GUI::GET::window(page, ::RACKED))
     GUI::set(page, ::RACKED, GUI::Scroll{row});
@@ -83,5 +85,6 @@ void SOUND::VIEWS::RACK::map(
     const String row = std::format("{}.{}", list, seat);
     if (!GUI::GET::visibility(page, row.c_str())) break;
     ::map(page, row, rows[first + seat]);
+    RACK::picked(page, row, rows[first + seat]);
   }
 }

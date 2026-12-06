@@ -29,7 +29,7 @@ auto noted(const ROLL::Pip &pip) -> const Note * {
 void wrote(const ::Fall &fall, STRING::Hot act, Vector<ROLL::Pip> &following) {
   Score score = INVENTORY::held().stocks[fall.stock].score;
   const Vector<Whole> landed = SCORE::land(score, fall.landings);
-  HISTORY::take(fall.stock, INVENTORY::held().stocks[fall.stock]);
+  VIEWS::ROLL::took(fall.stock);
   INVENTORY::score(fall.stock, score);
   HISTORY::wrote(act, fall.stock, INVENTORY::held().stocks[fall.stock]);
   for (const Whole index : landed)

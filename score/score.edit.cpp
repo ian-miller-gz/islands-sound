@@ -91,8 +91,19 @@ auto SOUND::SCORE::land(Score &score, const Vector<Landing> &set)
 
 auto SOUND::SCORE::stretch(Score &score, Whole index, Whole length) -> Flag {
   if (index >= score.notes.size() || length == 0) return false;
-  score.notes[index].length = length;
+  Note &pulled = score.notes[index];
+  for (const Note &other : score.notes)
+    if (other.pitch == pulled.pitch && other.at > pulled.at)
+      length = std::min(length, other.at - pulled.at);
+  pulled.length = length;
   return true;
+}
+
+auto SOUND::SCORE::covering(
+  const Score &score, Whole pitch, Whole at, Whole length) -> Whole {
+  for (Whole index = 0; index < score.notes.size(); ++index)
+    if (::covered(score.notes[index], {pitch, at, length, 0.0f})) return index;
+  return NONE;
 }
 
 auto SOUND::SCORE::erase(Score &score, Whole index) -> Flag {

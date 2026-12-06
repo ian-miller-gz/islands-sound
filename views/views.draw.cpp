@@ -23,14 +23,23 @@ auto ground() -> GFX::Color {
 
 }  // namespace
 
+auto SOUND::VIEWS::drawn(const GFX::Viewport &viewport) -> GFX::Pass {
+  GFX::Pass pass = {
+    .clear = ::ground(), .viewport = viewport, .window = WINDOWS::number()};
+  {
+    const WINDOWS::Regional regional;
+    SPLIT::draw(pass);
+  }
+  METRICS::Scope span("sound.flush");
+  GUI::flush(sheet(), pass);
+  return pass;
+}
+
 void SOUND::VIEWS::draw(const GFX::Viewport &viewport) {
   METRICS::gauge("sound.nodes", METRICS::Sample(BOARDS::seated()));
   METRICS::count("sound.restructured", GUI::GET::restructured(sheet()));
-  GFX::Pass pass = {.clear = ::ground(), .viewport = viewport};
-  SPLIT::draw(pass);
-  {
-    METRICS::Scope span("sound.flush");
-    GUI::flush(sheet(), pass);
-  }
-  GFX::PASSES::submit(std::move(pass));
+  Vector<GFX::Pass> passes;
+  WINDOWS::frame(passes);
+  passes.push_back(drawn(viewport));
+  GFX::PASSES::submit(std::move(passes));
 }

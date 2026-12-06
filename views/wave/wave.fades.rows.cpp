@@ -64,7 +64,7 @@ void raised(GUI::Handle page, Whole end, const String &cell) {
   if (!GUI::GET::visibility(page, cell.c_str())) return;
   const String door = cell + "." + RIG::STEPPED;
   GUI::set(page, door.c_str(), GUI::Visibility{true});
-  if (!GUI::GET::clicked(page, door.c_str())) return;
+  if (!RIG::asked(page, cell)) return;
   ::about = ::asked(end);
   const GUI::Position at = GUI::GET::origin(page, door.c_str());
   const GUI::Extent size = GUI::GET::measured(page, door.c_str());

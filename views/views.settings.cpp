@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "views.hotkeys.hpp"
 #include "views.internal.hpp"
+#include "views.trial.hpp"
 
 namespace {
 using namespace SOUND;
@@ -12,8 +13,8 @@ constexpr STRING::Hot SHADE = "settings.shade";
 constexpr STRING::Hot CLOSE = "settings.close";
 constexpr STRING::Hot LIT = "loose";
 constexpr STRING::Hot PLAIN = "place";
-constexpr STRING::Hot FOLLOWS = "Launcher theme";
-constexpr STRING::Hot OWNS = "Own theme";
+constexpr STRING::Hot FOLLOWS = "Launcher";
+constexpr STRING::Hot OWNS = "Own choice";
 constexpr STRING::Hot LIGHT = "Light";
 constexpr STRING::Hot DARK = "Dark";
 constexpr Whole SUMMON = ',';
@@ -47,8 +48,9 @@ void worded(GUI::Handle page) {
 
 void pressed(GUI::Handle page) {
   if (GUI::GET::clicked(page, ::OWN)) VIEWS::owned(!VIEWS::owned());
-  if (GUI::GET::clicked(page, ::SHADE))
-    VIEWS::shaded(GUI::GET::theme() == GUI::DARK ? GUI::LIGHT : GUI::DARK);
+  if (!GUI::GET::clicked(page, ::SHADE)) return;
+  VIEWS::TRIAL::release();
+  VIEWS::shaded(GUI::GET::theme() == GUI::DARK ? GUI::LIGHT : GUI::DARK);
 }
 
 }  // namespace

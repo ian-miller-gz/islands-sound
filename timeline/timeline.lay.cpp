@@ -26,7 +26,8 @@ auto offset(const ARRANGEMENT::TRACK::LANE::Clip &span) -> Whole {
 
 void stretched(
   Vector<TIMELINE::Laid> &run, Whole track, const String &root, Whole lane,
-  const ARRANGEMENT::TRACK::LANE::Clip &span, Whole from, Whole until) {
+  const ARRANGEMENT::TRACK::LANE::Clip &span, Whole from, Whole until,
+  const TIMELINE::Guarded &guards) {
   const TIMELINE::Derived source = TIMELINE::derived(span.stock, span);
   if (source.take == nullptr) return;
   const Take &take = *source.take;
@@ -39,6 +40,8 @@ void stretched(
     const Whole length = std::min(ends - begins, carried - reads);
     ::copied(run, take, track, root, lane, begins - from, reads, length);
     TIMELINE::fade(run.back(), span, begins - span.at);
+    TIMELINE::guard(
+      run.back(), span, {begins - span.at, reads, carried}, guards);
     begins += length;
   }
 }
@@ -48,6 +51,22 @@ auto sooner(const TIMELINE::Laid &one, const TIMELINE::Laid &two) -> Flag {
 }
 
 }  // namespace
+
+auto SOUND::TIMELINE::sounded(
+  const Inventory &pool,
+  const ARRANGEMENT::TRACK::LANE::Clip &clip) -> Vector<Vector<Float>> {
+  if (clip.stock >= pool.stocks.size()) return {};
+  Vector<Laid> run;
+  ::stretched(run, NONE, {}, 0, clip, clip.at, clip.at + clip.frames, {});
+  if (run.empty()) return {};
+  Vector<Vector<Float>> lanes(run.front().lanes.size());
+  for (const Laid &part : run)
+    for (Whole lane = 0; lane < lanes.size() && lane < part.lanes.size();
+         ++lane)
+      lanes[lane].insert(
+        lanes[lane].end(), part.lanes[lane].begin(), part.lanes[lane].end());
+  return lanes;
+}
 
 auto SOUND::TIMELINE::lay(
   const Inventory &pool, Whole from, Whole frames,
@@ -60,9 +79,11 @@ auto SOUND::TIMELINE::lay(
     for (Whole lane = 0; lane < track.lanes.size(); ++lane) {
       const ARRANGEMENT::TRACK::Lane &stood = track.lanes[lane];
       if (stood.kind != KIND::AUDIO) continue;
-      for (const ARRANGEMENT::TRACK::LANE::Clip &span : stood.clips)
-        if (span.stock < pool.stocks.size())
-          ::stretched(run, index, track.root, lane, span, from, until);
+      for (Whole clip = 0; clip < stood.clips.size(); ++clip)
+        if (stood.clips[clip].stock < pool.stocks.size())
+          ::stretched(
+            run, index, track.root, lane, stood.clips[clip], from, until,
+            guarded(stood.clips, clip));
     }
   }
   std::stable_sort(run.begin(), run.end(), ::sooner);

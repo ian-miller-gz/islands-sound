@@ -2,6 +2,10 @@
 #include "../commands.hpp"
 #include "../render.hpp"
 #include "../views.hpp"
+#include "commands.act.hpp"
+#include "commands.delivered.hpp"
+#include "commands.group.hpp"
+#include "commands.events.hpp"
 #include "commands.offer.hpp"
 
 namespace {
@@ -12,13 +16,14 @@ const Vector<SHELL::Command> rows = {
   {"new", "", COMMANDS::fresh},
   {"save", "", COMMANDS::save},
   {"open", "", COMMANDS::open},
-  {"sessions", "", COMMANDS::saved},
   {"husks", "", COMMANDS::husks},
   {"time", "", COMMANDS::timing},
   {"play", "", COMMANDS::play},
   {"stop", "", COMMANDS::stop},
   {"locate", "", COMMANDS::locate},
   {"chase", "", COMMANDS::chase},
+  {"metronome", "", COMMANDS::click},
+  {"countin", "", COMMANDS::count},
   {"settings", "", COMMANDS::settings},
   {"scan", "", COMMANDS::scan},
   {"tempo",
@@ -34,11 +39,9 @@ const Vector<SHELL::Command> rows = {
    "<text ...>, lists the loops, or turns the wrap: loop on|off",
    COMMANDS::cycle},
   {"unloop", "", COMMANDS::unloop},
-  {"tag", "",
-   COMMANDS::tag},
+  {"tag", "", COMMANDS::tag},
   {"untag", "", COMMANDS::untag},
-  {"ends", "",
-   COMMANDS::ends},
+  {"ends", "", COMMANDS::ends},
   {"ahead", "", COMMANDS::ahead},
   {"behind", "", COMMANDS::behind},
   {"scale",
@@ -46,15 +49,13 @@ const Vector<SHELL::Command> rows = {
    "[at <pulses>] | scale off [at <pulses>]",
    COMMANDS::scale},
   {"plugins", "", COMMANDS::offers},
-  {"seat", "",
-   COMMANDS::seat},
+  {"seat", "", COMMANDS::seat},
   {"surface",
    ""
    "surface <track> <input|output|midiout> <device ...>",
    COMMANDS::surface},
   {"io", "", COMMANDS::io},
-  {"main", "",
-   COMMANDS::main},
+  {"main", "", COMMANDS::main},
   {"pair",
    ""
    "pair <node> <first lane>",
@@ -62,20 +63,21 @@ const Vector<SHELL::Command> rows = {
   {"root", "", COMMANDS::root},
   {"wire", "", COMMANDS::wire},
   {"unwire", "", COMMANDS::unwire},
-  {"quiet", "",
-   COMMANDS::quiet},
+  {"quiet", "", COMMANDS::quiet},
   {"bypass",
    ""
    "bypass <root> <out> [on|off]",
    COMMANDS::bypass},
-  {"unseat", "",
-   COMMANDS::unseat},
+  {"unseat", "", COMMANDS::unseat},
   {"home", "", COMMANDS::home},
   {"graph", "", COMMANDS::wiring},
-  {"peak", "",
-   COMMANDS::peak},
+  {"peak", "", COMMANDS::peak},
+  {"delivered", "", COMMANDS::delivered},
+  {"group", "", COMMANDS::group},
+  {"intake", "", COMMANDS::intake},
   {"note", "", COMMANDS::note},
   {"turn", "", COMMANDS::turn},
+  {COMMANDS::ACT, "", COMMANDS::act},
 };
 
 }  // namespace
@@ -84,7 +86,7 @@ auto SOUND::COMMANDS::table() -> const Vector<SHELL::Command>& {
   static const Vector<SHELL::Command> table = [] {
     Vector<SHELL::Command> words = ::rows;
     for (const Vector<SHELL::Command>& more :
-         {later(), offered(), RENDER::words()})
+         {later(), offered(), logic(), RENDER::words()})
       words.insert(words.end(), more.begin(), more.end());
     for (const VIEWS::View& unit : VIEWS::roster())
       words.insert(words.end(), unit.words.begin(), unit.words.end());

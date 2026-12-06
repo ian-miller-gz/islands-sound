@@ -9,10 +9,44 @@ namespace SOUND::TIMELINE {
 struct Derived {
   const Take *take = nullptr;
   const PEAKS::Level *level = nullptr;
+  Flag pending = false;
 };
 
 auto derived(Whole stock, const ARRANGEMENT::TRACK::LANE::Clip &clip)
   -> Derived;
+
+auto derive(Whole stock, const ARRANGEMENT::TRACK::LANE::Clip &clip)
+  -> Derived;
+
+namespace DERIVE {
+
+struct Deferred {
+  Deferred();
+  ~Deferred();
+  Deferred(const Deferred &) = delete;
+  auto operator=(const Deferred &) -> Deferred & = delete;
+};
+
+struct Waited {
+  Waited();
+  ~Waited();
+  Waited(const Waited &) = delete;
+  auto operator=(const Waited &) -> Waited & = delete;
+
+ private:
+  Whole depth = 0;
+};
+
+void tend();
+
+auto pending() -> Whole;
+auto made() -> Whole;
+
+auto pending(Whole stock) -> Flag;
+
+void close();
+
+}  // namespace DERIVE
 
 auto placed(
   const ARRANGEMENT::TRACK::LANE::Clip &clip,

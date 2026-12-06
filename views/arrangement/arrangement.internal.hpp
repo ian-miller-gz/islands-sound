@@ -40,15 +40,17 @@ constexpr Float BLADE = 3.0f;
 
 auto gutter(Float across) -> Flag;
 
-constexpr Whole TEN_HOURS = Whole(10) * 3600 * RATE;
+constexpr Whole REACH = Whole(10) * 60 * RATE;
 
-constexpr Float HAIR = 1.0f;
+constexpr Float HAIR = 0.5f;
 
 constexpr Float GRIP = 6.0f;
 
 auto board() -> String;
 
 auto scaled() -> Float;
+void remember();
+auto regrow() -> Flag;
 
 auto strip() -> String;
 
@@ -65,6 +67,8 @@ struct Seen {
 auto seen() -> Seen;
 
 auto least() -> GUI::Extent;
+
+auto most() -> GUI::Extent;
 
 auto deep() -> Float;
 
@@ -95,7 +99,20 @@ auto beat() -> Whole;
 auto rung() -> GUI::SAC::LADDER::Rung;
 auto marks() -> Vector<GUI::SAC::LADDER::Mark>;
 
-auto sections() -> Vector<TRANSPORT::Section>;
+namespace RUNGS {
+
+auto local() -> Float;
+
+auto ladder(const TRANSPORT::Section &one) -> Vector<GUI::SAC::LADDER::Rung>;
+
+}  // namespace RUNGS
+
+auto step() -> Whole;
+
+auto runged(Whole at) -> Whole;
+auto floored(Whole at) -> Whole;
+auto ceiled(Whole at) -> Whole;
+
 auto opening() -> TRANSPORT::Section;
 
 auto bar() -> Whole;
@@ -121,10 +138,16 @@ auto ribboned(Float down) -> Whole;
 
 void choose();
 
+void second(const GUI::SAC::STROKE::Gesture &gesture);
+
+void navigated();
+
 struct Row {
   Whole track = NONE, lane = 0, band = 0;
 };
 auto row(Float down) -> Row;
+
+auto seated(Whole band) -> Row;
 
 struct Draft {
   Whole track = NONE, lane = 0, band = 0, kind = 0, at = 0, frames = 0;
@@ -142,12 +165,32 @@ auto lift(Whole track, Whole lane, Whole placement) -> Flag;
 auto lifted(const Vector<Whole> &rows) -> Flag;
 
 auto drawing(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;
+
+auto carrying() -> Whole;
+
+void hint();
+
+auto stroke() -> GUI::SAC::STROKE::Gesture;
+
+void added();
+
+auto abandoned() -> Flag;
 void easel();
 void easel(SHELL::Session &session);
 
 auto chosen() -> Vector<Whole>;
 
 void chosen(const Vector<Whole> &rows);
+
+struct Box {
+  Whole track = 0, lane = 0, band = 0, kind = 0, placement = 0, stock = NONE,
+        at = 0, from = 0, frames = 0;
+  auto operator==(const Box &) const -> Bool = default;
+};
+
+void keeping();
+void choosing(const Vector<Whole> &rows);
+void kept(const Vector<Box> &was, const Vector<Whole> &rows);
 
 auto mates(Whole row) -> Vector<Whole>;
 
@@ -158,11 +201,6 @@ void walk();
 void marquee();
 
 void keys();
-
-struct Box {
-  Whole track = 0, lane = 0, band = 0, kind = 0, placement = 0, stock = NONE,
-        at = 0, from = 0, frames = 0;
-};
 
 auto boxes() -> const Vector<Box> &;
 
@@ -182,6 +220,8 @@ auto marks(const Box &box) -> Vector<Whole>;
 
 auto stocked(const Box &box, Whole frames) -> Whole;
 
+auto earlier(const Box &box, Whole moved) -> Whole;
+
 auto boxed(Float across, Float down) -> Whole;
 
 auto drawn(Whole row) -> Box;
@@ -194,6 +234,8 @@ auto gripped(Whole frames) -> Flag;
 auto gripped(const Box &box) -> String;
 
 auto snapped() -> Flag;
+
+auto snapping() -> Flag;
 void snap();
 void snap(SHELL::Session &session);
 

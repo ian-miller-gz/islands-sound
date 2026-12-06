@@ -30,6 +30,8 @@ void SOUND::INVENTORY::adopt(const Inventory &taken) {
 }
 
 auto SOUND::INVENTORY::refuses(Whole kind) -> STRING::Hot {
+  const STRING::Hot rest = KIND::GET::rest(kind);
+  if (rest[0] != '\0') return rest;
   return kind == KIND::DATA ? "data stock awaits first speaker" : "";
 }
 

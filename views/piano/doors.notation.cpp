@@ -20,7 +20,7 @@ constexpr STRING::Hot LINE = "bench notation {} map {}";
 constexpr STRING::Hot APART = " ";
 constexpr Whole COUNT = std::size(ROLL::NOTATIONS);
 
-Whole pinned = NONE;
+VIEWS::Sided<Whole> pinned = {{NONE, NONE}};
 
 void raise() {
   Vector<String> rows;
@@ -53,10 +53,10 @@ auto hosted() -> const VIEWS::View * {
 
 void settle(Whole notation) {
   const VIEWS::View *unit = ::hosted();
-  if (notation == ::pinned || unit == nullptr) return;
+  if (notation == ::pinned() || unit == nullptr) return;
   const GUI::NGA::Zoom zoom =
     GUI::NGA::GET::zoom(VIEWS::document(), ROLL::board().c_str());
-  if (VIEWS::zoom(*unit, zoom.value, zoom.down)) ::pinned = notation;
+  if (VIEWS::zoom(*unit, zoom.value, zoom.down)) ::pinned() = notation;
 }
 
 }  // namespace

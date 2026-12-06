@@ -10,6 +10,7 @@
 #include "../transport.hpp"
 #include "render.governs.hpp"
 #include "render.internal.hpp"
+#include "render.voice.hpp"
 
 namespace {
 using namespace SOUND;
@@ -40,21 +41,23 @@ void aimed(const TIMELINE::Sent &edge) {
   const AUDIO::PLUGIN::Event event = RENDER::edged(edge, edge.at);
   const String node =
     edge.kind == KIND::CONTROL ? RENDER::governs(edge.track, edge.lane) : "";
-  if (node.empty())
+  const Whole channel = GRAPH::GET::channel(edge.root, edge.lane);
+  if (
+    node.empty() ||
+    GRAPH::dial(node, edge.at, edge.number, event.value, channel)[0] != '\0')
     GRAPH::develop(edge.root, edge.lane, event);
-  else
-    GRAPH::dial(node, edge.at, edge.number, event.value);
 }
 
 void fed(const Vector<TIMELINE::Sent> &run) {
-  const Flag marked = !CONTROL::overrides().empty();
+  const Flag marked =
+    !CONTROL::overrides().empty() || !CONTROL::SCRIPT::holds().empty();
   for (const TIMELINE::Sent &edge : run)
     if (!marked || !RENDER::overridden(edge)) ::aimed(edge);
 }
 
 void fed(const Vector<TIMELINE::Dialled> &run) {
   for (const TIMELINE::Dialled &turn : run)
-    if (!CONTROL::overridden(turn.address))
+    if (!CONTROL::superseded(turn.address))
       GRAPH::dial(
         turn.address.node, turn.at, turn.address.parameter, turn.value);
 }
@@ -85,6 +88,8 @@ auto SOUND::RENDER::threading() -> Flag {
 }
 
 void SOUND::RENDER::spool() {
-  threading();
+  if (!VOICE::standing() && !VOICE::lent()) GRAPH::adopt();
+  if (!GRAPH::spare()) return;
+  if (threading()) GRAPH::publish();
   ::stamp = moved();
 }

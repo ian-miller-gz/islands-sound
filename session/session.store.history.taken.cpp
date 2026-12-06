@@ -58,6 +58,9 @@ void SOUND::SESSION::taken(
       if (tag == ::OPENS) history.edits.push_back(::opened(line));
     } else if (history.edits.empty()) {
       continue;
+    } else if (held.starts_with(SCRIPT)) {
+      spool.facts += held.substr(String(SCRIPT).size()) + "\n";
+      spool.where.push_back(at);
     } else if (!edited(tag, line, history.edits.back())) {
       spool.facts += held + "\n";
       spool.where.push_back(at);

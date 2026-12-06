@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
+#include <utility>
 
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
@@ -8,6 +9,7 @@
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../../transport.hpp"
+#include "../views.letters.hpp"
 #include "arrangement.face.hpp"
 #include "arrangement.internal.hpp"
 
@@ -18,9 +20,11 @@ constexpr STRING::Hot NAME = "arrangement";
 constexpr STRING::Hot RULER = "ruler";
 constexpr STRING::Hot MAPPED = "minimap";
 constexpr Float LETTER = 15.0f;
+constexpr Float HALF = 0.5f;
 constexpr STRING::Hot PLATED = "plate";
 constexpr STRING::Hot LABELED = "label";
 constexpr STRING::Hot INKED = "boxlabel";
+constexpr STRING::Hot CHOSEN = "chosen";
 constexpr Float INSET = VIEWS::ARRANGEMENT::GRIP + VIEWS::ARRANGEMENT::INLAY;
 constexpr Float PAD = 4.0f;
 constexpr Float NAMED = 160.0f;
@@ -35,6 +39,7 @@ using VIEWS::ARRANGEMENT::Box;
 VIEWS::Sided<Vector<Box>> shown;
 VIEWS::Sided<Whole> born;
 VIEWS::Sided<Flag> parked;
+VIEWS::Sided<Flag> stated;
 
 auto laid() -> Vector<Box> {
   Vector<Box> wanted;
@@ -55,12 +60,16 @@ auto laid() -> Vector<Box> {
 
 auto named(const Box &box) -> String {
   const Inventory &pool = INVENTORY::held();
-  return box.stock < pool.stocks.size() ? pool.stocks[box.stock].name
-                                        : String("?");
+  const Vector<ARRANGEMENT::TRACK::LANE::Clip> spans =
+    TIMELINE::spans(box.track, box.lane);
+  if (box.stock >= pool.stocks.size() || box.placement >= spans.size())
+    return "?";
+  return TIMELINE::called(pool, spans[box.placement]);
 }
 
 void bound() {
-  const Float scale = ::parked() ? VIEWS::ARRANGEMENT::scaled() : ::START;
+  const Flag set = ::parked() || ::stated();
+  const Float scale = set ? VIEWS::ARRANGEMENT::scaled() : ::START;
   GUI::NGA::set(
     VIEWS::document(), VIEWS::ARRANGEMENT::board().c_str(),
     GUI::NGA::Bounds{
@@ -68,26 +77,39 @@ void bound() {
       VIEWS::ARRANGEMENT::deep()});
 }
 
-void park() {
+void park(Flag stated) {
+  const GUI::Handle page = VIEWS::document();
+  const String board = VIEWS::ARRANGEMENT::board();
+  if (!stated)
+    GUI::NGA::set(page, board.c_str(), GUI::NGA::Zoom{::START, ::LEVEL});
+  const Float scale = stated ? VIEWS::ARRANGEMENT::scaled() : ::START;
   GUI::NGA::set(
-    VIEWS::document(), VIEWS::ARRANGEMENT::board().c_str(),
-    GUI::NGA::Zoom{::START, ::LEVEL});
-  GUI::NGA::set(
-    VIEWS::document(), VIEWS::ARRANGEMENT::board().c_str(),
-    GUI::NGA::Pan{-VIEWS::ARRANGEMENT::GUTTER / ::START, ::ORIGIN});
+    page, board.c_str(),
+    GUI::NGA::Pan{-VIEWS::ARRANGEMENT::GUTTER / scale, ::ORIGIN});
+}
+
+void restated() {
+  ::stated() = true;
+  ::bound();
 }
 
 void run() {
   const GUI::Handle page = VIEWS::document();
   if (VIEWS::reborn(::born())) {
     ::shown().clear();
-    ::parked() = false;
+    ::parked() = VIEWS::ARRANGEMENT::regrow();
   }
+  VIEWS::ARRANGEMENT::keeping();
+  const Flag stated = std::exchange(::stated(), false);
+  const Flag opening = !std::exchange(::parked(), ::parked() || stated);
+  if (opening && stated) ::park(true);
   ::bound();
   if (!::parked()) {
-    ::park();
+    ::park(false);
     ::parked() = true;
   }
+  VIEWS::ARRANGEMENT::remember();
+  VIEWS::ARRANGEMENT::hint();
   VIEWS::ARRANGEMENT::chase();
   VIEWS::ARRANGEMENT::bands();
   VIEWS::ARRANGEMENT::names();
@@ -99,14 +121,15 @@ void run() {
   VIEWS::ARRANGEMENT::menu();
   VIEWS::ARRANGEMENT::keys();
   VIEWS::ARRANGEMENT::choose();
+  VIEWS::ARRANGEMENT::added();
   VIEWS::ARRANGEMENT::easel();
   VIEWS::ARRANGEMENT::grips();
   VIEWS::ARRANGEMENT::draft();
   VIEWS::ARRANGEMENT::marquee();
   const Vector<Box> wanted = ::laid();
+  const Vector<Whole> rows = VIEWS::ARRANGEMENT::chosen();
   BOARDS::sweep(
-    page, VIEWS::ARRANGEMENT::board().c_str(), wanted.size(),
-    ::shown().size());
+    page, VIEWS::ARRANGEMENT::board().c_str(), wanted.size(), ::shown().size());
   for (Whole row = ::shown().size(); row < wanted.size(); ++row) {
     const String id =
       GUI::SAC::SEAT::named(VIEWS::ARRANGEMENT::board().c_str(), row);
@@ -123,7 +146,8 @@ void run() {
     GUI::NGA::set(
       page, label.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
   }
-  ::shown() = wanted;
+  const Vector<Box> was = std::exchange(::shown(), wanted);
+  VIEWS::ARRANGEMENT::kept(was, rows);
   for (Whole row = 0; row < wanted.size(); ++row) {
     const String id =
       GUI::SAC::SEAT::named(VIEWS::ARRANGEMENT::board().c_str(), row);
@@ -141,13 +165,22 @@ void run() {
     GUI::set(
       page, id.c_str(),
       GUI::Style{VIEWS::ARRANGEMENT::plated(wanted[row].kind).c_str()});
+    if (GUI::NGA::GET::selected(page, id.c_str()))
+      GUI::set(page, id.c_str(), GUI::Style{::CHOSEN});
     GUI::set(
-      page, (id + "." + ::LABELED).c_str(), GUI::Text{::named(wanted[row])});
+      page, (id + "." + ::LABELED).c_str(),
+      GUI::Text{VIEWS::LETTERS::cropped(
+        ::named(wanted[row]),
+        VIEWS::ARRANGEMENT::across(laid.frames) * VIEWS::ARRANGEMENT::scaled() -
+          ::INSET + ::LETTER * VIEWS::LETTERS::ADVANCE * ::HALF,
+        ::LETTER)});
   }
   VIEWS::ARRANGEMENT::walk();
+  VIEWS::ARRANGEMENT::navigated();
   VIEWS::ARRANGEMENT::sketch();
   VIEWS::ARRANGEMENT::notches();
   VIEWS::ARRANGEMENT::ends();
+  VIEWS::pointed(page, VIEWS::ARRANGEMENT::board(), true);
   VIEWS::ARRANGEMENT::outtakes();
   VIEWS::ARRANGEMENT::ghost();
 }
@@ -189,6 +222,8 @@ auto SOUND::VIEWS::ARRANGEMENT::face() -> const VIEWS::View & {
     .name = ::NAME,
     .flat = true,
     .least = least,
+    .most = most,
+    .bound = ::restated,
     .controls = {ZOOM, PAN},
     .run = ::run,
     .state = ::state,

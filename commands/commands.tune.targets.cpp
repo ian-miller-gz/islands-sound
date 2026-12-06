@@ -35,7 +35,7 @@ auto sourced(Whole frames, const Clip &clip) -> Whole {
 
 auto SOUND::COMMANDS::TUNE::tunes(const Clip &plain, Float strength)
   -> Vector<Tune> {
-  const TIMELINE::Derived source = TIMELINE::derived(plain.stock, plain);
+  const TIMELINE::Derived source = TIMELINE::derive(plain.stock, plain);
   if (source.take == nullptr) return {};
   Vector<Tune> tunes;
   for (const CONTOUR::Found &found :

@@ -55,6 +55,40 @@ void doors(GUI::Handle page, Whole first);
 
 }  // namespace FADES
 
+namespace LEVEL {
+
+auto source() -> RIG::Source;
+
+void door(GUI::Handle page, Whole row);
+
+}  // namespace LEVEL
+
+namespace SHOW {
+
+auto source() -> RIG::Source;
+
+void door(GUI::Handle page, Whole row);
+
+}  // namespace SHOW
+
+namespace DETAIL {
+
+auto sources() -> Vector<RIG::Source>;
+
+void doors(GUI::Handle page, Whole first);
+
+}  // namespace DETAIL
+
+namespace LEGEND {
+
+auto sources() -> Vector<RIG::Source>;
+auto chooser() -> RIG::Source;
+void door(GUI::Handle page, Whole row);
+
+}  // namespace LEGEND
+
+void level(SHELL::Session &session);
+
 void fit(GUI::Handle page, Whole rows);
 
 void rows();

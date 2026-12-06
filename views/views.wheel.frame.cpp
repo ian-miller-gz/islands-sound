@@ -8,12 +8,6 @@
 namespace {
 using namespace SOUND;
 
-auto lowered() -> const VIEWS::View * {
-  const Whole row = VIEWS::SPLIT::lower();
-  const Flag own = row < VIEWS::roster().size() && row != VIEWS::chosen();
-  return own ? &VIEWS::roster()[row] : nullptr;
-}
-
 void turned(const VIEWS::View *unit) {
   if (unit != nullptr && VIEWS::owns(unit->name, VIEWS::ZOOM))
     VIEWS::wheeled(
@@ -25,10 +19,10 @@ void turned(const VIEWS::View *unit) {
 
 void SOUND::VIEWS::wheeled() {
   ::turned(found(String(standing())));
-  ::turned(::lowered());
-  if (!SPLIT::doubled()) return;
+  const Whole row = SPLIT::lower();
+  if (row == NONE) return;
   const SPLIT::Turn turn(true);
-  ::turned(found(String(standing())));
+  ::turned(&roster()[row]);
 }
 
 void SOUND::VIEWS::wheeled(const GUI::NGA::Wheel &turn) {

@@ -3,7 +3,6 @@
 
 namespace SOUND::RENDER::STRUCK {
 namespace {
-using namespace SOUND;
 
 struct Rail {
   String root;
@@ -11,7 +10,15 @@ struct Rail {
   Flag held[GRAPH::PITCHES] = {};
 };
 
-Vector<Rail> rails;
+constexpr Whole RAILS = 256;
+
+auto roomy() -> Vector<Rail> {
+  Vector<Rail> held;
+  held.reserve(RAILS);
+  return held;
+}
+
+Vector<Rail> rails = roomy();
 Whole ahead = NONE;
 
 auto rail(const String &root, Whole out) -> Rail & {
@@ -52,6 +59,13 @@ void SOUND::RENDER::STRUCK::struck(
     rail(root, out).held[edge.index] = false;
 }
 
+auto SOUND::RENDER::STRUCK::held(const String &root, Whole out, Whole pitch)
+  -> Flag {
+  for (const Rail &one : rails)
+    if (one.out == out && one.root == root) return one.held[pitch];
+  return false;
+}
+
 void SOUND::RENDER::STRUCK::lifted(const String &root, Whole out, Whole pitch) {
   if (pitch < GRAPH::PITCHES) rail(root, out).held[pitch] = false;
 }
@@ -74,7 +88,7 @@ void SOUND::RENDER::STRUCK::swapped(
 }
 
 auto SOUND::RENDER::STRUCK::jumped(const Walk &walk, Whole frames) -> Flag {
-  const Flag away = walk.start != NONE && ahead != NONE && walk.start != ahead;
+  const Flag away = walk.start != NONE && walk.start != ahead;
   ahead = after(walk, frames);
   return away;
 }
@@ -82,4 +96,5 @@ auto SOUND::RENDER::STRUCK::jumped(const Walk &walk, Whole frames) -> Flag {
 void SOUND::RENDER::forget() {
   STRUCK::rails.clear();
   STRUCK::ahead = NONE;
+  WRAP::forget();
 }

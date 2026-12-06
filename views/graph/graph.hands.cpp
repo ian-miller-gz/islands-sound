@@ -16,6 +16,7 @@ using namespace SOUND;
 constexpr STRING::Hot ADRIFT = "wire lands nowhere";
 constexpr STRING::Hot MISSING = "no such wire";
 constexpr STRING::Hot CIRCLED = "wire dormant, circle closed";
+constexpr STRING::Hot CHANNELLED = "by channel";
 
 struct End {
   String node;
@@ -59,7 +60,8 @@ void parted(GUI::Handle page, const GUI::NGA::Link &link) {
   const End to = ::ended(link.to, VIEWS::WIRED::IN);
   if (from.node.empty() || to.node.empty()) return ::said(page, ADRIFT);
   if (!GRAPH::unwire(from.node, from.port, to.node, to.port))
-    return ::said(page, MISSING);
+    return ::said(
+      page, GRAPH::hears(to.node, from.node, from.port) ? CHANNELLED : MISSING);
   HISTORY::record(
     {.act = "unwire",
      .verb = Edit::REMOVED,

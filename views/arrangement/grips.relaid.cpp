@@ -6,7 +6,9 @@
 #include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
+#include "../lane/lane.mark.hpp"
 #include "grips.internal.hpp"
+#include "tracks.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -71,25 +73,34 @@ auto phrased(const Vector<Carry> &moved) -> String {
 
 }  // namespace
 
-void SOUND::VIEWS::ARRANGEMENT::relaid(Vector<Carry> moved) {
-  std::sort(moved.begin(), moved.end(), [](const Carry &one, const Carry &two) {
-    return one.cut.at < two.cut.at;
-  });
+auto SOUND::VIEWS::ARRANGEMENT::lodged(
+  STRING::Hot act, const String &said, const Vector<Placement> &landing,
+  const Vector<Placement> &stood) -> Vector<Placement> {
   HISTORY::begin();
-  HISTORY::said(::phrased(moved));
-  const Vector<Placement> landing = ::landed(moved);
-  const Vector<Placement> stood = ::standing(moved);
+  HISTORY::said(said);
   const COMMANDS::SPLIT::Yield yield = COMMANDS::SPLIT::yielded(landing, stood);
-  HISTORY::record(
-    {.act = MOVED,
-     .verb = Edit::REMOVED,
-     .placements = ::lifted(::joined(stood, yield.lifted))});
+  const Vector<Placement> gone = ::lifted(::joined(stood, yield.lifted));
+  if (!gone.empty())
+    HISTORY::record(
+      {.act = String(act), .verb = Edit::REMOVED, .placements = gone});
   const Vector<Placement> kept = ::placed(yield.kept);
   const Vector<Placement> placed = ::placed(landing);
-  HISTORY::record({.act = MOVED, .placements = ::joined(kept, placed)});
+  HISTORY::record({.act = String(act), .placements = ::joined(kept, placed)});
   HISTORY::end();
   Vector<Whole> rows;
   for (const Placement &one : placed)
     rows.push_back(rowed(one.track, one.lane, one.placement));
   chosen(rows);
+  return placed;
+}
+
+void SOUND::VIEWS::ARRANGEMENT::relaid(Vector<Carry> moved) {
+  std::sort(moved.begin(), moved.end(), [](const Carry &one, const Carry &two) {
+    return one.cut.at < two.cut.at;
+  });
+  const Vector<Placement> placed =
+    lodged(MOVED, ::phrased(moved), ::landed(moved), ::standing(moved));
+  if (placed.empty()) return;
+  GUI::set(document(), TRACKS::ROWS, GUI::Cursor{placed.front().track});
+  LANE::mark(placed.front().track, placed.front().lane);
 }

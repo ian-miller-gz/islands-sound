@@ -7,43 +7,19 @@
 
 namespace {
 using namespace SOUND;
+namespace WIRED = SOUND::VIEWS::WIRED;
 
 constexpr STRING::Hot WIRE = "wire";
 constexpr STRING::Hot UNWIRE = "unwire";
 
-auto first(const Vector<Port> &ports, Whole kind) -> Whole {
-  for (Whole port = 0; port < ports.size(); ++port)
-    if (ports[port].kind == kind) return port;
-  return NONE;
+auto lane(Whole kind) -> Whole {
+  const String root = WIRED::steering();
+  return root.empty() ? NONE : WIRED::laned(WIRED::held(root), kind);
 }
 
-auto held(const String &node) -> const Node & {
-  return GRAPH::held().nodes[GRAPH::at(node)];
-}
-
-auto fed(const String &from, Whole out, const String &plug) -> Vector<Wire> {
-  Vector<Wire> wires;
-  for (const Wire &wire : GRAPH::held().wires)
-    if (wire.from == from && wire.out == out && wire.to != plug)
-      wires.push_back(wire);
-  return wires;
-}
-
-auto end(const String &plug, Whole kind) -> String {
-  const String root = VIEWS::WIRED::steering();
-  if (root.empty()) return {};
-  const auto on = [&root](const String &node) {
-    return node == root || GRAPH::claimed(node) == root;
-  };
-  const auto inside = [&on](const Wire &wire) { return on(wire.to); };
-  String last;
-  for (const Node &node : GRAPH::held().nodes) {
-    const Whole out = ::first(node.outs, kind);
-    if (out == NONE || node.name == plug || !on(node.name)) continue;
-    if (std::ranges::none_of(::fed(node.name, out, plug), inside))
-      last = node.name;
-  }
-  return last;
+auto tapped(const String &feed, Whole kind) -> Whole {
+  if (feed == WIRED::steering()) return ::lane(kind);
+  return WIRED::first(WIRED::held(feed).outs, kind);
 }
 
 auto hooked(const Wire &wire) -> STRING::Hot {
@@ -54,7 +30,7 @@ auto hooked(const Wire &wire) -> STRING::Hot {
 }
 
 auto inserted(const Wire &taken, Whole out) -> STRING::Hot {
-  for (const Wire &wire : ::fed(taken.from, taken.out, taken.to)) {
+  for (const Wire &wire : WIRED::fed(taken.from, taken.out, taken.to)) {
     const Wire drawn = {taken.to, out, wire.to, wire.in};
     const STRING::Hot why = GRAPH::refusal(drawn.from, out, wire.to, wire.in);
     if (why[0] != '\0') return why;
@@ -67,11 +43,11 @@ auto inserted(const Wire &taken, Whole out) -> STRING::Hot {
 }
 
 auto joined(const String &plug, Whole kind) -> STRING::Hot {
-  const String end = ::end(plug, kind);
+  const String end = WIRED::end(plug, kind, ::lane(kind));
   if (end.empty()) return "";
-  const Whole out = ::first(::held(plug).outs, kind);
+  const Whole out = WIRED::first(WIRED::held(plug).outs, kind);
   STRING::Hot why = "";
-  for (const Wire &wire : ::fed(end, ::first(::held(end).outs, kind), plug))
+  for (const Wire &wire : WIRED::fed(end, ::tapped(end, kind), plug))
     if (why[0] == '\0') why = ::hooked({plug, out, wire.to, wire.in});
   return why;
 }
@@ -79,20 +55,20 @@ auto joined(const String &plug, Whole kind) -> STRING::Hot {
 }  // namespace
 
 auto SOUND::VIEWS::WIRED::wired(const String &node) -> STRING::Hot {
-  const Vector<Whole> takes = GRAPH::takes(::held(node).plugin);
+  const Vector<Whole> takes = GRAPH::takes(held(node).plugin);
   if (takes.empty()) return "";
   const Whole kind = takes.front();
   const Vector<String> picked = chosen(document());
-  const String feed = picked.size() == 1 ? picked.front() : ::end(node, kind);
+  const String feed =
+    picked.size() == 1 ? picked.front() : end(node, kind, ::lane(kind));
   if (GRAPH::at(feed) == NONE) return "";
   const Wire taken = {
-    feed, ::first(::held(feed).outs, kind), node,
-    ::first(::held(node).ins, kind)};
+    feed, ::tapped(feed, kind), node, first(held(node).ins, kind)};
   if (const STRING::Hot refused = ::hooked(taken); refused[0] != '\0')
     return refused;
-  const Vector<Whole> gives = GRAPH::gives(::held(node).plugin);
+  const Vector<Whole> gives = GRAPH::gives(held(node).plugin);
   if (std::ranges::contains(gives, kind))
-    return ::inserted(taken, ::first(::held(node).outs, kind));
+    return ::inserted(taken, first(held(node).outs, kind));
   for (const Whole other : gives)
     if (other != kind) return ::joined(node, other);
   return "";

@@ -22,7 +22,7 @@ struct Stood {
 
 VIEWS::Sided<Held> held;
 Vector<Stood> stood;
-Whole born = 0;
+VIEWS::Sided<Whole> born;
 auto arrived(GUI::Handle page) -> Flag {
   for (Stood &one : ::stood)
     if (one.page == page) {
@@ -36,7 +36,7 @@ auto arrived(GUI::Handle page) -> Flag {
 
 auto found() -> LANE::Face * {
   for (LANE::Face &one : LANE::records())
-    if (one.track == ::held().track && one.lane == ::held().lane) return &one;
+    if (one.key() == ::held().track && one.lane == ::held().lane) return &one;
   return nullptr;
 }
 
@@ -69,7 +69,7 @@ void cleared(Whole kind) {
 }  // namespace
 
 void SOUND::VIEWS::LANE::record() {
-  const Flag fresh = VIEWS::reborn(::born);
+  const Flag fresh = VIEWS::reborn(::born());
   Face *one = ::found();
   if (one == nullptr) return;
   if (fresh || ::arrived(VIEWS::document()))
@@ -91,9 +91,9 @@ void SOUND::VIEWS::LANE::swap(Whole kind) {
   const Mark mark = edited(kind);
   if (mark.lane == NONE) return;
   const Face &one = faced(mark);
-  if (one.track == ::held().track && one.lane == ::held().lane) return;
+  if (one.key() == ::held().track && one.lane == ::held().lane) return;
   ::cleared(::held().kind);
-  ::held() = {one.track, one.lane, mark.kind};
+  ::held() = {one.key(), one.lane, mark.kind};
   ::write(one, mark.kind);
   ::cleared(mark.kind);
 }

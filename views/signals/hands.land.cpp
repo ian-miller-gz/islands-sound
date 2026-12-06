@@ -1,61 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
-#include <cmath>
-
 #include <island/gui/seat.hpp>
 
 #include "../../inventory.hpp"
-#include "signals.internal.hpp"
+#include "signals.land.hpp"
 
 namespace {
 using namespace SOUND;
-
-struct Shift {
-  Integer at = 0;
-  Float value = 0.0f;
-};
-
-struct Fall {
-  Whole stock = NONE, index = NONE, at = 0;
-  Integer crossing = 0;
-  Float value = 0.0f;
-  Whole shape = SHAPE::HOLD;
-};
+using VIEWS::SIGNALS::Fall;
 
 Vector<VIEWS::SIGNALS::Point> following;
 
 constexpr STRING::Hot MOVED = "move";
-
-auto settled(Whole frames) -> Whole {
-  const Whole snap = VIEWS::SIGNALS::grain();
-  return (frames + snap / 2) / snap * snap;
-}
-
-auto framed(Float x) -> Whole {
-  const Float at = (x + VIEWS::SIGNALS::wide() * VIEWS::SIGNALS::HALF) *
-                   Float(VIEWS::SIGNALS::GRAIN);
-  return at <= 0.0f ? 0 : Whole(at);
-}
-
-auto valued(Float y) -> Float {
-  const Float down =
-    (y + VIEWS::SIGNALS::deep() * VIEWS::SIGNALS::HALF) / VIEWS::SIGNALS::STEP;
-  return std::clamp(
-    Float(VIEWS::SIGNALS::FULL) - std::round(down), 0.0f,
-    Float(VIEWS::SIGNALS::FULL));
-}
-
-auto crossed(const VIEWS::SIGNALS::Point &point) -> Integer {
-  const VIEWS::SIGNALS::Row held =
-    VIEWS::SIGNALS::row(point.stock, point.index);
-  if (held.at == NONE) return 0;
-  return Integer(held.at) - Integer(point.at);
-}
-
-auto moved(Whole at, Integer by) -> Whole {
-  const Integer wanted = Integer(at) + by;
-  return wanted <= 0 ? 0 : Whole(wanted);
-}
+constexpr STRING::Hot NUDGED = "nudge";
 
 auto handed(const Vector<GUI::SAC::CARRY::Drop> &drops, Whole row)
   -> const GUI::SAC::CARRY::Drop * {
@@ -66,38 +22,22 @@ auto handed(const Vector<GUI::SAC::CARRY::Drop> &drops, Whole row)
   return nullptr;
 }
 
-void fell(
-  Vector<::Fall> &falls, const VIEWS::SIGNALS::Point &held, Whole leader,
-  const ::Shift &shift, const GUI::SAC::CARRY::Drop &drop) {
-  const String board = VIEWS::SIGNALS::board();
-  const Whole row = GUI::SAC::SEAT::row(String(drop.id), board.c_str());
-  const Vector<VIEWS::SIGNALS::Point> &drawn = VIEWS::SIGNALS::shown();
-  if (row != leader && row >= drawn.size()) return;
-  const VIEWS::SIGNALS::Point point = row == leader ? held : drawn[row];
-  if (point.index == NONE) return;
-  const VIEWS::SIGNALS::Row standing =
-    VIEWS::SIGNALS::row(point.stock, point.index);
-  if (standing.at == NONE) return;
-  falls.push_back(
-    {point.stock, point.index, ::moved(point.at, shift.at), ::crossed(point),
-     std::clamp(point.value + shift.value, 0.0f, Float(VIEWS::SIGNALS::FULL)),
-     standing.shape});
+void kept(const Fall &fall) {
+  if (fall.bend == 0.0f) return;
+  INVENTORY::bend(
+    fall.stock, VIEWS::SIGNALS::covered(fall.stock, fall.local), fall.bend);
 }
 
-void wrote(Vector<::Fall> &falls) {
-  std::sort(
-    falls.begin(), falls.end(), [](const ::Fall &one, const ::Fall &other) {
-      return one.index > other.index;
-    });
+void wrote(const Vector<Fall> &falls, STRING::Hot act) {
   HISTORY::begin();
-  for (const ::Fall &fall : falls) {
+  for (const Fall &fall : falls) {
     HISTORY::take(fall.stock, INVENTORY::held().stocks[fall.stock]);
     INVENTORY::erase(fall.stock, fall.index);
   }
-  for (const ::Fall &fall : falls) {
-    VIEWS::SIGNALS::write(
-      fall.stock, {::moved(fall.at, fall.crossing), fall.value, fall.shape});
-    HISTORY::wrote(::MOVED, fall.stock, INVENTORY::held().stocks[fall.stock]);
+  for (const Fall &fall : falls) {
+    VIEWS::SIGNALS::write(fall.stock, {fall.local, fall.value, fall.shape});
+    ::kept(fall);
+    HISTORY::wrote(act, fall.stock, INVENTORY::held().stocks[fall.stock]);
     ::following.push_back(
       {fall.stock, NONE, fall.at, 0, fall.value, fall.shape});
   }
@@ -112,13 +52,17 @@ void SOUND::VIEWS::SIGNALS::land(
     GUI::SAC::CARRY::GET::dropped(page);
   const GUI::SAC::CARRY::Drop *hand = ::handed(drops, row);
   if (hand == nullptr) return;
-  const ::Shift shift = {
-    Integer(::settled(::framed(hand->at.x))) - Integer(held.at),
-    ::valued(hand->at.y) - held.value};
-  Vector<::Fall> falls;
-  for (const GUI::SAC::CARRY::Drop &drop : drops)
-    ::fell(falls, held, row, shift, drop);
-  ::wrote(falls);
+  land(fallen(drops, held, row, shifted(*hand, held)), ::MOVED);
+}
+
+void SOUND::VIEWS::SIGNALS::land(const Vector<Fall> &falls, STRING::Hot act) {
+  ::wrote(falls, act);
+}
+
+void SOUND::VIEWS::SIGNALS::nudge(GUI::Handle page, const Shift &shift) {
+  if (!GUI::SAC::CARRY::GET::carried(page).empty()) return;
+  const Vector<Fall> falls = fallen(chosen(), shift);
+  if (!falls.empty()) land(falls, ::NUDGED);
 }
 
 void SOUND::VIEWS::SIGNALS::followed(

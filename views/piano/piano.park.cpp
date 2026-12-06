@@ -15,13 +15,14 @@ namespace ROWS = SOUND::VIEWS::ROLL::ROWS;
 
 constexpr Float ORIGIN = 0.0f;
 
-Flag pending = false;
+constexpr Whole HOME = 60;
 
-auto below() -> Flag {
-  const GUI::Handle page = VIEWS::document();
-  return VIEWS::SPLIT::shared() &&
-         GUI::GET::position(page, VIEWS::LANE::face().name).y > ::ORIGIN;
-}
+VIEWS::Sided<Flag> pending;
+Flag stated = false;
+
+auto below() -> Flag { return VIEWS::document() == VIEWS::SPLIT::second(); }
+VIEWS::Sided<GUI::NGA::Pan> rested;
+VIEWS::Sided<Whole> stamped;
 
 auto noted() -> Float {
   Float high = ROWS::OFF, low = ROWS::OFF;
@@ -31,25 +32,31 @@ auto noted() -> Float {
     high = high == ROWS::OFF ? y : std::min(high, y);
     low = std::max(low, y + ROLL::STEP);
   }
-  return high == ROWS::OFF ? ROWS::OFF : (high + low) * ROLL::HALF;
+  if (high != ROWS::OFF) return (high + low) * ROLL::HALF;
+  const Float home = ROWS::lane(::HOME, 0);
+  return home == ROWS::OFF ? ROWS::OFF : home + ROLL::STEP * ROLL::HALF;
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ROLL::park() {
-  GUI::NGA::set(
-    document(), board().c_str(), GUI::NGA::Pan{-margin() / scaled(), ::ORIGIN});
-  ::pending = ::below();
+  ::rested() = {-margin() / scaled(), ::ORIGIN};
+  ::stamped() = VIEWS::panned();
+  GUI::NGA::set(document(), board().c_str(), ::rested());
+  ::pending() = ::below() || !std::exchange(::stated, false);
 }
 
 void SOUND::VIEWS::ROLL::settle() {
-  if (!std::exchange(::pending, false)) return;
+  if (!std::exchange(::pending(), false)) return;
   const Float middle = ::noted();
   if (middle == ROWS::OFF) return;
   const Float tall = window().h;
   const Float most = std::max(::ORIGIN, ROWS::deep() - tall);
   const GUI::NGA::Pan pan = GUI::NGA::GET::pan(document(), board().c_str());
+  if (pan.y != ::rested().y || VIEWS::panned() != ::stamped()) return;
   GUI::NGA::set(
     document(), board().c_str(),
     GUI::NGA::Pan{pan.x, std::clamp(middle - tall * HALF, ::ORIGIN, most)});
 }
+
+void SOUND::VIEWS::ROLL::scripted(Flag on) { ::stated = on; }

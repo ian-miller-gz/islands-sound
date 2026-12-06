@@ -12,14 +12,14 @@ constexpr STRING::Hot LIST = "tracks";
 void follow() {
   const ATTENTION::Slot &slot = ATTENTION::get(ATTENTION::shown());
   const String rows = String(::LIST) + "." + VIEWS::ROWS;
-  GUI::set(VIEWS::SPLIT::home(), rows.c_str(), GUI::Cursor{slot.track});
+  GUI::set(VIEWS::WINDOWS::face(), rows.c_str(), GUI::Cursor{slot.track});
   CONTROL::aim(slot.node);
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ATTENTION::frame() {
-  const Whole now = held(SPLIT::focused());
+  const Whole now = fronted();
   if (now == shown()) return;
   attended(get(shown()));
   aimed(get(shown()));

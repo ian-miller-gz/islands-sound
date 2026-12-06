@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+#include <format>
 
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 
 #include "../../inventory.hpp"
-#include "signals.internal.hpp"
+#include "signals.bend.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot ERASED = "erase";
+constexpr STRING::Hot SAID = "points chosen {}";
 
 struct Node {
   Whole stock = NONE, index = NONE;
@@ -62,4 +64,8 @@ auto SOUND::VIEWS::SIGNALS::erase(GUI::Handle page, const Vector<Whole> &rows)
   }
   HISTORY::end();
   return gone;
+}
+
+void SOUND::VIEWS::SIGNALS::chosen(SHELL::Session &session) {
+  session.print(std::format(::SAID, chosen().size()));
 }

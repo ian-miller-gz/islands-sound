@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/gui/seat.hpp>
 
+#include "../views.ends.hpp"
 #include "piano.seams.hpp"
 
 namespace {
@@ -25,9 +26,11 @@ void SOUND::VIEWS::ROLL::SEAMS::crossed(
     const String id = GUI::SAC::SEAT::named(bed.c_str(), seam);
     GUI::set(page, id.c_str(), GUI::Text{String(::CROSS)});
     GUI::set(page, id.c_str(), GUI::Size{::LETTER});
+    const Float aside =
+      seams[seam].lined ? VIEWS::ENDS::headed({.scale = scale}) : -wide;
     GUI::set(
       page, id.c_str(),
-      GUI::Position{across(seams[seam].at) - wide * ::HALF, top});
+      GUI::Position{across(seams[seam].at) + aside * ::HALF, top});
     GUI::set(page, id.c_str(), GUI::Extent{wide, MARK});
   }
 }

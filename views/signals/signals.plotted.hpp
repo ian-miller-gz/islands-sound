@@ -15,6 +15,10 @@ auto plotted(const Stock &stock, const ARRANGEMENT::TRACK::LANE::Clip &span)
 
 void plotted(SHELL::Session &session);
 
+auto passed(const ARRANGEMENT::TRACK::LANE::Clip &span) -> Vector<Point>;
+
+auto repeats() -> Vector<Point>;
+
 auto claimed(Whole at) -> Aim;
 
 auto extended(const Aim &aim, Whole at) -> Flag;

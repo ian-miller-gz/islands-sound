@@ -17,8 +17,6 @@ constexpr STRING::Hot WORD = "label";
 constexpr STRING::Hot CELL = "entry";
 constexpr STRING::Hot INK = "rulerink";
 constexpr STRING::Hot BUTTON = "button";
-constexpr Float LETTER = 12.0f;
-constexpr Float MARGIN = 5.0f;
 constexpr Float WIDE = 44.0f;
 constexpr Float HAIR = 2.0f;
 
@@ -45,9 +43,11 @@ void build(GUI::Handle page, Whole count) {
     ::seat(page, id, WAVE::PANEL, id + "." + ::HAIRLINE, ::INK);
     const String said = id + "." + ::WORD;
     ::seat(page, id, WAVE::LABEL, said, ::INK);
-    GUI::set(page, said.c_str(), GUI::Position{::MARGIN, ::MARGIN});
-    GUI::set(page, said.c_str(), GUI::Extent{::WIDE, ::LETTER});
-    GUI::set(page, said.c_str(), GUI::Size{::LETTER});
+    GUI::set(
+      page, said.c_str(),
+      GUI::Position{VIEWS::RULER::INSET, VIEWS::RULER::PAD});
+    GUI::set(page, said.c_str(), GUI::Extent{::WIDE, VIEWS::RULER::LETTER});
+    GUI::set(page, said.c_str(), GUI::Size{VIEWS::RULER::LETTER});
   }
   VIEWS::built(::pool(), count);
 }

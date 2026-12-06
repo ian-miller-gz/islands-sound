@@ -18,7 +18,9 @@ auto spanned(STRING::Hot tag, const Vector<ARRANGEMENT::TRACK::LANE::Clip> &of)
 }
 
 auto laned(const ARRANGEMENT::TRACK::Lane &row) -> String {
-  String text = std::format("tl {} {}\n", row.kind, row.name);
+  String text = std::format("tl {} {}\n", row.kind, row.name) +
+                SESSION::hushed(row, "t") + SESSION::channelled(row, "t") +
+                SESSION::forced(row, "t");
   if (!row.map.empty()) text += std::format("tm {}\n", row.map);
   return text + ::spanned("tp", row.clips) + ::spanned("to", row.outtakes);
 }
@@ -29,6 +31,8 @@ auto tracked(const Vector<Row> &rows) -> String {
     text += std::format("tt {} {}\n", one.track, one.row.name);
     if (one.row.bus) text += "tb\n";
     if (!one.row.root.empty()) text += std::format("tk {}\n", one.row.root);
+    if (one.row.colour != NONE) text += std::format("tc {}\n", one.row.colour);
+    text += SESSION::hushed(one.row, "t");
     for (const ARRANGEMENT::TRACK::Lane &row : one.row.lanes)
       text += ::laned(row);
   }

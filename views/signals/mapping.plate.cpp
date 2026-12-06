@@ -15,11 +15,11 @@ constexpr Float FRAME = 12.0f;
 constexpr Float AIR = 4.0f;
 constexpr Whole WINDOW = 12;
 
-void seated(GUI::Handle page) {
-  const GUI::Position at = GUI::GET::origin(page, ::BUTTON);
+void seated(GUI::Handle page, Float tall) {
+  const VIEWS::Hang hang = VIEWS::hung(page, ::BUTTON, tall, ::AIR);
   const GUI::Position home = GUI::GET::origin(page, ::BAND);
-  const Float foot = GUI::GET::measured(page, ::BUTTON).h + ::AIR;
-  GUI::set(page, ::PANEL, GUI::Position{0.0f, at.y - home.y + foot});
+  GUI::set(page, ::PANEL, GUI::Extent{::WIDE, hang.deep});
+  GUI::set(page, ::PANEL, GUI::Position{0.0f, hang.at - home.y});
 }
 
 }  // namespace
@@ -33,7 +33,6 @@ void SOUND::VIEWS::SIGNALS::hang(const Vector<Offer> &rows) {
   const Float step =
     GUI::GET::pitch(page, ::ROWS) + GUI::GET::pad(page, ::ROWS);
   const Float deep = Float(std::min(rows.size(), ::WINDOW)) * step;
-  GUI::set(page, ::PANEL, GUI::Extent{::WIDE, ::FRAME + deep});
-  ::seated(page);
+  ::seated(page, ::FRAME + deep);
   listing(::ROWS, rows);
 }

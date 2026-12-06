@@ -28,7 +28,7 @@ auto counted(const String &token) -> Whole {
 }
 
 auto laid(const Clip &clip) -> Vector<Laid> {
-  const TIMELINE::Derived source = TIMELINE::derived(clip.stock, clip);
+  const TIMELINE::Derived source = TIMELINE::derive(clip.stock, clip);
   if (source.take == nullptr) return {};
   Vector<Laid> notes;
   for (const CONTOUR::Found &found :

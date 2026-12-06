@@ -13,6 +13,7 @@ constexpr STRING::Hot LEVEL = "  ";
 constexpr char BLANK = ' ';
 constexpr char NOTE = '#';
 constexpr STRING::Hot FRAME = "focus";
+constexpr Float FLUSH = 0.0f;
 
 void shown(GUI::Handle page, STRING::Hot id, Flag on) {
   if (GUI::GET::visibility(page, id) != on)
@@ -29,7 +30,7 @@ void laid(
 
 void seated(GUI::Handle page) {
   const GUI::Handle sheet = VIEWS::sheet();
-  const Float inset = GUI::GET::style(sheet, ::FRAME).border;
+  const Float inset = VIEWS::SPLIT::inset(page);
   const GUI::Position at = GUI::GET::position(sheet, MAIN);
   const GUI::Extent margin = GUI::GET::extent(sheet, MAIN);
   const Float top = VIEWS::SPLIT::top();
@@ -45,6 +46,11 @@ void grounded(GUI::Handle page) {
 }
 
 }  // namespace
+
+auto SOUND::VIEWS::SPLIT::inset(GUI::Handle page) -> Float {
+  if (page != second()) return ::FLUSH;
+  return GUI::GET::style(home(), ::FRAME).border;
+}
 
 auto SOUND::VIEWS::SPLIT::read(const Vector<Byte> &bytes) -> Vector<String> {
   std::istringstream file(String(bytes.begin(), bytes.end()));
@@ -63,8 +69,8 @@ auto SOUND::VIEWS::SPLIT::read(const Vector<Byte> &bytes) -> Vector<String> {
 
 void SOUND::VIEWS::SPLIT::dress(GUI::Handle page, const Vector<String> &roots) {
   for (const String &id : roots) ::shown(page, id.c_str(), id == GROUND::LOWER);
-  for (const View &unit : roster())
-    if (!unit.panel) ::shown(page, unit.name, String(unit.name) == standing());
+  for (Whole row = 0; row < roster().size(); ++row)
+    if (!roster()[row].panel) ::shown(page, roster()[row].name, row == lower());
   ::seated(page);
   ::grounded(page);
 }

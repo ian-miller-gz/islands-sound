@@ -6,6 +6,8 @@ namespace SOUND {
 
 constexpr Whole NONE = static_cast<Whole>(-1);
 
+using Exact = double;
+
 constexpr Whole RATE = 48000;
 constexpr Float TEMPO = 120.0f;
 constexpr Whole METRE = 4;
@@ -49,6 +51,22 @@ struct Note {
   Whole length = 0;
   Float velocity = 0.0f;
 };
+
+struct Force {
+  enum Mode : Whole { WRITTEN, SCALED, FIXED };
+  static constexpr Whole FULL = 100;
+  static constexpr Whole TOP = 127;
+  static constexpr Whole WIDEST = 200;
+  static constexpr Whole LIMITS[] = {FULL, WIDEST, TOP};
+  Whole mode = WRITTEN;
+  Whole amount = FULL;
+  auto operator==(const Force &) const -> Flag = default;
+};
+
+constexpr auto ranged(const Force &force) -> Flag {
+  return force.mode <= Force::FIXED && force.amount != 0 &&
+         force.amount <= Force::LIMITS[force.mode];
+}
 
 struct Score {
   Vector<Note> notes;

@@ -18,10 +18,10 @@ struct Grown {
   Float by = 0.0f;
 };
 
-Grown grown;
+VIEWS::Sided<Grown> grown;
 
 auto inside(GUI::Handle page) -> Float {
-  const Float tools = GUI::GET::extent(page, ::TOOLS).h - ::grown.by;
+  const Float tools = GUI::GET::extent(page, ::TOOLS).h - ::grown().by;
   return tools - GUI::GET::position(page, WAVE::ROWS).y -
          GUI::GET::extent(page, WAVE::ROWS).h;
 }
@@ -35,14 +35,14 @@ auto needed(GUI::Handle page, Whole rows) -> Float {
 }  // namespace
 
 void SOUND::VIEWS::WAVE::fit(GUI::Handle page, Whole rows) {
-  if (VIEWS::reborn(::grown.born)) ::grown = {.born = ::grown.born};
+  if (VIEWS::reborn(::grown().born)) ::grown() = {.born = ::grown().born};
   const Float by = std::max(::needed(page, rows) - ::inside(page), ORIGIN);
-  if (by == ::grown.by) return;
+  if (by == ::grown().by) return;
   for (STRING::Hot id : ::DEPTHS) {
     const GUI::Extent box = GUI::GET::extent(page, id);
-    GUI::set(page, id, GUI::Extent{box.w, box.h + by - ::grown.by});
+    GUI::set(page, id, GUI::Extent{box.w, box.h + by - ::grown().by});
   }
-  ::grown.by = by;
+  ::grown().by = by;
 }
 
 void SOUND::VIEWS::WAVE::SHED::band() { fit(document(), 0); }

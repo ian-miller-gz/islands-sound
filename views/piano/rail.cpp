@@ -114,16 +114,22 @@ void laid(GUI::Handle page, const Vector<VIEWS::ROLL::Keyed> &sections) {
 
 void wrote(GUI::Handle page, Whole pitch) {
   const VIEWS::ROLL::Bench bench = VIEWS::ROLL::bench();
-  const Whole pulse = VIEWS::ROLL::laid(VIEWS::ROLL::marked(), bench.snap);
+  const Whole pulse =
+    VIEWS::ROLL::laid(VIEWS::ROLL::marked(), bench.free ? 0 : bench.snap);
   const VIEWS::ROLL::Aim aim = VIEWS::ROLL::claimed(pulse);
   if (aim.stock == NONE) return ::said(page, ADRIFT);
   Score score = INVENTORY::held().stocks[aim.stock].score;
+  const Whole at = VIEWS::ROLL::inside(aim, pulse);
+  const Whole length =
+    std::min(bench.length * bench.snap, VIEWS::ROLL::room(aim, pulse));
+  if (length == 0 || SCORE::covering(score, pitch, at, length) != NONE)
+    return ::said(page, VIEWS::ROLL::COVERED);
   SCORE::write(
     score, {.pitch = pitch,
-            .at = VIEWS::ROLL::inside(aim, pulse),
-            .length = bench.length * bench.snap,
+            .at = at,
+            .length = length,
             .velocity = bench.loud / VIEWS::ROLL::FULL});
-  HISTORY::take(aim.stock, INVENTORY::held().stocks[aim.stock]);
+  VIEWS::ROLL::took(aim.stock);
   INVENTORY::score(aim.stock, score);
   HISTORY::wrote(::WROTE, aim.stock, INVENTORY::held().stocks[aim.stock]);
   ::said(page, "");

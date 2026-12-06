@@ -28,7 +28,8 @@ constexpr Filing FILED[] = {
   {"instrument", "instruments"}, {"emulator", "instruments/emulators"},
   {"effect", "effects"},         {"notes", "notes"},
   {"control", "control"},        {"device", "devices"},
-  {"modular", "modular"},        {PLUGIN::PERCUSSION, "percussion"}};
+  {"modular", "modular"},        {PLUGIN::PERCUSSION, "percussion"},
+  {PLUGIN::LOGIC, "logic"}};
 constexpr STRING::Hot VOICED = "instrument";
 
 enum Shelf : Whole { INSTRUMENTS, EFFECTS, SHAPERS, CONTROLLERS, PLUGINS };
@@ -49,6 +50,7 @@ struct Offer {
   Flag directory = false;
   Whole holds = 0;
   String path;
+  String script;
 };
 
 auto shelved(const Vector<Whole> &takes, const Vector<Whole> &gives) -> Whole;

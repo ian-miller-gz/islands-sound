@@ -138,7 +138,7 @@ auto SOUND::VIEWS::ROLL::land(GUI::Handle page, const Vector<Fallen> &fallen)
   HISTORY::begin();
   for (::Fall &fall : falls) {
     const Vector<Whole> stood = SCORE::land(fall.score, fall.landings);
-    HISTORY::take(fall.stock, INVENTORY::held().stocks[fall.stock]);
+    VIEWS::ROLL::took(fall.stock);
     INVENTORY::score(fall.stock, fall.score);
     HISTORY::wrote(::PASTED, fall.stock, INVENTORY::held().stocks[fall.stock]);
     for (const Whole index : stood)

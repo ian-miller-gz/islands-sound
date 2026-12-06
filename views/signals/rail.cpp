@@ -36,8 +36,9 @@ auto mark(Whole at) -> String {
 
 auto said(Whole value) -> String {
   if (value % ::SPOKEN != 0 && value != VIEWS::SIGNALS::FULL) return {};
-  const String word = VIEWS::SIGNALS::spoken(Float(value));
-  return value == 0 ? word + VIEWS::SIGNALS::unit() : word;
+  const String number =
+    VIEWS::SIGNALS::compact(VIEWS::SIGNALS::read(Float(value)));
+  return value == 0 ? number + VIEWS::SIGNALS::unit() : number;
 }
 
 void seat(GUI::Handle page, const Vector<Whole> &values) {

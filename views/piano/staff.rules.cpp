@@ -40,6 +40,7 @@ void seat(GUI::Handle page, Whole count) {
     const String id = STAFF::rule(line);
     BOARDS::place(page, ROLL::board().c_str(), "panel", id, {}, {});
     GUI::set(page, id.c_str(), GUI::Style{::INK});
+    GUI::set(page, id.c_str(), GUI::Depth{ROLL::RULED});
   }
 }
 

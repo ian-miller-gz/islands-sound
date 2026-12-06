@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <threads.hpp>
 
+#include "graph.faults.hpp"
 #include "graph.plan.hpp"
 
 namespace {
@@ -24,7 +25,16 @@ void copied(GRAPH::Plan &plan, const Vector<Whole> &order, Flag whole) {
   plan.wires.clear();
   for (Whole row = 0; row < graph.wires.size() && row < dormant.size(); ++row)
     if (!dormant[row]) plan.wires.push_back(graph.wires[row]);
+  plan.sources.clear();
+  plan.feeds.assign(graph.nodes.size(), {});
+  for (Whole wire = 0; wire < plan.wires.size(); ++wire) {
+    plan.sources.push_back(GRAPH::at(plan.wires[wire].from));
+    const Whole sink = GRAPH::at(plan.wires[wire].to);
+    if (sink != NONE) plan.feeds[sink].push_back(wire);
+  }
+  plan.hearings = GRAPH::heard(plan.nodes, plan.wires);
   plan.stands = GRAPH::GET::seated();
+  for (GRAPH::Stand *stand : plan.stands) GRAPH::FAULTS::carried(*stand);
   plan.order = order;
   plan.whole = whole;
   plan.count = ++::counted;
@@ -46,6 +56,7 @@ void SOUND::GRAPH::plan(const Vector<Whole> &order, Flag whole) {
   const Whole side = PLAN::spare();
   if (side == NONE) return;
   ::copied(::plans[side], order, whole);
+  GRAPH::cuts(::plans[(side + 1) % PLAN::SIDES], ::plans[side]);
   ::built = GRAPH::counted();
   ::owing = false;
   ::face.store(side, memory_order_release);

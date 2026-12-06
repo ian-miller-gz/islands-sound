@@ -7,6 +7,8 @@ namespace SOUND::ARRANGEMENT::TRACK {
 
 namespace LANE {
 
+constexpr Whole UNSTATED = KIND::CHANNELS;
+
 struct Fade {
   Whole frames = 0;
   Whole shape = 0;
@@ -26,6 +28,7 @@ struct Clip {
   Float ratio = 1.0f;
   Integer cents = 0;
   Vector<Tune> tunes;
+  String name;
 };
 
 }  // namespace LANE
@@ -36,6 +39,9 @@ struct Lane {
   String map;
   Vector<LANE::Clip> clips;
   Vector<LANE::Clip> outtakes;
+  Flag muted = false, solo = false;
+  Whole channel = NONE;
+  Force force;
 };
 
 }  // namespace SOUND::ARRANGEMENT::TRACK

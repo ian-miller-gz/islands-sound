@@ -14,16 +14,28 @@ namespace RIG = SOUND::VIEWS::RIG;
 constexpr STRING::Hot LINE = "stretch {} {}";
 constexpr STRING::Hot SHIFTED = "shift {} pitch={} cents={}";
 constexpr Whole ROW = 0, PITCH = 1, CENTS = 2;
-constexpr STRING::Hot HIDDEN[] = {"head", RIG::STEPPED,  RIG::BOUND,
-                                  "mark", RIG::RESTORED, RIG::HINTED};
+constexpr STRING::Hot HIDDEN[] = {
+  "head",        RIG::STEPPED,  RIG::BOUND,    RIG::BYPASSED,
+  "mark",        RIG::RESTORED, RIG::WARNED,   RIG::ARMED,
+  RIG::HINTS[0], RIG::HINTS[1], RIG::HINTS[2], "ground",
+  "title",       "c1",          "c2",          "c3"};
 static_assert(SOUND::KIND::named(HIDDEN));
 
+auto leading() -> Vector<RIG::Source> {
+  return {WAVE::STRETCH::source(), WAVE::SHIFT::pitch(),  WAVE::SHIFT::cents(),
+          WAVE::ONSETS::flag(),    WAVE::ONSETS::sense(), WAVE::NOTES::flag(),
+          WAVE::TUNE::source()};
+}
+
 auto sources() -> Vector<RIG::Source> {
-  Vector<RIG::Source> all = {WAVE::STRETCH::source(), WAVE::SHIFT::pitch(),
-                             WAVE::SHIFT::cents(),    WAVE::ONSETS::flag(),
-                             WAVE::ONSETS::sense(),   WAVE::NOTES::flag(),
-                             WAVE::TUNE::source()};
+  Vector<RIG::Source> all = ::leading();
   for (const RIG::Source &source : WAVE::FADES::sources())
+    all.push_back(source);
+  all.push_back(WAVE::LEVEL::source());
+  all.push_back(WAVE::SHOW::source());
+  for (const RIG::Source &source : WAVE::DETAIL::sources())
+    all.push_back(source);
+  for (const RIG::Source &source : WAVE::LEGEND::sources())
     all.push_back(source);
   return all;
 }
@@ -63,13 +75,22 @@ void SOUND::VIEWS::WAVE::rows() {
   GUI::set(page, WAVE::ROWS, GUI::Rows{count});
   fit(page, count);
   if (shown) ::turned(page, sources);
-  if (shown) FADES::doors(page, sources.size() - FADES::sources().size());
+  if (shown) FADES::doors(page, ::leading().size());
+  const Whole level = ::leading().size() + FADES::sources().size();
+  if (shown) LEVEL::door(page, level);
+  const Whole row = level + 1;
+  if (shown) SHOW::door(page, row);
+  if (shown) DETAIL::doors(page, row + 1);
+  const Vector<RIG::Source> legend = LEGEND::sources();
+  if (shown && !legend.empty())
+    LEGEND::door(page, row + DETAIL::sources().size() + legend.size());
   STRETCH::commit();
   SHIFT::commit();
   TUNE::commit();
 }
 
 void SOUND::VIEWS::WAVE::rows(SHELL::Session &session) {
+  level(session);
   const Whole row = chosen();
   if (row == NONE) return;
   const GUI::Handle page = document();

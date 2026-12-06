@@ -25,15 +25,21 @@ void tracked(Vector<Offer> &rows, const String &steering) {
   }
 }
 
+auto listed(const Offer &one, const Offer &other) -> Flag {
+  if (one.among != other.among) return one.among < other.among;
+  if (one.lane != other.lane) return one.lane < other.lane;
+  if (one.name != other.name) return one.name < other.name;
+  return one.reading < other.reading;
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::WIRED::BROWSE::before(const Offer &one, const Offer &other)
   -> Flag {
   if (one.from != other.from) return one.from < other.from;
   if (one.among != other.among) return one.among < other.among;
-  if (one.shelf != other.shelf) return one.shelf < other.shelf;
-  if (one.lane != other.lane) return one.lane < other.lane;
-  return one.name < other.name;
+  if (one.name != other.name) return one.name < other.name;
+  return one.lane < other.lane;
 }
 
 auto SOUND::VIEWS::WIRED::BROWSE::rostered(const String &filing)
@@ -43,8 +49,10 @@ auto SOUND::VIEWS::WIRED::BROWSE::rostered(const String &filing)
   ::tracked(rows, VIEWS::WIRED::steering());
   recorded(rows);
   surfaced(rows);
-  std::erase_if(rows, [&](const Offer &row) { return row.from != filing; });
-  std::sort(rows.begin(), rows.end(), before);
+  std::erase_if(rows, [&](const Offer &row) {
+    return row.from != filing && row.among != filing;
+  });
+  std::sort(rows.begin(), rows.end(), ::listed);
   return rows;
 }
 
@@ -58,6 +66,7 @@ auto SOUND::VIEWS::WIRED::BROWSE::rows(const String &filing) -> Vector<Offer> {
   level.insert(level.end(), shelf.begin(), shelf.end());
   const Vector<Offer> held = under(filing, plugins);
   level.insert(level.end(), held.begin(), held.end());
+  for (const Offer &row : started(filing)) level.push_back(row);
   level.insert(level.end(), rows.begin(), rows.end());
   return narrow(filing, level);
 }
@@ -72,20 +81,6 @@ auto SOUND::VIEWS::WIRED::BROWSE::stated(const Offer &offer) -> String {
            ? std::format(
                "{} {} {}", spelled(offer.takes), INTO, spelled(offer.gives))
            : offer.reading;
-}
-
-auto SOUND::VIEWS::WIRED::BROWSE::surfacing(const String &directory) -> String {
-  using SOUND::VIEWS::WIRED::NOTED, SOUND::VIEWS::WIRED::SINKS,
-    SOUND::VIEWS::WIRED::SOURCES;
-  for (const String &name : GRAPH::surfaces()) {
-    const Vector<Whole> takes = GRAPH::takes(name), gives = GRAPH::gives(name);
-    if (directory == SOURCES && takes.empty() && !gives.empty()) return name;
-    if (directory == SINKS && !takes.empty() && takes[0] == KIND::AUDIO)
-      return name;
-    if (directory == NOTED && !takes.empty() && takes[0] == KIND::NOTES)
-      return name;
-  }
-  return {};
 }
 
 auto SOUND::VIEWS::WIRED::BROWSE::spelled(const Vector<Whole> &kinds)

@@ -6,12 +6,33 @@ namespace SOUND::TIMELINE {
 
 auto standing() -> Arrangement &;
 
+auto stamped(const ARRANGEMENT::Track &track, Whole kind) -> String;
+
+void born(ARRANGEMENT::Track &track);
+
 auto valued(const Curve &curve, Whole at) -> Float;
 
 void fade(
   Laid &stretch, const ARRANGEMENT::TRACK::LANE::Clip &span, Whole offset);
 
+struct Guarded {
+  Flag head = false, tail = false;
+};
+
+struct Piece {
+  Whole offset = 0, reads = 0, carried = 0;
+};
+
+auto guarded(const Vector<ARRANGEMENT::TRACK::LANE::Clip> &clips, Whole clip)
+  -> Guarded;
+
+void guard(
+  Laid &stretch, const ARRANGEMENT::TRACK::LANE::Clip &span, const Piece &piece,
+  const Guarded &ends);
+
 auto claimed(const Vector<String> &claims, const String &node) -> Flag;
+
+void parted(Vector<Sounding> &run);
 
 struct Sending {
   Whole track = NONE;

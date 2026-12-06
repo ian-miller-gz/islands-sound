@@ -24,9 +24,12 @@ auto seen(Whole region) -> Flag;
 
 auto facing(Whole region) -> const View &;
 
-void shared(GUI::Handle page);
+void stand(GUI::Handle page);
 
-void joined(GUI::Handle page);
+void follow();
+
+auto doubled() -> Flag;
+
 auto turned(Whole kind) -> Flag;
 
 auto spoken() -> STRING::Hot;
@@ -34,8 +37,6 @@ auto spoken() -> STRING::Hot;
 auto spoken(Whole region) -> STRING::Hot;
 
 auto faced() -> const View *;
-
-auto twinned() -> Flag;
 
 void label(GUI::Handle page);
 
@@ -46,6 +47,10 @@ auto offered() -> LANE::Mark;
 void keep(FIELDS::Map &face);
 
 void restore(const FIELDS::Map &face);
+
+void carry(Whole region, FIELDS::Map &facts);
+
+void carried(Whole region, const FIELDS::Map &facts);
 
 void shed();
 
@@ -59,9 +64,24 @@ namespace SOUND::VIEWS::ARRANGER::TOOLS {
 
 constexpr STRING::Hot HANDLE = "arranger.handle";
 
+constexpr Whole SEATS = 4;
+
+auto seated(Whole region, Flag session) -> Whole;
+
+auto docked(GUI::Handle page) -> GUI::Position;
+
+void fit(GUI::Handle page, Flag session);
+
+void beside(GUI::Handle page, Flag session, GUI::Position stands);
+
 void seat(GUI::Handle page);
 
-void restore(std::span<const GUI::Position> kept);
+auto roomed(GUI::Handle page, Whole region, GUI::Position wanted)
+  -> GUI::Position;
+
+void restore(std::span<const GUI::Position> kept, Flag docks);
+
+void state(SHELL::Session &session);
 
 }  // namespace SOUND::VIEWS::ARRANGER::TOOLS
 

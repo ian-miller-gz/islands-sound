@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include "../../commands.hpp"
 #include "../lane/lane.mark.hpp"
 #include "../views.menu.acts.hpp"
@@ -18,16 +20,12 @@ constexpr STRING::Hot SPLITS = "Split";
 constexpr STRING::Hot NAMES = "Rename";
 constexpr Whole JOINED = 2;
 
-constexpr Whole HALF = 2;
-
 Whole asked = 0;
 
 auto cut(Float across) -> Whole {
   const Float grain = Float(ARRANGEMENT::GRAIN);
   const Whole at = across > 0.0f ? Whole(across * grain) : 0;
-  const Whole step = ARRANGEMENT::rung().span;
-  if (!ARRANGEMENT::snapped() || step == 0) return at;
-  return (at + step / ::HALF) / step * step;
+  return ARRANGEMENT::snapped() ? ARRANGEMENT::runged(at) : at;
 }
 
 auto pieces(Whole row) -> Vector<Whole> {
@@ -66,6 +64,9 @@ void split(Whole row) {
 void named(Whole row) { ARRANGEMENT::rename(VIEWS::document(), row); }
 
 void lift(Whole row) {
+  const Vector<Whole> rows = ARRANGEMENT::chosen();
+  if (std::ranges::find(rows, row) != rows.end())
+    return void(ARRANGEMENT::lifted(rows));
   const ARRANGEMENT::Box &box = ARRANGEMENT::boxes()[row];
   ARRANGEMENT::lift(box.track, box.lane, box.placement);
 }

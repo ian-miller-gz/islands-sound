@@ -6,6 +6,7 @@
 #include <island/gui/stroke.hpp>
 
 #include "piano.acts.hpp"
+#include "piano.easel.hpp"
 #include "piano.internal.hpp"
 #include "piano.paper.hpp"
 
@@ -56,23 +57,24 @@ void tools(GUI::Handle page) {
   GUI::set(page, ::PICK, GUI::Style{pencil ? ::PLAIN : ::MARKED});
 }
 
-auto fielded(GUI::Handle page, const GUI::SAC::STROKE::Gesture &gesture)
-  -> Flag {
+}  // namespace
+
+auto SOUND::VIEWS::ROLL::EASEL::fielded(GUI::Handle page, Float x) -> Flag {
   const Float west =
     GUI::NGA::GET::pan(page, VIEWS::ROLL::board().c_str()).x + ::railed();
-  return gesture.from.at.x >= west;
+  return x >= west;
 }
-
-}  // namespace
 
 void SOUND::VIEWS::ROLL::easel() {
   const GUI::Handle page = document();
   ::tools(page);
   ::stated(page);
+  EASEL::ghost(page, ::drawing);
   if (!::drawing) return ::stroked(false);
   const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
   if (!gesture.standing && !gesture.closed) return ::stroked(false);
-  if (!::fielded(page, gesture)) return ::stroked(false);
+  if (EASEL::yielded(page, gesture)) return ::stroked(false);
+  if (!EASEL::fielded(page, gesture.from.at.x)) return ::stroked(false);
   if (gesture.opened) {
     ::stroked(true);
     begun(page, gesture.from.cell);
@@ -83,7 +85,10 @@ void SOUND::VIEWS::ROLL::easel() {
   if (gesture.closed) ::stroked(false);
 }
 
-void SOUND::VIEWS::ROLL::drawn(Flag pencil) { ::drawing = pencil; }
+void SOUND::VIEWS::ROLL::drawn(Flag pencil) {
+  if (pencil && !::drawing) dropped(document());
+  ::drawing = pencil;
+}
 
 auto SOUND::VIEWS::ROLL::drawn() -> Flag { return ::drawing; }
 
@@ -91,4 +96,5 @@ void SOUND::VIEWS::ROLL::easel(SHELL::Session &session) {
   const STRING::Cold mode = GUI::SAC::STROKE::GET::mode(document());
   session.print(std::format(
     "easel mode {}", mode.empty() ? String("select") : String(mode)));
+  if (::drawing) EASEL::ghost(session);
 }

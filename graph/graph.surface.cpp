@@ -72,14 +72,20 @@ auto SOUND::GRAPH::lane(const String &node, Whole lane) -> Flag {
   if (stood == NONE) return false;
   Node &held = standing().nodes[stood];
   if (held.device.empty() && !held.clock) return false;
+  if (held.clock) return held.lane = lane, true;
+  const PLUGIN::Offer *offer = GRAPH::stand(stood).offer;
+  if (offer == nullptr || offer->bind == nullptr) return false;
+  void *fresh = offer->surface->create(RATE, CHANNELS);
+  if (fresh == nullptr) return false;
+  if (!offer->bind(fresh, held.device, lane)) {
+    offer->surface->destroy(fresh);
+    return false;
+  }
   held.lane = lane;
-  if (held.clock) return true;
-  Stand &stand = GRAPH::stand(stood);
-  if (stand.offer == nullptr || stand.offer->bind == nullptr) return false;
-  if (stand.instance != nullptr) stand.offer->surface->destroy(stand.instance);
-  stand.instance = stand.offer->surface->create(RATE, CHANNELS);
-  return stand.instance != nullptr &&
-         stand.offer->bind(stand.instance, held.device, lane);
+  Stand &renewed = renew(stood);
+  renewed.instance = fresh;
+  renewed.heard = 0;
+  return true;
 }
 
 void SOUND::GRAPH::main(const String &device) {

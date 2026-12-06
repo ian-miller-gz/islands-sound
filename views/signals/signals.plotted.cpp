@@ -68,6 +68,7 @@ auto SOUND::VIEWS::SIGNALS::CURVE::covered(const Stock &stock, Whole at)
 }
 
 auto SOUND::VIEWS::SIGNALS::CURVE::write(Whole stock, const Row &laid) -> Flag {
+  if (orphaned()) return false;
   return INVENTORY::plot(
     stock,
     {.at = laid.at, .value = delivered(laid.value), .shape = laid.shape});

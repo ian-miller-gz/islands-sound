@@ -22,7 +22,7 @@ struct Group {
   Vector<Float> heads, shares;
 };
 
-Vector<STAFF::Slope> found;
+VIEWS::Sided<Vector<STAFF::Slope>> found;
 
 auto head(const STAFF::Stem &stem) -> Float {
   return stem.tip - STAFF::WAYS[stem.foot] * ::STANDARD;
@@ -67,18 +67,18 @@ void sloped(Vector<STAFF::Stem> &stems, Group group) {
   const Float rise = ::chosen(group);
   for (Whole at = group.first; at <= group.last; ++at)
     stems[at].tip = group.middle + rise * group.shares[at - group.first];
-  ::found.push_back({west.at, Integer(std::lround(-rise / ::QUARTER))});
+  ::found().push_back({west.at, Integer(std::lround(-rise / ::QUARTER))});
 }
 
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::STAFF::GET::slopes() -> const Vector<Slope> & {
-  return ::found;
+  return ::found();
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::sloped(
   Vector<Stem> &stems, const Vector<Beam> &beams) -> void {
-  ::found.clear();
+  ::found().clear();
   Group group;
   for (const Beam &beam : beams) {
     if (beam.rank != 0 || beam.to == NONE) continue;

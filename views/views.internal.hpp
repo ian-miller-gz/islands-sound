@@ -4,6 +4,7 @@
 
 #include "views.hpp"
 #include "views.kept.hpp"
+#include "views.ruler.hpp"
 
 namespace SOUND::VIEWS {
 
@@ -35,7 +36,9 @@ void exporting();
 
 void settings();
 void scan();
+void presets();
 void recovery();
+auto recovering() -> Flag;
 auto asking() -> Flag;
 
 void settled();
@@ -73,6 +76,8 @@ struct Post {
 auto posts(const String &strip) -> Vector<Post>;
 
 auto label(const Post &post) -> String;
+
+void dropped(const Post &post, Whole place);
 
 void cycled(Integer at, Whole span);
 
@@ -115,3 +120,10 @@ namespace SOUND::VIEWS::ICONS {
 void create();
 
 }  // namespace SOUND::VIEWS::ICONS
+
+namespace SOUND::VIEWS::REBORN {
+
+void kept(GUI::Handle page);
+void laid(GUI::Handle page);
+
+}  // namespace SOUND::VIEWS::REBORN

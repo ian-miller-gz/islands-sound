@@ -35,7 +35,7 @@ auto sensed(const Vector<String> &words, Float &value) -> Flag {
 }
 
 auto found(const Clip &clip, Float sense) -> Vector<Whole> {
-  const TIMELINE::Derived source = TIMELINE::derived(clip.stock, clip);
+  const TIMELINE::Derived source = TIMELINE::derive(clip.stock, clip);
   if (source.take == nullptr) return {};
   return TIMELINE::placed(clip, ONSET::found(*source.take, sense));
 }

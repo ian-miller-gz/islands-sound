@@ -2,6 +2,7 @@
 #include <format>
 
 #include "../views.quantize.hpp"
+#include "../views.warp.hpp"
 #include "arrangement.internal.hpp"
 
 namespace {
@@ -22,6 +23,31 @@ auto grid() -> Whole {
 }  // namespace
 
 auto SOUND::VIEWS::ARRANGEMENT::snapped() -> Flag { return ::standing; }
+
+auto SOUND::VIEWS::ARRANGEMENT::snapping() -> Flag {
+  return ::standing && !GUI::GET::chorded(VIEWS::document()).alt;
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::runged(Whole at) -> Whole {
+  if (const Whole pulses = step(); pulses != 0)
+    return WARP::snapped(at, pulses);
+  const Whole span = rung().span;
+  return span == 0 ? at : (at + span / 2) / span * span;
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::floored(Whole at) -> Whole {
+  if (const Whole pulses = step(); pulses != 0)
+    return WARP::floored(at, pulses);
+  const Whole span = rung().span;
+  return span == 0 ? at : at / span * span;
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::ceiled(Whole at) -> Whole {
+  if (const Whole pulses = step(); pulses != 0)
+    return WARP::ceiled(at, pulses);
+  const Whole span = rung().span;
+  return span == 0 ? at : (at + span - 1) / span * span;
+}
 
 void SOUND::VIEWS::ARRANGEMENT::snap() {
   const GUI::Handle page = VIEWS::document();

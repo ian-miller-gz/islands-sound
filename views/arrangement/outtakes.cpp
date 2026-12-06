@@ -6,7 +6,9 @@
 #include <island/gui/stroke.hpp>
 
 #include "../../boards.hpp"
+#include "../../commands.hpp"
 #include "../../timeline.hpp"
+#include "../views.ask.hpp"
 #include "arrangement.internal.hpp"
 
 namespace {
@@ -15,6 +17,8 @@ using namespace SOUND;
 constexpr STRING::Hot BED = "kept";
 constexpr STRING::Hot DRESSED = "outtake";
 constexpr Float ORIGIN = 0.0f;
+constexpr STRING::Hot HOW = "Drag onto lane: restore";
+constexpr STRING::Hot TAKEN = "restore refused: clip standing";
 
 struct Plate {
   Whole track = 0, lane = 0, band = 0, out = 0;
@@ -76,11 +80,6 @@ auto pressed(Float across, Float down) -> Whole {
   return NONE;
 }
 
-auto runged(Whole at) -> Whole {
-  const Whole step = VIEWS::ARRANGEMENT::rung().span;
-  return step == 0 ? at : (at + step / 2) / step * step;
-}
-
 auto landed(const ::Plate &plate, const GUI::SAC::STROKE::Gesture &gesture)
   -> Whole {
   const Whole press = ::framed(gesture.from.at.x);
@@ -93,18 +92,20 @@ auto landed(const ::Plate &plate, const GUI::SAC::STROKE::Gesture &gesture)
 void lifted(const GUI::SAC::STROKE::Gesture &gesture) {
   const Whole plate = ::pressed(gesture.from.at.x, gesture.from.at.y);
   if (plate == NONE) return;
+  if (!gesture.dragged) return VIEWS::TOLD::say(::HOW);
   const ::Plate &held = ::shown()[plate];
-  const Whole at = ::landed(held, gesture);
-  TIMELINE::restore(
-    held.track, held.lane, held.out,
-    VIEWS::ARRANGEMENT::snapped() ? ::runged(at) : at);
+  const Whole aimed = ::landed(held, gesture);
+  const Whole at =
+    VIEWS::ARRANGEMENT::snapping() ? VIEWS::ARRANGEMENT::runged(aimed) : aimed;
+  if (!COMMANDS::restored(held.track, held.lane, held.out, at))
+    VIEWS::TOLD::say(::TAKEN);
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ARRANGEMENT::outtakes() {
   const GUI::Handle page = VIEWS::document();
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
+  const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
   if (gesture.closed) ::lifted(gesture);
   if (VIEWS::reborn(::born())) ::stood() = 0;
   const Vector<::Plate> wanted = ::plates();

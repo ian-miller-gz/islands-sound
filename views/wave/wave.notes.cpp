@@ -45,6 +45,8 @@ auto valued(Float pitch, const WAVE::Band &band) -> Float {
                               : ::MID;
 }
 
+const Vector<CONTOUR::Found> NOTHING;
+
 auto made(const WAVE::Clip &clip, Whole stirred)
   -> const Vector<CONTOUR::Found> & {
   std::erase_if(::entries, [&clip](const Entry &entry) {
@@ -53,6 +55,7 @@ auto made(const WAVE::Clip &clip, Whole stirred)
   WAVE::Clip plain = clip;
   plain.tunes.clear();
   const TIMELINE::Derived source = TIMELINE::derived(plain.stock, plain);
+  if (source.pending) return ::NOTHING;
   Entry entry = {
     .stock = clip.stock,
     .ratio = clip.ratio,

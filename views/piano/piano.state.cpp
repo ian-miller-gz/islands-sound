@@ -66,5 +66,6 @@ void SOUND::VIEWS::ROLL::state(SHELL::Session &session) {
   seams(session);
   loudness(session);
   ghosts(session);
+  repeats(session);
   ::notes(session);
 }

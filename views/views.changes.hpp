@@ -11,8 +11,6 @@ constexpr Float DIALLED = 44.0f;
 constexpr Float TYPED = 32.0f;
 constexpr Float KEYED = 72.0f;
 constexpr Float INSET = 3.0f;
-constexpr Float UPPER = 16.0f;
-constexpr Float LOWER = 28.0f;
 constexpr Float HANDLE = 6.0f;
 
 struct Tape {
@@ -20,6 +18,7 @@ struct Tape {
   Float head = 0.0f;
   auto (*placed)(Whole frames) -> Float = nullptr;
   auto (*pulsed)(Float place) -> Whole = nullptr;
+  Flag frames = false;
 };
 
 struct Mark {
@@ -28,15 +27,29 @@ struct Mark {
   Float east = 0.0f;
   auto (*erase)(Whole at) -> Flag = nullptr;
   auto (*move)(Whole from, Whole to) -> Flag = nullptr;
+  auto (*lifted)(Whole at, Whole frame) -> Whole = nullptr;
 };
+
+template <typename Row>
+auto stands(const Vector<Row> &rows, Whole at) -> Flag {
+  for (const Row &row : rows)
+    if (row.at == at) return true;
+  return false;
+}
+
+auto refused(STRING::Hot kind) -> Flag;
+
+void filed(const String &kind, Whole from, Whole to);
+
+auto bounded(Float tempo) -> Float;
+
+void unread(STRING::Hot kind, const String &run, STRING::Hot form);
+
+auto lifted(Whole at, Whole frame) -> Whole;
 
 void lay(const Tape &tape);
 void shed(const Tape &tape);
 void state(SHELL::Session &session, const Tape &tape);
-
-auto beside(const Tempo &row) -> Float;
-auto beside(const Metre &row) -> Float;
-auto beside(const Key &row) -> Float;
 
 auto worded(const Tempo &row) -> String;
 auto worded(const Metre &row) -> String;

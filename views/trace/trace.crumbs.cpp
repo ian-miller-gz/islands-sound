@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../../inventory.hpp"
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
 #include "../arranger/arranger.face.hpp"
@@ -36,26 +37,51 @@ auto named(const ARRANGEMENT::TRACK::Lane &lane) -> String {
   return lane.name.empty() ? String(KIND::spoken(lane.kind)) : lane.name;
 }
 
+auto clipped(const ARRANGEMENT::Track &track, const Mark &mark) -> String {
+  const Whole clip = mark.lane == NONE ? NONE : VIEWS::LANE::scoped(mark);
+  if (clip == NONE || clip >= track.lanes[mark.lane].clips.size()) return {};
+  return TIMELINE::called(
+    INVENTORY::held(), track.lanes[mark.lane].clips[clip]);
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::TRACE::crumbs(Whole region) -> Vector<String> {
   ATTENTION::Slot &one = ::slot(region);
   const Whole track = ATTENTION::attended(one);
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  if (ARRANGER::arranged(region) || track >= tracks.size()) return {};
+  if (track >= tracks.size()) return {};
   Vector<String> parts = {tracks[track].name};
   const Mark mark = ::marked(one);
   if (mark.lane != NONE)
     parts.push_back(::named(tracks[track].lanes[mark.lane]));
+  const String clip = ::clipped(tracks[track], mark);
+  if (!clip.empty()) parts.push_back(clip);
   const String node = ATTENTION::aimed(one);
   if (!node.empty()) parts.push_back(node);
   return parts;
+}
+
+void SOUND::VIEWS::TRACE::enter(Whole region, Whole crumb) {
+  ATTENTION::Slot &one = ::slot(region);
+  const Whole track = ATTENTION::attended(one);
+  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  if (track >= tracks.size()) return;
+  const Mark mark = ::marked(one);
+  const Flag clipped = !::clipped(tracks[track], mark).empty();
+  if (crumb == 0) {
+    ARRANGER::session(region);
+    return;
+  }
+  if (mark.lane == NONE || crumb > (clipped ? 2 : 1)) return;
+  if (crumb == 1) unscope(region);
+  ARRANGER::edit(region, track, mark.lane);
 }
 
 void SOUND::VIEWS::TRACE::unscope(Whole region) {
   ATTENTION::Slot &one = ::slot(region);
   const Mark mark = ::marked(one);
   if (mark.lane == NONE) return;
-  LANE::faced(mark).clip = NONE;
+  LANE::unscope(mark);
   one.clip = NONE;
 }

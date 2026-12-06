@@ -15,6 +15,9 @@ auto blocks() -> Blocks;
 
 auto standing() -> Flag;
 
+auto lent() -> Flag;
+void lend(Flag on);
+
 void claim();
 
 void drop();

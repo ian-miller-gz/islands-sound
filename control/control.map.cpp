@@ -8,86 +8,60 @@ namespace {
 using namespace SOUND;
 using CONTROL::MAP::Binding;
 
-struct Learn {
-  Vector<Binding> bindings;
-  Vector<CONTROL::MAP::Turn> turns;
-};
-Learn learn;
-
-auto same(const Address &one, const Address &two) -> Flag {
-  return one.node == two.node && one.parameter == two.parameter;
-}
+Vector<Binding> bindings;
 
 void unbind(const Address &address) {
-  std::erase_if(::learn.bindings, [&](const Binding &binding) {
-    return ::same(binding.address, address);
+  std::erase_if(::bindings, [&](const Binding &binding) {
+    return CONTROL::same(binding.address, address);
   });
-}
-
-void bind(const MIDI::Message &message) {
-  const Address listen = CONTROL::MAP::listening();
-  ::unbind(listen);
-  ::learn.bindings.push_back(
-    {.address = listen, .number = message.first, .channel = message.channel});
-  CONTROL::MAP::cancel();
 }
 
 }  // namespace
 
 void SOUND::CONTROL::MAP::disarm(const Address &address) {
   ::unbind(address);
-  if (::same(listening(), address)) cancel();
+  if (CONTROL::same(listening(), address)) cancel();
 }
 
 auto SOUND::CONTROL::MAP::bound(const Address &address) -> Binding {
-  for (const Binding &binding : ::learn.bindings)
-    if (::same(binding.address, address)) return binding;
+  for (const Binding &binding : ::bindings)
+    if (CONTROL::same(binding.address, address)) return binding;
   return {.address = address};
 }
 
 auto SOUND::CONTROL::MAP::held() -> const Vector<Binding> & {
-  return ::learn.bindings;
+  return ::bindings;
 }
 
-auto SOUND::CONTROL::MAP::learned() -> Vector<Binding> & {
-  return ::learn.bindings;
-}
+auto SOUND::CONTROL::MAP::learned() -> Vector<Binding> & { return ::bindings; }
 
 void SOUND::CONTROL::MAP::adopt(const Vector<Binding> &bindings) {
-  ::learn = {.bindings = bindings};
+  ::bindings = bindings;
+  drained();
+  forget();
   cancel();
 }
 
-void SOUND::CONTROL::MAP::settle(const Vector<String> &gone) {
+auto SOUND::CONTROL::MAP::settle(const Vector<String> &gone)
+  -> Vector<Binding> {
+  forget();
+  Vector<Binding> dropped;
   for (const String &node : gone) {
-    std::erase_if(::learn.bindings, [&](const Binding &binding) {
+    for (const Binding &binding : ::bindings)
+      if (binding.address.node == node) dropped.push_back(binding);
+    std::erase_if(::bindings, [&](const Binding &binding) {
       return binding.address.node == node;
     });
     if (listening().node == node) cancel();
   }
+  return dropped;
 }
 
-auto SOUND::CONTROL::MAP::heard(const MIDI::Message &message) -> Flag {
-  if (stale()) cancel();
-  if (!listening().node.empty()) {
-    ::bind(message);
-    return true;
+void SOUND::CONTROL::MAP::give(const Vector<Binding> &bindings) {
+  for (const Binding &binding : bindings) {
+    ::unbind(binding.address);
+    ::bindings.push_back(binding);
   }
-  Flag turned = false;
-  for (const Binding &binding : ::learn.bindings)
-    if (binding.number == message.first && binding.channel == message.channel) {
-      ::learn.turns.push_back(
-        {.address = binding.address,
-         .fraction = Float(message.second) / Float(LOUDEST)});
-      turned = true;
-    }
-  return turned;
-}
-
-auto SOUND::CONTROL::MAP::drained() -> Vector<Turn> {
-  Vector<Turn> handed;
-  handed.swap(::learn.turns);
-  return handed;
 }
 
 auto SOUND::CONTROL::MAP::scaled(

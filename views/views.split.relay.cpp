@@ -6,7 +6,7 @@ namespace {
 using namespace SOUND;
 using GUI::Event;
 
-Flag gripping = false;
+VIEWS::WINDOWS::Each<Flag> gripping;
 
 auto ended(const Event &event) -> Flag {
   return event.kind == Event::MOVED || event.kind == Event::CLICKED;
@@ -17,16 +17,17 @@ auto ended(const Event &event) -> Flag {
 void SOUND::VIEWS::SPLIT::RELAY::watch(GUI::Handle page) {
   for (const Event &event : GUI::GET::events(page)) {
     if (event.id != BAR) continue;
-    if (event.kind == Event::PRESSED) ::gripping = true;
-    if (::ended(event)) ::gripping = false;
+    if (event.kind == Event::PRESSED) ::gripping() = true;
+    if (::ended(event)) ::gripping() = false;
   }
-  if (String(GUI::GET::hover(page)) != BAR) ::gripping = false;
+  if (String(GUI::GET::hover(page)) != BAR) ::gripping() = false;
 }
 
-auto SOUND::VIEWS::SPLIT::RELAY::gripped() -> Flag { return ::gripping; }
+auto SOUND::VIEWS::SPLIT::RELAY::gripped() -> Flag { return ::gripping(); }
 
 auto SOUND::VIEWS::SPLIT::RELAY::deferred() -> Flag {
-  return ::gripping && shared();
+  const Whole at = lower();
+  return ::gripping() && at == chosen() && roster()[at].opening;
 }
 
 auto SOUND::VIEWS::SPLIT::RELAY::still(Whole row) -> Flag {

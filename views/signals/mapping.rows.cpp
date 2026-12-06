@@ -5,6 +5,7 @@
 #include "../../control.hpp"
 #include "../../graph.hpp"
 #include "../../timeline.hpp"
+#include "../views.attention.hpp"
 #include "signals.internal.hpp"
 
 namespace {
@@ -37,7 +38,7 @@ auto landing(const String &root, Whole lane) -> Vector<String> {
       nodes.push_back(wire.to);
   }
   std::sort(nodes.begin(), nodes.end());
-  const String aim = CONTROL::aimed();
+  const String aim = VIEWS::ATTENTION::aimed();
   const auto found = std::find(nodes.begin(), nodes.end(), aim);
   if (found != nodes.end()) std::rotate(nodes.begin(), found, found + 1);
   return nodes;

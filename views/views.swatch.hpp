@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+#pragma once
+#include "../score.hpp"
+
+namespace SOUND::VIEWS {
+
+auto swatch(Whole colour) -> String;
+
+auto stripe(Whole colour) -> String;
+
+}  // namespace SOUND::VIEWS

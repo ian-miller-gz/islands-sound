@@ -3,7 +3,16 @@
 
 #include "../../graph.hpp"
 #include "../../kind.hpp"
-#include "graph.browse.internal.hpp"
+#include "graph.browse.rested.hpp"
+
+namespace {
+using namespace SOUND;
+
+auto leads(const Vector<Whole> &kinds, Whole kind) -> Flag {
+  return !kinds.empty() && kinds[0] == kind;
+}
+
+}  // namespace
 
 auto SOUND::VIEWS::WIRED::BROWSE::carries(
   const Vector<Whole> &kinds, Whole kind) -> Flag {
@@ -29,9 +38,14 @@ auto SOUND::VIEWS::WIRED::BROWSE::path(const String &plugin) -> String {
   return {};
 }
 
+auto SOUND::VIEWS::WIRED::BROWSE::rested(const String &plugin) -> Flag {
+  return KIND::resting(KIND::meant(GRAPH::typed(plugin)));
+}
+
 auto SOUND::VIEWS::WIRED::BROWSE::catalogued() -> Vector<Offer> {
   Vector<Offer> rows;
   for (const String &name : GRAPH::offers()) {
+    if (rested(name)) continue;
     Offer row = {
       .name = name,
       .from = GRAPH::from(name),
@@ -45,11 +59,26 @@ auto SOUND::VIEWS::WIRED::BROWSE::catalogued() -> Vector<Offer> {
 }
 
 auto SOUND::VIEWS::WIRED::among(const String &plugin) -> String {
+  if (BROWSE::rested(plugin)) return BROWSE::path(plugin);
   for (const BROWSE::Offer &row : BROWSE::catalogued())
     if (row.name == plugin) return BROWSE::filed(row);
   return {};
 }
 
 auto SOUND::VIEWS::WIRED::BROWSE::devised(const String &directory) -> Flag {
-  return directory == SOURCES || directory == SINKS || directory == NOTED;
+  return directory == SOURCES || directory == SINKS || directory == NOTED ||
+         directory == HEARD;
+}
+
+auto SOUND::VIEWS::WIRED::BROWSE::surfacing(const String &directory) -> String {
+  for (const String &name : GRAPH::surfaces()) {
+    const Vector<Whole> takes = GRAPH::takes(name), gives = GRAPH::gives(name);
+    if (directory == SOURCES && takes.empty() && ::leads(gives, KIND::AUDIO))
+      return name;
+    if (directory == HEARD && takes.empty() && ::leads(gives, KIND::NOTES))
+      return name;
+    if (directory == SINKS && ::leads(takes, KIND::AUDIO)) return name;
+    if (directory == NOTED && ::leads(takes, KIND::NOTES)) return name;
+  }
+  return {};
 }

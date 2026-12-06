@@ -8,46 +8,19 @@
 namespace {
 using namespace SOUND;
 
-String carrying;
-String seating;
-String dragging;
+VIEWS::Sided<String> carrying;
+VIEWS::Sided<String> seating;
+VIEWS::Sided<String> dragging;
 VIEWS::Sided<Whole> born;
 
 void arced(const String &strip, Flag moving) {
-  if (moving && ::dragging.empty()) {
-    ::dragging = strip;
+  if (moving && ::dragging().empty()) {
+    ::dragging() = strip;
     HISTORY::begin();
-  } else if (!moving && ::dragging == strip) {
-    ::dragging.clear();
+  } else if (!moving && ::dragging() == strip) {
+    ::dragging().clear();
     HISTORY::end();
   }
-}
-
-void tagged(const VIEWS::Post &post, Whole place) {
-  const Tag held = TRANSPORT::held().tags[post.at];
-  COMMANDS::flagged(held.at);
-  COMMANDS::flagged(place, held.text);
-}
-
-void looped(const VIEWS::Post &post, Whole place) {
-  const Span held = TRANSPORT::held().loops[post.at];
-  const Whole from = post.closing ? held.from : place;
-  const Whole to = post.closing ? place : held.to;
-  COMMANDS::looped(held.from);
-  if (!COMMANDS::looped(from, to, held.text))
-    COMMANDS::looped(held.from, held.to, held.text);
-}
-
-void bound(const VIEWS::Post &post, Whole place) {
-  const Span held = TRANSPORT::held().ends;
-  COMMANDS::ended(
-    post.closing ? held.from : place, post.closing ? place : held.to);
-}
-
-void moved(const VIEWS::Post &post, Whole place) {
-  if (post.kind == VIEWS::Post::TAGGED) return ::tagged(post, place);
-  if (post.kind == VIEWS::Post::BOUND) return ::bound(post, place);
-  ::looped(post, place);
 }
 
 auto landed(
@@ -66,7 +39,7 @@ void pressing(const Vector<VIEWS::Post> &standing) {
         VIEWS::carried() = post.id;
 }
 
-auto words(const VIEWS::Post &post) -> const String & {
+auto text(const VIEWS::Post &post) -> const String & {
   const Setting &setting = TRANSPORT::held();
   return post.kind == VIEWS::Post::TAGGED ? setting.tags[post.at].text
                                           : setting.loops[post.at].text;
@@ -87,19 +60,20 @@ void worded(const VIEWS::Post &post) {
     ::named(post, String(GUI::GET::text(page, cell.c_str())));
     return void(GUI::edit(page, ""));
   }
-  if (String(GUI::GET::editing(page)) != cell || ::seating == cell) return;
+  const Flag seated = ::seating() == cell;
+  if (String(GUI::GET::editing(page)) != cell || seated) return;
   GUI::set(
-    page, cell.c_str(), GUI::Caret{::words(post).size(), ::words(post).size()});
+    page, cell.c_str(), GUI::Caret{::text(post).size(), ::text(post).size()});
 }
 
 }  // namespace
 
-auto SOUND::VIEWS::carried() -> String & { return ::carrying; }
+auto SOUND::VIEWS::carried() -> String & { return ::carrying(); }
 
 void SOUND::VIEWS::handled(
   const String &strip, Float west, Float scale, Unfold unfold) {
   const GUI::Handle page = document();
-  if (reborn(::born())) ::carrying.clear();
+  if (reborn(::born())) ::carrying().clear();
   const Vector<Post> standing = posts(strip);
   const String editing = String(GUI::GET::editing(page));
   ::pressing(standing);
@@ -109,10 +83,10 @@ void SOUND::VIEWS::handled(
     if (taken == NONE && GUI::GET::moved(page, standing[at].id.c_str()))
       taken = at;
   }
-  ::seating = editing;
+  ::seating() = editing;
   ::arced(strip, taken != NONE);
   if (taken == NONE) return offered(standing);
-  ::carrying.clear();
-  ::moved(
+  ::carrying().clear();
+  VIEWS::dropped(
     standing[taken], ::landed(strip, standing[taken], west, scale, unfold));
 }

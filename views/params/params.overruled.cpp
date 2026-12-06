@@ -9,28 +9,44 @@ namespace {
 using namespace SOUND;
 
 struct Worn {
-  Flag overridden = false;
-  Flag listening = false;
+  auto (*worn)(const VIEWS::RACK::Row &row) -> Flag = nullptr;
   STRING::Hot style = nullptr;
 };
 
 constexpr STRING::Hot KNOB = "knob";
 constexpr STRING::Hot HEARING = "hearing";
+constexpr STRING::Hot SCRIPTED = "scripted";
 constexpr STRING::Hot OVERRULED = "overruled";
 
-constexpr Worn WORN[] = {
-  {.overridden = false, .listening = false, .style = ::KNOB},
-  {.overridden = false, .listening = true, .style = ::HEARING},
-  {.overridden = true, .listening = false, .style = ::OVERRULED},
-  {.overridden = true, .listening = true, .style = ::HEARING}};
+auto held(const VIEWS::RACK::Row &row) -> Flag {
+  return CONTROL::SCRIPT::holding(VIEWS::RACK::addressed(row));
+}
 
-auto worn(Flag overridden, Flag listening) -> STRING::Hot {
-  return std::ranges::find_if(
-           ::WORN,
-           [&](const Worn &row) {
-             return row.overridden == overridden && row.listening == listening;
-           })
-    ->style;
+auto overridden(const VIEWS::RACK::Row &row) -> Flag {
+  return CONTROL::overridden(VIEWS::RACK::addressed(row));
+}
+
+auto plain(const VIEWS::RACK::Row &) -> Flag { return true; }
+
+constexpr Worn WORN[] = {
+  {.worn = VIEWS::RACK::listening, .style = ::HEARING},
+  {.worn = ::held, .style = ::SCRIPTED},
+  {.worn = ::overridden, .style = ::OVERRULED},
+  {.worn = ::plain, .style = ::KNOB}};
+
+auto thrown(const VIEWS::RACK::Row &row) -> STRING::Hot {
+  return VIEWS::RIG::thrown(
+    VIEWS::RACK::described(row), VIEWS::RACK::held(row));
+}
+
+auto worn(const VIEWS::RACK::Row &row) -> STRING::Hot {
+  const STRING::Hot style = std::ranges::find_if(
+                              ::WORN,
+                              [&](const Worn &table) { return table.worn(row); })
+                              ->style;
+  const STRING::Hot thrown = ::thrown(row);
+  if (thrown == nullptr) return style;
+  return style == ::KNOB || String(thrown) == VIEWS::RIG::LIT ? thrown : style;
 }
 
 }  // namespace
@@ -41,7 +57,7 @@ void SOUND::VIEWS::RACK::overruled(
   const Flag overridden = CONTROL::overridden(address);
   const String dial = cell + "." + DIALLED;
   const String door = cell + "." + RIG::RESTORED;
-  GUI::set(page, dial.c_str(), GUI::Style{::worn(overridden, listening(row))});
+  GUI::set(page, dial.c_str(), GUI::Style{::worn(row)});
   GUI::set(page, door.c_str(), GUI::Visibility{overridden});
   if (overridden && GUI::GET::clicked(page, door.c_str()))
     CONTROL::restore(address);

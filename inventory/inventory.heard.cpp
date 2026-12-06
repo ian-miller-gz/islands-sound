@@ -7,7 +7,10 @@ using INVENTORY::RIFF::Shape;
 
 constexpr Whole HEAD = 65536;
 constexpr Whole PCM = 1;
+constexpr Whole IEEE = 3;
 constexpr Whole WIDTH = 2;
+constexpr Whole DEEP = 3;
+constexpr Whole EXACT = 4;
 constexpr Whole WIDEST = 2;
 constexpr STRING::Hot FOREIGN = "not WAVE";
 
@@ -18,9 +21,11 @@ struct Refusal {
 
 constexpr Refusal REFUSALS[] = {
   {[](const Shape &shape) -> Flag {
-     return shape.format != PCM || shape.width != WIDTH;
+     const Flag pulses =
+       shape.format == PCM && (shape.width == WIDTH || shape.width == DEEP);
+     return !pulses && !(shape.format == IEEE && shape.width == EXACT);
    },
-   "not 16-bit PCM"},
+   "sample format unsupported"},
   {[](const Shape &shape) -> Flag {
      return shape.channels == 0 || shape.channels > WIDEST;
    },

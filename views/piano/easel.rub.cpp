@@ -39,7 +39,7 @@ auto SOUND::VIEWS::ROLL::ended(
     EASEL::held(score, to, inside(aim, Whole(to.at) * span), span);
   if (under != index) return true;
   SCORE::erase(score, index);
-  HISTORY::take(aim.stock, INVENTORY::held().stocks[aim.stock]);
+  VIEWS::ROLL::took(aim.stock);
   INVENTORY::score(aim.stock, score);
   HISTORY::wrote(
     EASEL::PAINTED, aim.stock, INVENTORY::held().stocks[aim.stock]);

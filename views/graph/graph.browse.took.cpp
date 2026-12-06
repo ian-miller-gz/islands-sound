@@ -16,6 +16,7 @@ void SOUND::VIEWS::WIRED::BROWSE::took(
   if (row >= rows.size()) return;
   const Offer &taken = rows[row];
   if (taken.directory) return enter(taken.among);
+  if (!taken.script.empty()) return WIRED::start(taken.script);
   const String replaced = WIRED::replacing();
   WIRED::raise(false);
   if (taken.from == FILES) return void(land(taken.path));

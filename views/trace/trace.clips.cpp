@@ -23,8 +23,6 @@ constexpr STRING::Hot LINE = "clip {} {} {} {} {} bars {}{}";
 constexpr STRING::Hot MARKED = " marked";
 constexpr STRING::Hot UNMARKED = "";
 constexpr STRING::Hot PLACE = "{}.{}";
-constexpr Whole FIRST = 1;
-constexpr Whole LEAST = 1;
 constexpr Float UNBARRED = 0.0f;
 
 auto lanes() -> const Vector<Lane> * {
@@ -33,29 +31,22 @@ auto lanes() -> const Vector<Lane> * {
   return &TIMELINE::held().tracks[track].lanes;
 }
 
-auto section(Whole at) -> TRANSPORT::Section {
-  return VIEWS::standing(TRANSPORT::framed(TRANSPORT::sections()), at);
-}
-
 auto placed(const LANE::Clip &clip) -> String {
-  const TRANSPORT::Section one = ::section(clip.at);
-  if (one.bar == 0) return {};
-  const Whole into = clip.at - one.at;
-  const Whole beat =
-    std::max(one.bar / std::max(one.numerator, ::LEAST), ::LEAST);
-  return std::format(
-    ::PLACE, one.bars + into / one.bar + ::FIRST,
-    into % one.bar / beat + ::FIRST);
+  const TRANSPORT::Place place =
+    TRANSPORT::placed(TRANSPORT::pulsed(clip.at));
+  return std::format(::PLACE, place.bar, place.beat);
 }
 
 auto bars(const LANE::Clip &clip) -> Float {
-  const TRANSPORT::Section one = ::section(clip.at);
-  return one.bar == 0 ? ::UNBARRED : Float(clip.frames) / Float(one.bar);
+  const Whole opens = TRANSPORT::pulsed(clip.at);
+  const Span bar = TRANSPORT::barred(opens);
+  if (bar.to <= bar.from) return ::UNBARRED;
+  return Float(TRANSPORT::pulsed(clip.at + clip.frames) - opens) /
+         Float(bar.to - bar.from);
 }
 
 auto named(const LANE::Clip &clip) -> String {
-  const Vector<Stock> &stocks = INVENTORY::held().stocks;
-  return clip.stock < stocks.size() ? stocks[clip.stock].name : String();
+  return TIMELINE::called(INVENTORY::held(), clip);
 }
 
 auto before(const TRACE::Clipped &one, const TRACE::Clipped &two) -> Flag {

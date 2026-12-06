@@ -7,8 +7,16 @@
 namespace {
 using namespace SOUND;
 
-Vector<AUDIO::PLUGIN::Sample *> rows;
-Vector<AUDIO::PLUGIN::Event> room;
+constexpr Whole ROWS = 64;
+
+auto roomy() -> Vector<AUDIO::PLUGIN::Sample *> {
+  Vector<AUDIO::PLUGIN::Sample *> held;
+  held.reserve(::ROWS);
+  return held;
+}
+
+Vector<AUDIO::PLUGIN::Sample *> rows = roomy();
+Vector<AUDIO::PLUGIN::Event> room(PLUGIN::ROOM);
 
 auto carries(const Vector<Port> &ports, Whole kind) -> Flag {
   for (const Port &port : ports)
@@ -30,6 +38,27 @@ void laid(const Node &held, RENDER::Wave &wave) {
         ::rows[row++] = lane.data();
 }
 
+void tallied(
+  RENDER::Tally &tally, const Vector<AUDIO::PLUGIN::Event> &events,
+  Whole from) {
+  for (Whole at = from; at < events.size(); ++at) {
+    const AUDIO::PLUGIN::Event &event = events[at];
+    const Whole row = std::min(event.channel, AUDIO::PLUGIN::Event::CHANNELS);
+    ++tally.counts[row];
+    if (event.kind == AUDIO::PLUGIN::Event::NOTE_ON)
+      tally.loudest[row] = std::max(tally.loudest[row], event.value);
+  }
+}
+
+void answered(const PLUGIN::Offer &row, void *instance, RENDER::Wave &wave) {
+  wave.fed = RENDER::GET::channel(wave.events, wave.fed);
+  const Whole said = row.answer(
+    instance, wave.events.data(), wave.events.size(), ::room.data(),
+    PLUGIN::ROOM);
+  wave.events.assign(::room.begin(), ::room.begin() + said);
+  RENDER::inherited(wave.fed, wave.events);
+}
+
 }  // namespace
 
 void SOUND::RENDER::plugged(Whole node, Whole frames) {
@@ -39,7 +68,8 @@ void SOUND::RENDER::plugged(Whole node, Whole frames) {
   if (row == nullptr) return passed(node);
   if (instance == nullptr) return;
   Wave &wave = carried()[node];
-  delivery() += wave.events.size();
+  delivery() += wave.events.size() - wave.restored;
+  ::tallied(wave.tally, wave.events, wave.restored);
   if (
     row->surface->render != nullptr &&
     (::carries(held.ins, KIND::AUDIO) || ::carries(held.outs, KIND::AUDIO) ||
@@ -50,11 +80,7 @@ void SOUND::RENDER::plugged(Whole node, Whole frames) {
   }
   if (row->answer == nullptr || !::carries(held.outs, KIND::NOTES))
     return wave.events.clear();
-  ::room.resize(PLUGIN::ROOM);
-  const Whole said = row->answer(
-    instance, wave.events.data(), wave.events.size(), ::room.data(),
-    PLUGIN::ROOM);
-  wave.events.assign(::room.begin(), ::room.begin() + said);
+  ::answered(*row, instance, wave);
 }
 
 void SOUND::RENDER::passed(Whole node) {

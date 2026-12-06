@@ -15,6 +15,8 @@ constexpr Float STILL = 0.0f;
 
 constexpr Float FLAT = 1.0f;
 
+Whole pans = 0;
+
 auto floors(const VIEWS::View &face) -> GUI::Extent {
   return face.least == nullptr ? GUI::Extent{} : face.least();
 }
@@ -61,9 +63,12 @@ auto SOUND::VIEWS::zoom(Float across, Float down) -> Flag {
 auto SOUND::VIEWS::zoom(const View &unit, Float across, Float down) -> Flag {
   if (across <= ::STILL || down <= ::STILL || !owns(unit.name, ZOOM))
     return false;
-  return GUI::NGA::set(
-           sheet(), GET::board(unit).c_str(), ::settled(unit, across, down)) ==
-         0;
+  if (
+    GUI::NGA::set(
+      sheet(), GET::board(unit).c_str(), ::settled(unit, across, down)) != 0)
+    return false;
+  if (GET::face(unit).bound != nullptr) GET::face(unit).bound();
+  return true;
 }
 
 auto SOUND::VIEWS::pan(Float x, Float y) -> Flag {
@@ -74,10 +79,13 @@ auto SOUND::VIEWS::pan(Float x, Float y) -> Flag {
 
 auto SOUND::VIEWS::pan(const View &unit, Float x, Float y) -> Flag {
   if (!owns(unit.name, PAN)) return false;
+  ::pans += 1;
   return GUI::NGA::set(
            sheet(), GET::board(unit).c_str(), GUI::NGA::Pan{x, y}) == 0;
 }
 
 auto SOUND::VIEWS::cursor(const String &name) -> Whole {
-  return BOARDS::cursor(SPLIT::home(), (name + "." + ROWS).c_str());
+  return BOARDS::cursor(WINDOWS::face(), (name + "." + ROWS).c_str());
 }
+
+auto SOUND::VIEWS::panned() -> Whole { return ::pans; }

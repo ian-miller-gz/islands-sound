@@ -24,7 +24,7 @@ auto laid(const String &strip) -> CHANGES::Laid {
   return {
     strip,
     {"tempo", "dial", CHANGES::DIALLED, CHANGES::UPPER, 0.0f, ::paced,
-     CHANGES::paced},
+     CHANGES::paced, CHANGES::lifted},
     {"metre", "field", CHANGES::TYPED, CHANGES::LOWER, 0.0f, ::metred,
      CHANGES::metred},
     {"key", "field", CHANGES::KEYED, CHANGES::LOWER,

@@ -56,3 +56,12 @@ auto SOUND::VIEWS::parameters(const String &node) -> Whole {
 auto SOUND::VIEWS::named(const String &node, Whole parameter) -> String {
   return GRAPH::INSTANCE::named(node, parameter);
 }
+
+auto SOUND::VIEWS::lacking(const String &node) -> String {
+  const Whole in = GRAPH::starved(node);
+  const Whole at = GRAPH::at(node);
+  if (in == NONE || at == NONE || in >= GRAPH::held().nodes[at].ins.size())
+    return {};
+  return std::format(
+    "needs {} in", KIND::spoken(GRAPH::held().nodes[at].ins[in].kind));
+}

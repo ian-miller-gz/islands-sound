@@ -2,6 +2,7 @@
 #include "../graph.hpp"
 #include "../kind.hpp"
 #include "../timeline.hpp"
+#include "commands.channel.hpp"
 #include "commands.internal.hpp"
 
 namespace {
@@ -49,15 +50,18 @@ auto SOUND::COMMANDS::root(Whole track, const String &name) -> String {
   const String node = GRAPH::root(kinds, name);
   for (Whole lane = 0; lane < kinds.size(); ++lane)
     if (kinds[lane] == KIND::AUDIO) GRAPH::admit(node, lane, true);
+  mirror(track, node);
   return node;
 }
 
 auto SOUND::COMMANDS::laned(Whole track, Whole kind) -> Whole {
+  if (KIND::resting(kind)) return NONE;
   const Whole lane = TIMELINE::lane(track, kind);
   if (lane == NONE) return NONE;
   const String root = TIMELINE::held().tracks[track].root;
   const Whole out = GRAPH::grow(root, kind);
   if (out != NONE && kind == KIND::AUDIO) GRAPH::admit(root, out, true);
+  mirror(track, root);
   HISTORY::record({.act = "lane", .lanes = {::laning(track, lane)}});
   return lane;
 }
@@ -77,6 +81,7 @@ auto SOUND::COMMANDS::unlaned(Whole track, Whole lane) -> Flag {
   edit.graph.wires = rooted ? ::shorn(root, lane) : Vector<Wire>();
   edit.lanes = {::laning(track, lane)};
   if (!TIMELINE::unlane(track, lane)) return false;
+  CONTROL::reseat(track, lane, false);
   if (rooted) GRAPH::shed(root, lane);
   HISTORY::record(edit);
   return true;

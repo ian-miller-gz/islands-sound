@@ -8,7 +8,11 @@
 namespace {
 using namespace SOUND::KIND;
 
+constexpr Flag CHANNELLED[] = {false, true, true, true, false, false};
+
 constexpr auto exact(Whole kind) -> Flag { return meant(spoken(kind)) == kind; }
+
+static_assert(std::size(CHANNELLED) == std::size(NAMES));
 
 static_assert(named(NAMES));
 static_assert(
@@ -23,4 +27,8 @@ auto SOUND::KIND::carries(Whole kind, Whole family) -> Flag {
            family == AUDIO::PLUGIN::Event::BEND;
   if (kind == PROGRAM) return family == AUDIO::PLUGIN::Event::PROGRAM;
   return kind == CONTROL && family == AUDIO::PLUGIN::Event::CONTROLLER;
+}
+
+auto SOUND::KIND::channelled(Whole kind) -> Flag {
+  return kind < std::size(::CHANNELLED) && ::CHANNELLED[kind];
 }

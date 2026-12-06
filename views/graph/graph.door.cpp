@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
 #include <format>
-#include <island/gui/tip.hpp>
 
-#include "../../graph.hpp"
-#include "../../session.hpp"
+#include "graph.door.quick.hpp"
 #include "graph.keys.hpp"
 #include "graph.replace.hpp"
 
@@ -13,50 +10,33 @@ using namespace SOUND;
 
 constexpr STRING::Hot PLUS = "graph.plus";
 constexpr STRING::Hot CATALOG = "graph.catalog";
+constexpr STRING::Hot PALETTE = "graph.palette";
+constexpr Float AIR = 6.0f;
 constexpr STRING::Hot ROWS = "graph.catalog.rows";
-constexpr STRING::Hot BROWSE = "Browse…";
-constexpr Whole QUICK = 8;
-constexpr Float WIDE = 176.0f;
+constexpr Float WIDE = 232.0f;
 constexpr Float FRAME = 12.0f;
-constexpr Float SIDES = 2.0f;
+constexpr STRING::Hot NAMED = ".name";
+constexpr STRING::Hot KIND = ".kind";
 
-auto quick() -> Vector<String> {
-  const Vector<String> plugins = GRAPH::offers();
-  Vector<String> rows;
-  for (const String &name : SESSION::held().recents)
-    if (std::find(plugins.begin(), plugins.end(), name) != plugins.end())
-      rows.push_back(name);
-  if (rows.size() > ::QUICK) rows.resize(::QUICK);
-  for (const String &name : plugins) {
-    if (rows.size() >= ::QUICK) break;
-    if (std::find(rows.begin(), rows.end(), name) == rows.end())
-      rows.push_back(name);
-  }
-  rows.push_back(String(::BROWSE));
-  return rows;
+void written(
+  GUI::Handle page, const String &cell, const String &name,
+  const String &kind) {
+  VIEWS::LETTERS::fit(page, (cell + ::NAMED).c_str(), name);
+  VIEWS::LETTERS::fit(page, (cell + ::KIND).c_str(), kind);
 }
 
-void written(GUI::Handle page, const String &cell, const String &whole) {
-  const Float inset = GUI::GET::position(page, ::ROWS).x +
-                      GUI::GET::extent(page, ::ROWS).w +
-                      ::SIDES * GUI::GET::pad(page, cell.c_str());
-  const String text = VIEWS::LETTERS::cropped(
-    whole, ::WIDE - inset, GUI::GET::size(page, cell.c_str()));
-  GUI::set(page, cell.c_str(), GUI::Text{text});
-  GUI::TIP::note(page, cell.c_str(), text == whole ? String() : whole);
-}
-
-void offered(GUI::Handle page, const Vector<String> &rows) {
+void offered(GUI::Handle page, const VIEWS::WIRED::QUICK::Rows &rows) {
   const Float step =
     GUI::GET::pitch(page, ::ROWS) + GUI::GET::pad(page, ::ROWS);
-  GUI::set(
-    page, ::CATALOG, GUI::Extent{::WIDE, ::FRAME + Float(rows.size()) * step});
-  GUI::set(page, ::ROWS, GUI::Rows{rows.size()});
+  const VIEWS::Hang hang = VIEWS::hung(
+    page, ::PALETTE, ::FRAME + Float(rows.names.size()) * step, ::AIR);
+  GUI::set(page, ::CATALOG, GUI::Extent{::WIDE, hang.deep});
+  GUI::set(page, ::ROWS, GUI::Rows{rows.names.size()});
   const Whole first = GUI::GET::first(page, ::ROWS);
-  for (Whole row = 0; first + row < rows.size(); ++row) {
+  for (Whole row = 0; first + row < rows.names.size(); ++row) {
     const String cell = std::format("{}.{}", ::ROWS, row);
     if (!GUI::GET::visibility(page, cell.c_str())) break;
-    ::written(page, cell, rows[first + row]);
+    ::written(page, cell, rows.names[first + row], rows.kinds[first + row]);
   }
 }
 
@@ -73,11 +53,11 @@ void took(GUI::Handle page, const Vector<String> &rows) {
 void SOUND::VIEWS::WIRED::door() {
   if (browsing()) return;
   const GUI::Handle page = document();
-  const Vector<String> rows = ::quick();
+  const VIEWS::WIRED::QUICK::Rows rows = VIEWS::WIRED::QUICK::rows();
   ::offered(page, rows);
   if (GUI::GET::clicked(page, ::PLUS)) return BROWSE::quick(!BROWSE::quicked());
   if (!BROWSE::quicked()) return;
-  if (GUI::GET::activated(page, ::ROWS)) return ::took(page, rows);
+  if (GUI::GET::activated(page, ::ROWS)) return ::took(page, rows.names);
   if (VIEWS::elsewhere(::PLUS, ::CATALOG)) BROWSE::quick(false);
 }
 

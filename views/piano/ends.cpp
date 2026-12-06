@@ -13,17 +13,16 @@ VIEWS::Sided<VIEWS::ENDS::Pool> pool;
 VIEWS::Sided<Whole> born;
 
 auto bed() -> VIEWS::ENDS::Bed {
-  return {
-    VIEWS::ROLL::board(), VIEWS::ROLL::ROWS::deep(), VIEWS::ROLL::scaled(),
-    VIEWS::ROLL::GRAIN, VIEWS::ROLL::bench().snap};
+  return {VIEWS::ROLL::board(),      VIEWS::ROLL::ROWS::deep(),
+          VIEWS::ROLL::scaled(),     VIEWS::ROLL::GRAIN,
+          VIEWS::ROLL::bench().snap, VIEWS::ROLL::BEDDED};
 }
 
 auto lined() -> Vector<VIEWS::ENDS::Line> {
   const Inventory &pool = INVENTORY::held();
   Vector<VIEWS::ENDS::Line> lines;
   for (const VIEWS::ROLL::Span &span : VIEWS::ROLL::spans()) {
-    if (span.stock >= pool.stocks.size() || span.closes <= span.opens)
-      continue;
+    if (span.stock >= pool.stocks.size() || span.closes <= span.opens) continue;
     const Stock &stock = pool.stocks[span.stock];
     const Whole run = span.closes - span.opens;
     const Whole floor = std::min(INVENTORY::carried(stock), run);

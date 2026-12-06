@@ -8,36 +8,19 @@ namespace {
 using namespace SOUND;
 using VIEWS::SPLIT::SHUT;
 
-Whole below = NONE;
-
-auto row(const String &name) -> Whole {
+template <typename Test>
+auto row(Test test) -> Whole {
   const Vector<VIEWS::View> &units = VIEWS::roster();
   for (Whole at = 0; at < units.size(); ++at)
-    if (name == units[at].name) return at;
+    if (!units[at].panel && test(units[at])) return at;
   return NONE;
 }
 
-auto viewed(Whole at) -> Flag {
-  return at < VIEWS::roster().size() && !VIEWS::roster()[at].panel;
+auto below() -> Whole & {
+  static VIEWS::WINDOWS::Each<Whole> at{
+    ::row([](const VIEWS::View &unit) { return unit.opening; })};
+  return at();
 }
-
-auto doubles(Whole at) -> Flag {
-  return VIEWS::SPLIT::mirrored(at) && VIEWS::SPLIT::second() != GUI::NONE;
-}
-
-auto fit(Whole at) -> Flag {
-  const Flag twin = VIEWS::SPLIT::hosted(at) || ::doubles(at);
-  return ::viewed(at) && (at != VIEWS::chosen() || twin);
-}
-
-auto paired() -> Whole {
-  if (::fit(VIEWS::chosen())) return VIEWS::chosen();
-  for (Whole at = 0; at < VIEWS::roster().size(); ++at)
-    if (::viewed(at) && at != VIEWS::chosen()) return at;
-  return NONE;
-}
-
-auto held() -> Whole { return ::fit(::below) ? ::below : ::paired(); }
 
 }  // namespace
 
@@ -48,14 +31,13 @@ auto SOUND::VIEWS::SPLIT::open() -> Flag {
   return height() > ::SHUT && height() - bar - least >= least;
 }
 
-auto SOUND::VIEWS::SPLIT::lower() -> Whole { return open() ? ::held() : NONE; }
+auto SOUND::VIEWS::SPLIT::lower() -> Whole { return open() ? ::below() : NONE; }
 
 auto SOUND::VIEWS::SPLIT::choose(const String &name) -> Flag {
-  const Whole at = ::row(name);
-  if (!::viewed(at)) return false;
-  ::below = at;
+  const Whole at =
+    ::row([&name](const VIEWS::View &unit) { return name == unit.name; });
+  if (at == NONE) return false;
+  ::below() = at;
   focus(BELOW);
   return true;
 }
-
-void SOUND::VIEWS::SPLIT::traded(Whole) { focus(UPPER); }

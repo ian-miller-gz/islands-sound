@@ -7,7 +7,7 @@
 
 #include "../../inventory.hpp"
 #include "../../shape.hpp"
-#include "signals.internal.hpp"
+#include "signals.bend.hpp"
 
 namespace {
 using namespace SOUND;
@@ -74,6 +74,8 @@ void took(GUI::Handle page, Whole taken, Whole asked) {
 
 void SOUND::VIEWS::SIGNALS::menu() {
   const GUI::Handle page = document();
+  const GUI::NGA::Ask ask = GUI::NGA::GET::asked(page);
+  if (BEND::menu(ask)) return;
   if (::about != NONE) {
     const Whole asked = ::about;
     const Whole taken = VIEWS::MENU::taken(::WHOSE);
@@ -83,7 +85,6 @@ void SOUND::VIEWS::SIGNALS::menu() {
     }
     if (!VIEWS::MENU::standing()) ::about = NONE;
   }
-  const GUI::NGA::Ask ask = GUI::NGA::GET::asked(page);
   if (ask.board.empty() || ask.board != board()) return;
   const Whole row = GUI::SAC::SEAT::row(String(ask.target), board().c_str());
   if (row >= shown().size() || shown()[row].index == NONE) return;

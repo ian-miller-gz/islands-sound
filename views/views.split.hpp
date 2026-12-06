@@ -24,18 +24,16 @@ auto held() -> Flag;
 
 auto struck(const String &id) -> Flag;
 
-auto host(STRING::Hot name) -> Flag;
-auto hosted(Whole row) -> Flag;
-
-auto mirror(STRING::Hot name) -> Flag;
-auto mirrored(Whole row) -> Flag;
-
 void mount(STRING::Hot assets, STRING::Hot layout);
+
+void mount();
+
+void unmount();
+
+auto layout() -> const Vector<Byte> &;
 void draw(GFX::Pass &pass);
 
 auto choose(const String &name) -> Flag;
-
-void traded(Whole row);
 
 void keep(FIELDS::Map &face);
 void restore(const FIELDS::Map &face);
@@ -48,7 +46,7 @@ auto mark(Whole region) -> STRING::Hot;
 
 void focus(Whole region);
 
-void owned(STRING::Hot head, STRING::Hot view, Whole region);
+void owned(STRING::Hot head, STRING::Hot view);
 
 }  // namespace SOUND::VIEWS::SPLIT
 

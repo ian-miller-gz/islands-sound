@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include "../../control.hpp"
+#include "../views.attention.hpp"
 #include "../views.hpp"
 #include "../rig/rig.hpp"
 
@@ -29,6 +30,9 @@ void turn(GUI::Handle page, const String &row, const Row &held);
 
 void typed(GUI::Handle page, const String &cell, const Row &row);
 
+void escape();
+
+auto offered(const Row &row) -> CONTROL::Offer;
 auto held(const Row &row) -> Float;
 auto shown(const Row &row) -> String;
 
@@ -48,12 +52,7 @@ using RIG::STEPPED;
 constexpr STRING::Hot MARKED = "mark";
 constexpr STRING::Hot HEADED = "head";
 
-auto column(GUI::Handle page, const Vector<Row> &wanted) -> Float;
 auto cut(GUI::Handle page, const Row &row, Float column) -> String;
-
-void seat(GUI::Handle page, const String &cell, const Row &row, Float column);
-void title(GUI::Handle page, const String &cell, const Row &row, Float column);
-void show(GUI::Handle page, const String &cell, const Row &row, Float column);
 auto fitted(GUI::Handle page, const String &cell, const Row &row) -> String;
 
 auto centred(const AUDIO::PLUGIN::Control &published) -> Flag;
@@ -82,7 +81,9 @@ auto listening(const Row &row) -> Flag;
 void bound(GUI::Handle page, const String &cell, const Row &row);
 void bound(SHELL::Session &session);
 
-auto cancel(GUI::Handle page) -> Flag;
+auto listen(GUI::Handle page) -> Flag;
+
+void arm(GUI::Handle page, const String &cell, const Row &row);
 
 auto words() -> Vector<SHELL::Command>;
 
@@ -90,5 +91,7 @@ void chooser();
 void chooser(SHELL::Session &session);
 
 auto choosing() -> Flag;
+
+void shed();
 
 }  // namespace SOUND::VIEWS::RACK

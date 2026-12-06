@@ -60,6 +60,7 @@ void attention(SHELL::Session &session) {
     const Whole slot = ::number(arguments[2]);
     const Whole region = ::region(arguments[1]);
     const Flag known = slot != NONE && slot >= ::FIRST && region != NONE;
+    if (known) VIEWS::RECALL::acted(VIEWS::RECALL::HELD + region);
     if (!known || !ATTENTION::hold(region, slot - ::FIRST))
       return session.print(::REFUSED);
   } else if (arguments.size() != ::BARED)

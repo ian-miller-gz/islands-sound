@@ -28,6 +28,7 @@ void SOUND::VIEWS::ARRANGEMENT::walk() {
   if (!walked.placing) return;
   Vector<Whole> rows;
   for (const Placement &one : walked.placements)
-    rows.push_back(rowed(one.track, one.lane, one.placement));
+    if (one.placement != NONE)
+      rows.push_back(rowed(one.track, one.lane, one.placement));
   chosen(rows);
 }

@@ -9,6 +9,12 @@ struct Clip;
 
 }  // namespace SOUND::ARRANGEMENT::TRACK::LANE
 
+namespace SOUND::ARRANGEMENT {
+
+struct Track;
+
+}  // namespace SOUND::ARRANGEMENT
+
 namespace SOUND::VIEWS::LANE {
 
 using Clip = SOUND::ARRANGEMENT::TRACK::LANE::Clip;
@@ -26,6 +32,14 @@ auto marked() -> Mark;
 auto edited(Whole kind) -> Mark;
 
 auto scope(Whole clip) -> Flag;
+
+auto scoped(const Mark &mark) -> Whole;
+
+void unscope(const Mark &mark);
+
+auto keyed(const SOUND::ARRANGEMENT::Track &track, Whole lane) -> String;
+
+auto lit() -> Flag;
 
 namespace GET {
 

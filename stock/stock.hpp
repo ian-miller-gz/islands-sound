@@ -4,6 +4,14 @@
 #include "../score.hpp"
 #include "../shape.hpp"
 
+namespace SOUND::EVENT {
+
+enum : Whole { NUMBER, SYMBOL, TRUTH, ACT };
+
+constexpr STRING::Hot NAMES[] = {"number", "symbol", "truth", "act"};
+
+}  // namespace SOUND::EVENT
+
 namespace SOUND {
 
 struct Address {
@@ -15,6 +23,25 @@ struct Value {
   Address address;
   Float value = 0.0f;
   Flag overridden = false;
+};
+
+struct Binding {
+  Address address;
+  Whole number = NONE;
+  Whole channel = NONE;
+  String device;
+  Flag pickup = false;
+};
+
+struct Placed {
+  String node;
+  Whole place = NONE;
+};
+
+struct Holdings {
+  Vector<Value> values;
+  Vector<Binding> bindings;
+  Vector<Placed> places;
 };
 
 struct Take {
@@ -49,6 +76,13 @@ struct Choice {
   Whole program = 0;
 };
 
+struct Event {
+  Whole at = 0;
+  Whole kind = EVENT::NUMBER;
+  String text;
+  auto operator==(const Event &) const -> bool = default;
+};
+
 struct Touched {
   Flag whole = false;
   Vector<Whole> stocks;
@@ -63,6 +97,7 @@ struct Stock {
   Curve curve;
   Vector<Turn> turns;
   Vector<Choice> choices;
+  Vector<Event> events;
 };
 
 }  // namespace SOUND

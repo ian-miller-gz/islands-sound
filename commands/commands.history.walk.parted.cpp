@@ -4,7 +4,7 @@
 #include "commands.internal.hpp"
 
 void SOUND::COMMANDS::rewired(
-  SHELL::Session &session, const Edit &edit, Flag back) {
+  SHELL::Session &session, const Edit &edit, Flag back, Edit &shed) {
   const Graph &parted = edit.parted;
   if (back) {
     if (!parted.nodes.empty()) stand(session, {.nodes = parted.nodes});
@@ -17,5 +17,5 @@ void SOUND::COMMANDS::rewired(
     GRAPH::unwire(wire.from, wire.out, wire.to, wire.in);
   }
   for (Whole one = parted.nodes.size(); one > 0; --one)
-    unseated(parted.nodes[one - 1].name);
+    unseated(parted.nodes[one - 1].name, shed);
 }

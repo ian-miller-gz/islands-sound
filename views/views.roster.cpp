@@ -7,23 +7,23 @@ namespace {
 using namespace SOUND;
 
 Vector<VIEWS::View> registered;
-GUI::Handle page = GUI::NONE;
-Whole viewed = 0;
+VIEWS::WINDOWS::Each<GUI::Handle> page{GUI::NONE};
+VIEWS::WINDOWS::Each<Whole> viewed;
 Vector<Flag> up;
 
 }  // namespace
 
 auto SOUND::VIEWS::registry() -> Vector<View> & { return ::registered; }
-auto SOUND::VIEWS::sheet() -> GUI::Handle & { return ::page; }
-auto SOUND::VIEWS::chosen() -> Whole & { return ::viewed; }
+auto SOUND::VIEWS::sheet() -> GUI::Handle & { return ::page(); }
+auto SOUND::VIEWS::chosen() -> Whole & { return ::viewed(); }
 auto SOUND::VIEWS::standings() -> Vector<Flag> & { return ::up; }
 
 auto SOUND::VIEWS::roster() -> const Vector<View> & { return ::registered; }
 
-auto SOUND::VIEWS::document() -> GUI::Handle { return ::page; }
+auto SOUND::VIEWS::document() -> GUI::Handle { return ::page(); }
 
 auto SOUND::VIEWS::standing() -> STRING::Hot {
-  return ::viewed < ::registered.size() ? ::registered[::viewed].name : "";
+  return ::viewed() < ::registered.size() ? ::registered[::viewed()].name : "";
 }
 
 auto SOUND::VIEWS::offer(const View &unit) -> Flag {

@@ -19,14 +19,14 @@ void SOUND::VIEWS::SPLIT::board(FIELDS::Map &face) {
   if (second() == GUI::NONE) return;
   const Turn turn(true);
   for (Whole row = 0; row < roster().size(); ++row)
-    if (mirrored(row)) KEPT::board(face, roster()[row], ::STEM);
+    if (!roster()[row].panel) KEPT::board(face, roster()[row], ::STEM);
 }
 
 void SOUND::VIEWS::SPLIT::boarded(const FIELDS::Map &face) {
   if (second() == GUI::NONE) return;
   const Turn turn(true);
   for (Whole row = 0; row < roster().size(); ++row)
-    if (mirrored(row)) KEPT::boarded(face, roster()[row], ::STEM);
+    if (!roster()[row].panel) KEPT::boarded(face, roster()[row], ::STEM);
 }
 
 void SOUND::VIEWS::SPLIT::keep(FIELDS::Map &face) {

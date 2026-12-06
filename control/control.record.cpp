@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include "control.internal.hpp"
 
 namespace {
@@ -16,9 +18,11 @@ void seal(CONTROL::Live &live, Whole pitch) {
      .velocity = live.force[pitch]});
 }
 
-void begin(CONTROL::Live &live) {
+void begin(CONTROL::Live &live, const CONTROL::Clock &clock) {
+  const Whole at = std::min(clock.origin, clock.position);
   live.taking = true;
-  live.take = {.at = live.position, .tempo = live.tempo};
+  live.take = {.at = at, .passes = {{0, at}}, .lead = clock.position - at};
+  live.elapsed = live.take.lead;
   for (Whole pitch = 0; pitch < CONTROL::PITCHES; ++pitch)
     live.holding[pitch] = false;
 }
@@ -33,7 +37,9 @@ auto crossed(const CONTROL::Take &take) -> Whole {
 
 auto lanes(const CONTROL::Take &take) -> Vector<Whole> {
   Vector<Whole> crossed;
-  for (const CONTROL::Crossed &held : take.tapped) crossed.push_back(held.lane);
+  for (const CONTROL::Crossed &held : take.tapped)
+    if (std::ranges::find(crossed, held.lane) == crossed.end())
+      crossed.push_back(held.lane);
   return crossed;
 }
 
@@ -47,7 +53,7 @@ void finish(CONTROL::Live &live) {
 }  // namespace
 
 auto SOUND::CONTROL::reached(const Live &live) -> Whole {
-  return live.position > live.take.at ? live.position - live.take.at : 0;
+  return live.elapsed;
 }
 
 void SOUND::CONTROL::capture(const AUDIO::PLUGIN::Event &edge) {
@@ -80,12 +86,13 @@ auto SOUND::CONTROL::reel() -> Reel {
     .crossed = ::lanes(live.take)};
 }
 
-auto SOUND::CONTROL::tend(Flag rolling, Whole position, Float tempo) -> Flag {
+auto SOUND::CONTROL::tend(const Clock &clock) -> Flag {
   Live &live = standing();
-  live.position = position;
-  live.tempo = tempo;
-  const Flag running = live.armed && rolling;
-  if (running && !live.taking) ::begin(live);
+  if (live.taking) clocked(live, clock);
+  live.position = clock.position;
+  live.wraps = clock.wraps;
+  const Flag running = live.armed && clock.rolling;
+  if (running && !live.taking) ::begin(live, clock);
   if (live.taking && !running) ::finish(live);
   const Flag closed = live.ready;
   live.ready = false;

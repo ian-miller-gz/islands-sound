@@ -77,6 +77,7 @@ auto SOUND::VIEWS::WIRED::replace(const String &node, const String &plugin)
   Whole dropped = 0;
   if (!fresh.empty()) {
     SESSION::seated(plugin);
+    GRAPH::shift(fresh, GRAPH::at(node) + 1);
     ::moved(old, fresh);
     HISTORY::record({.act = ::REPLACED, .graph = {.nodes = {::held(fresh)}}});
     dropped = ::redrawn(old, fresh);

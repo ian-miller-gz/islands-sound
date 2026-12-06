@@ -6,12 +6,13 @@
 
 #include "../inventory.hpp"
 #include "session.hpp"
+#include "session.store.stocks.hpp"
 
 namespace SOUND::SESSION {
 
 auto store() -> STORE::Handle;
 
-constexpr Whole SCHEMA = 25;
+constexpr Whole SCHEMA = 26;
 constexpr Whole SHAPED = 25;
 constexpr Whole ADMITTED = 24;
 constexpr Whole MASTERED = 19;
@@ -43,11 +44,11 @@ constexpr STRING::Hot VALUES = "values";
 constexpr STRING::Hot HISTORY = "history";
 constexpr STRING::Hot UNDONE = "undone";
 constexpr STRING::Hot WIRING = "wiring";
+constexpr STRING::Hot STAMP = "stamp";
 
 }  // namespace FIELD
 
 auto written(const Arrangement &tracks) -> String;
-auto written(const Inventory &pool) -> String;
 auto written(const Graph &wiring) -> String;
 auto written(const Vector<String> &recents) -> String;
 auto written(const Setting &setting) -> String;
@@ -60,6 +61,9 @@ void taken(
 auto written(const Session &document) -> FIELDS::Map;
 auto unspoken(const FIELDS::Map &row) -> FIELDS::Map;
 
+auto stamp(const FIELDS::Map &row) -> String;
+auto mint() -> String;
+
 void taken(const String &text, Arrangement &tracks, Vector<Husk> &husks);
 void taken(const String &text, Inventory &pool, Vector<Husk> &husks);
 void taken(const String &text, Graph &wiring, Vector<Husk> &husks);
@@ -70,8 +74,6 @@ void taken(const String &text, History &history, Vector<Husk> &husks);
 
 void hung(
   const String &tag, std::istringstream &line, ARRANGEMENT::Track &track);
-void hung(const String &tag, std::istringstream &line, Stock &stock);
-auto spoken(const String &tag) -> Flag;
 
 auto named(const Graph &wiring, Whole row) -> String;
 void older(const String &text, Graph &wiring, Vector<Husk> &husks);
@@ -85,8 +87,8 @@ void older(
 void relaid(Whole schema, const Arrangement &tracks, Graph &wiring);
 
 void admitted(Whole schema, const Arrangement &tracks, Graph &wiring);
-
-void culled(Arrangement &tracks, Graph &wiring);
+void culled(Whole schema, Arrangement &tracks, Graph &wiring);
+void rested(Arrangement &tracks, Graph &wiring);
 
 void mastered(Arrangement &tracks, Graph &wiring);
 
@@ -98,11 +100,22 @@ void husked(const String &line, Whole at, Vector<Husk> &husks);
 
 auto rest(std::istringstream &line) -> String;
 
+auto berthed(std::istringstream &line) -> Berth;
+auto laned(std::istringstream &line) -> Port;
+void bypassed(std::istringstream &line, Vector<Port> &outs);
+auto lanes(const Node &node) -> String;
+auto scripted(const Node &node) -> String;
+
+constexpr STRING::Hot SCRIPT = "~";
+
 auto rowed(const Edit &edit) -> String;
 auto rowed(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
 
 auto content(const Edit &edit) -> String;
 auto content(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
+
+auto kept(const Edit &edit) -> String;
+auto kept(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
 
 auto edited(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
 

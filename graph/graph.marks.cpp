@@ -28,6 +28,13 @@ auto SOUND::GRAPH::quiet(const String &node, Flag on) -> Flag {
   return true;
 }
 
+auto SOUND::GRAPH::script(const String &node, const String &text) -> Flag {
+  const Whole stood = at(node);
+  if (stood == NONE) return false;
+  standing().nodes[stood].script = text;
+  return true;
+}
+
 auto SOUND::GRAPH::quieted(const String &node) -> Flag {
   const Whole stood = at(node);
   return stood != NONE && standing().nodes[stood].quiet;

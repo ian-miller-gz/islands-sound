@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
-#include "graph.browse.internal.hpp"
+#include "graph.browse.starters.hpp"
 
 namespace SOUND::VIEWS::WIRED {
 
@@ -16,6 +16,10 @@ auto replacing() -> String;
 auto replace(const String &node, const String &plugin) -> Whole;
 
 void take(const String &plugin, STRING::Hot list, Whole row);
+
+void take(const String &plugin, const String &lines);
+
+void start(const String &lines);
 
 void asking();
 

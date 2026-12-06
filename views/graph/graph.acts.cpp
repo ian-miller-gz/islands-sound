@@ -2,9 +2,11 @@
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
+#include "../../commands.hpp"
 #include "../../control.hpp"
 #include "../../graph.hpp"
 #include "../views.attention.hpp"
+#include "../views.split.regions.hpp"
 #include "graph.internal.hpp"
 
 namespace SOUND::VIEWS::WIRED {
@@ -19,10 +21,14 @@ auto face(Whole node) -> String {
          VIEWS::WIRED::FACE;
 }
 
+auto upper() -> VIEWS::ATTENTION::Slot & {
+  return VIEWS::ATTENTION::get(VIEWS::ATTENTION::held(VIEWS::SPLIT::UPPER));
+}
+
 void open(const String &node) {
   if (node.empty() || GRAPH::offered(node) == nullptr) return;
-  CONTROL::aim(node);
-  VIEWS::ATTENTION::viewed().node = node;
+  VIEWS::ATTENTION::aim(node);
+  VIEWS::ATTENTION::aim(upper(), node);
   VIEWS::choose("params");
 }
 
@@ -38,7 +44,7 @@ void knobbed(GUI::Handle page, Whole row, const Node &node) {
     if (!GUI::GET::clicked(page, VIEWS::WIRED::knob(box, out).c_str()))
       continue;
     const STRING::Hot refused =
-      GRAPH::bypass(node.name, out, !node.outs[out].bypassed);
+      COMMANDS::bypassed(node.name, out, !node.outs[out].bypassed);
     GUI::set(page, VIEWS::WIRED::NOTICE, GUI::Text{refused});
   }
 }
@@ -49,17 +55,20 @@ void opened(GUI::Handle page) {
   open(standing(GUI::SAC::SEAT::selected(page, deck.c_str())));
 }
 
-Whole marked = NONE;
+struct Marked {
+  Whole row = NONE;
+};
+
+VIEWS::Sided<Marked> marks;
 
 void followed(GUI::Handle page) {
   const String deck = VIEWS::WIRED::board();
   const Whole row = GUI::SAC::SEAT::selected(page, deck.c_str());
-  if (row == marked) return;
-  marked = row;
+  if (row == marks().row) return;
+  marks().row = row;
   const String node = standing(row);
   if (node.empty() || GRAPH::offered(node) == nullptr) return;
-  CONTROL::aim(node);
-  VIEWS::ATTENTION::viewed().node = node;
+  VIEWS::ATTENTION::aim(node);
 }
 
 }  // namespace

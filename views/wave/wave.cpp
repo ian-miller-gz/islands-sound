@@ -8,6 +8,7 @@
 #include "wave.notes.hpp"
 #include "wave.overs.hpp"
 #include "wave.rows.hpp"
+#include "wave.spectrum.hpp"
 
 namespace {
 using namespace SOUND;
@@ -29,6 +30,8 @@ void run() {
   WAVE::ruler();
   WAVE::clips();
   WAVE::peaks();
+  WAVE::spectrum();
+  WAVE::legend();
   WAVE::lines();
   WAVE::onsets();
   WAVE::notes();
@@ -44,6 +47,7 @@ void state(SHELL::Session &session) {
   session.print(std::format(::LINE, WAVE::placed().size(), WAVE::scaled()));
   WAVE::clips(session);
   WAVE::overs(session);
+  WAVE::spectrum(session);
   WAVE::onsets(session);
   WAVE::notes(session);
   WAVE::rows(session);
@@ -51,6 +55,8 @@ void state(SHELL::Session &session) {
 
 void shed() {
   WAVE::SHED::peaks();
+  WAVE::SHED::spectrum();
+  WAVE::SHED::legend();
   WAVE::SHED::lines();
   WAVE::SHED::onsets();
   WAVE::SHED::notes();
@@ -78,14 +84,6 @@ auto SOUND::VIEWS::WAVE::face() -> const View & {
     .overview = overview,
     .shed = ::shed};
   return unit;
-}
-
-auto SOUND::VIEWS::WAVE::board() -> String {
-  return String(NAME) + "." + BOARD;
-}
-
-auto SOUND::VIEWS::WAVE::strip() -> String {
-  return String(NAME) + "." + RULER;
 }
 
 auto SOUND::VIEWS::WAVE::laned() -> LANE::Mark {

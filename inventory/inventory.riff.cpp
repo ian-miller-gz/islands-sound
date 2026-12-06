@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+#include <bit>
 #include <cstdint>
 
 #include "inventory.riff.hpp"
@@ -13,6 +14,12 @@ constexpr Whole SPAN = 8;
 constexpr Whole LEAD = 12;
 constexpr Whole SPEC = 16;
 constexpr Whole BITS = 8;
+constexpr Float FULL = 32768.0f;
+constexpr Whole DEEP = 3;
+constexpr Float DEEPEST = 8388608.0f;
+constexpr Whole EXTENSIBLE = 0xfffe;
+constexpr Whole SUBFORMAT = 24;
+constexpr Whole EXTENDED = 40;
 
 auto le(const Vector<Byte> &bytes, Whole at, Whole width) -> Whole {
   Whole value = 0;
@@ -46,6 +53,10 @@ auto SOUND::INVENTORY::RIFF::survey(const Vector<Byte> &bytes, Shape &shape)
       shape.channels = ::le(bytes, body + PAIR, PAIR);
       shape.rate = ::le(bytes, body + PAIR + PAIR, WIDE);
       shape.width = ::le(bytes, body + SPEC - PAIR, PAIR) / BITS;
+      if (
+        shape.format == EXTENSIBLE && size >= EXTENDED &&
+        body + EXTENDED <= bytes.size())
+        shape.format = ::le(bytes, body + SUBFORMAT, PAIR);
     }
     if (::tagged(bytes, at, "data")) {
       shape.at = body;
@@ -60,4 +71,15 @@ auto SOUND::INVENTORY::RIFF::survey(const Vector<Byte> &bytes, Shape &shape)
 auto SOUND::INVENTORY::RIFF::sampled(const Vector<Byte> &bytes, Whole at)
   -> Integer {
   return static_cast<int16_t>(::le(bytes, at, PAIR));
+}
+
+auto SOUND::INVENTORY::RIFF::valued(
+  const Vector<Byte> &bytes, Whole at, Whole width) -> Float {
+  if (width == WIDE)
+    return std::bit_cast<Float>(static_cast<uint32_t>(::le(bytes, at, WIDE)));
+  if (width == DEEP) {
+    const auto wide = static_cast<int32_t>(::le(bytes, at, DEEP) << BITS);
+    return Float(wide >> BITS) / DEEPEST;
+  }
+  return Float(sampled(bytes, at)) / FULL;
 }

@@ -4,8 +4,9 @@
 #include "../graph.hpp"
 #include "../render.hpp"
 #include "../session.hpp"
+#include "../script.hpp"
 #include "../timeline.hpp"
-#include "../commands.hpp"
+#include "commands.channel.hpp"
 #include "commands.internal.hpp"
 
 using namespace SOUND;
@@ -35,6 +36,7 @@ void laned(const Node &planned) {
     if (in.lane != NONE) GRAPH::admit(planned.name, in.lane, true);
   for (Whole out = 0; out < planned.outs.size(); ++out)
     if (planned.outs[out].bypassed) GRAPH::bypass(planned.name, out, true);
+  COMMANDS::mirror(planned.name);
 }
 
 void restood(SHELL::Session &session, const Graph &plan) {
@@ -80,6 +82,8 @@ void remarked(const Graph &plan) {
   for (const Node &planned : plan.nodes) {
     if (planned.quiet) GRAPH::quiet(planned.name, true);
     if (planned.lane != 0) GRAPH::lane(planned.name, planned.lane);
+    if (planned.channel != NONE) GRAPH::group(planned.name, planned.channel);
+    if (!planned.script.empty()) SCRIPT::write(planned.name, planned.script);
   }
   RENDER::VOICE::drop();
   RENDER::VOICE::claim();

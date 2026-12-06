@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "params.bypass.hpp"
 #include "params.internal.hpp"
 #include "params.kept.hpp"
 #include "params.map.hpp"
 #include "params.overruled.hpp"
+#include "params.panels.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,28 +16,21 @@ constexpr STRING::Hot NAME = "params";
 constexpr STRING::Hot ROWS = "params.rows";
 constexpr STRING::Hot AIMED = "params.aimed";
 
-auto whose() -> String {
-  const String node = VIEWS::RACK::aimed();
-  return node.empty() ? String() : VIEWS::named(node);
-}
-
 void run() {
   const GUI::Handle page = VIEWS::document();
-  const Flag spent = VIEWS::RACK::cancel(page);
-  if (!spent && !VIEWS::RACK::choosing() && VIEWS::escaped()) CONTROL::aim({});
-  GUI::set(page, ::AIMED, GUI::Text{::whose()});
-  const Vector<Row> wanted = VIEWS::RACK::rows();
-  GUI::set(page, ::ROWS, GUI::Rows{wanted.size()});
-  const Float column = VIEWS::RACK::column(page, wanted);
+  const Flag spent = VIEWS::RACK::listen(page);
+  if (!spent) VIEWS::RACK::escape();
+  VIEWS::RACK::title(page);
+  const VIEWS::RACK::Plan plan = VIEWS::RACK::planned(page);
+  GUI::set(page, ::ROWS, GUI::Rows{plan.bands.size()});
+  VIEWS::RACK::follow(page, plan);
   const Whole first = GUI::GET::first(page, ::ROWS);
-  for (Whole row = 0; first + row < wanted.size(); ++row) {
-    const String cell = std::format("{}.{}", ::ROWS, row);
+  for (Whole band = 0; first + band < plan.bands.size(); ++band) {
+    const String cell = std::format("{}.{}", ::ROWS, band);
     if (!GUI::GET::visibility(page, cell.c_str())) break;
-    const Row &held = wanted[first + row];
-    VIEWS::RACK::show(page, cell, held, column);
-    VIEWS::RACK::turn(page, cell, held);
-    VIEWS::RACK::door(page, cell, held);
+    VIEWS::RACK::lay(page, cell, plan, plan.bands[first + band]);
   }
+  VIEWS::RACK::closed(page);
   VIEWS::RACK::chooser();
   VIEWS::RACK::menu(page);
   VIEWS::RACK::mapped(page);
@@ -43,12 +38,12 @@ void run() {
   VIEWS::RACK::settle();
 }
 
-void crop(SHELL::Session &session, Whole row, const Row &held) {
+void crop(
+  SHELL::Session &session, const VIEWS::RACK::Plan &plan, Whole row,
+  const Row &held) {
   const GUI::Handle page = VIEWS::document();
-  const Whole first = GUI::GET::first(page, ::ROWS);
-  if (row < first) return;
-  const String cell = std::format("{}.{}", ::ROWS, row - first);
-  if (!GUI::GET::visibility(page, cell.c_str())) return;
+  const String cell = VIEWS::RACK::celled(page, plan, row);
+  if (cell.empty()) return;
   const String whole = VIEWS::RACK::shown(held);
   if (VIEWS::RACK::fitted(page, cell, held) != whole)
     session.print(std::format("cropped {} {}", row, whole));
@@ -56,7 +51,8 @@ void crop(SHELL::Session &session, Whole row, const Row &held) {
 
 void print(SHELL::Session &session, const Vector<Row> &wanted) {
   const GUI::Handle page = VIEWS::document();
-  const Float column = VIEWS::RACK::column(page, wanted);
+  const VIEWS::RACK::Plan plan = VIEWS::RACK::planned(page);
+  const Float column = plan.column;
   for (Whole row = 0; row < wanted.size(); ++row) {
     const Row &held = wanted[row];
     session.print(std::format("row {} {}", row, VIEWS::RACK::stated(held)));
@@ -64,7 +60,7 @@ void print(SHELL::Session &session, const Vector<Row> &wanted) {
     const String whole = VIEWS::RACK::titled(held);
     if (VIEWS::RACK::cut(page, held, column) != whole)
       session.print(std::format("cut {} {}", row, whole));
-    ::crop(session, row, held);
+    ::crop(session, plan, row, held);
   }
 }
 
@@ -84,6 +80,7 @@ void state(SHELL::Session &session) {
   ::print(session, wanted);
   VIEWS::RACK::bound(session);
   VIEWS::RACK::overruled(session);
+  VIEWS::RACK::scripted(session);
   VIEWS::RACK::chooser(session);
 }
 
@@ -93,6 +90,7 @@ void state(SHELL::Session &session) {
    .state = ::state,
    .words = VIEWS::RACK::words(),
    .keep = VIEWS::RACK::keep,
-   .restore = VIEWS::RACK::restore});
+   .restore = VIEWS::RACK::restore,
+   .shed = VIEWS::RACK::shed});
 
 }  // namespace

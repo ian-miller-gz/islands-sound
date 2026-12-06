@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include "../control.hpp"
 #include "../graph.hpp"
 #include "../kind.hpp"
@@ -6,6 +8,10 @@
 #include "../timeline.hpp"
 #include "../transport.hpp"
 #include "../commands.hpp"
+#include "commands.export.hpp"
+#include "commands.fire.hpp"
+#include "commands.hooks.hpp"
+#include "commands.wires.hpp"
 
 namespace {
 using namespace SOUND;
@@ -42,17 +48,24 @@ void turned(const CONTROL::MAP::Turn &turn) {
     !surface.control(GRAPH::instance(address.node), address.parameter, control))
     return;
   const Float value = CONTROL::MAP::scaled(control, turn.fraction);
+  const Float step = CONTROL::MAP::stepped(control, value);
+  const Float present = COMMANDS::sounded(address).value;
+  if (!CONTROL::MAP::caught(address, value, present, step)) return;
+  CONTROL::SCRIPT::release(address);
   GRAPH::hand(address.node, address.parameter, value);
   CONTROL::turn(address, value);
   COMMANDS::overrule(address.node, address.parameter);
 }
 
 void route() {
+  const Vector<Whole> delivered = COMMANDS::deliver();
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   const Whole track = CONTROL::driven();
+  const Vector<AUDIO::PLUGIN::Event> &arrived = CONTROL::arrived();
   if (track < tracks.size() && !tracks[track].root.empty())
-    for (const AUDIO::PLUGIN::Event &edge : CONTROL::arrived())
-      GRAPH::hand(tracks[track].root, edge);
+    for (Whole at = 0; at < arrived.size(); ++at)
+      if (std::ranges::find(delivered, at) == delivered.end())
+        GRAPH::hand(tracks[track].root, arrived[at]);
   CONTROL::taken();
   for (const CONTROL::MAP::Turn &turn : CONTROL::MAP::drained()) ::turned(turn);
 }
@@ -66,9 +79,16 @@ void SOUND::COMMANDS::tend() {
   ::tapped();
   ::route();
   TRANSPORT::tend();
+  TRANSPORT::CLICK::tend(RENDER::VOICE::standing());
   const TRANSPORT::Marker marker = TRANSPORT::marker();
-  if (CONTROL::tend(marker.playing, marker.position, TRANSPORT::paced()))
+  watch(marker.playing);
+  const Span cycle = TRANSPORT::cycled(marker.position);
+  if (CONTROL::tend(
+        {marker.playing && !marker.counting, marker.position, marker.wraps,
+         cycle.from, cycle.to, marker.origin}))
     land();
   RENDER::follow();
+  EXPORTS::tend();
+  fire();
   RENDER::plan();
 }

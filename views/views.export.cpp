@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include "../commands.hpp"
 #include "../timeline.hpp"
+#include "views.ask.hpp"
+#include "views.export.hpp"
 #include "views.internal.hpp"
 
 namespace {
@@ -12,6 +13,7 @@ constexpr STRING::Hot DOOR = "export";
 constexpr STRING::Hot ASK = "export.ask";
 constexpr STRING::Hot ROWS = "export.rows";
 constexpr STRING::Hot NOTE = "export.note";
+constexpr STRING::Hot FOLDER = "export.folder";
 constexpr STRING::Hot TAKE = "export.take";
 constexpr STRING::Hot CANCEL = "export.cancel";
 constexpr STRING::Hot TICK = "tick";
@@ -21,7 +23,7 @@ constexpr STRING::Hot LIT = "exportchosen";
 constexpr STRING::Hot PLAIN = "ink";
 constexpr STRING::Hot BUSSED = " (bus)";
 constexpr Float HEAD = 32.0f;
-constexpr Float FOOT = 64.0f;
+constexpr Float FOOT = 112.0f;
 
 Vector<Flag> chosen;
 
@@ -31,9 +33,11 @@ auto step(GUI::Handle page) -> Float {
 
 void rowed(GUI::Handle page, const String &cell, Whole track) {
   const ARRANGEMENT::Track &row = TIMELINE::held().tracks[track];
-  const Flag lit = ::chosen[track];
+  const Flag ticked = ::chosen[track];
+  const Flag lit = ticked && track != GUI::GET::cursor(page, ::ROWS);
   const String tick = cell + "." + ::TICK, name = cell + "." + ::NAMED;
-  GUI::set(page, tick.c_str(), GUI::Text{lit ? String(::CHOSEN) : String()});
+  GUI::set(
+    page, tick.c_str(), GUI::Text{ticked ? String(::CHOSEN) : String()});
   GUI::set(
     page, name.c_str(),
     GUI::Text{row.name + (row.bus ? String(::BUSSED) : String())});
@@ -61,36 +65,15 @@ void raised(GUI::Handle page, Flag on) {
   GUI::set(page, ::ASK, GUI::Visibility{on});
   GUI::set(page, ::NOTE, GUI::Text{String()});
   ::chosen.clear();
-  if (on) ::listed(page);
+  if (!on) return;
+  ::listed(page);
+  GUI::set(page, ::FOLDER, GUI::Text{VIEWS::EXPORT::folder()});
 }
 
 void toggled(GUI::Handle page) {
   if (!GUI::GET::activated(page, ::ROWS)) return;
   const Whole row = GUI::GET::cursor(page, ::ROWS);
   if (row < ::chosen.size()) ::chosen[row] = !::chosen[row];
-}
-
-auto noted(Whole written, const String &last, const String &refusal) -> String {
-  if (!refusal.empty()) return std::format("refused: {}", refusal);
-  if (written == 0) return "nothing chosen";
-  if (written == 1) return std::format("written: {}", last);
-  return std::format("written {}: {}", written, last);
-}
-
-void taken(GUI::Handle page) {
-  if (!GUI::GET::clicked(page, ::TAKE)) return;
-  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  Whole written = 0;
-  String last, refusal;
-  for (Whole track = 0; track < ::chosen.size() && refusal.empty(); ++track) {
-    if (!::chosen[track]) continue;
-    const COMMANDS::Export made = COMMANDS::exported(track, String());
-    if (!made.refusal.empty())
-      refusal = std::format("{} {}", tracks[track].name, made.refusal);
-    else
-      ++written, last = made.path;
-  }
-  GUI::set(page, ::NOTE, GUI::Text{::noted(written, last, refusal)});
 }
 
 }  // namespace
@@ -100,9 +83,13 @@ void SOUND::VIEWS::exporting() {
   const Flag standing = GUI::GET::visibility(page, ::ASK);
   if (GUI::GET::clicked(page, ::DOOR)) return ::raised(page, !standing);
   if (!standing) return;
+  if (EXPORT::running(page, ::NOTE, ::CANCEL)) return;
   ::toggled(page);
   ::listed(page);
-  ::taken(page);
+  const String folder = GUI::GET::text(page, ::FOLDER);
+  if (EXPORT::asked() || GUI::GET::clicked(page, ::TAKE))
+    GUI::set(page, ::NOTE, GUI::Text{EXPORT::take(::chosen, folder)});
+  if (ASK::busy()) return;
   if (GUI::GET::clicked(page, ::CANCEL) || VIEWS::elsewhere(::DOOR, ::ASK))
     ::raised(page, false);
 }

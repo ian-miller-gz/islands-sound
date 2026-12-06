@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
 #include "../../boards.hpp"
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
@@ -28,11 +26,6 @@ auto named(Whole at) -> String {
 auto staffed() -> Flag {
   return ROLL::GET::notation() == ROLL::PERCUSSION &&
          ROLL::GET::presentation() == ROLL::PRESENTATION::STAFF;
-}
-
-auto inside(const ROLL::Box &box, GUI::NGA::Pan pan, GUI::Extent seen) -> Flag {
-  return box.at.x < pan.x + seen.w && box.at.x + box.size.w > pan.x &&
-         box.at.y < pan.y + seen.h && box.at.y + box.size.h > pan.y;
 }
 
 auto others(Whole track, Whole edited) -> Vector<ROLL::Pip> {
@@ -64,18 +57,13 @@ void build(GUI::Handle page, Whole count) {
 auto SOUND::VIEWS::ROLL::ghosts() -> Vector<Pip> {
   const LANE::Mark mark = LANE::edited(KIND::NOTES);
   if (mark.lane == NONE || ::staffed()) return {};
-  const GUI::NGA::Pan pan = GUI::NGA::GET::pan(document(), board().c_str());
-  const GUI::Extent seen = window();
-  Vector<Pip> shown;
-  for (const Pip &pip : ::others(mark.track, mark.lane))
-    if (::inside(boxed(pip), pan, seen)) shown.push_back(pip);
-  return shown;
+  return inside(::others(mark.track, mark.lane));
 }
 
 void SOUND::VIEWS::ROLL::ghosts(GUI::Handle page) {
   const Flag again = VIEWS::reborn(::pool());
   Vector<Box> boxes;
-  for (const Pip &pip : ghosts()) boxes.push_back(boxed(pip));
+  for (const Pip &pip : ghosts()) boxes.push_back(shaded(pip));
   if (!again && boxes == ::laid()) return;
   const Whole seats = VIEWS::sized(::pool(), boxes.size(), window().w);
   if (again || seats != ::pool().stood) ::build(page, seats);

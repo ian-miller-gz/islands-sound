@@ -13,7 +13,7 @@ namespace KEYS = INPUT::KEYS;
 constexpr Float STEP = 8.0f, LARGE = 80.0f;
 constexpr STRING::Hot FIRST = "split.arranger";
 
-Float from = SHUT;
+VIEWS::WINDOWS::Each<Float> from{SHUT};
 
 struct Held {
   VIEWS::Chord chord;
@@ -49,7 +49,7 @@ auto toggled(Float) -> Flag {
 }
 
 auto back(Float) -> Flag {
-  VIEWS::SPLIT::seat(::from);
+  VIEWS::SPLIT::seat(::from());
   return false;
 }
 
@@ -80,13 +80,13 @@ auto elsewhere() -> Flag {
   const GUI::Handle page = VIEWS::sheet();
   if (GUI::GET::pressed(page) && !::own(GUI::GET::hover(page))) return true;
   const GUI::Handle twin = VIEWS::SPLIT::second();
-  return VIEWS::SPLIT::doubled() && GUI::GET::pressed(twin);
+  return VIEWS::SPLIT::lower() != NONE && GUI::GET::pressed(twin);
 }
 
 }  // namespace
 
 void SOUND::VIEWS::SPLIT::HOLD::take() {
-  ::from = height();
+  ::from() = height();
   GUI::edit(sheet(), "");
 }
 

@@ -16,9 +16,10 @@ constexpr Float ORIGIN = 0.0f;
 struct Seen {
   const LANE::Face *face = nullptr;
   Float zoom = 0.0f;
+  Whole clip = NONE;
 };
 
-Seen seen;
+VIEWS::Sided<Seen> seen;
 
 auto door() -> String { return String(LANE::face().name) + "." + ::DOOR; }
 
@@ -27,17 +28,22 @@ auto rail(const GUI::NGA::Bounds &walls, Float zoom) -> Float {
   return std::max(::ORIGIN, -walls.west * zoom);
 }
 
-void floored(
-  GUI::Handle page, const String &id, const LANE::Face &one, Float floor) {
+auto floored(
+  GUI::Handle page, const String &id, const LANE::Face &one, Float floor)
+  -> Flag {
   const GUI::NGA::Zoom zoom = GUI::NGA::GET::zoom(page, id.c_str());
-  const Flag moved = ::seen.face == &one && zoom.value != ::seen.zoom;
-  if (moved && zoom.value < floor) {
+  const Flag entered =
+    ::seen().face != &one || ::seen().clip != LANE::scoped(one);
+  const Flag moved = !entered && zoom.value != ::seen().zoom;
+  if (entered || (moved && zoom.value < floor)) {
     const VIEWS::View *face = LANE::faced();
     const Float down =
       face->split || face->flat ? zoom.down : GUI::NGA::Zoom::SAME;
     GUI::NGA::set(page, id.c_str(), GUI::NGA::Zoom{floor, down});
   }
-  ::seen = {&one, GUI::NGA::GET::zoom(page, id.c_str()).value};
+  ::seen() = {
+    &one, GUI::NGA::GET::zoom(page, id.c_str()).value, LANE::scoped(one)};
+  return entered;
 }
 
 void walled(
@@ -49,12 +55,17 @@ void walled(
   const Float opens = read.placed(clip.at);
   const Float closes = read.placed(clip.at + clip.frames);
   const Float wide = GUI::GET::measured(page, id.c_str()).w;
-  if (closes > opens && wide > rail)
-    ::floored(page, id, one, (wide - rail) / (closes - opens));
-  const Float zoom = GUI::NGA::GET::zoom(page, id.c_str()).value;
+  const Flag entered = closes > opens && wide > rail &&
+                       ::floored(page, id, one, (wide - rail) / (closes - opens));
+  const Float west =
+    opens - rail / GUI::NGA::GET::zoom(page, id.c_str()).value;
   GUI::NGA::set(
     page, id.c_str(),
-    GUI::NGA::Bounds{opens - rail / zoom, closes, walls.north, walls.south});
+    GUI::NGA::Bounds{west, closes, walls.north, walls.south});
+  if (entered)
+    GUI::NGA::set(
+      page, id.c_str(),
+      GUI::NGA::Pan{west, GUI::NGA::GET::pan(page, id.c_str()).y});
   LANE::dim(clip, read, rail);
 }
 
@@ -65,14 +76,16 @@ void SOUND::VIEWS::LANE::bound() {
   const String door = ::door();
   if (GUI::GET::clicked(page, door.c_str())) scope(NONE);
   Face *one = held();
-  if (one != nullptr && one->clip != NONE && GET::scoped() == nullptr)
+  if (one != nullptr && scoped(*one) != NONE && GET::scoped() == nullptr)
     scope(NONE);
-  ATTENTION::viewed().clip = one == nullptr ? NONE : one->clip;
+  if (one != nullptr) returned(page, *one);
+  ATTENTION::viewed().clip = one == nullptr ? NONE : scoped(*one);
   const Clip *clip = GET::scoped();
+  dress(clip != nullptr);
   GUI::set(page, door.c_str(), GUI::Visibility{clip != nullptr});
   const Overview read = clip == nullptr ? Overview{} : faced()->overview();
   if (clip == nullptr || read.placed == nullptr) {
-    ::seen = {};
+    ::seen() = {};
     return dim();
   }
   ::walled(page, *one, *clip, read);

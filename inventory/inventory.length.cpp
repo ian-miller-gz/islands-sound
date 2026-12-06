@@ -6,16 +6,9 @@
 namespace {
 using namespace SOUND;
 
-auto ended(const Vector<Turn> &turns) -> Whole {
-  return turns.empty() ? 0 : turns.back().at;
-}
-
-auto ended(const Vector<Choice> &choices) -> Whole {
-  return choices.empty() ? 0 : choices.back().at;
-}
-
-auto ended(const Vector<Point> &points) -> Whole {
-  return points.empty() ? 0 : points.back().at;
+template <typename Row>
+auto ended(const Vector<Row> &rows) -> Whole {
+  return rows.empty() ? 0 : rows.back().at;
 }
 
 auto ended(const Vector<Note> &notes) -> Whole {
@@ -29,13 +22,15 @@ auto ended(const Vector<Note> &notes) -> Whole {
 auto SOUND::INVENTORY::carried(const Stock &stock) -> Whole {
   if (stock.kind == KIND::AUDIO)
     return stock.take.lanes.empty() ? 0 : stock.take.lanes[0].size();
-  if (stock.kind == KIND::LOGIC) return ::ended(stock.curve.points);
+  if (stock.kind == KIND::LOGIC)
+    return std::max(::ended(stock.curve.points), ::ended(stock.events));
   if (stock.kind == KIND::CONTROL) return ::ended(stock.turns);
   if (stock.kind == KIND::PROGRAM) return ::ended(stock.choices);
   return ::ended(stock.score.notes);
 }
 
 auto SOUND::INVENTORY::length(const Stock &stock) -> Whole {
+  if (stock.kind == KIND::NOTES && stock.length != 0) return stock.length;
   return std::max(stock.length, carried(stock));
 }
 

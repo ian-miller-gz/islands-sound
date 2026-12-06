@@ -24,6 +24,8 @@ auto SOUND::CONTROL::held() -> const Vector<Value> & { return ::standing; }
 
 void SOUND::CONTROL::adopt(const Vector<Value> &values) {
   ::standing = values;
+  CONTROL::standing().routed.clear();
+  SCRIPT::release();
   MAP::adopt({});
 }
 
@@ -42,8 +44,15 @@ auto SOUND::CONTROL::resting(const Address &address, Float memory) -> Float {
 
 auto SOUND::CONTROL::sounding(const Address &address, const Offer &offer)
   -> Sounded {
-  const Value *stood = ::stood(address);
   if (offer.arced) return {.from = ARC, .value = offer.arc};
+  if (SCRIPT::holding(address))
+    return {.from = SCRIPT::TIER, .value = SCRIPT::held(address)};
+  return SCRIPT::under(address, offer);
+}
+
+auto SOUND::CONTROL::SCRIPT::under(const Address &address, const Offer &offer)
+  -> Sounded {
+  const Value *stood = ::stood(address);
   if (stood != nullptr && stood->overridden)
     return {.from = VALUE, .value = stood->value};
   if (offer.governed) return {.from = CURVE, .value = offer.curve};

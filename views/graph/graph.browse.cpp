@@ -3,7 +3,7 @@
 
 #include "../../graph.hpp"
 #include "graph.browse.crop.hpp"
-#include "graph.browse.internal.hpp"
+#include "graph.browse.favourites.hpp"
 #include "graph.keys.hpp"
 
 namespace {
@@ -63,8 +63,11 @@ void SOUND::VIEWS::WIRED::browse() {
   BROWSE::sought(page);
   if (GUI::GET::clicked(page, BROWSE::UP))
     return BROWSE::enter(BROWSE::up(filing));
+  const Flag asked = MENU::standing();
+  BROWSE::favouring(page, rows);
   if (GUI::GET::activated(page, BROWSE::ROWS)) return BROWSE::took(page, rows);
-  if (VIEWS::elsewhere(DOORS, BROWSE::PANEL)) raise(false);
+  if (asked || !VIEWS::elsewhere(DOORS, BROWSE::PANEL)) return;
+  raise(false);
 }
 
 void SOUND::VIEWS::WIRED::say(SHELL::Session &session) {

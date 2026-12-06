@@ -18,4 +18,16 @@ void said(GUI::Handle page, STRING::Hot text);
 
 void open(const Cell &cell);
 
+auto yielded(GUI::Handle page, const GUI::SAC::STROKE::Gesture &gesture)
+  -> Flag;
+
+auto fielded(GUI::Handle page, Float x) -> Flag;
+
+void ghost(GUI::Handle page, Flag drawing);
+void ghost(SHELL::Session &session);
+
 }  // namespace SOUND::VIEWS::ROLL::EASEL
+
+namespace SOUND::VIEWS::ROLL::SHED {
+void pencil();
+}  // namespace SOUND::VIEWS::ROLL::SHED

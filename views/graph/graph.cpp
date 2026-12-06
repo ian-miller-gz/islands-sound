@@ -8,6 +8,7 @@
 #include "../../graph.hpp"
 #include "../views.split.hpp"
 #include "graph.browse.internal.hpp"
+#include "graph.seat.dress.hpp"
 
 namespace {
 using namespace SOUND;
@@ -49,16 +50,19 @@ void state(SHELL::Session &session) {
   VIEWS::WIRED::say(session);
 }
 
+void run() {
+  VIEWS::WIRED::draw();
+  VIEWS::WIRED::ran();
+}
+
 [[maybe_unused]] const Flag offered = VIEWS::offer(
   {.name = ::NAME,
    .least = VIEWS::WIRED::least,
    .plate = true,
    .controls = {VIEWS::ZOOM, VIEWS::PAN},
-   .run = VIEWS::WIRED::draw,
+   .run = ::run,
    .state = ::state,
    .words = VIEWS::WIRED::BROWSE::words()});
-
-[[maybe_unused]] const Flag mirrored = VIEWS::SPLIT::mirror(::NAME);
 
 }  // namespace
 

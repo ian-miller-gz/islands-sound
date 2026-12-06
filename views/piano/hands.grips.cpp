@@ -12,7 +12,7 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot STEM = "grip";
-constexpr STRING::Hot MARKED = "selected";
+constexpr STRING::Hot DRESS = "notegrip";
 constexpr Float WIDE = 10.0f;
 constexpr Float SHARE = 3.0f;
 constexpr Float RAISED = 1.0f;
@@ -39,7 +39,7 @@ auto gripped(Whole length) -> Float {
 void stand(GUI::Handle page, Whole row) {
   const String id = VIEWS::ROLL::HANDS::handle(row);
   BOARDS::place(page, ::plate(row).c_str(), "node", id, {}, {});
-  GUI::set(page, id.c_str(), GUI::Style{::MARKED});
+  GUI::set(page, id.c_str(), GUI::Style{::DRESS});
   GUI::set(page, id.c_str(), GUI::Depth{::RAISED});
   ::worn().push_back({});
 }

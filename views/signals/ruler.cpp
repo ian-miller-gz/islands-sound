@@ -4,6 +4,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../../transport.hpp"
+#include "../views.ruler.hpp"
 #include "signals.internal.hpp"
 
 namespace {
@@ -15,8 +16,6 @@ constexpr STRING::Hot CELL = "entry";
 constexpr STRING::Hot INK = "rulerink";
 constexpr STRING::Hot BUTTON = "button";
 constexpr STRING::Hot PANEL = "panel";
-constexpr Float LETTER = 12.0f;
-constexpr Float MARGIN = 5.0f;
 constexpr Float WORD = 44.0f;
 
 VIEWS::Sided<VIEWS::Pool> pool;
@@ -46,9 +45,11 @@ void build(Whole count) {
     ::place(page, id, ::PANEL, hair, {}, {});
     GUI::set(page, hair.c_str(), GUI::Style{::INK});
     const String said = id + "." + ::LABEL;
-    ::place(page, id, ::LABEL, said, {::MARGIN, ::MARGIN}, {::WORD, ::LETTER});
+    ::place(
+      page, id, ::LABEL, said, {VIEWS::RULER::INSET, VIEWS::RULER::PAD},
+      {::WORD, VIEWS::RULER::LETTER});
     GUI::set(page, said.c_str(), GUI::Style{::INK});
-    GUI::set(page, said.c_str(), GUI::Size{::LETTER});
+    GUI::set(page, said.c_str(), GUI::Size{VIEWS::RULER::LETTER});
   }
   VIEWS::built(::pool(), count);
 }

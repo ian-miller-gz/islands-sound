@@ -13,8 +13,7 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot STEM = "key";
-constexpr STRING::Hot WHITE = "white";
-constexpr STRING::Hot BLACK = "black";
+constexpr STRING::Hot WHITE = "white", BLACK = "black";
 constexpr STRING::Hot OUT = "out";
 constexpr STRING::Hot TONIC = "tonic";
 constexpr Whole FIRST = 1;
@@ -48,6 +47,7 @@ void seat(GUI::Handle page, Whole section, const VIEWS::ROLL::Keyed &laid) {
     GUI::set(
       page, id.c_str(),
       GUI::Style{VIEWS::ROLL::dressed(pitch, laid.key).c_str()});
+    GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ROLL::RULED});
   }
 }
 

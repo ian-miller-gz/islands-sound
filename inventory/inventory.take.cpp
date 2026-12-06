@@ -5,31 +5,20 @@
 namespace {
 using namespace SOUND;
 
-auto folded(const Vector<Byte> &bytes, Whole at) -> Float {
-  return Float(INVENTORY::RIFF::sampled(bytes, at)) / SCALE;
-}
-
 void lay(
   const Vector<Byte> &bytes, const INVENTORY::RIFF::Shape &shape,
   Vector<Vector<Float>> &into) {
   const Whole stride = shape.channels * shape.width;
   const Whole total = shape.size / stride;
   into.assign(CHANNELS, {});
-  Whole frame = 0;
-  Whole remainder = 0;
-  while (frame < total) {
-    const Float fraction = Float(remainder) / Float(RATE);
-    const Whole next = frame + 1 < total ? frame + 1 : frame;
-    for (Whole channel = 0; channel < CHANNELS; ++channel) {
-      const Whole offset =
-        shape.at + (channel < shape.channels ? channel : 0) * shape.width;
-      const Float here = ::folded(bytes, offset + frame * stride);
-      const Float there = ::folded(bytes, offset + next * stride);
-      into[channel].push_back(here + (there - here) * fraction);
-    }
-    remainder += shape.rate;
-    frame += remainder / RATE;
-    remainder %= RATE;
+  for (Whole channel = 0; channel < CHANNELS; ++channel) {
+    const Whole offset =
+      shape.at + (channel < shape.channels ? channel : 0) * shape.width;
+    Vector<Float> lane(total);
+    for (Whole frame = 0; frame < total; ++frame)
+      lane[frame] =
+        INVENTORY::RIFF::valued(bytes, offset + frame * stride, shape.width);
+    into[channel] = INVENTORY::RIFF::converted(lane, shape.rate);
   }
 }
 

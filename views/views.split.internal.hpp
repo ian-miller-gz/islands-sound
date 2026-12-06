@@ -13,6 +13,8 @@ namespace SOUND::VIEWS::SPLIT {
 
 constexpr STRING::Hot MAIN = "main";
 constexpr STRING::Hot RIM = "split.focus";
+constexpr STRING::Hot OUTLINE = "split.outline";
+constexpr STRING::Hot LINE = "split.line";
 constexpr STRING::Hot TOGGLE = "views.split";
 constexpr STRING::Hot HANDLE = "split.handle";
 constexpr Float SHARE = 0.4f;
@@ -22,11 +24,26 @@ struct Seat {
   Float foot = SHUT, depth = SHUT, bar = SHUT, least = SHUT, room = SHUT;
 };
 
+struct Second {
+  GUI::Handle page = GUI::NONE;
+  GUI::Handle lent = GUI::NONE;
+  FIELDS::Map stood;
+  Flag fresh = false;
+};
+
+auto seconded() -> Second &;
+
+auto roots() -> const Vector<String> &;
+
+auto named() -> String;
+
 auto measured(GUI::Handle page) -> Seat;
 
 void rooted(GUI::Handle page, const Seat &seat, Float tall);
 
 void grounded(GUI::Handle page, const Seat &seat, Float tall);
+
+void lined(GUI::Handle page);
 
 auto heads() -> Vector<String>;
 

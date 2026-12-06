@@ -7,7 +7,10 @@
 #include "../session.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
+#include "../views.hpp"
 #include "../commands.hpp"
+#include "commands.fire.hpp"
+#include "commands.quiet.hpp"
 
 namespace {
 using namespace SOUND;
@@ -32,27 +35,33 @@ void founded() {
   const Whole lead = TIMELINE::track(LEAD);
   const String led = COMMANDS::root(lead, "root");
   TIMELINE::root(lead, led);
-  const String taken = GRAPH::record(led);
+  GRAPH::record(led);
   GRAPH::hookup(led, ::FIRST, root, ::FIRST);
-  GRAPH::home(led, ::WEST, ::NORTH);
+  COMMANDS::laid(led, root);
   GRAPH::home(root, ::WEST + ::STEP, ::NORTH);
-  GRAPH::home(root, led, ::WEST + ::STEP, ::NORTH);
   GRAPH::home(clock, ::WEST + ::STEP * 2.0f, ::NORTH);
-  GRAPH::home(taken, ::WEST, ::NORTH + ::SOUTH);
   GRAPH::home(taking, ::WEST + ::STEP, ::NORTH + ::SOUTH);
 }
 
 }  // namespace
 
 void SOUND::COMMANDS::fresh() {
+  leaving();
   RENDER::VOICE::drop();
   SESSION::adopt({});
+  SESSION::unhusked();
   TRANSPORT::adopt(SESSION::held().setting);
   TIMELINE::adopt(SESSION::held().arrangement);
   INVENTORY::adopt(SESSION::held().inventory);
   HISTORY::adopt(SESSION::held().history);
   GRAPH::close();
+  COMMANDS::QUIET::forget();
+  GRAPH::ACTED::forget();
+  COMMANDS::LOOP::forget();
+  COMMANDS::RUNS::forget();
+  COMMANDS::GATED::forget();
   ::founded();
+  VIEWS::ATTENTION::clear();
   CONTROL::adopt(SESSION::held().values);
   RENDER::VOICE::claim();
   settled();

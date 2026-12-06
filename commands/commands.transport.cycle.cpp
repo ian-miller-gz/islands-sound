@@ -2,6 +2,7 @@
 #include <cstdlib>
 
 #include "../transport.hpp"
+#include "commands.fire.hpp"
 #include "commands.internal.hpp"
 
 namespace {
@@ -41,9 +42,9 @@ void SOUND::COMMANDS::cycle(SHELL::Session &session) {
   const Whole words = session.arguments.size();
   const Flag word = words == 2;
   if (word && session.arguments[1] == ::RESTING)
-    TRANSPORT::loop(false);
+    LOOP::wrap(false);
   else if (word && session.arguments[1] == ::RUNNING)
-    TRANSPORT::loop(true);
+    LOOP::wrap(true);
   else if (words >= 3 && ::worded(session)) {
     if (!::renamed(::counted(session.arguments[1]), ::tail(session, 2)))
       return session.print(::USAGE);

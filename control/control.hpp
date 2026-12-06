@@ -34,6 +34,21 @@ struct Dialled {
 struct Crossed {
   Whole lane = 0;
   Vector<Vector<Float>> lanes;
+  Whole at = 0;
+  Whole reach = 0;
+};
+
+struct Pass {
+  Whole elapsed = 0;
+  Whole at = 0;
+};
+
+struct Clock {
+  Flag rolling = false;
+  Whole position = 0;
+  Whole wraps = 0;
+  Whole from = 0, to = 0;
+  Whole origin = 0;
 };
 
 struct Take {
@@ -44,8 +59,17 @@ struct Take {
   Vector<Dialled> dialled;
   Whole at = 0;
   Whole frames = 0;
-  Float tempo = TEMPO;
+  Vector<Pass> passes;
+  Whole lead = 0;
 };
+
+auto passed(const Take &take, Whole elapsed) -> Whole;
+
+auto ended(const Take &take, Whole pass) -> Whole;
+
+auto placed(const Take &take, Whole elapsed) -> Whole;
+
+auto spanned(const Take &take) -> Span;
 
 struct Reel {
   Flag armed = false;
@@ -65,10 +89,17 @@ void drive(Whole track, Whole lane);
 auto driven() -> Whole;
 auto laned() -> Whole;
 
+void reseat(Whole track, Flag stands);
+void reseat(Whole track, Whole lane, Flag stands);
+
+void carry(Whole from, Whole to);
+
 void aim(const String &node);
 auto aimed() -> String;
 
-void settle(const Vector<String> &gone);
+auto settle(const Vector<String> &gone) -> Holdings;
+
+void give(const Holdings &kept);
 
 auto read() -> Whole;
 auto read(const MIDI::Message &message) -> Flag;
@@ -129,7 +160,7 @@ void taken();
 void arm(Flag on);
 auto reel() -> Reel;
 
-auto tend(Flag rolling, Whole position, Float tempo) -> Flag;
+auto tend(const Clock &clock) -> Flag;
 
 auto landed() -> const Take &;
 

@@ -3,12 +3,11 @@
 
 #include "../../boards.hpp"
 #include "../../kind.hpp"
-#include "graph.internal.hpp"
+#include "graph.seat.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot LABELLED = "label";
 constexpr STRING::Hot INKED = "slabink";
 
 }  // namespace
@@ -37,13 +36,14 @@ void SOUND::VIEWS::WIRED::subtitle(
   BOARDS::place(page, box.c_str(), "label", id, at, band);
   GUI::set(page, id.c_str(), GUI::Style{::INKED});
   GUI::set(page, id.c_str(), GUI::Size{letter});
+  unworn(box);
 }
 
 void SOUND::VIEWS::WIRED::label(
   const String &box, const String &socket, const GUI::Position &at,
   const GUI::Extent &size, Float letter, const Port &worn) {
   const GUI::Handle page = VIEWS::document();
-  const String id = std::format("{}.{}", socket, ::LABELLED);
+  const String id = std::format("{}.{}", socket, SEAT::LABELLED);
   const String said =
     worn.type.empty() ? worn.name : std::format("{}:{}", worn.name, worn.type);
   BOARDS::place(page, box.c_str(), "label", id, at, size);

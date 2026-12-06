@@ -47,7 +47,7 @@ auto SOUND::COMMANDS::CHANGE::looped(const Change &change) -> String {
 auto SOUND::COMMANDS::CHANGE::looped(const Change &change, const String &value)
   -> Flag {
   const Span stood = ::standing(change);
-  const Flag gone = ::unlooped(stood.from);
+  const Flag gone = stood.to > stood.from && ::unlooped(stood.from);
   if (value.empty()) return gone;
   if (::laid(::spanned(value))) return true;
   if (gone) ::laid(stood);

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <cmath>
 #include <format>
 
 #include "../../inventory.hpp"
@@ -39,6 +40,20 @@ auto SOUND::VIEWS::ARRANGEMENT::stocked(const Box &box, Whole frames) -> Whole {
   return box.kind == KIND::NOTES
            ? SCORE::pulsed(frames, TRANSPORT::held().tempos)
            : frames;
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::earlier(const Box &box, Whole moved) -> Whole {
+  if (box.from >= moved) return box.from - moved;
+  const Inventory &pool = INVENTORY::held();
+  if (box.stock >= pool.stocks.size()) return 0;
+  const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> spans =
+    TIMELINE::spans(box.track, box.lane);
+  const Float ratio =
+    box.placement < spans.size() ? spans[box.placement].ratio : 1.0f;
+  const Whole cycle = Whole(
+    std::lround(Float(INVENTORY::length(pool.stocks[box.stock])) / ratio));
+  if (cycle == 0) return 0;
+  return (box.from % cycle + cycle - moved % cycle) % cycle;
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::marks(const Box &box) -> Vector<Whole> {

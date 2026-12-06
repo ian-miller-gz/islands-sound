@@ -6,6 +6,7 @@
 #include "../../control.hpp"
 #include "../../graph.hpp"
 #include "params.internal.hpp"
+#include "params.panels.hpp"
 
 namespace {
 using namespace SOUND;
@@ -13,6 +14,7 @@ using namespace SOUND;
 constexpr Whole BASE = 10;
 constexpr Whole SAID = 3;
 constexpr Whole CHANNELED = 4;
+constexpr Whole DEVICED = 5;
 constexpr Whole FIRST = 0;
 
 auto counted(const String &token) -> Whole {
@@ -51,7 +53,7 @@ void disarm(SHELL::Session &session) {
 
 void twist(SHELL::Session &session) {
   if (session.arguments.size() < ::SAID)
-    return session.print("twist <number> <value> [channel]");
+    return session.print("twist <number> <value> [channel] [device]");
   const Whole number =
     std::min(::counted(session.arguments[1]), CONTROL::LOUDEST);
   const Whole value =
@@ -59,11 +61,13 @@ void twist(SHELL::Session &session) {
   const Whole channel = session.arguments.size() < ::CHANNELED
                           ? ::FIRST
                           : ::counted(session.arguments[3]);
-  CONTROL::read(MIDI::Message{
-    .kind = MIDI::Message::CONTROL,
-    .channel = channel,
-    .first = number,
-    .second = value});
+  CONTROL::read(
+    MIDI::Message{
+      .kind = MIDI::Message::CONTROL,
+      .channel = channel,
+      .first = number,
+      .second = value},
+    session.arguments.size() < ::DEVICED ? String() : session.arguments[4]);
   session.print(std::format("twisted {} {}", number, value));
 }
 
@@ -73,5 +77,7 @@ auto SOUND::VIEWS::RACK::words() -> Vector<SHELL::Command> {
   return {
     {"arm", "", ::arm},
     {"disarm", "", ::disarm},
-    {"twist", "", ::twist}};
+    {"twist", "", ::twist},
+    {"panels", "", panels},
+    {"abreast", "", abreast}};
 }

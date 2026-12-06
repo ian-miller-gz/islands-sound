@@ -29,11 +29,10 @@ void trimmed(Whole at, Whole &opens, Whole &closes) {
 }
 
 auto barred(Whole at, Whole &opens, Whole &closes) -> Flag {
-  const TRANSPORT::Section section =
-    VIEWS::standing(VIEWS::SIGNALS::sections(), at);
-  if (section.bar == 0 || at < section.at) return false;
-  opens = section.at + (at - section.at) / section.bar * section.bar;
-  closes = opens + section.bar;
+  const SOUND::Span bar = VIEWS::WARP::barred(at);
+  if (bar.to <= bar.from || at < bar.from) return false;
+  opens = bar.from;
+  closes = bar.to;
   ::trimmed(at, opens, closes);
   return closes > opens;
 }

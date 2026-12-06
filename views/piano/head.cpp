@@ -14,7 +14,7 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot STEM = "head";
-constexpr STRING::Hot MARKED = "selected";
+constexpr STRING::Hot MARKED = "playhead";
 constexpr Float HAIR = 2.0f;
 constexpr Float NORTH = 0.0f;
 constexpr Float RAISED = 1.0f;

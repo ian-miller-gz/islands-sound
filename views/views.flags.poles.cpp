@@ -9,7 +9,7 @@ constexpr STRING::Hot HANDLE = "grip";
 constexpr STRING::Hot PLATE = "panel";
 constexpr STRING::Hot MAST = "pole";
 constexpr STRING::Hot WORDED = "label";
-constexpr STRING::Hot INK = "boxlabel";
+constexpr STRING::Hot INK = "flagword";
 constexpr Float ABOVE = 2.0f;
 constexpr Float HALVED = 2.0f;
 constexpr Float ORIGIN = 0.0f;
@@ -46,16 +46,13 @@ void laid(const String &id, Flag shown, GUI::Position at, GUI::Extent size) {
 
 }  // namespace
 
-auto SOUND::VIEWS::region(const String &strip) -> String {
-  return strip.substr(0, strip.rfind('.'));
-}
-
 void SOUND::VIEWS::hoist(
   const String &strip, const String &id, STRING::Hot dress, Flag worded) {
   const GUI::Handle page = document();
   GUI::NODES::create(page, region(strip).c_str(), ::HANDLE, id.c_str());
   ::dressed(id, dress);
   GUI::set(page, id.c_str(), GUI::Axis{.across = true});
+  GUI::set(page, id.c_str(), GUI::Clipping{true});
   const String pole = ::mast(id);
   GUI::NODES::create(page, id.c_str(), ::PLATE, pole.c_str());
   ::dressed(pole, dress);
@@ -77,10 +74,12 @@ void SOUND::VIEWS::strike(const String &id) {
 void SOUND::VIEWS::fly(
   const String &strip, const String &id, const Flight &flight) {
   const ::Strip seat = ::measured(strip);
+  const Float lift = HOIST * Float(flight.tier);
   const Float west =
     seat.at.x + flight.place - (flight.closing ? flight.wide : ::ORIGIN);
-  const Float north = flight.above ? seat.at.y - HOIST : seat.at.y + seat.deep;
-  const Float reach = flight.above ? seat.deep : seat.deep / ::HALVED;
+  const Float north =
+    flight.above ? seat.at.y - HOIST - lift : seat.at.y + seat.deep + lift;
+  const Float reach = (flight.above ? seat.deep : seat.deep / ::HALVED) + lift;
   ::laid(id, flight.shown, {west, north}, {flight.wide, HOIST});
   ::laid(
     ::mast(id), flight.shown,
@@ -91,12 +90,4 @@ void SOUND::VIEWS::fly(
     GUI::set(
       document(), (id + "." + NAMED).c_str(),
       GUI::Extent{flight.wide - ::INSET * ::HALVED, HOIST});
-}
-
-auto SOUND::VIEWS::planted(const String &strip, const String &id, Flag closing)
-  -> Float {
-  const GUI::Handle page = document();
-  const GUI::Position at = GUI::GET::position(page, id.c_str());
-  const Float wide = GUI::GET::extent(page, id.c_str()).w;
-  return at.x - ::measured(strip).at.x + (closing ? wide : ::ORIGIN);
 }

@@ -2,6 +2,7 @@
 #include <format>
 
 #include "views.internal.hpp"
+#include "views.trial.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,6 +15,7 @@ constexpr STRING::Hot NIGHT = "dark";
 constexpr STRING::Hot DAY = "light";
 constexpr STRING::Hot UP = "up";
 constexpr STRING::Hot DOWN = "down";
+constexpr STRING::Hot KEPT = "kept";
 constexpr STRING::Hot LAUNCHER = "configs/launcher.yaml";
 constexpr STRING::Hot PATH = "configs/sound.yaml";
 
@@ -60,6 +62,7 @@ void SOUND::VIEWS::settled() {
 }
 
 void SOUND::VIEWS::remembered() {
+  if (TRIAL::standing()) return;
   const String now = ::named(GUI::GET::theme());
   if (now == ::worn) return;
   ::worn = now;
@@ -67,7 +70,10 @@ void SOUND::VIEWS::remembered() {
 }
 
 void SOUND::VIEWS::settings(SHELL::Session &session) {
+  const String trial = TRIAL::standing()
+                         ? std::format(" {} {}", ::KEPT, ::named(TRIAL::kept()))
+                         : String();
   session.print(std::format(
-    "settings theme {} shade {} plate {}", ::own ? ::OWN : ::LAUNCHED,
-    ::named(GUI::GET::theme()), VIEWS::asking() ? ::UP : ::DOWN));
+    "settings theme {} shade {} plate {}{}", ::own ? ::OWN : ::LAUNCHED,
+    ::named(GUI::GET::theme()), VIEWS::asking() ? ::UP : ::DOWN, trial));
 }

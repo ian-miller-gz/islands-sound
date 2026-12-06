@@ -9,6 +9,7 @@ namespace {
 
 constexpr STRING::Hot FOCUS = "focus";
 constexpr STRING::Hot HELD = "bar held";
+constexpr STRING::Hot CLAIM = "keyboard {}";
 constexpr STRING::Hot HANDLE = "handle {}";
 
 }  // namespace
@@ -20,9 +21,15 @@ void SOUND::VIEWS::SPLIT::state(SHELL::Session &session) {
     std::format("split {} {} {}", height(), LOWER, roster()[at].name));
   session.print(
     std::format("{} {} {}", ::FOCUS, REGIONS[focused()], aimed()->name));
+  session.print(std::format(
+    ::CLAIM, REGIONS[WINDOWS::claimant() == second() ? BELOW : UPPER]));
   if (held()) session.print(::HELD);
+  if (GUI::GET::visibility(sheet(), OUTLINE))
+    session.print(std::format(
+      "outline {} {}", GUI::GET::position(sheet(), OUTLINE).y,
+      GUI::GET::extent(sheet(), OUTLINE).h));
   session.print(std::format(::HANDLE, GET::handle()));
-  if (!doubled() || roster()[at].state == nullptr) return;
+  if (roster()[at].state == nullptr) return;
   const Turn turn(true);
   roster()[at].state(session);
 }

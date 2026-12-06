@@ -4,17 +4,16 @@
 
 #include "../../graph.hpp"
 #include "../../timeline.hpp"
+#include "../views.swatch.hpp"
 #include "trace.internal.hpp"
 
 namespace {
 using namespace SOUND;
 namespace TRACE = SOUND::VIEWS::TRACE;
+namespace COLOUR = SOUND::ARRANGEMENT::TRACK::COLOUR;
 
 constexpr STRING::Hot CHIP = "chip";
 constexpr STRING::Hot NAMED = "name";
-constexpr STRING::Hot DRESS = "trace";
-constexpr Whole HUES = 6;
-constexpr Whole TONES = 4;
 
 auto attended() -> String {
   const Whole track = TRACE::attended();
@@ -30,11 +29,11 @@ auto labelled(const String &node) -> String {
 }
 
 auto hue(const GRAPH::TRACE::Step &step) -> Whole {
-  return step.branch % ::HUES;
+  return step.branch % COLOUR::HUES;
 }
 auto tone(const GRAPH::TRACE::Step &step) -> Whole {
   const Whole depth = step.depth > 0 ? step.depth - 1 : 0;
-  return std::min(depth, ::TONES - 1);
+  return std::min(depth, COLOUR::TONES - 1);
 }
 
 void nodes(GUI::Handle page) {
@@ -46,10 +45,9 @@ void nodes(GUI::Handle page) {
     const String cell = std::format("{}.{}", TRACE::ROWS, row);
     if (!GUI::GET::visibility(page, cell.c_str())) break;
     const GRAPH::TRACE::Step &step = steps[first + row];
-    GUI::set(
-      page, (cell + "." + ::CHIP).c_str(),
-      GUI::Style{
-        std::format("{}{}{}", ::DRESS, ::hue(step), ::tone(step)).c_str()});
+    const String chip =
+      VIEWS::swatch(::hue(step) * COLOUR::TONES + ::tone(step));
+    GUI::set(page, (cell + "." + ::CHIP).c_str(), GUI::Style{chip.c_str()});
     GUI::set(
       page, (cell + "." + ::NAMED).c_str(), GUI::Text{::labelled(step.node)});
   }

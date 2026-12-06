@@ -16,7 +16,6 @@ auto open() -> Flag;
 auto lower() -> Whole;
 
 auto second() -> GUI::Handle;
-auto doubled() -> Flag;
 auto turned() -> Flag;
 auto home() -> GUI::Handle;
 
@@ -28,13 +27,13 @@ struct Turn {
   Flag on = false;
 };
 
-auto shared() -> Flag;
-
 auto top() -> Float;
 
 auto depth(Whole region) -> Float;
 
 auto hung(GUI::Handle page, const View &unit) -> Float;
+
+auto inset(GUI::Handle page) -> Float;
 
 auto focused() -> Whole;
 

@@ -4,7 +4,11 @@
 
 namespace SOUND::VIEWS::CRUMBS {
 
+constexpr STRING::Hot APART = " › ";
+
 auto read(Whole region) -> String;
+
+void doors(GUI::Handle page, STRING::Hot strip, Whole region);
 
 void frame();
 

@@ -12,23 +12,27 @@ using VIEWS::ENDS::Pool;
 constexpr STRING::Hot GROUND = "chrome";
 constexpr STRING::Hot INKED = "endline";
 constexpr STRING::Hot HELD = "endhead";
+constexpr STRING::Hot GRIPPED = "endgrip";
 constexpr Float UNWORN = -1.0f;
-constexpr Float LAID = 0.5f;
 constexpr Float DOTTED = 1.5f;
 
 void stand(GUI::Handle page, const Bed &bed, Whole row) {
   const String id = VIEWS::ENDS::named(bed, row);
   BOARDS::place(page, VIEWS::ENDS::bedded(bed).c_str(), "panel", id, {}, {});
   GUI::set(page, id.c_str(), GUI::Style{::GROUND});
-  GUI::set(page, id.c_str(), GUI::Depth{::LAID});
-  const String run = id + "." + VIEWS::ENDS::RUN;
-  BOARDS::place(page, id.c_str(), "stroke", run, {}, {});
+  GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ENDS::LAID});
+  VIEWS::ENDS::spread(page, bed, row);
+  const String grip = id + "." + VIEWS::ENDS::GRIP;
+  BOARDS::place(page, id.c_str(), "grip", grip, {}, {});
+  GUI::set(page, grip.c_str(), GUI::Style{::GRIPPED});
+  GUI::set(page, grip.c_str(), GUI::Axis{.across = true});
+  const String run = grip + "." + VIEWS::ENDS::RUN;
+  BOARDS::place(page, grip.c_str(), "stroke", run, {}, {});
   GUI::set(page, run.c_str(), GUI::Style{::INKED});
   GUI::set(page, run.c_str(), GUI::Dash{::DOTTED});
-  const String head = id + "." + VIEWS::ENDS::HEAD;
-  BOARDS::place(page, id.c_str(), "grip", head, {}, {});
+  const String head = grip + "." + VIEWS::ENDS::HEAD;
+  BOARDS::place(page, grip.c_str(), "panel", head, {}, {});
   GUI::set(page, head.c_str(), GUI::Style{::HELD});
-  GUI::set(page, head.c_str(), GUI::Axis{.across = true});
 }
 
 }  // namespace

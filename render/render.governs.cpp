@@ -24,6 +24,6 @@ auto SOUND::RENDER::governs(Whole track, Whole lane) -> String {
 
 auto SOUND::RENDER::overridden(const TIMELINE::Sent &edge) -> Flag {
   if (edge.kind != KIND::CONTROL) return false;
-  return CONTROL::overridden(
+  return CONTROL::superseded(
     {.node = governs(edge.track, edge.lane), .parameter = edge.number});
 }

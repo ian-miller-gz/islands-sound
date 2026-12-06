@@ -4,6 +4,7 @@
 #include "../graph.hpp"
 #include "../score.hpp"
 #include "../stock.hpp"
+#include "history.acts.hpp"
 
 namespace SOUND {
 
@@ -52,6 +53,8 @@ struct Edit {
   Graph graph;
   Vector<Placement> placements;
   Vector<Placement> gone;
+  Vector<Placement> relaid;
+  Vector<Placement> shelved;
   Graph parted;
   Vector<Mapping> maps;
   Vector<Change> changes;
@@ -59,6 +62,7 @@ struct Edit {
   Vector<Laning> lanes;
   Vector<Noted> notes;
   Vector<Plotted> plots;
+  Holdings kept;
 };
 
 struct History {
@@ -79,25 +83,6 @@ namespace SOUND::HISTORY {
 
 constexpr Whole HORIZON = 1000;
 
-namespace WORD {
-
-constexpr STRING::Hot NAME = "name";
-constexpr STRING::Hot BUS = "bus";
-constexpr STRING::Hot HOME = "home";
-constexpr STRING::Hot QUIET = "quiet";
-
-constexpr STRING::Hot TEMPO = "tempo";
-constexpr STRING::Hot METRE = "metre";
-constexpr STRING::Hot SCALE = "scale";
-constexpr STRING::Hot TAG = "tag";
-constexpr STRING::Hot LOOP = "loop";
-constexpr STRING::Hot ENDS = "ends";
-
-constexpr STRING::Hot ON = "on";
-constexpr STRING::Hot OFF = "off";
-
-}  // namespace WORD
-
 auto held() -> const History &;
 
 auto begin() -> Whole;
@@ -108,11 +93,15 @@ void record(Edit edit);
 
 void said(const String &phrase);
 
+void act(const String &name);
+
 void take(Whole stock, const Stock &clip);
 
 void wrote(STRING::Hot act, Whole stock, const Stock &clip);
 
 void restored(const Edit &edit, Flag back, Whole stock, Stock &clip);
+
+void keep(Flag back, const Holdings &kept);
 
 auto undoable() -> const Edit *;
 auto redoable() -> const Edit *;

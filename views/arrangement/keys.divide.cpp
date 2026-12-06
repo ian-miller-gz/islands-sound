@@ -6,11 +6,13 @@
 
 void SOUND::VIEWS::ARRANGEMENT::divide(GUI::Handle) {
   const Whole at = TRANSPORT::marker().position;
-  const Vector<Whole> rows = chosen();
-  for (Whole back = rows.size(); back > 0; --back) {
-    const Box &box = boxes()[rows[back - 1]];
-    COMMANDS::split(box.track, box.lane, box.placement, at);
+  Vector<Placement> seats;
+  for (const Whole row : chosen()) {
+    const Box &box = boxes()[row];
+    seats.push_back(
+      {.track = box.track, .lane = box.lane, .placement = box.placement});
   }
+  COMMANDS::split(seats, at);
   chosen({});
 }
 

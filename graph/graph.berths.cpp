@@ -50,9 +50,12 @@ auto SOUND::GRAPH::berth(const String &node, const String &page) -> Berth {
 
 auto SOUND::GRAPH::unberth(const String &node, const String &page) -> Flag {
   const Whole stood = at(node);
-  if (stood == NONE || page.empty()) return false;
+  if (stood == NONE) return false;
   Node &held = standing().nodes[stood];
-  if (page == ::own(held)) return false;
+  if (page.empty() || page == ::own(held)) {
+    held.across = held.down = NONE;
+    return true;
+  }
   return std::erase_if(held.berths, [&](const Berth &berth) {
            return berth.page == page;
          }) != 0;

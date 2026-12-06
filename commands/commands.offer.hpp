@@ -10,4 +10,6 @@ auto offered() -> Vector<SHELL::Command>;
 
 auto later() -> Vector<SHELL::Command>;
 
+void wake(SHELL::Session &session);
+
 }  // namespace SOUND::COMMANDS

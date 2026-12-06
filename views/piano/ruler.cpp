@@ -6,6 +6,7 @@
 #include <island/gui/playhead.hpp>
 
 #include "../../transport.hpp"
+#include "../views.ruler.hpp"
 #include "piano.internal.hpp"
 
 namespace {
@@ -20,14 +21,12 @@ constexpr STRING::Hot CAPPED = "rulerhead";
 constexpr STRING::Hot BEATS = "beat";
 constexpr STRING::Hot BARS = "bar";
 constexpr Float HAIR = 2.0f;
-constexpr Float LETTER = 12.0f;
-constexpr Float INSET = 5.0f;
-constexpr Float PAD = 4.0f;
 constexpr Float CAP = 6.0f;
 constexpr Float OVER = 1.0f;
 constexpr Float NORTH = 0.0f;
 constexpr Float CROWD = 44.0f;
 constexpr Whole COARSER = 2;
+constexpr Whole FINEST = PULSES / 16;
 
 VIEWS::Sided<VIEWS::Pool> pool;
 VIEWS::Sided<Flag> capping;
@@ -44,14 +43,28 @@ auto barred(Whole pulses) -> String {
   return VIEWS::numbered(VIEWS::ROLL::sections(), Integer(pulses));
 }
 
+auto beaten(Whole pulses) -> String {
+  const TRANSPORT::Section one =
+    VIEWS::standing(VIEWS::ROLL::sections(), pulses);
+  const Whole into = pulses - one.at;
+  if (one.bar == 0 || into % one.bar % one.beat != 0) return String();
+  const Whole bar = one.bars + into / one.bar + 1;
+  const Whole beat = into % one.bar / one.beat;
+  return beat == 0 ? std::to_string(bar) : std::format("{}.{}", bar, beat + 1);
+}
+
 auto shown() -> Float {
   return VIEWS::ROLL::window().w * Float(VIEWS::ROLL::GRAIN);
 }
 
-auto ladder(Whole bar) -> Vector<GUI::SAC::LADDER::Rung> {
+auto ladder(const TRANSPORT::Section &one) -> Vector<GUI::SAC::LADDER::Rung> {
   Vector<GUI::SAC::LADDER::Rung> rungs;
   const Float seen = ::shown();
-  for (Whole span = PULSES; span > 0 && span < bar; span *= ::COARSER)
+  const Whole bar = one.bar;
+  for (Whole span = ::FINEST; span < one.beat; span *= ::COARSER)
+    rungs.push_back({span, ::BEATS, ::beaten});
+  for (Whole span = one.beat; span > 0 && span < bar && bar % span == 0;
+       span *= ::COARSER)
     rungs.push_back({span, ::BEATS, ::barred});
   for (Whole span = bar; span > 0; span *= ::COARSER) {
     rungs.push_back({span, ::BARS, ::barred});
@@ -66,7 +79,7 @@ auto west() -> Float {
 
 auto rung() -> GUI::SAC::LADDER::Rung {
   return GUI::SAC::LADDER::climb(
-    ::ladder(VIEWS::ROLL::opening().bar),
+    ::ladder(VIEWS::ROLL::opening()),
     VIEWS::ROLL::scaled() / Float(VIEWS::ROLL::GRAIN), ::CROWD);
 }
 
@@ -95,9 +108,11 @@ void build(Whole count) {
     ::place(page, id, "panel", mark, {}, {});
     GUI::set(page, mark.c_str(), GUI::Style{::INK});
     const String label = ::cell(id, ::LABELED);
-    ::place(page, id, "label", label, {::INSET, ::PAD}, {::CROWD, ::LETTER});
+    ::place(
+      page, id, "label", label, {VIEWS::RULER::INSET, VIEWS::RULER::PAD},
+      {::CROWD, VIEWS::RULER::LETTER});
     GUI::set(page, label.c_str(), GUI::Style{::INK});
-    GUI::set(page, label.c_str(), GUI::Size{::LETTER});
+    GUI::set(page, label.c_str(), GUI::Size{VIEWS::RULER::LETTER});
   }
   VIEWS::built(::pool(), count);
 }
@@ -198,7 +213,7 @@ void SOUND::VIEWS::ROLL::ruler(SHELL::Session &session) {
   const Vector<GUI::SAC::LADDER::Mark> dressed = marks();
   session.print(std::format(
     "ruler rung {} span {} beat {} bar {}", String(step.name), step.span,
-    PULSES, opening().numerator));
+    opening().beat, opening().numerator));
   session.print(std::format(
     "ruler marks {} first {}", ::pool().lit,
     dressed.empty() ? Integer(0) : dressed.front().at));

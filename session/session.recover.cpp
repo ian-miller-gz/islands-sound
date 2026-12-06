@@ -11,9 +11,10 @@ using namespace SOUND::SESSION;
 constexpr STRING::Hot TABLE = "recovery";
 constexpr STRING::Hot UNNAMED = "unnamed";
 constexpr STRING::Hot PRIMER = ".primed";
+constexpr STRING::Hot NAMED = "=";
 
 auto keyed(const String &name) -> String {
-  return name.empty() ? String(::UNNAMED) : name;
+  return name.empty() ? String(::UNNAMED) : ::NAMED + name;
 }
 
 }  // namespace
@@ -48,8 +49,7 @@ auto SOUND::SESSION::recover(
     .setting = setting,
     .values = values,
     .recents = held().recents};
-  STORE::put(opened, ::TABLE, ::keyed(name).c_str(), written(document));
-  return true;
+  return STORE::put(opened, ::TABLE, {{::keyed(name), written(document)}}) == 0;
 }
 
 auto SOUND::SESSION::restore(const String &name) -> STRING::Hot {
@@ -66,6 +66,13 @@ auto SOUND::SESSION::restore(const String &name) -> STRING::Hot {
 }
 
 void SOUND::SESSION::forget(const String &name) {
+  if (recovered(name)) STORE::erase(store(), ::TABLE, ::keyed(name).c_str());
+}
+
+void SOUND::SESSION::moved(const String &from, const String &to) {
+  FIELDS::Map row;
   const STORE::Handle opened = store();
-  if (opened.id != 0) STORE::erase(opened, ::TABLE, ::keyed(name).c_str());
+  if (!STORE::get(opened, ::TABLE, ::keyed(from).c_str(), row)) return;
+  STORE::put(opened, ::TABLE, ::keyed(to).c_str(), row);
+  STORE::erase(opened, ::TABLE, ::keyed(from).c_str());
 }

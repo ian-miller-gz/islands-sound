@@ -80,6 +80,10 @@ auto SOUND::VIEWS::SIGNALS::grain() -> Whole {
   return frames > ::LEAST ? frames : ::LEAST;
 }
 
+auto SOUND::VIEWS::SIGNALS::settled(Whole frames) -> Whole {
+  return WARP::snapped(frames, ::pulsed());
+}
+
 void SOUND::VIEWS::SIGNALS::bench(SHELL::Session &session) {
   session.print(std::format(
     "bench rung 1/{} grain {}", PULSES * ::WHOLE / ::pulsed(), grain()));

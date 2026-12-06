@@ -1,26 +1,54 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 #include "stretch.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-auto resampled(const Vector<Float> &lane, Whole frames) -> Vector<Float> {
-  Vector<Float> out(frames, 0.0f);
-  if (lane.empty() || frames == 0) return out;
-  const Float step = Float(lane.size()) / Float(frames);
-  for (Whole at = 0; at < frames; ++at) {
-    const Float place = Float(at) * step;
-    const Whole low = std::min(Whole(place), lane.size() - 1);
-    const Whole high = std::min(low + 1, lane.size() - 1);
-    out[at] = lane[low] + (lane[high] - lane[low]) * (place - Float(low));
+constexpr Exact PI = std::numbers::pi_v<Exact>;
+constexpr Exact CROSSINGS = 16.0;
+constexpr Exact UNIT = 1.0;
+constexpr Exact HALF = 0.5;
+constexpr Whole WATCH = 4096;
+
+auto kernel(Exact apart, Exact cutoff, Exact reach) -> Exact {
+  if (std::abs(apart) >= reach) return 0.0;
+  const Exact turned = ::PI * apart * cutoff;
+  const Exact sinc = turned == 0.0 ? ::UNIT : std::sin(turned) / turned;
+  return cutoff * sinc * (::HALF + ::HALF * std::cos(::PI * apart / reach));
+}
+
+auto sampled(const Vector<Float> &lane, Exact place, Exact cutoff) -> Float {
+  const Exact reach = ::CROSSINGS / cutoff;
+  const auto low = static_cast<Integer>(std::ceil(place - reach));
+  const auto high = static_cast<Integer>(std::floor(place + reach));
+  Exact sum = 0.0, weight = 0.0;
+  for (Integer at = std::max<Integer>(low, 0);
+       at <= high && at < static_cast<Integer>(lane.size()); ++at) {
+    const Exact gain = ::kernel(place - Exact(at), cutoff, reach);
+    sum += gain * Exact(lane[Whole(at)]);
+    weight += gain;
   }
-  return out;
+  return weight == 0.0 ? 0.0f : Float(sum / weight);
 }
 
 }  // namespace
+
+auto SOUND::STRETCH::resampled(
+  const Vector<Float> &lane, Exact step, Whole frames, Halt halt)
+  -> Vector<Float> {
+  Vector<Float> made(frames, 0.0f);
+  if (lane.empty() || step <= 0.0) return made;
+  const Exact cutoff = std::min(::UNIT, ::UNIT / step);
+  for (Whole at = 0; at < frames; ++at) {
+    if (at % ::WATCH == 0 && halted(halt)) break;
+    made[at] = ::sampled(lane, Exact(at) * step, cutoff);
+  }
+  return made;
+}
 
 auto SOUND::STRETCH::length(const Take &take) -> Whole {
   return take.lanes.empty() ? 0 : take.lanes[0].size();
@@ -34,18 +62,22 @@ auto SOUND::STRETCH::summed(const Take &take) -> Vector<Float> {
   return sum;
 }
 
-auto SOUND::STRETCH::resampled(const Take &take, Whole frames) -> Take {
+auto SOUND::STRETCH::resampled(const Take &take, Whole frames, Halt halt)
+  -> Take {
   Take made = {.path = take.path, .lanes = {}};
   for (const Vector<Float> &lane : take.lanes)
-    made.lanes.push_back(::resampled(lane, frames));
+    made.lanes.push_back(
+      lane.size() == frames
+        ? lane
+        : resampled(lane, Exact(lane.size()) / Exact(frames), frames, halt));
   return made;
 }
 
-auto SOUND::STRETCH::stretched(const Take &take, Float ratio, Integer cents)
-  -> Take {
+auto SOUND::STRETCH::stretched(
+  const Take &take, Float ratio, Integer cents, Halt halt) -> Take {
   if (ratio == SAME && cents == 0) return take;
   const Float shift = std::exp2(Float(cents) / OCTAVE);
   const Whole frames =
     Whole(std::lround(std::max(Float(length(take)) * ratio, 0.0f)));
-  return resampled(scaled(take, ratio * shift), frames);
+  return resampled(scaled(take, ratio * shift, halt), frames, halt);
 }

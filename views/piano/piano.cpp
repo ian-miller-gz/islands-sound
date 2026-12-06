@@ -4,6 +4,7 @@
 
 #include "../../boards.hpp"
 #include "piano.acts.hpp"
+#include "piano.hands.hpp"
 #include "piano.loudness.hpp"
 #include "piano.notation.hpp"
 #include "piano.paper.hpp"
@@ -37,12 +38,14 @@ void tools() {
   VIEWS::ROLL::seams();
   VIEWS::ROLL::ends();
   VIEWS::ROLL::head();
+  VIEWS::pointed(VIEWS::document(), VIEWS::ROLL::board(), !VIEWS::ROLL::drawn());
 }
 
 void plates(GUI::Handle page) {
   Vector<VIEWS::ROLL::Pip> wanted = VIEWS::ROLL::pips();
   VIEWS::ROLL::loosed(wanted);
   const String board = VIEWS::ROLL::board();
+  const Vector<Flag> kept = VIEWS::ROLL::HANDS::kept(page, ::shown(), wanted);
   BOARDS::sweep(page, board.c_str(), wanted.size(), ::shown().size());
   for (Whole row = ::shown().size(); row < wanted.size(); ++row)
     BOARDS::place(
@@ -51,7 +54,7 @@ void plates(GUI::Handle page) {
   const Vector<VIEWS::ROLL::Pip> was = std::move(::shown());
   ::shown() = wanted;
   VIEWS::ROLL::STAFF::stemmed();
-  VIEWS::ROLL::steadied(page, wanted);
+  VIEWS::ROLL::steadied(page, wanted, kept);
   VIEWS::ROLL::seat(page, wanted, was);
 }
 
@@ -68,6 +71,7 @@ void run() {
     VIEWS::ROLL::park();
     ::parked() = true;
   }
+  VIEWS::ROLL::scripted(false);
   ::tools();
   ::plates(page);
   VIEWS::ROLL::loudness();

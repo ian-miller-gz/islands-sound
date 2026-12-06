@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "../../control.hpp"
+#include "../../commands.hpp"
 #include "../../graph.hpp"
 #include "../../history.hpp"
 #include "graph.internal.hpp"
@@ -24,8 +24,7 @@ auto SOUND::VIEWS::WIRED::unseat(const String &node) -> Flag {
   for (const Wire &wire : GRAPH::held().wires)
     if (wire.from == node || wire.to == node) facts.wires.push_back(wire);
   Edit edit = {.act = "unseat", .verb = Edit::REMOVED, .graph = facts};
-  if (!GRAPH::unseat(node, edit.swept)) return false;
-  CONTROL::settle(edit.swept);
+  if (!COMMANDS::unseated(node, edit)) return false;
   HISTORY::record(edit);
   return true;
 }

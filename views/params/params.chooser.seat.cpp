@@ -18,7 +18,9 @@ auto SOUND::VIEWS::RACK::hung(GUI::Handle page, const String &cell)
   const Float top = at.y - corner.y;
   const Float tall = GUI::GET::extent(page, PLATE).h;
   const Float below = top + GUI::GET::measured(page, cell.c_str()).h + ::FOOT;
-  const Float room = GUI::GET::measured(page, ::REGION).h;
+  const GUI::Extent region = GUI::GET::measured(page, ::REGION);
   const Float above = std::max(top - ::FOOT - tall, -corner.y);
-  return {at.x - corner.x, below + tall <= room ? below : above};
+  const Float wide = GUI::GET::extent(page, PLATE).w;
+  const Float west = std::max(std::min(at.x - corner.x, region.w - wide), 0.0f);
+  return {west, below + tall <= region.h ? below : above};
 }

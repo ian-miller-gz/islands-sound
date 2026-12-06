@@ -7,6 +7,8 @@
 #include "../history.hpp"
 #include "../timeline.hpp"
 #include "../commands.hpp"
+#include "commands.hush.hpp"
+#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -35,18 +37,23 @@ auto claim(const String &root) -> Graph {
 auto SOUND::COMMANDS::tracked(Whole track) -> String {
   const ARRANGEMENT::Track &held = TIMELINE::held().tracks[track];
   return std::format(
-    "track {} {} root {}{}", track, held.name,
-    held.root.empty() ? String("none") : held.root, held.bus ? " bus" : "");
+    "track {} {} root {}{}{}", track, held.name,
+    held.root.empty() ? String("none") : held.root, held.bus ? " bus" : "",
+    hushed(track, NONE));
 }
 
 auto SOUND::COMMANDS::track(const String &name) -> Whole {
+  return track(name, false);
+}
+
+auto SOUND::COMMANDS::track(const String &name, Flag routed) -> Whole {
   const Whole index = TIMELINE::track(name);
   if (index == NONE) return NONE;
   const String node = root(index, "root");
   TIMELINE::root(index, node);
   GRAPH::record(node);
-  const Whole driven = CONTROL::driven();
-  if (driven != NONE && driven >= index) CONTROL::drive(driven + 1);
+  if (routed) COMMANDS::route(node);
+  CONTROL::reseat(index, true);
   HISTORY::record(
     {.act = "track",
      .graph = ::claim(node),
@@ -61,14 +68,11 @@ auto SOUND::COMMANDS::dropped(Whole track) -> Flag {
     .act = "drop",
     .verb = Edit::REMOVED,
     .graph = ::claim(root),
+    .changes = berthed(root),
     .rows = {{.track = track, .row = TIMELINE::held().tracks[track]}}};
   TIMELINE::drop(track);
-  const Whole driven = CONTROL::driven();
-  if (driven == track)
-    CONTROL::drive(NONE);
-  else if (driven != NONE && driven > track)
-    CONTROL::drive(driven - 1);
-  if (GRAPH::rooted(root)) unseated(root, edit.swept);
+  CONTROL::reseat(track, false);
+  if (GRAPH::rooted(root)) unseated(root, edit);
   HISTORY::record(edit);
   return true;
 }

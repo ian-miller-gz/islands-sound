@@ -18,6 +18,8 @@ namespace HANDS = SOUND::VIEWS::ROLL::HANDS;
 
 constexpr STRING::Hot MOVED = "move";
 constexpr STRING::Hot PULLED = "stretch";
+constexpr STRING::Hot STOPPED = "stretch stopped: clip close";
+constexpr STRING::Hot MET = "stretch stopped: next note";
 
 VIEWS::Sided<Vector<VIEWS::ROLL::Pip>> following;
 Flag pulling = false;
@@ -113,6 +115,26 @@ void fell(
        HANDS::raised(pip, shift.rows, landed)});
 }
 
+auto walled(
+  const Vector<GUI::SAC::CARRY::Drop> &landings, const Hold &hold,
+  const GUI::SAC::CARRY::Drop &hand) -> HANDS::Shift {
+  HANDS::Shift shift = HANDS::shifted(hold.pip, hand);
+  const Vector<VIEWS::ROLL::Pip> &drawn = VIEWS::ROLL::plates();
+  Vector<VIEWS::ROLL::Pip> seated;
+  for (const GUI::SAC::CARRY::Drop &landing : landings) {
+    const Whole row =
+      GUI::SAC::SEAT::row(String(landing.id), VIEWS::ROLL::board().c_str());
+    if (row != hold.row && row >= drawn.size()) continue;
+    const VIEWS::ROLL::Pip pip = row == hold.row ? hold.pip : drawn[row];
+    if (pip.index != NONE && pip.stock != NONE) seated.push_back(pip);
+  }
+  if (seated.empty()) return shift;
+  const Integer kept = HANDS::walled(seated, shift.at);
+  VIEWS::ROLL::said(kept == shift.at ? "" : VIEWS::ROLL::WALLED);
+  shift.at = kept;
+  return shift;
+}
+
 void dropped(GUI::Handle page) {
   const Vector<GUI::SAC::CARRY::Drop> landings =
     GUI::SAC::CARRY::GET::dropped(page);
@@ -121,17 +143,18 @@ void dropped(GUI::Handle page) {
   ::holding() = {};
   const GUI::SAC::CARRY::Drop *hand = ::handed(landings, hold);
   if (hand == nullptr) return;
-  const HANDS::Shift shift = HANDS::shifted(hold.pip, *hand);
+  const HANDS::Shift shift = ::walled(landings, hold, *hand);
   Vector<::Fall> falls;
   Vector<VIEWS::ROLL::Fallen> fallen;
   for (const GUI::SAC::CARRY::Drop &landing : landings)
     ::fell(falls, fallen, hold, shift, landing);
+  if (shift.at == 0 && shift.rows == 0 && fallen.empty()) return;
   HISTORY::begin();
   for (const ::Fall &fall : falls) {
     Score score = INVENTORY::held().stocks[fall.stock].score;
     const Vector<Whole> landed = SCORE::land(score, fall.landings);
     if (landed.empty()) continue;
-    HISTORY::take(fall.stock, INVENTORY::held().stocks[fall.stock]);
+    VIEWS::ROLL::took(fall.stock);
     INVENTORY::score(fall.stock, score);
     HISTORY::wrote(::MOVED, fall.stock, INVENTORY::held().stocks[fall.stock]);
     for (Whole one = 0; one < landed.size(); ++one)
@@ -158,10 +181,14 @@ auto reaching(Vector<::Stretch> &stocks, Whole stock) -> Vector<::Reach> & {
   return stocks.back().reaches;
 }
 
-auto grew(Whole length, Integer by) -> Whole {
-  const Integer wanted = Integer(length) + by;
-  const Integer floor = Integer(VIEWS::ROLL::bench().snap);
-  return wanted > floor ? Whole(wanted) : Whole(floor);
+auto least(Whole length) -> Integer {
+  const Whole step = std::max(HANDS::snapping(), VIEWS::ROLL::GRAIN);
+  return Integer(std::min(length, step));
+}
+
+auto grew(const VIEWS::ROLL::Pip &pip, Integer by) -> Whole {
+  const Integer wanted = Integer(pip.length) + by;
+  return HANDS::bounded(pip, Whole(std::max(wanted, ::least(pip.length))));
 }
 
 void sharing(
@@ -173,19 +200,19 @@ void sharing(
     if (pip.index == NONE || pip.stock >= INVENTORY::held().stocks.size())
       continue;
     ::reaching(stocks, pip.stock)
-      .push_back({pip.index, ::grew(pip.length, growth)});
+      .push_back({pip.index, ::grew(pip, growth)});
   }
 }
 
 auto lengthened(const VIEWS::ROLL::Pip &pip, Float x) -> Whole {
-  const Float grown = Float(pip.length) / Float(VIEWS::ROLL::GRAIN) + x -
-                      HANDS::resting(pip.length);
-  return std::max(
-    VIEWS::ROLL::bench().snap, HANDS::settled(VIEWS::ROLL::across(grown)));
+  return ::grew(pip, HANDS::travelled(x - HANDS::resting(pip.length)));
 }
 
 void pulled(GUI::Handle page, Whole row, const VIEWS::ROLL::Pip &pip, Float x) {
   const Whole length = ::lengthened(pip, x);
+  const Integer asked =
+    Integer(pip.length) + HANDS::travelled(x - HANDS::resting(pip.length));
+  VIEWS::ROLL::said(Integer(length) < asked ? ::STOPPED : "");
   Vector<::Stretch> stocks;
   ::reaching(stocks, pip.stock).push_back({pip.index, length});
   if (GUI::NGA::GET::selected(page, ::plate(row).c_str()))
@@ -193,10 +220,13 @@ void pulled(GUI::Handle page, Whole row, const VIEWS::ROLL::Pip &pip, Float x) {
   for (const ::Stretch &stock : stocks) {
     Score score = INVENTORY::held().stocks[stock.stock].score;
     Flag moved = false;
-    for (const ::Reach &reach : stock.reaches)
+    for (const ::Reach &reach : stock.reaches) {
       if (SCORE::stretch(score, reach.index, reach.length)) moved = true;
+      if (score.notes[reach.index].length < reach.length)
+        VIEWS::ROLL::said(::MET);
+    }
     if (!moved) continue;
-    HISTORY::take(stock.stock, INVENTORY::held().stocks[stock.stock]);
+    VIEWS::ROLL::took(stock.stock);
     INVENTORY::score(stock.stock, score);
     HISTORY::wrote(
       ::PULLED, stock.stock, INVENTORY::held().stocks[stock.stock]);
@@ -264,11 +294,18 @@ void SOUND::VIEWS::ROLL::hands() {
   HANDS::grip(page, drawn);
 }
 
+auto SOUND::VIEWS::ROLL::HANDS::held() -> Pip {
+  return ::holding().row == NONE ? Pip{} : ::holding().pip;
+}
+
 void SOUND::VIEWS::ROLL::follow(const Vector<Pip> &landed) {
   ::following().insert(::following().end(), landed.begin(), landed.end());
 }
 
-void SOUND::VIEWS::ROLL::steadied(GUI::Handle page, Vector<Pip> &wanted) {
+void SOUND::VIEWS::ROLL::steadied(
+  GUI::Handle page, Vector<Pip> &wanted, const Vector<Flag> &kept) {
+  const Flag free = ::holding().row == NONE && ::following().empty();
+  if (free && kept.size() == wanted.size()) HANDS::restated(page, kept);
   ::lifted(wanted);
   ::followed(page, wanted);
 }

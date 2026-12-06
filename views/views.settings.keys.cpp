@@ -13,7 +13,7 @@ constexpr STRING::Hot LIST = "settings.keys";
 constexpr STRING::Hot THEME = "settings.theme.tab";
 constexpr STRING::Hot LISTING = "settings.keys.tab";
 constexpr STRING::Hot THEMED[] = {
-  "settings.themed", "settings.own", "settings.shade"};
+  "settings.themed", "settings.own", "settings.shaded", "settings.shade"};
 static_assert(SOUND::KIND::named(THEMED));
 constexpr STRING::Hot PLATE = "{}.plate";
 constexpr STRING::Hot ROW = "{}.{}";

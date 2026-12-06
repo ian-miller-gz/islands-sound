@@ -3,6 +3,7 @@
 #include <format>
 #include <sstream>
 
+#include "../timeline.hpp"
 #include "../transport.hpp"
 #include "commands.internal.hpp"
 
@@ -11,6 +12,12 @@ using namespace SOUND;
 
 auto placed(const Change &change) -> Whole {
   return Whole(std::strtoul(change.at.c_str(), nullptr, 10));
+}
+
+auto written(Whole at, const String &value) -> Flag {
+  if (value.empty()) return TRANSPORT::unpace(at);
+  TRANSPORT::pace(at, std::strtof(value.c_str(), nullptr));
+  return true;
 }
 
 }  // namespace
@@ -24,9 +31,14 @@ auto SOUND::COMMANDS::CHANGE::paced(const Change &change) -> String {
 
 auto SOUND::COMMANDS::CHANGE::paced(const Change &change, const String &value)
   -> Flag {
-  const Whole at = ::placed(change);
-  if (value.empty()) return TRANSPORT::unpace(at);
-  TRANSPORT::pace(at, std::strtof(value.c_str(), nullptr));
+  const Vector<Tempo> stood = TRANSPORT::held().tempos;
+  const Whole frame = TRANSPORT::marker().position;
+  const Whole head = SCORE::pulsed(frame, stood);
+  if (!::written(::placed(change), value)) return false;
+  TIMELINE::relay(stood, TRANSPORT::held().tempos);
+  const Whole was = SCORE::framed(head, stood);
+  if (const Whole kept = TRANSPORT::framed(head); kept != was)
+    TRANSPORT::locate(kept + frame > was ? kept + frame - was : 0);
   return true;
 }
 

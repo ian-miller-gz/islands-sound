@@ -3,7 +3,9 @@
 
 #include <island/gui/seat.hpp>
 
+#include "../../history.hpp"
 #include "../../inventory.hpp"
+#include "../../timeline.hpp"
 #include "arrangement.internal.hpp"
 #include "keys.internal.hpp"
 
@@ -14,15 +16,49 @@ constexpr STRING::Hot FIELD = "arrangement.rename";
 constexpr STRING::Hot REGION = "arrangement";
 constexpr STRING::Hot LABEL = ".label";
 
-Whole stock = NONE;
+struct Seat {
+  String root;
+  Whole lane = NONE;
+  SOUND::ARRANGEMENT::TRACK::LANE::Clip span;
+};
+
+Seat held;
 String label;
 Flag fresh = false;
+
+auto same(
+  const SOUND::ARRANGEMENT::TRACK::LANE::Clip &one,
+  const SOUND::ARRANGEMENT::TRACK::LANE::Clip &two) -> Flag {
+  return one.stock == two.stock && one.at == two.at && one.from == two.from &&
+         one.frames == two.frames;
+}
+
+void named(const String &name) {
+  const Vector<SOUND::ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  for (Whole track = 0; track < tracks.size(); ++track) {
+    if (tracks[track].root != ::held.root) continue;
+    const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> spans =
+      TIMELINE::spans(track, ::held.lane);
+    for (Whole at = 0; at < spans.size(); ++at) {
+      if (!::same(spans[at], ::held.span)) continue;
+      SOUND::ARRANGEMENT::TRACK::LANE::Clip worn = spans[at];
+      if (TIMELINE::called(INVENTORY::held(), worn) == name) return;
+      worn.name = name;
+      if (TIMELINE::span(track, ::held.lane, at, worn))
+        HISTORY::record(
+          {.act = "rename",
+           .verb = Edit::CHANGED,
+           .placements = {{track, ::held.lane, at, worn, spans[at]}}});
+      return;
+    }
+  }
+}
 
 void lowered(GUI::Handle page) {
   GUI::set(page, ::FIELD, GUI::Visibility{false});
   if (GUI::GET::editing(page) == ::FIELD) GUI::edit(page, "");
   if (!::label.empty()) GUI::set(page, ::label.c_str(), GUI::Visibility{true});
-  ::stock = NONE;
+  ::held = {};
   ::label.clear();
 }
 
@@ -37,7 +73,7 @@ void seated(GUI::Handle page, Whole row) {
 
 void taken(GUI::Handle page) {
   const String name = GUI::GET::text(page, ::FIELD);
-  if (!name.empty()) INVENTORY::name(::stock, name);
+  if (!name.empty()) ::named(name);
   ::lowered(page);
 }
 
@@ -46,11 +82,13 @@ void taken(GUI::Handle page) {
 void SOUND::VIEWS::ARRANGEMENT::rename(GUI::Handle page, Whole row) {
   if (row >= boxes().size()) return;
   if (!::label.empty()) ::lowered(page);
-  const Inventory &pool = INVENTORY::held();
-  const Whole held = boxes()[row].stock;
-  if (held >= pool.stocks.size()) return;
-  const String &name = pool.stocks[held].name;
-  ::stock = held;
+  const Box &box = boxes()[row];
+  const Vector<SOUND::ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> spans =
+    TIMELINE::spans(box.track, box.lane);
+  if (box.track >= tracks.size() || box.placement >= spans.size()) return;
+  const String name = TIMELINE::called(INVENTORY::held(), spans[box.placement]);
+  ::held = {tracks[box.track].root, box.lane, spans[box.placement]};
   ::fresh = true;
   ::seated(page, row);
   GUI::set(page, ::FIELD, GUI::Text{name});

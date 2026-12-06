@@ -9,6 +9,7 @@ constexpr Whole SLOTS = 4;
 
 struct Mark {
   Whole track = NONE, lane = NONE, kind = NONE;
+  auto operator==(const Mark &) const -> Bool = default;
 };
 
 struct Slot {
@@ -24,6 +25,8 @@ auto hold(Whole region, Whole slot) -> Flag;
 
 auto get(Whole slot) -> Slot &;
 
+auto fronted() -> Whole;
+
 auto current() -> Slot &;
 
 auto viewed() -> Slot &;
@@ -33,6 +36,12 @@ auto attended(Slot &slot) -> Whole;
 auto attended() -> Whole;
 
 auto aimed(Slot &slot) -> String;
+
+auto aimed() -> String;
+
+void aim(Slot &slot, const String &node);
+
+void aim(const String &node);
 
 auto shown() -> Whole;
 
@@ -45,6 +54,10 @@ void stand(Whole region);
 void frame();
 
 void doors();
+
+void clear();
+
+auto cleared() -> Whole;
 
 void keep(FIELDS::Map &face);
 void restore(const FIELDS::Map &face);
