@@ -47,7 +47,7 @@ auto SOUND::VIEWS::ROLL::room(const Aim &aim, Whole pulse) -> Whole {
   return std::min(open, aim.turns - inside(aim, pulse));
 }
 
-void SOUND::VIEWS::ROLL::said(STRING::Hot text) {
+void SOUND::VIEWS::ROLL::said(const String &text) {
   GUI::set(document(), NOTICE, GUI::Text{text});
 }
 

@@ -9,7 +9,7 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 namespace EASEL = SOUND::VIEWS::ROLL::EASEL;
 using EASEL::Cell;
 
-constexpr STRING::Hot ADRIFT = "track lacks notes lane";
+constexpr STRING::Hot ADRIFT = "piano.notice.adrift";
 
 Cell last;
 Flag written = false;
@@ -27,7 +27,7 @@ void paint(GUI::Handle page, const Cell &fell) {
   const Whole at = Whole(fell.at) * span;
   const Cell cell = {fell.at, Integer(ROLL::degreed(Whole(fell.pitch), at))};
   const ROLL::Aim aim = ROLL::claimed(at);
-  if (aim.stock == NONE) return EASEL::said(page, ::ADRIFT);
+  if (aim.stock == NONE) return EASEL::said(page, TEXT::get(::ADRIFT));
   const Whole into = ROLL::inside(aim, at);
   const Whole length =
     std::min(span * ROLL::bench().length, ROLL::room(aim, at));
@@ -50,7 +50,7 @@ void paint(GUI::Handle page, const Cell &fell) {
 
 }  // namespace
 
-void SOUND::VIEWS::ROLL::EASEL::said(GUI::Handle page, STRING::Hot text) {
+void SOUND::VIEWS::ROLL::EASEL::said(GUI::Handle page, const String &text) {
   GUI::set(page, NOTICE, GUI::Text{text});
 }
 

@@ -16,8 +16,7 @@ using namespace SOUND;
 Vector<VIEWS::ROLL::Loose> held;
 VIEWS::Sided<Vector<VIEWS::ROLL::Loose>> afloat;
 
-constexpr STRING::Hot ADRIFT = "track lacks notes lane";
-constexpr STRING::Hot PASTED = "paste";
+constexpr STRING::Hot ADRIFT = "piano.notice.adrift", PASTED = "paste";
 
 auto pipped(Whole slot) -> VIEWS::ROLL::Pip {
   const VIEWS::ROLL::Loose &one = ::afloat()[slot];
@@ -133,7 +132,8 @@ auto SOUND::VIEWS::ROLL::land(GUI::Handle page, const Vector<Fallen> &fallen)
       ++refused;
   }
   if (!fallen.empty())
-    GUI::set(page, NOTICE, GUI::Text{refused == 0 ? "" : ::ADRIFT});
+    GUI::set(
+      page, NOTICE, GUI::Text{refused == 0 ? String() : TEXT::get(::ADRIFT)});
   Vector<Pip> landed;
   HISTORY::begin();
   for (::Fall &fall : falls) {

@@ -10,12 +10,12 @@ namespace {
 using namespace SOUND;
 namespace RACK = SOUND::VIEWS::RACK;
 
-constexpr STRING::Hot PRESETS = "Presets…";
-constexpr STRING::Hot COPIES = "Copy settings";
-constexpr STRING::Hot PASTES = "Paste settings";
-constexpr STRING::Hot RESETS = "Reset settings";
-constexpr STRING::Hot BYPASSES = "Bypass";
-constexpr STRING::Hot ENGAGES = "Engage";
+constexpr STRING::Hot PRESETS = "menu.head.presets";
+constexpr STRING::Hot COPIES = "menu.head.copy-settings";
+constexpr STRING::Hot PASTES = "menu.head.paste-settings";
+constexpr STRING::Hot RESETS = "menu.head.reset-settings";
+constexpr STRING::Hot BYPASSES = "menu.head.bypass";
+constexpr STRING::Hot ENGAGES = "menu.head.engage";
 
 auto node() -> String {
   const Vector<RACK::Row> rows = RACK::rows();
@@ -56,11 +56,7 @@ auto quiet(Whole) -> Flag { return RACK::bypassed(RACK::asked()); }
 }  // namespace
 
 auto SOUND::VIEWS::RACK::plugged() -> Vector<VIEWS::MENU::Act> {
-  return {
-    {::BYPASSES, ::toggle, ::running},
-    {::ENGAGES, ::toggle, ::quiet},
-    {::PRESETS, ::raise, ::dialled},
-    {::COPIES, ::copy, ::dialled},
-    {::PASTES, ::paste, ::pastes},
-    {::RESETS, ::reset, ::dialled}};
+  return {{::BYPASSES, ::toggle, ::running}, {::ENGAGES, ::toggle, ::quiet},
+          {::PRESETS, ::raise, ::dialled},   {::COPIES, ::copy, ::dialled},
+          {::PASTES, ::paste, ::pastes},     {::RESETS, ::reset, ::dialled}};
 }

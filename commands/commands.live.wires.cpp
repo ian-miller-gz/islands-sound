@@ -3,6 +3,8 @@
 
 #include "../control.hpp"
 #include "../graph.hpp"
+#include "../kind.hpp"
+#include "../render.hpp"
 #include "../commands.hpp"
 #include "commands.wires.hpp"
 
@@ -14,34 +16,36 @@ auto admits(const String &node, const MIDI::Message &message) -> Flag {
   return channel == 0 || channel == message.channel + 1;
 }
 
-auto chosen(const Vector<GRAPH::Reach> &reaches, Whole at, Whole channel)
-  -> Flag {
-  Whole first = NONE;
-  for (Whole other = 0; other < reaches.size(); ++other) {
-    if (reaches[other].root != reaches[at].root) continue;
-    if (
-      GRAPH::GET::channel(reaches[other].root, reaches[other].lane) == channel)
-      return other == at;
-    if (first == NONE) first = other;
-  }
-  return first == at;
+auto handed(
+  const String &node, const CONTROL::Heard &heard, const COMMANDS::Edged &edged,
+  Flag direct) -> Flag {
+  Flag handed = false;
+  const Whole arrived = CONTROL::arrival(heard.message);
+  const Vector<GRAPH::Reach> reaches = GRAPH::reaches(node, edged.kind);
+  for (Whole at = 0; at < reaches.size(); ++at)
+    if (COMMANDS::chosen(reaches, at, heard.message.channel))
+      handed =
+        direct ||
+        GRAPH::hand(reaches[at].root, reaches[at].lane, edged.edge, arrived) ||
+        handed;
+  for (const String &plug : GRAPH::sinks(node, edged.kind))
+    handed = direct || GRAPH::hand(plug, NONE, edged.edge, arrived) || handed;
+  return handed;
 }
 
 auto delivered(
-  const String &node, const CONTROL::Heard &heard,
-  const COMMANDS::Edged &edged) -> Flag {
+  const String &node, const CONTROL::Heard &heard, const COMMANDS::Edged &edged)
+  -> Flag {
   if (GRAPH::device(node) != heard.device) return false;
   if (!::admits(node, heard.message)) return false;
-  Flag handed = false;
-  const Vector<GRAPH::Reach> reaches = GRAPH::reaches(node, edged.kind);
-  for (Whole at = 0; at < reaches.size(); ++at)
-    if (::chosen(reaches, at, heard.message.channel))
-      handed =
-        GRAPH::hand(reaches[at].root, reaches[at].lane, edged.edge) || handed;
-  for (const String &plug : GRAPH::sinks(node, edged.kind))
-    handed = GRAPH::hand(plug, NONE, edged.edge) || handed;
-  if (handed) CONTROL::route(node);
-  return handed;
+  const Flag direct =
+    edged.kind == KIND::NOTES && COMMANDS::direct(heard.message);
+  const Flag handed = ::handed(node, heard, edged, direct);
+  if (!handed) return false;
+  CONTROL::route(node);
+  if (!direct && edged.edge.kind == AUDIO::PLUGIN::Event::NOTE_ON)
+    RENDER::LIVE::count();
+  return true;
 }
 
 auto delivered(const CONTROL::Heard &heard) -> Flag {
@@ -66,4 +70,17 @@ auto SOUND::COMMANDS::channel(const String &node) -> Whole {
   const Float held =
     sounded({.node = node, .parameter = MIDIIN::CHANNEL}).value;
   return std::min(Whole(std::max(held, 0.0f) + 0.5f), MIDIIN::CHANNELS);
+}
+
+auto SOUND::COMMANDS::chosen(
+  const Vector<GRAPH::Reach> &reaches, Whole at, Whole channel) -> Flag {
+  Whole first = NONE;
+  for (Whole other = 0; other < reaches.size(); ++other) {
+    if (reaches[other].root != reaches[at].root) continue;
+    if (
+      GRAPH::GET::channel(reaches[other].root, reaches[other].lane) == channel)
+      return other == at;
+    if (first == NONE) first = other;
+  }
+  return first == at;
 }

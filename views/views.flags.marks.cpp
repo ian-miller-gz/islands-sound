@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <cstdlib>
-#include <iterator>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "../transport.hpp"
 #include "views.ask.hpp"
 #include "views.internal.hpp"
@@ -13,22 +13,21 @@ using namespace SOUND;
 
 constexpr STRING::Hot WHOSE = "marks";
 constexpr STRING::Hot FIGURES = "0123456789";
-constexpr STRING::Hot BLANK = "";
-constexpr STRING::Hot TAGGED = "a tag stands at this bar already";
-constexpr STRING::Hot LOOPED = "a loop opens at this bar already";
+constexpr STRING::Hot TAGGED = "told.marks.tagged";
+constexpr STRING::Hot LOOPED = "told.marks.looped";
 
 Span bar;
 Whole offered = 0;
 
 void tagged(const Span &at) {
   for (const Tag &tag : TRANSPORT::held().tags)
-    if (tag.at == at.from) return VIEWS::TOLD::say(::TAGGED);
-  COMMANDS::flagged(at.from, String(::BLANK));
+    if (tag.at == at.from) return VIEWS::TOLD::say(TEXT::get(::TAGGED));
+  COMMANDS::flagged(at.from, String());
 }
 
 void looped(const Span &at) {
   for (const Span &loop : TRANSPORT::held().loops)
-    if (loop.from == at.from) return VIEWS::TOLD::say(::LOOPED);
+    if (loop.from == at.from) return VIEWS::TOLD::say(TEXT::get(::LOOPED));
   COMMANDS::looped(at.from, at.to, String());
 }
 
@@ -61,10 +60,11 @@ struct Row {
   void (*act)(const Span &at);
 };
 
-constexpr Row ROWS[] = {{"tag here", ::tagged},   {"loop here", ::looped},
-                        {"start here", ::opened}, {"end here", ::closed},
-                        {"key here", ::keyed},    {"tempo here", ::paced},
-                        {"metre here", ::metred}};
+constexpr Row ROWS[] = {
+  {"menu.marks.tag-here", ::tagged},   {"menu.marks.loop-here", ::looped},
+  {"menu.marks.start-here", ::opened}, {"menu.marks.end-here", ::closed},
+  {"menu.marks.key-here", ::keyed},    {"menu.marks.tempo-here", ::paced},
+  {"menu.marks.metre-here", ::metred}};
 
 void took(Whole row) {
   if (row < ::offered) ::ROWS[row].act(::bar);
@@ -85,7 +85,7 @@ auto marked(const String &strip, const GUI::NGA::Ask &ask) -> Whole {
 auto worded(Whole rows) -> Vector<String> {
   Vector<String> labels;
   for (Whole row = 0; row < rows && row < std::size(::ROWS); ++row)
-    labels.emplace_back(::ROWS[row].label);
+    labels.push_back(TEXT::get(::ROWS[row].label));
   return labels;
 }
 

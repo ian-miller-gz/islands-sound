@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include <island/gui/seat.hpp>
 
 #include "../../graph.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "graph.seat.internal.hpp"
 
@@ -14,7 +13,7 @@ using VIEWS::ATTENTION::Mark;
 
 constexpr STRING::Hot STEMS[] = {"dim", ""};
 constexpr STRING::Hot HEARD = "heard";
-constexpr STRING::Hot SAID = "ch {}";
+constexpr STRING::Hot SAID = "graph.cable.channel";
 constexpr Whole FIRST = 1;
 
 auto rooted(const Mark &mark) -> String {
@@ -27,8 +26,8 @@ auto rooted(const Mark &mark) -> String {
 }
 
 auto socket(
-  const String &board, const String &node, STRING::Hot side,
-  Whole port) -> String {
+  const String &board, const String &node, STRING::Hot side, Whole port)
+  -> String {
   return VIEWS::WIRED::socket(
     GUI::SAC::SEAT::named(board.c_str(), GRAPH::at(node)), side, port);
 }
@@ -59,7 +58,7 @@ auto first(const String &node, Whole kind) -> Whole {
 void hear(GUI::Handle page, const String &board, const Node &root, Whole out) {
   const Port &port = root.outs[out];
   const String from = ::socket(board, root.name, VIEWS::WIRED::OUT, out);
-  const String label = std::format(::SAID, port.channel + ::FIRST);
+  const String label = TEXT::fill(::SAID, port.channel + ::FIRST);
   const String style = String(::HEARD) + KIND::spoken(port.kind);
   for (const GRAPH::Destination &each : GRAPH::destinations(root.name, out)) {
     const Whole in = ::first(each.node, port.kind);

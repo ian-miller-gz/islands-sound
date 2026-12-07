@@ -8,8 +8,8 @@ namespace SOUND::VIEWS::TRACE::EDIT {
 constexpr STRING::Hot PANEL = "trace.edit";
 constexpr STRING::Hot NAMED = "trace.edit.name";
 constexpr STRING::Hot NOTE = "trace.edit.note";
-constexpr STRING::Hot ADMITS = "input on";
-constexpr STRING::Hot SHUT = "input off";
+constexpr STRING::Hot ADMITS = "trace.edit.admit.admits";
+constexpr STRING::Hot SHUT = "trace.edit.admit.shut";
 
 struct Sheet {
   Whole track = NONE, lane = NONE;

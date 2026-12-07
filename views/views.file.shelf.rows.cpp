@@ -2,6 +2,7 @@
 #include <format>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
 #include "views.internal.hpp"
@@ -13,15 +14,19 @@ namespace FILE = VIEWS::FILE;
 constexpr STRING::Hot ROWS = "shelf.rows";
 constexpr STRING::Hot DROP = "shelf.drop";
 constexpr Whole LONGEST = 34;
+constexpr STRING::Hot HEAD = "ask.drop.head";
+constexpr STRING::Hot NOTE = "ask.drop.note";
+constexpr STRING::Hot DOORS[] = {"ask.drop.delete", "ask.drop.cancel"};
 
 String doomed;
 
 void doom(const String &name) {
   ::doomed = name;
   VIEWS::ASK::raise(
-    ::DROP,
-    {"Delete session", std::format("{} with recordings", name),
-     {"Delete", "Cancel"}, true});
+    ::DROP, {TEXT::get(::HEAD),
+             TEXT::fill(::NOTE, name),
+             {TEXT::get(::DOORS[0]), TEXT::get(::DOORS[1])},
+             true});
 }
 
 auto pressed(GUI::Handle page, const String &cell, const String &name) -> Flag {
@@ -49,4 +54,3 @@ void SOUND::VIEWS::FILE::rowed(const Vector<String> &names) {
       GUI::Visibility{name != SESSION::held().name});
   }
 }
-

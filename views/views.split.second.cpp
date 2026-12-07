@@ -4,9 +4,11 @@
 #include <common.hpp>
 
 #include "../graph.hpp"
+#include "../text.hpp"
 
 #include "views.controls.hpp"
 #include "views.internal.hpp"
+#include "views.tooltips.hpp"
 #include "views.split.internal.hpp"
 
 namespace {
@@ -24,12 +26,14 @@ void SOUND::VIEWS::SPLIT::mount(STRING::Hot assets, STRING::Hot layout) {
   ::stem = assets;
   ::bytes = IO::read(String(assets) + layout);
   ::roots = read(::bytes);
+  if (TEXT::lay(sheet())) TOOLTIPS::lay(sheet());
   mount();
 }
 
 void SOUND::VIEWS::SPLIT::mount() {
   unmount();
   ::seconds().page = GUI::load(named().c_str(), ::bytes);
+  if (TEXT::lay(::seconds().page)) TOOLTIPS::lay(::seconds().page);
 }
 
 void SOUND::VIEWS::SPLIT::unmount() {

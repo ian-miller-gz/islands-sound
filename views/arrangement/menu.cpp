@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/gui/nga.hpp>
-
 #include "../../commands.hpp"
 #include "../../history.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "arrangement.internal.hpp"
 #include "arrangement.opened.hpp"
@@ -11,8 +11,8 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot WHOSE = "arrangement";
-constexpr STRING::Hot TRACKED = "Make track";
-constexpr STRING::Hot BUSSED = "Make bus";
+constexpr STRING::Hot TRACKED = "menu.arrangement.track";
+constexpr STRING::Hot BUSSED = "menu.arrangement.bus";
 constexpr Whole BUS = 1;
 
 struct Subject {
@@ -96,5 +96,5 @@ void SOUND::VIEWS::ARRANGEMENT::menu() {
   if (track == NONE) return;
   ::about = {.track = track};
   VIEWS::MENU::raise(
-    {String(::TRACKED), String(::BUSSED)}, ask.x, ask.y, ::WHOSE);
+    {TEXT::get(::TRACKED), TEXT::get(::BUSSED)}, ask.x, ask.y, ::WHOSE);
 }

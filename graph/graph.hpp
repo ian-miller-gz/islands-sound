@@ -142,8 +142,8 @@ auto develop(const String &node, Whole out, const AUDIO::PLUGIN::Event &edge)
 auto develop(const String &node, const AUDIO::PLUGIN::Event &edge) -> Flag;
 
 auto develop(
-  const String &node, Whole out, Whole at,
-  const Vector<Vector<Float>> &lanes) -> Flag;
+  const String &node, Whole out, Whole at, const Vector<Vector<Float>> &lanes)
+  -> Flag;
 
 auto dial(
   const String &node, Whole at, Whole parameter, Float value,
@@ -177,6 +177,8 @@ constexpr Whole SLOTS = PITCHES + 32;
 struct Handed {
   Whole out = NONE;
   AUDIO::PLUGIN::Event edge;
+  Whole arrived = NONE;
+  Whole number = 0;
 };
 
 struct Intake {
@@ -186,16 +188,19 @@ struct Intake {
 
 auto hand(const String &node, Whole parameter, Float value) -> STRING::Hot;
 
-auto hand(const String &node, const AUDIO::PLUGIN::Event &edge) -> Flag;
-
-auto hand(const String &node, Whole out, const AUDIO::PLUGIN::Event &edge)
+auto hand(
+  const String &node, const AUDIO::PLUGIN::Event &edge, Whole arrived = NONE)
   -> Flag;
+
+auto hand(
+  const String &node, Whole out, const AUDIO::PLUGIN::Event &edge,
+  Whole arrived = NONE) -> Flag;
 
 void hush(const String &node);
 
 auto handed(const String &node) -> const Intake &;
 
-void flush(Flag alone);
+void flush();
 
 void take();
 

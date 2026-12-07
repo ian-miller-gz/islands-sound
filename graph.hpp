@@ -12,3 +12,4 @@
 #include "graph/graph.channel.hpp"
 #include "graph/graph.group.hpp"
 #include "graph/graph.destinations.hpp"
+#include "graph/graph.routes.hpp"

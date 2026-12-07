@@ -5,6 +5,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../../boards.hpp"
+#include "../../text.hpp"
 #include "wave.spectrum.hpp"
 
 namespace {
@@ -12,7 +13,7 @@ using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
 
 constexpr STRING::Hot LEGEND = "wavelegend", LABEL = "wavehz", INK = "muted";
-constexpr STRING::Hot NUMBER = "{:g}", UNIT = "dB";
+constexpr STRING::Hot NUMBER = "{:g}", UNIT = "wavelegend.unit";
 constexpr Whole ENDS = 3, COUNT = SPECTRUM::STEPS + ENDS;
 constexpr Float WIDE = 32.0f, TALL = 14.0f, RAISED = 3.0f;
 
@@ -36,7 +37,8 @@ void ends(GUI::Handle page, const GUI::Extent &box, Float top, Float floor) {
   const Float tops[] = {
     WAVE::ORIGIN, box.h - ::TALL, (box.h - ::TALL) * WAVE::HALF};
   const String said[] = {
-    std::format(::NUMBER, top), std::format(::NUMBER, floor), ::UNIT};
+    std::format(::NUMBER, top), std::format(::NUMBER, floor),
+    TEXT::get(::UNIT)};
   static_assert(std::size(tops) == ::ENDS);
   for (Whole end = 0; end < ::ENDS; ++end) {
     const String id = ::named(SPECTRUM::STEPS + end);

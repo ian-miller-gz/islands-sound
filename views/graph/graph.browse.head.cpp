@@ -3,14 +3,16 @@
 
 #include <island/gui/tip.hpp>
 
+#include "../../text.hpp"
 #include "../views.letters.hpp"
+#include "graph.browse.called.hpp"
 #include "graph.replace.hpp"
 
 namespace {
 using namespace SOUND;
 using namespace SOUND::VIEWS::WIRED::BROWSE;
 
-constexpr STRING::Hot CATALOG = "Catalog";
+constexpr STRING::Hot CATALOG = HEAD;
 constexpr STRING::Hot APART = " / ";
 constexpr STRING::Hot CUT = "…";
 constexpr STRING::Hot FRAME = "graph.browse.frame";
@@ -35,12 +37,13 @@ void roomed(GUI::Handle page) {
 }
 
 auto parts(const String &filing) -> Vector<String> {
-  Vector<String> names = {titled().empty() ? String(::CATALOG) : titled()};
+  Vector<String> names = {titled().empty() ? TEXT::get(::CATALOG) : titled()};
   for (String rest = filing; !rest.empty(); rest = up(rest)) {
     const Whole at = rest.rfind(WITHIN);
     names.insert(
       names.begin() + 1,
-      at == String::npos ? rest : rest.substr(at + String(WITHIN).size()));
+      called(
+        at == String::npos ? rest : rest.substr(at + String(WITHIN).size())));
   }
   return names;
 }

@@ -18,7 +18,7 @@ auto faced() -> LANE::Face& { return LANE::faced(WAVE::laned()); }
 
 namespace FLAG {
 
-constexpr STRING::Hot NAME = "Onsets";
+constexpr STRING::Hot NAME = "wave.rows.onsets";
 
 auto published() -> AUDIO::PLUGIN::Control {
   return {.steps = ::STEPS, .least = ::OFF, .most = ::ON};
@@ -32,7 +32,7 @@ void write(Float value) { ::faced().onsets = Whole(std::lround(value)); }
 
 namespace SENSE {
 
-constexpr STRING::Hot NAME = "Sense";
+constexpr STRING::Hot NAME = "wave.rows.sense";
 
 auto published() -> AUDIO::PLUGIN::Control {
   return {.resting = ONSET::RESTING, .least = ::OFF, .most = ::ON};
@@ -46,7 +46,7 @@ void write(Float value) { ::faced().sense = std::clamp(value, ::OFF, ::ON); }
 
 namespace NOTED {
 
-constexpr STRING::Hot NAME = "Notes";
+constexpr STRING::Hot NAME = "wave.rows.notes";
 
 auto published() -> AUDIO::PLUGIN::Control { return ::FLAG::published(); }
 

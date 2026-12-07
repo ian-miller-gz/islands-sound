@@ -11,7 +11,7 @@ using namespace SOUND;
 
 constexpr char SLASH = '/';
 constexpr STRING::Hot KIND = "metre";
-constexpr STRING::Hot FORM = "beats over a note, as 6/8";
+constexpr STRING::Hot FORM = "told.changes.metre";
 
 auto read(const String &run, Whole &value) -> Flag {
   const char *end = run.data() + run.size();

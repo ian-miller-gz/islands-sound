@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/gui/nga.hpp>
 
+#include "../text.hpp"
 #include "views.changes.hpp"
 #include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot ERASES = "Delete";
+constexpr STRING::Hot ERASES = "menu.timing.delete";
 constexpr STRING::Hot WHOSE = "timing";
 
 VIEWS::CHANGES::Mark asking;
@@ -26,6 +27,6 @@ void SOUND::VIEWS::CHANGES::asked(const Vector<Mark> &marks) {
   for (const Mark &mark : marks) {
     if (ask.target != mark.id) continue;
     ::asking = mark;
-    return MENU::raise({String(::ERASES)}, ask.x, ask.y, ::WHOSE);
+    return MENU::raise({TEXT::get(::ERASES)}, ask.x, ask.y, ::WHOSE);
   }
 }

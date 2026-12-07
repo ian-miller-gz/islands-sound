@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <format>
 
 #include "../../history.hpp"
 #include "../../inventory.hpp"
@@ -13,8 +12,8 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 
 constexpr STRING::Hot QUANTIZED = "quantize";
 constexpr STRING::Hot ENDED = "quantize ends";
-constexpr STRING::Hot RESTED = "ends gridded already";
-constexpr STRING::Hot COVERED = "quantize covered {} of the notes it moved";
+constexpr STRING::Hot RESTED = "piano.notice.gridded";
+constexpr STRING::Hot COVERED = "piano.notice.quantize.covered";
 
 auto counted(const Vector<ROLL::Pip> &pips) -> Whole {
   const Inventory &pool = INVENTORY::held();
@@ -63,7 +62,7 @@ void SOUND::VIEWS::ROLL::ended(GUI::Handle page) {
   HISTORY::begin();
   for (const Pip &pip : seated(page)) moved += ::ended(pip, grid) ? 1 : 0;
   HISTORY::end();
-  said(moved == 0 ? ::RESTED : "");
+  said(moved == 0 ? TEXT::get(::RESTED) : String());
 }
 
 void SOUND::VIEWS::ROLL::quantized(GUI::Handle page) {
@@ -79,5 +78,5 @@ void SOUND::VIEWS::ROLL::quantized(GUI::Handle page) {
   const Whole before = ::counted(pips);
   if (!landings.empty()) landed(landings, ::QUANTIZED);
   const Whole lost = before - ::counted(pips);
-  said(lost == 0 ? "" : std::format(::COVERED, lost).c_str());
+  said(lost == 0 ? String() : TEXT::fill(::COVERED, lost));
 }

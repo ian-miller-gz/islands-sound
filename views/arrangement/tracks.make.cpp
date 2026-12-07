@@ -13,6 +13,9 @@ using namespace SOUND;
 constexpr STRING::Hot MAKE = "tracks.make";
 constexpr STRING::Hot STEM = "track";
 constexpr STRING::Hot DOOMED = "tracks.shed";
+constexpr STRING::Hot HEAD = "ask.shed.head", NOTE = "ask.shed.note";
+constexpr STRING::Hot DELETES = "ask.shed.delete", CANCELS = "ask.shed.cancel";
+constexpr STRING::Hot PLURAL = "ask.shed.plural";
 
 struct Doomed {
   Whole track = NONE;
@@ -72,11 +75,11 @@ void SOUND::VIEWS::TRACKS::shed(Whole track) {
   }
   ::doomed = {track, TIMELINE::held().tracks[track].root};
   VIEWS::ASK::raise(
-    ::DOOMED, {"Delete track",
-               std::format(
-                 "{} holds {} clip{}", TIMELINE::held().tracks[track].name,
-                 clips, clips == 1 ? "" : "s"),
-               {"Delete", "Cancel"},
+    ::DOOMED, {TEXT::get(::HEAD),
+               TEXT::fill(
+                 ::NOTE, TIMELINE::held().tracks[track].name, clips,
+                 clips == 1 ? String() : TEXT::get(::PLURAL)),
+               {TEXT::get(::DELETES), TEXT::get(::CANCELS)},
                true});
 }
 

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../commands.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.ask.hpp"
 #include "trace.internal.hpp"
@@ -10,6 +9,11 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot DOOMED = "trace.shed";
+constexpr STRING::Hot HEAD = "ask.trace.shed.head",
+                      NOTE = "ask.trace.shed.note";
+constexpr STRING::Hot PLURAL = "ask.trace.shed.plural";
+constexpr STRING::Hot DELETES = "ask.trace.shed.delete",
+                      CANCELS = "ask.trace.shed.cancel";
 
 struct Doomed {
   Whole lane = NONE;
@@ -28,9 +32,10 @@ auto SOUND::VIEWS::TRACE::shed(Whole track, Whole lane) -> Flag {
   ::doomed = {lane, TIMELINE::held().tracks[track].root, held.name};
   VIEWS::ASK::raise(
     ::DOOMED,
-    {"Delete lane",
-     std::format("{} holds {} clip{}", held.name, clips, clips == 1 ? "" : "s"),
-     {"Delete", "Cancel"},
+    {TEXT::get(::HEAD),
+     TEXT::fill(
+       ::NOTE, held.name, clips, clips == 1 ? String() : TEXT::get(::PLURAL)),
+     {TEXT::get(::DELETES), TEXT::get(::CANCELS)},
      true});
   return false;
 }

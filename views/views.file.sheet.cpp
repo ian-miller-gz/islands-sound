@@ -2,6 +2,7 @@
 #include <utility>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
 #include "views.internal.hpp"
@@ -16,7 +17,10 @@ constexpr STRING::Hot NOTE = "file.note";
 constexpr STRING::Hot KEEP = "file.keep";
 constexpr STRING::Hot CANCEL = "file.cancel";
 constexpr STRING::Hot REPLACE = "file.replace";
-constexpr STRING::Hot STALE = "changed elsewhere";
+constexpr STRING::Hot STALE = "file.note.stale";
+constexpr STRING::Hot HEAD = "ask.file.replace.head";
+constexpr STRING::Hot DOORS[] = {
+  "ask.file.replace.replace", "ask.file.replace.cancel"};
 
 Flag up = false;
 Flag fresh = false;
@@ -30,7 +34,7 @@ void seat(GUI::Handle page, const String &note) {
 void opened(GUI::Handle page) {
   const String name = SESSION::held().name;
   GUI::set(page, ::NAME, GUI::Text{name});
-  ::seat(page, SESSION::stale(name) ? String(::STALE) : String());
+  ::seat(page, SESSION::stale(name) ? TEXT::get(::STALE) : String());
   GUI::set(page, ::NAME, GUI::Caret{name.size(), 0});
 }
 
@@ -51,8 +55,10 @@ auto kept(GUI::Handle page) -> Flag {
     return ::landed(page, name);
   ::pending = name;
   VIEWS::ASK::raise(
-    ::REPLACE,
-    {"Replace session", name, {"Replace", "Cancel"}, true});
+    ::REPLACE, {TEXT::get(::HEAD),
+                name,
+                {TEXT::get(::DOORS[0]), TEXT::get(::DOORS[1])},
+                true});
   return false;
 }
 
@@ -83,7 +89,6 @@ auto SOUND::VIEWS::FILE::asked() -> Flag {
   if (VIEWS::ASK::busy()) return false;
   if (GUI::GET::committed(page, ::NAME) || GUI::GET::clicked(page, ::KEEP))
     return ::kept(page);
-  if (GUI::GET::clicked(page, ::CANCEL) || VIEWS::elsewhere("file", ::ASK))
-    sheet(false);
+  if (GUI::GET::clicked(page, ::CANCEL) || VIEWS::escaped()) sheet(false);
   return false;
 }

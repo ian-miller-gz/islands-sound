@@ -11,6 +11,9 @@ namespace SOUND::CONTROL {
 constexpr Whole LOUDEST = 127;
 constexpr Whole PITCHES = 128;
 
+constexpr Whole PEDAL = 64;
+constexpr Whole HALF = (LOUDEST + 1) / 2;
+
 constexpr Whole GRAIN = 512;
 
 struct Played {
@@ -154,7 +157,6 @@ struct Sounded {
 
 auto sounding(const Address &address, const Offer &offer) -> Sounded;
 
-auto arrived() -> const Vector<AUDIO::PLUGIN::Event> &;
 void taken();
 
 void arm(Flag on);

@@ -5,7 +5,7 @@
 namespace SOUND::VIEWS::WIRED {
 
 constexpr STRING::Hot WHOSE = "graph";
-constexpr STRING::Hot REPLACES = "Replace";
+constexpr STRING::Hot REPLACES = "menu.graph.replace";
 
 void replacing(const String &node);
 

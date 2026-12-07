@@ -5,16 +5,17 @@
 #include "../../kind.hpp"
 #include "../../script.hpp"
 #include "../../session.hpp"
+#include "../../text.hpp"
 #include "graph.door.wired.hpp"
 #include "graph.replace.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot REFUSED = "plugin not made";
-constexpr STRING::Hot UNOPENED = "device not opened";
-constexpr STRING::Hot UNSENT = "track lacks audio out";
-constexpr STRING::Hot UNHEARD = "track admits no audio";
+constexpr STRING::Hot REFUSED = "graph.notice.refused";
+constexpr STRING::Hot UNOPENED = "graph.notice.unopened";
+constexpr STRING::Hot UNSENT = "graph.notice.unsent";
+constexpr STRING::Hot UNHEARD = "graph.notice.unheard";
 
 auto mouth(const String &root) -> Whole {
   const Node &held = GRAPH::held().nodes[GRAPH::at(root)];
@@ -48,7 +49,7 @@ void SOUND::VIEWS::WIRED::take(const String &plugin) { take(plugin, String()); }
 void SOUND::VIEWS::WIRED::take(const String &plugin, const String &lines) {
   HISTORY::begin();
   const String node = GRAPH::seat(plugin);
-  STRING::Hot said = ::REFUSED;
+  String said = TEXT::get(::REFUSED);
   if (!node.empty()) {
     SESSION::seated(plugin);
     GRAPH::claim(node, steering());
@@ -70,7 +71,9 @@ void SOUND::VIEWS::WIRED::surface(
     HISTORY::record(
       COMMANDS::feed(node, steering(), ::lanes(node, steering())));
   }
-  GUI::set(document(), NOTICE, GUI::Text{node.empty() ? ::UNOPENED : ""});
+  GUI::set(
+    document(), NOTICE,
+    GUI::Text{node.empty() ? TEXT::get(::UNOPENED) : String()});
 }
 
 void SOUND::VIEWS::WIRED::send(const String &root) {
@@ -81,11 +84,10 @@ void SOUND::VIEWS::WIRED::send(const String &root) {
   for (Whole port = 0; port < outs.size() && out == NONE; ++port)
     if (outs[port].kind == KIND::AUDIO) out = port;
   const Whole in = ::mouth(root);
-  const STRING::Hot refused = out == NONE ? ::UNSENT
-                              : in == NONE
-                                ? ::UNHEARD
-                                : GRAPH::refusal(steered, out, root, in);
-  if (refused[0] == '\0') {
+  const String refused = out == NONE  ? TEXT::get(::UNSENT)
+                         : in == NONE ? TEXT::get(::UNHEARD)
+                                      : GRAPH::refusal(steered, out, root, in);
+  if (refused.empty()) {
     GRAPH::hookup(steered, out, root, in);
     HISTORY::record(
       {.act = "wire", .graph = {.wires = {GRAPH::held().wires.back()}}});

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/graphics/windows.hpp>
 
-#include "views.ask.hpp"
 #include "views.internal.hpp"
+#include "views.raised.hpp"
 #include "views.split.regions.hpp"
 #include "views.windows.hpp"
 
@@ -50,7 +50,7 @@ auto SOUND::VIEWS::WINDOWS::claimant() -> GUI::Handle {
   const Flag below = SPLIT::focused() == SPLIT::BELOW &&
                      SPLIT::lower() != NONE && twin != GUI::NONE;
   const Flag above = !String(GUI::GET::editing(sheet())).empty() ||
-                     ASK::standing() || MENU::standing();
+                     RAISED::up() || MENU::standing();
   return below && !above ? twin : sheet();
 }
 
@@ -67,6 +67,7 @@ auto SOUND::VIEWS::WINDOWS::unclaimed() -> INPUT::KEYS::Event {
 void SOUND::VIEWS::WINDOWS::keyed() {
   const Stand stand(fronted());
   GUI::focus(claimant(), true);
+  RAISED::hold();
 }
 
 SOUND::VIEWS::WINDOWS::Regional::Regional() : before(::regional) {

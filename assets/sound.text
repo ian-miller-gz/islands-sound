@@ -1,0 +1,584 @@
+told.fresh notice new session
+views.attention.hint name Attention
+views.arranger.hint name Arranger
+views.graph.hint name Graph
+views.params.hint name Parameter
+views.split.hint name Split
+views.pop.hint name Pop out
+views.arranger.door.hint name Editor
+deck.tempo.unit name BPM
+deck.behind.hint tooltip Moves the playhead back to the previous marker, or to the start
+deck.play.hint tooltip Plays from the playhead, and records while Record is armed ({})
+deck.stop.hint tooltip Stops playback, or when stopped returns the playhead to where play began
+deck.ahead.hint tooltip Moves the playhead on to the next marker, or to the end
+deck.record.hint tooltip Arms or disarms recording on the chosen track ({})
+deck.loop.hint tooltip Turns looping on or off ({})
+deck.chase.hint tooltip Makes the view follow the playhead, or keeps it still
+deck.position.hint tooltip Shows the playhead's position, and a click switches between bars and seconds
+deck.tempo.hint tooltip Sets the tempo in BPM by a drag, or by a click and typing, and a double click resets it
+deck.restore.hint tooltip Re-enables automation on the parameters a controller took over
+deck.click.hint tooltip Turns the metronome on or off ({})
+deck.count.hint tooltip Turns a one-bar count-in on or off
+deck.scan.hint tooltip Opens the VST3 plug-in scan
+export.hint name Export
+settings.hint name Settings
+trackrow.mute name M
+trackrow.mute.hint name Mute
+trackrow.solo name S
+trackrow.solo.hint name Solo
+tracks.make name New track
+tracks.edit.head name Track
+tracks.edit.cancel name Cancel
+tracks.edit.accept name Accept
+tracks.edit.named name name
+tracks.edit.moded name category
+tracks.edit.coloured name colour
+tracks.head name Tracks
+trace.empty name no track chosen
+trace.grow name Add lane
+trace.edit.head name Lane
+trace.edit.cancel name Cancel
+trace.edit.accept name Accept
+trace.edit.named name name
+trace.edit.kinded name kind
+trace.edit.admitted name input
+trace.edit.channelled name channel
+trace.edit.routed name to
+trace.edit.forced name velocity
+trace.face.nodes name Nodes
+trace.face.lanes name Lanes
+trace.face.clips name Clips
+arranger.session.hint tooltip Returns to the arrangement
+arrangement.snap.hint name Snap
+arrangement.select.hint name Select
+lane.return.hint tooltip Leaves the clip and shows its whole lane
+piano.bench.snap.label name Snap
+piano.bench.length.label name Length
+piano.bench.loud.label name Loud
+piano.loudness.door name Velocity
+piano.bench.notation.hint tooltip Shows a row for each pitch, or a line for each drum
+piano.bench.presentation.hint tooltip Shows the notes on a grid or on a staff
+piano.bench.map.hint tooltip Chooses the drum instruments whose sounds become the lines
+piano.bench.tonic.hint tooltip Sets the root note of the key
+piano.bench.scale.hint tooltip Chooses the scale, and hides the rows of notes outside it
+piano.draw.hint tooltip Switches to drawing, where a click adds a note ({})
+piano.pick.hint tooltip Switches to selecting, where a click or a drag selects notes ({})
+piano.bench.snap.hint tooltip Sets the grid that notes snap to
+piano.bench.snapping.hint tooltip Turns snapping to the grid on or off
+piano.bench.length.hint tooltip Sets the length of newly drawn notes
+piano.bench.loud.hint tooltip Sets the velocity of newly drawn notes
+piano.invert.hint tooltip Flips the selected notes upside down within their pitch range ({})
+piano.reverse.hint tooltip Reverses the selected notes in time ({})
+piano.loudness.door.hint tooltip Shows or hides the velocity strip under the roll ({})
+lane.number.label name Number
+signals.linear name LIN
+signals.exponential name EXP
+signals.logarithmic name LOG
+signals.step name STEP
+signals.bench.snap.label name Snap
+lane.number.hint name Number
+signals.draw.hint name Draw
+signals.pick.hint name Select
+signals.linear.hint name Line
+signals.exponential.hint name Exponential
+signals.logarithmic.hint name Logarithmic
+signals.bench.snap.hint name Snap
+lane.map.hint name Map
+signals.restore.hint name Restore
+lane.number.name.hint name Meaning
+graph.plus.hint name Seat
+graph.browse.head name Catalog
+graph.browse.sought name Search
+params.head name Parameters
+params.bypass.hint name Bypass
+rig.bypass.hint name Bypass
+rig.restore.hint name Restore
+rig.warn.hint name No input
+rig.arm.hint name Arm
+rig.c1.bypass.hint name Bypass
+rig.c1.restore.hint name Restore
+rig.c1.warn.hint name No input
+rig.c1.arm.hint name Arm
+rig.c2.bypass.hint name Bypass
+rig.c2.restore.hint name Restore
+rig.c2.warn.hint name No input
+rig.c2.arm.hint name Arm
+rig.c3.bypass.hint name Bypass
+rig.c3.restore.hint name Restore
+rig.c3.warn.hint name No input
+rig.c3.arm.hint name Arm
+params.bindings name cc
+params.bindings.hint name Bindings
+params.listen.line name listening
+params.listen.close.hint name Close
+params.listen.cancel name Cancel
+bindrow.pickup name Jump
+bindrow.drop.hint name Disarm
+split.attention.hint name Attention
+split.pop.hint name Pop out
+export.ask.head name Export tracks, buses
+export.foldered name folder
+export.take name Export
+export.cancel name Cancel
+settings.ask.head name Settings
+settings.theme.tab name Theme
+settings.keys.tab name Hotkeys
+settings.audio.tab name Audio
+settings.themed name theme follows
+settings.shaded name shade
+settings.own.hint name Switch owner
+settings.shade.hint name Flip shade
+settings.buffered name buffer size
+settings.close name Close
+scan.ask.head name VST3 plugins
+scan.note name No scan yet
+scan.roots.head name Roots
+scan.add name Add
+scan.found.head name Found
+scan.take name Scan
+scan.close name Close
+file.ask.head name Save as
+file.named name name
+file.keep name Save
+file.cancel name Cancel
+shelf.ask.head name Open session
+shelf.rename name Rename
+shelf.take name Open
+shelf.cancel name Cancel
+preset.ask.head name Presets
+preset.take name Load
+preset.shed name Delete
+preset.named name name
+preset.keep name Save
+preset.close name Close
+recovery.ask.head name Recovery
+recovery.note name The last run left unsaved work. Recover it?
+recovery.take name Recover
+recovery.drop name Discard
+
+told.stretching notice Stretching audio…
+told.lent notice An export is running
+
+menu.file.new row New
+menu.file.open row Open
+menu.file.save row Save
+menu.file.save-as row Save as
+menu.file.clean-up row Clean up
+menu.file.quit row Quit
+ask.prune.head question Remove unused clips
+ask.prune.note question {} unused, undo history cleared
+ask.prune.remove question Remove
+ask.prune.cancel question Cancel
+
+ask.guard.head question Save changes
+ask.guard.unnamed question unnamed
+ask.guard.save question Save
+ask.guard.discard question Discard
+ask.guard.cancel question Cancel
+
+menu.arrangement.track row Make track
+menu.arrangement.bus row Make bus
+
+menu.box.edit row Edit
+menu.box.append row Append
+menu.box.delete row Delete
+menu.box.split row Split
+menu.box.rename row Rename
+
+kind.audio name audio
+kind.notes name notes
+kind.control name control
+kind.program name program
+kind.logic name logic
+kind.data name data
+kind.unknown name unknown
+
+settings.keys.roll name roll
+settings.keys.wave name wave
+settings.keys.curve name curve
+settings.keys.arrangement name arrangement
+settings.keys.graph name graph
+settings.keys.split name split
+settings.keys.session name session
+settings.keys.transport name transport
+
+settings.keys.roll.all name all
+settings.keys.roll.cancel name cancel
+settings.keys.roll.copy name copy
+settings.keys.roll.delete name delete
+settings.keys.roll.draw name draw
+settings.keys.roll.duplicate name duplicate
+settings.keys.roll.invert name invert
+settings.keys.roll.nudge name nudge
+settings.keys.roll.paste name paste
+settings.keys.roll.place name place
+settings.keys.roll.quantize name quantize
+settings.keys.roll.quantize-ends name quantize ends
+settings.keys.roll.reverse name reverse
+settings.keys.roll.select name select
+settings.keys.roll.velocity name velocity
+
+settings.keys.wave.quantize name quantize
+
+settings.keys.curve.delete name delete
+settings.keys.curve.nudge name nudge
+
+settings.keys.arrangement.all name all
+settings.keys.arrangement.cancel name cancel
+settings.keys.arrangement.copy name copy
+settings.keys.arrangement.cut name cut
+settings.keys.arrangement.delete name delete
+settings.keys.arrangement.duplicate name duplicate
+settings.keys.arrangement.edit name edit
+settings.keys.arrangement.nudge name nudge
+settings.keys.arrangement.paste name paste
+settings.keys.arrangement.rename name rename
+settings.keys.arrangement.split name split
+
+settings.keys.graph.add name add
+settings.keys.graph.browse name browse
+settings.keys.graph.close name close
+settings.keys.graph.delete name delete
+settings.keys.graph.open name open
+settings.keys.graph.up name up
+
+settings.keys.split.cancel name cancel
+settings.keys.split.fill name fill
+settings.keys.split.focus name focus
+settings.keys.split.fold name fold
+settings.keys.split.grip name grip
+settings.keys.split.grow name grow
+settings.keys.split.leave name leave
+settings.keys.split.shrink name shrink
+settings.keys.split.split name split
+settings.keys.split.view name view
+settings.keys.split.widen name widen
+
+settings.keys.session.new-session name new session
+settings.keys.session.open-session name open session
+settings.keys.session.redo name redo
+settings.keys.session.save name save
+settings.keys.session.save-as name save as
+settings.keys.session.settings name settings
+settings.keys.session.undo name undo
+
+settings.keys.transport.loop name loop
+settings.keys.transport.metronome name metronome
+settings.keys.transport.play name play
+settings.keys.transport.record name record
+settings.keys.transport.start name start
+
+told.changes.refused notice {} refused: a {} change stands there
+told.changes.held notice tempo {} is outside {} to {} BPM: {} set
+told.changes.unread notice {} {} refused: type {}
+
+menu.timing.delete row Delete
+
+told.changes.metre notice beats over a note, as 6/8
+
+told.changes.tempo notice beats a minute, as 120
+
+told.changes.key notice a tonic and a scale, as C major
+
+export.note.needed notice folder needed
+export.note.unchosen notice nothing chosen
+export.note.running notice an export is running
+ask.export.replace.head question Replace files
+ask.export.replace.note question Existing files: {}
+ask.export.replace.replace question Replace
+ask.export.replace.cancel question Cancel
+
+export.rows.bussed name (bus)
+
+file.note.stale notice changed elsewhere
+ask.file.replace.head question Replace session
+ask.file.replace.replace question Replace
+ask.file.replace.cancel question Cancel
+
+ask.drop.head question Delete session
+ask.drop.note question {} with recordings
+ask.drop.delete question Delete
+ask.drop.cancel question Cancel
+
+recovery.note.found notice Unsaved work found: {}
+
+told.marks.tagged notice a tag stands at this bar already
+told.marks.looped notice a loop opens at this bar already
+menu.marks.tag-here row tag here
+menu.marks.loop-here row loop here
+menu.marks.start-here row start here
+menu.marks.end-here row end here
+menu.marks.key-here row key here
+menu.marks.tempo-here row tempo here
+menu.marks.metre-here row metre here
+
+menu.signposts.delete row Delete
+menu.signposts.edit row Edit
+
+told.flags.taken notice tag refused: a tag stands there
+told.flags.opened notice loop refused: a loop opens there
+told.flags.looped notice loop refused
+told.flags.opens notice start stops a beat before the end
+told.flags.closes notice end stops a beat after the start
+
+preset.ask.head.title name Presets of {}
+
+preset.note.empty notice No preset saved for this plug yet
+preset.note.saved notice Saved {}
+preset.note.loaded notice Loaded {}
+preset.note.deleted notice Deleted {}
+
+scan.note.unscanned notice No scan yet
+scan.note.summed notice {} roots, {} vst3 found
+
+settings.own.follows name Launcher
+settings.own.owns name Own choice
+settings.shade.light name Light
+settings.shade.dark name Dark
+
+settings.buffer.span name {} ms
+settings.device.reading name {} {} Hz {} samples
+settings.device.absent name no device
+
+routes.channel name ch {}
+
+windows.away.title name Sound
+
+deck.position.seconds name {} s
+
+views.lacking.needs name needs {} in
+
+shelf.note.empty notice No saved sessions
+
+told.drop.kind notice Drop refused: other lane kind
+
+arrangement.hint.said name Drag along lanes: draw clips
+
+lane.mute name M
+lane.solo name S
+
+told.paste.refused notice paste refused: mark matching lane
+
+told.outtakes.how notice Drag onto lane: restore
+told.outtakes.taken notice restore refused: clip standing
+
+menu.mode.track row Track
+menu.mode.bus row Bus
+
+ask.shed.head question Delete track
+ask.shed.note question {} holds {} clip{}
+ask.shed.plural question s
+ask.shed.delete question Delete
+ask.shed.cancel question Cancel
+
+menu.trace.edit row Edit
+menu.trace.velocity row Velocity
+
+trace.edit.admit.admits name input on
+trace.edit.admit.shut name input off
+
+trace.edit.note.laden notice lane holds clips
+
+menu.channel.none row none
+
+menu.force.as-written row as written
+menu.force.scaled row scaled
+menu.force.fixed row fixed
+
+trace.edit.to.channel name ch {}
+
+trace.empty.unchosen notice no track chosen
+trace.empty.unclipped notice no clips
+
+ask.trace.shed.head question Delete lane
+ask.trace.shed.note question {} holds {} clip{}
+ask.trace.shed.plural question s
+ask.trace.shed.delete question Delete
+ask.trace.shed.cancel question Cancel
+
+menu.params.reset row Reset
+menu.params.type row Type
+menu.params.arm row Arm
+menu.params.disarm row Disarm
+menu.params.number row Number
+menu.params.restore row Restore
+menu.params.release row Release
+
+menu.head.presets row Presets…
+menu.head.copy-settings row Copy settings
+menu.head.paste-settings row Paste settings
+menu.head.reset-settings row Reset settings
+menu.head.bypass row Bypass
+menu.head.engage row Engage
+
+params.listen.held.heard name cc {} ch {}
+params.notice.deaf notice no midi input signal for this track
+params.listen.line.listening name listening
+
+params.rows.bound.cc name cc
+
+params.map.rows.channel name ch {}
+
+params.map.rows.jump name Jump
+params.map.rows.pickup name Pickup
+
+params.rows.group.lead name ch
+menu.group.none row none
+
+told.typed.unread notice cannot read "{}"
+told.typed.held notice past the range, set to {}
+
+piano.notice.walled notice a note stays inside its clip and on the keyboard
+piano.notice.covered notice a note stands there already
+piano.notice.stopped notice stretch stopped: clip close
+piano.notice.met notice stretch stopped: next note
+piano.notice.gridded notice ends gridded already
+piano.notice.quantize.covered notice quantize covered {} of the notes it moved
+piano.notice.adrift notice track lacks notes lane
+piano.notice.lacks notice track lacks instrument
+piano.bench.map.unmapped name none
+menu.scale.off row off
+menu.notation.tonal row tonal
+menu.notation.percussion row percussion
+menu.presentation.grid row grid
+menu.presentation.staff row staff
+piano.drums.china name China
+piano.drums.splash name Splash
+piano.drums.crash name Crash
+piano.drums.hat name Hat
+piano.drums.open name Open
+piano.drums.ride name Ride
+piano.drums.bell name Bell
+piano.drums.high name High
+piano.drums.tom name Tom
+piano.drums.snare name Snare
+piano.drums.stick name Stick
+piano.drums.floor name Floor
+piano.drums.kick name Kick
+piano.drums.pedal name Pedal
+
+menu.signals.step row Step
+menu.signals.line row Line
+menu.signals.rise row Rise
+menu.signals.fall row Fall
+menu.signals.ease row Ease
+menu.signals.delete row Delete
+menu.bend.straighten row Straighten
+lane.number.name.nothing name none
+lane.number.name.missing name {} missing
+lane.mapping.rows.nonesuch name none
+lane.mapping.rows.bare name no params
+lane.mapping.rows.counted name {} params
+
+wave.rows.stretch name Stretch
+wave.rows.pitch name Pitch
+wave.rows.cents name Cents
+wave.rows.onsets name Onsets
+wave.rows.sense name Sense
+wave.rows.notes name Notes
+wave.rows.tune name Tune
+wave.rows.in name In
+wave.rows.out name Out
+wave.rows.level name Level
+wave.rows.show name Show
+wave.rows.window name Window
+wave.rows.scale name Scale
+wave.rows.gain name Gain
+wave.rows.range name Range
+wave.rows.map name Map
+menu.level.linear row Linear
+menu.level.db row dB
+menu.show.wave row Wave
+menu.show.spectrum row Spectrum
+menu.show.both row Both
+menu.scale.linear row Linear
+menu.scale.log row Log
+menu.scale.mel row Mel
+menu.map.warm row Warm
+menu.map.grey row Grey
+menu.fade.line row line
+menu.fade.fast row fast
+menu.fade.slow row slow
+menu.fade.power row power
+menu.fade.even row even
+menu.fade.off row off
+wavelegend.unit name dB
+wavehz.kilo name {}k
+
+menu.graph.replace row Replace
+menu.graph.presets row Presets…
+menu.graph.copy-settings row Copy settings
+menu.graph.paste-settings row Paste settings
+menu.graph.reset-settings row Reset settings
+menu.graph.delete row Delete
+menu.graph.make-track row Make track
+menu.graph.make-bus row Make bus
+menu.graph.add row Add
+menu.browse.favourite row Favourite
+menu.browse.unfavourite row Unfavourite
+graph.browse.head.replacing name Replace {}
+graph.notice.refused notice plugin not made
+graph.notice.unopened notice device not opened
+graph.notice.unsent notice track lacks audio out
+graph.notice.unheard notice track admits no audio
+graph.notice.dropped notice {} wires dropped
+graph.notice.adrift notice wire lands nowhere
+graph.notice.missing notice no such wire
+graph.notice.circled notice wire dormant, circle closed
+graph.notice.channelled notice by channel
+graph.notice.rooted notice track command unseats track
+graph.notice.taking notice recorder follows track
+graph.notice.only notice script only
+graph.knob.hint name Bypass
+graph.cable.channel name ch {}
+graph.node.missing name missing
+graph.node.channel name ch {}
+graph.palette.door.plugged name plugins
+graph.palette.door.bussed name bus
+graph.palette.door.tracked name track
+graph.palette.door.sourced name in
+graph.palette.door.sunk name out
+graph.palette.door.noted name midi
+graph.palette.door.recorded name record
+graph.catalog.browse name Browse…
+graph.catalog.sort.instrument name instrument
+graph.catalog.sort.effect name effect
+graph.catalog.sort.note-effect name note effect
+graph.catalog.sort.controller name controller
+graph.catalog.sort.plug name plug
+graph.browse.reading.in name {} in @ {}
+graph.browse.reading.ins name in {} and {}
+graph.browse.reading.out name {} out @ {}
+graph.browse.reading.outs name out {} and {}
+graph.browse.reading.lane name lane {} of {}
+graph.browse.reading.hears name midi in
+graph.browse.reading.speaks name midi out
+graph.browse.reading.wave name {} @ {} {} s
+graph.browse.starter.stop name stop
+graph.browse.starter.loop name loop
+graph.browse.starter.unloop name unloop
+graph.browse.starter.dark name dark
+graph.browse.starter.light name light
+graph.browse.folder.native name native
+graph.browse.folder.vst3 name vst3
+graph.browse.folder.favourites name favourites
+graph.browse.folder.files name files
+graph.browse.folder.starters name starters
+graph.browse.folder.buses name buses
+graph.browse.folder.tracks name tracks
+graph.browse.folder.in name in
+graph.browse.folder.out name out
+graph.browse.folder.midi name midi
+graph.browse.folder.inputs name inputs
+graph.browse.folder.instruments name instruments
+graph.browse.folder.effects name effects
+graph.browse.folder.note-effects name note effects
+graph.browse.folder.controllers name controllers
+graph.browse.folder.plugins name plugins
+graph.browse.folder.emulators name emulators
+graph.browse.folder.notes name notes
+graph.browse.folder.control name control
+graph.browse.folder.devices name devices
+graph.browse.folder.modular name modular
+graph.browse.folder.percussion name percussion
+graph.browse.folder.logic name logic

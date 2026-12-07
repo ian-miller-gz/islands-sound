@@ -22,7 +22,7 @@ void raise() {
   Vector<String> rows;
   Vector<Flag> ticks;
   for (Whole row = 0; row < ::COUNT; ++row) {
-    rows.push_back(String(ROLL::PRESENTATIONS[row]));
+    rows.push_back(TEXT::get(ROLL::SHOWN::PRESENTATIONS[row]));
     ticks.push_back(row == ROLL::GET::presentation());
   }
   VIEWS::MENU::raise(rows, ::WHOSE, ::DOOR, ticks);

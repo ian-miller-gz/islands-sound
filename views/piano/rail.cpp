@@ -18,11 +18,9 @@ constexpr STRING::Hot STEM = "rail";
 constexpr STRING::Hot LABELED = "label";
 constexpr STRING::Hot INK = "muted";
 constexpr Float LETTER = 12.0f;
-constexpr Float INSET = 6.0f;
-constexpr Float PAD = 1.0f;
+constexpr Float INSET = 6.0f, PAD = 1.0f;
 constexpr Float ORIGIN = 0.0f;
-constexpr STRING::Hot ADRIFT = "track lacks notes lane";
-constexpr STRING::Hot WROTE = "write";
+constexpr STRING::Hot ADRIFT = "piano.notice.adrift", WROTE = "write";
 
 VIEWS::Sided<Whole> stood;
 VIEWS::Sided<Whole> born;
@@ -36,7 +34,7 @@ auto key(Whole section, Whole pitch) -> String {
 
 auto cell(const String &id) -> String { return id + "." + ::LABELED; }
 
-void said(GUI::Handle page, STRING::Hot text) {
+void said(GUI::Handle page, const String &text) {
   GUI::set(page, VIEWS::ROLL::NOTICE, GUI::Text{text});
 }
 
@@ -117,13 +115,13 @@ void wrote(GUI::Handle page, Whole pitch) {
   const Whole pulse =
     VIEWS::ROLL::laid(VIEWS::ROLL::marked(), bench.free ? 0 : bench.snap);
   const VIEWS::ROLL::Aim aim = VIEWS::ROLL::claimed(pulse);
-  if (aim.stock == NONE) return ::said(page, ADRIFT);
+  if (aim.stock == NONE) return ::said(page, TEXT::get(ADRIFT));
   Score score = INVENTORY::held().stocks[aim.stock].score;
   const Whole at = VIEWS::ROLL::inside(aim, pulse);
   const Whole length =
     std::min(bench.length * bench.snap, VIEWS::ROLL::room(aim, pulse));
   if (length == 0 || SCORE::covering(score, pitch, at, length) != NONE)
-    return ::said(page, VIEWS::ROLL::COVERED);
+    return ::said(page, TEXT::get(VIEWS::ROLL::COVERED));
   SCORE::write(
     score, {.pitch = pitch,
             .at = at,
@@ -171,17 +169,19 @@ auto SOUND::VIEWS::ROLL::stood(Whole section) -> Float {
 }
 
 void SOUND::VIEWS::ROLL::rail(SHELL::Session &session) {
-  session.print(std::format(
-    "rail keys {} held west notice {}",
-    ::stood() == 0 ? 0 : GET::railed().size(),
-    GUI::GET::text(document(), NOTICE)));
+  session.print(
+    std::format(
+      "rail keys {} held west notice {}",
+      ::stood() == 0 ? 0 : GET::railed().size(),
+      GUI::GET::text(document(), NOTICE)));
   const GUI::Handle page = document();
   const Vector<Keyed> sections = keyed(::ORIGIN);
   const Float pan = GUI::NGA::GET::pan(page, board().c_str()).x;
   const Float zoom = GUI::NGA::GET::zoom(page, board().c_str()).value;
   for (Whole section = 1; section < sections.size(); ++section)
-    session.print(std::format(
-      "rail {} at {} stands {:g}", section, sections[section].key.at,
-      ::placed(sections, section, pan, zoom)));
+    session.print(
+      std::format(
+        "rail {} at {} stands {:g}", section, sections[section].key.at,
+        ::placed(sections, section, pan, zoom)));
   aimed(session);
 }

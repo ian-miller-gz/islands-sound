@@ -9,7 +9,7 @@ using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
 namespace TUNE = SOUND::TIMELINE::TUNE;
 
-constexpr STRING::Hot NAME = "Tune";
+constexpr STRING::Hot NAME = "wave.rows.tune";
 
 struct Staged {
   Flag standing = false;

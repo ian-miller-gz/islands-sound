@@ -18,13 +18,13 @@ panel root style=clear anchor=stretch
       button views.crumbs.1 style=crumbs size=13 visible=false z=1 x=220 y=9 w=0 h=16
       button views.crumbs.2 style=crumbs size=13 visible=false z=1 x=220 y=9 w=0 h=16
       button views.crumbs.3 style=crumbs size=13 visible=false z=1 x=220 y=9 w=0 h=16
-      label views.attention.hint visible=false text="Attention"
-      label views.arranger.hint visible=false text="Arranger"
-      label views.graph.hint visible=false text="Graph"
-      label views.params.hint visible=false text="Parameter"
-      label views.split.hint visible=false text="Split"
-      label views.pop.hint visible=false text="Pop out"
-      label views.arranger.door.hint visible=false text="Editor"
+      label views.attention.hint visible=false
+      label views.arranger.hint visible=false
+      label views.graph.hint visible=false
+      label views.params.hint visible=false
+      label views.split.hint visible=false
+      label views.pop.hint visible=false
+      label views.arranger.door.hint visible=false
     panel deck style=sheet anchor=left|right x=0 y=0 w=0 h=34
       button deck.behind style=icon size=18 x=6 y=3 w=28 h=28 text="⇤"
       button deck.play style=icon size=18 x=36 y=3 w=28 h=28 text="▶"
@@ -35,64 +35,64 @@ panel root style=clear anchor=stretch
       button deck.chase style=icon size=18 x=186 y=3 w=28 h=28 text="◎"
       button deck.position style=icon size=15 x=216 y=3 w=92 h=28 text="1.1.000"
       dial deck.tempo style=knob size=15 x=310 y=4 w=84 h=26 pad=6 graphic=dial
-      label deck.tempo.unit style=muted size=13 x=398 y=9 w=30 h=18 text="BPM"
+      label deck.tempo.unit style=muted size=13 x=398 y=9 w=30 h=18
       button deck.restore style=icon size=18 visible=false x=434 y=3 w=28 h=28 text="↺"
       button deck.click style=icon size=18 x=466 y=3 w=28 h=28 text="♩"
       button deck.count style=icon size=18 x=496 y=3 w=28 h=28 text="◔"
       label session.name style=muted size=13 x=540 y=9 w=150 h=18
       button deck.scan style=icon size=18 anchor=northeast x=-10 y=3 w=28 h=28 text="⊕"
-      label deck.behind.hint visible=false text="Behind"
-      label deck.play.hint visible=false text="Play"
-      label deck.stop.hint visible=false text="Stop"
-      label deck.ahead.hint visible=false text="Ahead"
-      label deck.record.hint visible=false text="Record"
-      label deck.loop.hint visible=false text="Loop"
-      label deck.chase.hint visible=false text="Follow"
-      label deck.position.hint visible=false text="Position"
-      label deck.tempo.hint visible=false text="Tempo"
-      label deck.restore.hint visible=false text="Restore"
-      label deck.click.hint visible=false text="Metronome"
-      label deck.count.hint visible=false text="Count-in"
-      label deck.scan.hint visible=false text="Plugins"
+      label deck.behind.hint visible=false
+      label deck.play.hint visible=false
+      label deck.stop.hint visible=false
+      label deck.ahead.hint visible=false
+      label deck.record.hint visible=false
+      label deck.loop.hint visible=false
+      label deck.chase.hint visible=false
+      label deck.position.hint visible=false
+      label deck.tempo.hint visible=false
+      label deck.restore.hint visible=false
+      label deck.click.hint visible=false
+      label deck.count.hint visible=false
+      label deck.scan.hint visible=false
   panel column style=clear anchor=top|bottom x=8 y=40 w=224 h=8
     panel tracks style=clear anchor=left|right x=0 y=0 w=0 h=0
       button file style=accent size=20 x=4 y=4 w=32 h=32 text="≡"
       button export style=accent size=20 x=40 y=4 w=32 h=32 text="⇩"
-      label export.hint visible=false text="Export"
+      label export.hint visible=false
       button settings style=accent size=20 x=76 y=4 w=32 h=32 text="⚙"
-      label settings.hint visible=false text="Settings"
+      label settings.hint visible=false
       panel tracks.body style=sheet anchor=stretch x=0 y=36 w=0 h=0
         panel trackrow style=clear visible=false
           panel trackrow.chip style=trace anchor=northwest x=0 y=3 w=4 h=18
           label trackrow.name style=ink size=15 anchor=northwest x=10 y=3 w=88 h=18
-          button trackrow.mute style=icon size=13 anchor=northeast x=-78 y=0 w=22 h=22 text="M"
-            label trackrow.mute.hint visible=false text="Mute"
-          button trackrow.solo style=icon size=13 anchor=northeast x=-54 y=0 w=22 h=22 text="S"
-            label trackrow.solo.hint visible=false text="Solo"
+          button trackrow.mute style=icon size=13 anchor=northeast x=-78 y=0 w=22 h=22
+            label trackrow.mute.hint visible=false
+          button trackrow.solo style=icon size=13 anchor=northeast x=-54 y=0 w=22 h=22
+            label trackrow.solo.hint visible=false
           button trackrow.edit style=icon size=14 anchor=northeast x=-28 y=0 w=22 h=22 text="✎"
           button trackrow.shed style=icon size=14 anchor=northeast x=-4 y=0 w=22 h=22 text="✕"
         list tracks.rows style=clear anchor=stretch x=8 y=8 w=8 h=64 pitch=24 pad=3 mark=selected plain=row pattern=trackrow yield=true
         panel tracks.drop style=handlelit visible=false z=8 x=8 y=8 w=200 h=2
-        button tracks.make style=place size=14 anchor=southwest x=10 y=-36 w=98 h=28 text="New track"
+        button tracks.make style=place size=14 anchor=southwest x=10 y=-36 w=98 h=28
         panel tracks.edit style=sheet visible=false z=9 anchor=stretch x=0 y=0 w=0 h=0
-          label tracks.edit.head style=muted size=14 x=10 y=8 w=60 h=18 text="Track"
-          button tracks.edit.cancel style=place size=13 x=74 y=4 w=66 h=26 text="Cancel"
-          button tracks.edit.accept style=place size=13 x=146 y=4 w=66 h=26 text="Accept"
-          label tracks.edit.named style=muted size=12 x=10 y=36 w=100 h=16 text="name"
+          label tracks.edit.head style=muted size=14 x=10 y=8 w=60 h=18
+          button tracks.edit.cancel style=place size=13 x=74 y=4 w=66 h=26
+          button tracks.edit.accept style=place size=13 x=146 y=4 w=66 h=26
+          label tracks.edit.named style=muted size=12 x=10 y=36 w=100 h=16
           panel tracks.edit.name.crop style=paper clip=true x=10 y=54 w=204 h=26
             field tracks.edit.name style=entry size=14 pad=6 x=0 y=0 w=204 h=26
-          label tracks.edit.moded style=muted size=12 x=10 y=90 w=100 h=16 text="category"
+          label tracks.edit.moded style=muted size=12 x=10 y=90 w=100 h=16
           button tracks.edit.mode style=place size=14 x=10 y=108 w=204 h=26
-          label tracks.edit.coloured style=muted size=12 x=10 y=144 w=100 h=16 text="colour"
+          label tracks.edit.coloured style=muted size=12 x=10 y=144 w=100 h=16
           panel tracks.edit.swatches style=sheet x=10 y=162 w=146 h=98
       panel tracks.tab style=standing anchor=northeast x=0 y=8 w=80 h=29
-        label tracks.head style=ink size=14 x=20 y=6 w=54 h=18 text="Tracks"
+        label tracks.head style=ink size=14 x=20 y=6 w=54 h=18
       panel tracks.foot style=tabfoot anchor=northeast x=-1 y=36 w=78 h=1
     grip column.grip style=divider axis=down anchor=left|right x=1 y=220 w=1 h=8
       label column.mark style=muted size=10 anchor=center x=0 y=-1 w=12 h=10 text="═"
     panel trace style=clear anchor=left|right x=0 y=0 w=0 h=0
       panel trace.body style=sheet anchor=stretch x=0 y=34 w=0 h=0
-        label trace.empty style=muted size=14 visible=false x=10 y=8 w=200 h=18 text="no track chosen"
+        label trace.empty style=muted size=14 visible=false x=10 y=8 w=200 h=18
         panel tracerow style=clear visible=false
           panel tracerow.chip style=trace00 border=0 anchor=northwest x=0 y=5 w=12 h=12
           label tracerow.name style=ink size=15 anchor=northwest x=20 y=3
@@ -110,7 +110,7 @@ panel root style=clear anchor=stretch
           label torow.detail style=muted size=12 anchor=northeast x=-4 y=4 w=88 h=16
         list trace.lanes style=clear visible=false anchor=stretch x=8 y=8 w=8 h=64 pitch=24 pad=3 mark=selected plain=row pattern=lanerow
         button trace.kind style=place size=14 visible=false anchor=southwest x=10 y=-32 w=104 h=28
-        button trace.grow style=place size=14 visible=false anchor=southeast x=-10 y=-32 w=90 h=28 text="Add lane"
+        button trace.grow style=place size=14 visible=false anchor=southeast x=-10 y=-32 w=90 h=28
         panel cliprow style=clear visible=false
           panel cliprow.tint style=platenotes anchor=northwest x=0 y=4 w=4 h=16
           label cliprow.name style=ink size=15 anchor=left|right x=10 y=3 w=114 h=18
@@ -118,29 +118,29 @@ panel root style=clear anchor=stretch
           label cliprow.at style=muted size=12 anchor=northeast x=-2 y=5 w=56 h=16
         list trace.clips style=clear visible=false anchor=stretch x=8 y=8 w=8 h=8 pitch=24 pad=3 mark=selected plain=row pattern=cliprow
         panel trace.edit style=sheet visible=false z=9 anchor=stretch x=0 y=0 w=0 h=0
-          label trace.edit.head style=muted size=14 x=10 y=8 w=60 h=18 text="Lane"
-          button trace.edit.cancel style=place size=13 x=74 y=4 w=66 h=26 text="Cancel"
-          button trace.edit.accept style=place size=13 x=146 y=4 w=66 h=26 text="Accept"
-          label trace.edit.named style=muted size=12 x=10 y=36 w=100 h=16 text="name"
+          label trace.edit.head style=muted size=14 x=10 y=8 w=60 h=18
+          button trace.edit.cancel style=place size=13 x=74 y=4 w=66 h=26
+          button trace.edit.accept style=place size=13 x=146 y=4 w=66 h=26
+          label trace.edit.named style=muted size=12 x=10 y=36 w=100 h=16
           field trace.edit.name style=entry size=14 pad=6 x=10 y=54 w=204 h=26
-          label trace.edit.kinded style=muted size=12 x=10 y=90 w=100 h=16 text="kind"
+          label trace.edit.kinded style=muted size=12 x=10 y=90 w=100 h=16
           button trace.edit.kind style=place size=14 x=10 y=108 w=204 h=26
-          label trace.edit.admitted style=muted size=12 x=10 y=144 w=96 h=16 text="input"
+          label trace.edit.admitted style=muted size=12 x=10 y=144 w=96 h=16
           button trace.edit.admit style=place size=14 x=10 y=162 w=96 h=26
-          label trace.edit.channelled style=muted size=12 x=118 y=144 w=96 h=16 text="channel"
+          label trace.edit.channelled style=muted size=12 x=118 y=144 w=96 h=16
           button trace.edit.channel style=place size=14 x=118 y=162 w=96 h=26
-          label trace.edit.routed style=muted size=12 x=10 y=198 w=100 h=16 text="to"
+          label trace.edit.routed style=muted size=12 x=10 y=198 w=100 h=16
           list trace.edit.to style=clear x=10 y=216 w=204 h=118 pitch=22 pad=2 quick=true mark=row plain=row pattern=torow
-          label trace.edit.forced style=muted size=12 x=10 y=344 w=100 h=16 text="velocity"
+          label trace.edit.forced style=muted size=12 x=10 y=344 w=100 h=16
           button trace.edit.force style=place size=14 x=10 y=362 w=120 h=26
           dial trace.edit.amount style=knob size=14 pad=6 x=136 y=362 w=78 h=26
           label trace.edit.note style=muted size=12 x=10 y=398 w=204 h=16
       panel trace.face.nodes.plate style=tab x=0 y=6 w=72 h=29
-        button trace.face.nodes style=tabword size=13 x=0 y=0 w=72 h=29 text="Nodes"
+        button trace.face.nodes style=tabword size=13 x=0 y=0 w=72 h=29
       panel trace.face.lanes.plate style=tab x=76 y=6 w=72 h=29
-        button trace.face.lanes style=tabword size=13 x=0 y=0 w=72 h=29 text="Lanes"
+        button trace.face.lanes style=tabword size=13 x=0 y=0 w=72 h=29
       panel trace.face.clips.plate style=tab anchor=northeast x=0 y=6 w=72 h=29
-        button trace.face.clips style=tabword size=13 x=0 y=0 w=72 h=29 text="Clips"
+        button trace.face.clips style=tabword size=13 x=0 y=0 w=72 h=29
       panel trace.face.foot style=tabfoot x=1 y=34 w=70 h=1
   panel split.lower style=region visible=false anchor=left|right x=240 y=0 w=8 h=0
   panel split.upper style=region visible=false anchor=left|right x=240 y=0 w=8 h=0
@@ -149,26 +149,26 @@ panel root style=clear anchor=stretch
       grip arranger.handle style=place z=9 axis=free carry=pointer anchor=northeast x=-8 y=82 w=240 h=12
         panel arranger.palette style=palette z=0 anchor=northeast x=0 y=12 w=240 h=146
           button arranger.session style=icon size=15 z=1 x=8 y=3 w=28 h=24 text="▬"
-          label arranger.session.hint visible=false text="Arrangement"
+          label arranger.session.hint visible=false
           label arranger.lane style=muted size=14 z=1 visible=false x=40 y=6 w=160 h=18
           panel arranger.rule style=rule x=6 y=29 w=228 h=0.5
           panel arrangement.tools style=clear anchor=northwest x=0 y=0 w=240 h=118
             button arrangement.snap style=icon size=15 x=8 y=31 w=26 h=22 text="#"
             button arrangement.select style=icon size=15 x=40 y=31 w=26 h=22 text="⬚"
-            label arrangement.snap.hint visible=false text="Snap"
-            label arrangement.select.hint visible=false text="Select"
+            label arrangement.snap.hint visible=false
+            label arrangement.select.hint visible=false
           panel lane.tools style=clear anchor=northwest x=0 y=0 w=240 h=146
             button lane.return style=icon size=15 z=1 visible=false x=204 y=3 w=28 h=24 text="↩"
-            label lane.return.hint visible=false text="Return"
+            label lane.return.hint visible=false
             panel piano.tools style=clear anchor=northwest x=0 y=0 w=240 h=146
               button piano.draw style=icon size=18 x=8 y=31 w=28 h=24 text="✎"
               button piano.pick style=icon size=18 x=40 y=31 w=28 h=24 text="↖"
-              label piano.bench.snap.label style=muted size=14 x=76 y=35 w=38 h=18 text="Snap"
+              label piano.bench.snap.label style=muted size=14 x=76 y=35 w=38 h=18
               dial piano.bench.snap style=entry size=14 x=116 y=31 w=56 h=24 pad=8
               button piano.bench.snapping style=selected size=15 x=176 y=32 w=26 h=22 text="#"
-              label piano.bench.length.label style=muted size=14 x=8 y=63 w=48 h=18 text="Length"
+              label piano.bench.length.label style=muted size=14 x=8 y=63 w=48 h=18
               dial piano.bench.length style=entry size=14 x=58 y=59 w=44 h=24 pad=8
-              label piano.bench.loud.label style=muted size=14 x=110 y=63 w=38 h=18 text="Loud"
+              label piano.bench.loud.label style=muted size=14 x=110 y=63 w=38 h=18
               dial piano.bench.loud style=entry size=14 x=150 y=59 w=76 h=24 pad=8 graphic=true
               button piano.bench.notation style=place size=14 x=8 y=87 w=92 h=24
               button piano.bench.tonic style=place size=14 x=104 y=87 w=40 h=24
@@ -177,54 +177,55 @@ panel root style=clear anchor=stretch
               button piano.bench.map style=place size=14 x=164 y=87 w=68 h=24 visible=false
               button piano.invert style=icon size=18 x=8 y=115 w=28 h=24 text="⇅"
               button piano.reverse style=icon size=18 x=40 y=115 w=28 h=24 text="⇄"
-              button piano.loudness.door style=place size=14 x=72 y=115 w=76 h=24 text="Velocity"
-              label piano.bench.notation.hint visible=false text="Notation"
-              label piano.bench.presentation.hint visible=false text="Presentation"
-              label piano.bench.map.hint visible=false text="Map"
-              label piano.bench.tonic.hint visible=false text="Tonic"
-              label piano.bench.scale.hint visible=false text="Scale"
-              label piano.draw.hint visible=false text="Draw"
-              label piano.pick.hint visible=false text="Select"
-              label piano.bench.snap.hint visible=false text="Snap"
-              label piano.bench.snapping.hint visible=false text="Snap on or off"
-              label piano.bench.length.hint visible=false text="Length"
-              label piano.bench.loud.hint visible=false text="Loud"
-              label piano.invert.hint visible=false text="Invert"
-              label piano.reverse.hint visible=false text="Reverse"
+              button piano.loudness.door style=place size=14 x=72 y=115 w=76 h=24
+              label piano.bench.notation.hint visible=false
+              label piano.bench.presentation.hint visible=false
+              label piano.bench.map.hint visible=false
+              label piano.bench.tonic.hint visible=false
+              label piano.bench.scale.hint visible=false
+              label piano.draw.hint visible=false
+              label piano.pick.hint visible=false
+              label piano.bench.snap.hint visible=false
+              label piano.bench.snapping.hint visible=false
+              label piano.bench.length.hint visible=false
+              label piano.bench.loud.hint visible=false
+              label piano.invert.hint visible=false
+              label piano.reverse.hint visible=false
+              label piano.loudness.door.hint visible=false
             panel signals.tools style=clear anchor=northwest x=0 y=0 w=240 h=118
-              label lane.number.label style=muted size=14 x=8 y=35 w=56 h=18 text="Number"
+              label lane.number.label style=muted size=14 x=8 y=35 w=56 h=18
               dial lane.number style=entry size=14 x=64 y=31 w=56 h=24 pad=8
               button lane.number.name style=place size=14 x=124 y=31 w=108 h=24 text=""
               button signals.draw style=icon size=18 x=8 y=59 w=28 h=24 text="✎"
               button signals.pick style=icon size=18 x=40 y=59 w=28 h=24 text="↖"
-              button signals.linear style=icon size=14 x=74 y=59 w=36 h=24 text="LIN"
-              button signals.exponential style=icon size=14 x=114 y=59 w=36 h=24 text="EXP"
-              button signals.logarithmic style=icon size=14 x=154 y=59 w=36 h=24 text="LOG"
-              button signals.step style=icon size=14 x=194 y=59 w=38 h=24 text="STEP"
-              label signals.bench.snap.label style=muted size=14 x=8 y=91 w=38 h=18 text="Snap"
+              button signals.linear style=icon size=14 x=74 y=59 w=36 h=24
+              button signals.exponential style=icon size=14 x=114 y=59 w=36 h=24
+              button signals.logarithmic style=icon size=14 x=154 y=59 w=36 h=24
+              button signals.step style=icon size=14 x=194 y=59 w=38 h=24
+              label signals.bench.snap.label style=muted size=14 x=8 y=91 w=38 h=18
               dial signals.bench.snap style=entry size=14 x=50 y=87 w=56 h=24 pad=8
-              label lane.number.hint visible=false text="Number"
-              label signals.draw.hint visible=false text="Draw"
-              label signals.pick.hint visible=false text="Select"
-              label signals.linear.hint visible=false text="Line"
-              label signals.exponential.hint visible=false text="Exponential"
-              label signals.logarithmic.hint visible=false text="Logarithmic"
-              label signals.bench.snap.hint visible=false text="Snap"
+              label lane.number.hint visible=false
+              label signals.draw.hint visible=false
+              label signals.pick.hint visible=false
+              label signals.linear.hint visible=false
+              label signals.exponential.hint visible=false
+              label signals.logarithmic.hint visible=false
+              label signals.bench.snap.hint visible=false
               button lane.map style=icon size=16 x=114 y=87 w=28 h=24
                 image lane.map.mark style=ink frame=icons:0,0 x=5 y=3 w=18 h=18
-              label lane.map.hint visible=false text="Map"
+              label lane.map.hint visible=false
               button signals.restore style=icon size=16 x=146 y=87 w=36 h=24 text="↺" visible=false
-              label signals.restore.hint visible=false text="Restore"
+              label signals.restore.hint visible=false
               panel maprow style=clear visible=false
                 label maprow.name style=ink size=15 anchor=northwest x=6 y=3
                 label maprow.words style=muted size=14 anchor=left|right x=124 y=4 w=6 h=20
-              panel lane.mapping style=menu visible=false z=9 anchor=northeast x=0 y=0 w=220 h=120
+              panel lane.mapping style=menu visible=false z=2 anchor=northeast x=0 y=0 w=220 h=120
                 list lane.mapping.rows style=clear anchor=stretch x=6 y=6 w=6 h=6 pitch=24 pad=3 mark=selected plain=row pattern=maprow
-              label lane.number.name.hint visible=false text="Meaning"
+              label lane.number.name.hint visible=false
               panel numberrow style=clear visible=false
                 label numberrow.number style=muted size=15 anchor=northwest x=6 y=3
                 label numberrow.name style=ink size=15 anchor=northwest x=46 y=3
-              panel lane.numbers style=menu visible=false z=9 anchor=northeast x=0 y=0 w=200 h=120
+              panel lane.numbers style=menu visible=false z=2 anchor=northeast x=0 y=0 w=200 h=120
                 list lane.numbers.rows style=clear anchor=stretch x=6 y=6 w=6 h=6 pitch=24 pad=3 mark=selected plain=row pattern=numberrow
             panel wave.tools style=clear anchor=northwest x=0 y=0 w=240 h=118
               list wave.rows style=clear anchor=stretch x=8 y=36 w=8 h=4 pitch=24 pad=3 plain=row pattern=rig
@@ -280,8 +281,8 @@ panel root style=clear anchor=stretch
       grip graph.handle style=place z=9 axis=free carry=pointer anchor=northeast x=-8 y=8 w=40 h=12
         panel graph.palette style=palette z=0 anchor=northeast x=0 y=12 w=40 h=30
           button graph.plus style=icon size=16 x=8 y=3 w=24 h=24 text="+"
-          label graph.plus.hint visible=false text="Seat"
-          panel graph.catalog style=menu visible=false z=9 anchor=northeast x=0 y=0 w=232 h=120 beside=graph.palette side=below air=6
+          label graph.plus.hint visible=false
+          panel graph.catalog style=menu visible=false z=2 anchor=northeast x=0 y=0 w=232 h=120 beside=graph.palette side=below air=6
             list graph.catalog.rows style=clear anchor=stretch x=6 y=6 w=6 h=6 pitch=24 pad=3 mark=selected plain=row pattern=quickrow quick=true
       panel quickrow style=clear visible=false
         label quickrow.name style=ink size=15 anchor=northwest x=6 y=3 w=118 h=18
@@ -291,110 +292,110 @@ panel root style=clear anchor=stretch
         label browserow.crossing style=muted size=14 anchor=left|right x=140 y=4 w=6 h=20
       panel graph.browse style=sheet visible=false z=11 anchor=northeast x=0 y=0 w=480 h=300 beside=graph.palette side=below air=6
         button graph.browse.up style=icon size=16 x=6 y=5 w=22 h=22 text="‹" visible=false
-        label graph.browse.head style=muted size=14 anchor=left|right x=32 y=8 w=196 h=18 text="Catalog"
+        label graph.browse.head style=muted size=14 anchor=left|right x=32 y=8 w=196 h=18
         panel graph.browse.frame style=box anchor=northeast x=-8 y=4 w=180 h=24
-        label graph.browse.sought style=muted size=14 anchor=northeast x=-8 y=7 w=174 h=18 text="Search"
+        label graph.browse.sought style=muted size=14 anchor=northeast x=-8 y=7 w=174 h=18
         field graph.browse.find style=entry size=14 pad=6 anchor=northeast x=-8 y=4 w=180 h=24
         list graph.browse.rows style=clear anchor=stretch x=8 y=32 w=8 h=8 pitch=24 pad=3 mark=selected plain=row pattern=browserow quick=true
     panel params style=clear anchor=stretch x=0 y=0 w=0 h=0
-      label params.head style=muted size=14 x=10 y=8 w=160 h=18 text="Parameters"
+      label params.head style=muted size=14 x=10 y=8 w=160 h=18
       label params.aimed style=ink size=14 x=176 y=8 w=300 h=18
       button params.bypass style=icon size=13 visible=false x=176 y=6 w=22 h=22 text="●"
-        label params.bypass.hint visible=false text="Bypass"
+        label params.bypass.hint visible=false
       panel rig style=clear visible=false
         panel rig.ground style=panelplain visible=false anchor=northwest x=0 y=0 w=10 h=24
         label rig.title style=paneltitle size=12 visible=false anchor=northwest x=8 y=5 w=116 h=16
         label rig.name style=ink size=15 anchor=northwest x=6 y=3 w=100 h=18
         label rig.head style=muted size=14 visible=false anchor=northwest x=6 y=5
         button rig.bypass style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="●"
-          label rig.bypass.hint visible=false text="Bypass"
+          label rig.bypass.hint visible=false
         button rig.group style=place size=13 visible=false anchor=northwest x=0 y=1 w=58 h=22
         button rig.steps style=place size=13 pad=4 visible=false anchor=northwest x=210 y=1 w=22 h=22
         dial rig.dial style=knob size=15 pad=6 anchor=northwest x=210 y=1 w=133 h=22 graphic=dial
         label rig.bound style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
         label rig.set style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
         button rig.restore style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="↺"
-          label rig.restore.hint visible=false text="Restore"
+          label rig.restore.hint visible=false
         label rig.warn style=refused size=13 visible=false anchor=northwest x=0 y=3 w=16 h=18 text="⚠"
-          label rig.warn.hint visible=false text="No input"
+          label rig.warn.hint visible=false
         button rig.arm style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="◎"
-          label rig.arm.hint visible=false text="Arm"
+          label rig.arm.hint visible=false
         panel rig.mark style=restmark visible=false anchor=northwest x=0 y=1 w=1 h=22
         panel rig.c1 style=clear visible=false anchor=northwest x=0 y=0 w=10 h=24
           label rig.c1.name style=ink size=15 anchor=northwest x=6 y=3 w=100 h=18
           label rig.c1.head style=muted size=14 visible=false anchor=northwest x=6 y=5
           button rig.c1.bypass style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="●"
-            label rig.c1.bypass.hint visible=false text="Bypass"
+            label rig.c1.bypass.hint visible=false
           button rig.c1.group style=place size=13 visible=false anchor=northwest x=0 y=1 w=58 h=22
           button rig.c1.steps style=place size=13 pad=4 visible=false anchor=northwest x=210 y=1 w=22 h=22
           dial rig.c1.dial style=knob size=15 pad=6 anchor=northwest x=210 y=1 w=133 h=22 graphic=dial
           label rig.c1.bound style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
           label rig.c1.set style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
           button rig.c1.restore style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="↺"
-            label rig.c1.restore.hint visible=false text="Restore"
+            label rig.c1.restore.hint visible=false
           label rig.c1.warn style=refused size=13 visible=false anchor=northwest x=0 y=3 w=16 h=18 text="⚠"
-            label rig.c1.warn.hint visible=false text="No input"
+            label rig.c1.warn.hint visible=false
           button rig.c1.arm style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="◎"
-            label rig.c1.arm.hint visible=false text="Arm"
+            label rig.c1.arm.hint visible=false
           panel rig.c1.mark style=restmark visible=false anchor=northwest x=0 y=1 w=1 h=22
         panel rig.c2 style=clear visible=false anchor=northwest x=0 y=0 w=10 h=24
           label rig.c2.name style=ink size=15 anchor=northwest x=6 y=3 w=100 h=18
           label rig.c2.head style=muted size=14 visible=false anchor=northwest x=6 y=5
           button rig.c2.bypass style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="●"
-            label rig.c2.bypass.hint visible=false text="Bypass"
+            label rig.c2.bypass.hint visible=false
           button rig.c2.group style=place size=13 visible=false anchor=northwest x=0 y=1 w=58 h=22
           button rig.c2.steps style=place size=13 pad=4 visible=false anchor=northwest x=210 y=1 w=22 h=22
           dial rig.c2.dial style=knob size=15 pad=6 anchor=northwest x=210 y=1 w=133 h=22 graphic=dial
           label rig.c2.bound style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
           label rig.c2.set style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
           button rig.c2.restore style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="↺"
-            label rig.c2.restore.hint visible=false text="Restore"
+            label rig.c2.restore.hint visible=false
           label rig.c2.warn style=refused size=13 visible=false anchor=northwest x=0 y=3 w=16 h=18 text="⚠"
-            label rig.c2.warn.hint visible=false text="No input"
+            label rig.c2.warn.hint visible=false
           button rig.c2.arm style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="◎"
-            label rig.c2.arm.hint visible=false text="Arm"
+            label rig.c2.arm.hint visible=false
           panel rig.c2.mark style=restmark visible=false anchor=northwest x=0 y=1 w=1 h=22
         panel rig.c3 style=clear visible=false anchor=northwest x=0 y=0 w=10 h=24
           label rig.c3.name style=ink size=15 anchor=northwest x=6 y=3 w=100 h=18
           label rig.c3.head style=muted size=14 visible=false anchor=northwest x=6 y=5
           button rig.c3.bypass style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="●"
-            label rig.c3.bypass.hint visible=false text="Bypass"
+            label rig.c3.bypass.hint visible=false
           button rig.c3.group style=place size=13 visible=false anchor=northwest x=0 y=1 w=58 h=22
           button rig.c3.steps style=place size=13 pad=4 visible=false anchor=northwest x=210 y=1 w=22 h=22
           dial rig.c3.dial style=knob size=15 pad=6 anchor=northwest x=210 y=1 w=133 h=22 graphic=dial
           label rig.c3.bound style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
           label rig.c3.set style=muted size=13 visible=false anchor=northwest x=0 y=4 w=48 h=16
           button rig.c3.restore style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="↺"
-            label rig.c3.restore.hint visible=false text="Restore"
+            label rig.c3.restore.hint visible=false
           label rig.c3.warn style=refused size=13 visible=false anchor=northwest x=0 y=3 w=16 h=18 text="⚠"
-            label rig.c3.warn.hint visible=false text="No input"
+            label rig.c3.warn.hint visible=false
           button rig.c3.arm style=icon size=13 visible=false anchor=northwest x=0 y=1 w=22 h=22 text="◎"
-            label rig.c3.arm.hint visible=false text="Arm"
+            label rig.c3.arm.hint visible=false
           panel rig.c3.mark style=restmark visible=false anchor=northwest x=0 y=1 w=1 h=22
       list params.rows style=clear anchor=stretch x=8 y=36 w=8 h=8 pitch=24 pad=3 plain=row pattern=rig
       label params.notice style=muted size=13 anchor=southwest x=10 y=-24 w=420 h=18
       panel params.choices style=menu visible=false z=11 anchor=northwest x=0 y=0 w=160 h=36
         list params.choices.rows style=clear anchor=stretch x=6 y=6 w=6 h=6 pitch=24 pad=3 mark=selected plain=row quick=true
-      button params.bindings style=icon size=14 visible=false anchor=northeast x=-10 y=5 w=28 h=24 text="cc"
-      label params.bindings.hint visible=false text="Bindings"
+      button params.bindings style=icon size=14 visible=false anchor=northeast x=-10 y=5 w=28 h=24
+      label params.bindings.hint visible=false
       panel params.map style=sheet visible=false z=11 anchor=northeast x=-10 y=32 w=440 h=36
         list params.map.rows style=clear anchor=stretch x=6 y=6 w=6 h=6 pitch=24 pad=3 plain=row pattern=bindrow
       panel params.listen style=sheet visible=false z=11 anchor=center x=0 y=0 w=300 h=96
         label params.listen.name style=ink size=15 x=12 y=10 w=240 h=18
-        label params.listen.line style=listening size=14 x=12 y=36 w=276 h=18 text="listening"
+        label params.listen.line style=listening size=14 x=12 y=36 w=276 h=18
         label params.listen.held style=muted size=13 x=12 y=62 w=160 h=16
         button params.listen.close style=icon size=13 anchor=northeast x=-4 y=4 w=22 h=22 text="✕"
-          label params.listen.close.hint visible=false text="Close"
-        button params.listen.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=76 h=24 text="Cancel"
+          label params.listen.close.hint visible=false
+        button params.listen.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=76 h=24
       panel bindrow style=clear visible=false
         label bindrow.name style=ink size=14 anchor=northwest x=6 y=3
         label bindrow.channel style=muted size=13 anchor=northeast x=-84 y=4 w=40 h=16
         label bindrow.device style=muted size=13 anchor=northeast x=-188 y=4 w=96 h=16
-        button bindrow.pickup style=place size=13 anchor=northeast x=-128 y=1 w=56 h=22 text="Jump"
+        button bindrow.pickup style=place size=13 anchor=northeast x=-128 y=1 w=56 h=22
         dial bindrow.number style=entry size=13 anchor=northeast x=-32 y=1 w=48 h=22 least=0 most=127 steps=127
         button bindrow.drop style=icon size=13 anchor=northeast x=-4 y=1 w=22 h=22 text="✕"
         label bindrow.warn style=refused size=13 anchor=northeast x=-292 y=3 w=16 h=18 text="⚠"
-      label bindrow.drop.hint visible=false text="Disarm"
+      label bindrow.drop.hint visible=false
   panel split.focus style=focus z=9 visible=false anchor=left|right x=240 y=0 w=8 h=0
   panel split.outline style=outline z=9 visible=false anchor=left|right x=240 y=0 w=8 h=0
   grip split style=divider border=0 z=10 axis=down anchor=left|right x=240 y=0 w=8 h=8
@@ -409,73 +410,87 @@ panel root style=clear anchor=stretch
       button split.params style=icon size=18 x=124 y=3 w=28 h=28 text="≣"
       button split.pop style=icon size=22 x=154 y=3 w=28 h=28 text="↗"
       button split.crumbs style=crumbs size=13 visible=false anchor=left|right x=190 y=9 w=8 h=16
-      button split.crumbs.0 style=crumbs size=13 visible=false z=1 x=190 y=9 w=0 h=16
-      button split.crumbs.1 style=crumbs size=13 visible=false z=1 x=190 y=9 w=0 h=16
-      button split.crumbs.2 style=crumbs size=13 visible=false z=1 x=190 y=9 w=0 h=16
-      button split.crumbs.3 style=crumbs size=13 visible=false z=1 x=190 y=9 w=0 h=16
-      label split.attention.hint visible=false text="Attention"
-      label split.pop.hint visible=false text="Pop out"
+      button split.crumbs.0 style=crumbs size=13 visible=false x=190 y=9 w=0 h=16
+      button split.crumbs.1 style=crumbs size=13 visible=false x=190 y=9 w=0 h=16
+      button split.crumbs.2 style=crumbs size=13 visible=false x=190 y=9 w=0 h=16
+      button split.crumbs.3 style=crumbs size=13 visible=false x=190 y=9 w=0 h=16
+      label split.attention.hint visible=false
+      label split.pop.hint visible=false
       label split.arranger.hint visible=false
       label split.graph.hint visible=false
       label split.params.hint visible=false
       label split.arranger.door.hint visible=false
-  panel export.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=420 h=168
-    label export.ask.head style=muted size=14 x=10 y=8 w=400 h=18 text="Export tracks, buses"
+  panel export.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=420 h=168 modal=true
+    label export.ask.head style=muted size=14 x=10 y=8 w=400 h=18
     panel exportrow style=clear visible=false
       label exportrow.tick style=ink size=15 anchor=northwest x=6 y=3 w=18 h=18
       label exportrow.name style=ink size=15 anchor=northwest x=28 y=3 w=360 h=18
     list export.rows style=clear anchor=stretch x=6 y=32 w=6 h=112 pitch=24 pad=3 mark=selected plain=row pattern=exportrow quick=true
-    label export.foldered style=muted size=12 anchor=southwest x=10 y=-90 w=200 h=16 text="folder"
+    label export.foldered style=muted size=12 anchor=southwest x=10 y=-90 w=200 h=16
     panel export.folder.crop style=clear clip=true anchor=southwest x=10 y=-62 w=400 h=26
       field export.folder style=entry size=14 pad=6 x=0 y=0 w=400 h=26
     label export.note style=muted size=12 anchor=southwest x=10 y=-40 w=400 h=16
-    button export.take style=place size=14 anchor=southeast x=-98 y=-8 w=80 h=24 text="Export"
-    button export.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24 text="Cancel"
-  panel settings.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=460 h=380
-    label settings.ask.head style=muted size=14 x=10 y=8 w=440 h=18 text="Settings"
+    button export.take style=place size=14 anchor=southeast x=-98 y=-8 w=80 h=24
+    button export.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
+  panel settings.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=460 h=380 modal=true
+    label settings.ask.head style=muted size=14 x=10 y=8 w=440 h=18
     panel settings.theme.tab.plate style=standing x=10 y=32 w=72 h=29
-      button settings.theme.tab style=standingword size=13 x=0 y=0 w=72 h=29 text="Theme"
+      button settings.theme.tab style=standingword size=13 x=0 y=0 w=72 h=29
     panel settings.keys.tab.plate style=tab x=86 y=32 w=72 h=29
-      button settings.keys.tab style=tabword size=13 x=0 y=0 w=72 h=29 text="Hotkeys"
-    label settings.themed style=muted size=12 x=10 y=72 w=440 h=16 text="theme follows"
+      button settings.keys.tab style=tabword size=13 x=0 y=0 w=72 h=29
+    panel settings.audio.tab.plate style=tab x=162 y=32 w=72 h=29
+      button settings.audio.tab style=tabword size=13 x=0 y=0 w=72 h=29
+    label settings.themed style=muted size=12 x=10 y=72 w=440 h=16
     button settings.own style=place size=14 x=10 y=90 w=440 h=26
-    label settings.shaded style=muted size=12 x=10 y=126 w=440 h=16 text="shade"
+    label settings.shaded style=muted size=12 x=10 y=126 w=440 h=16
     button settings.shade style=place size=14 x=10 y=144 w=440 h=26
-    label settings.own.hint visible=false text="Switch owner"
-    label settings.shade.hint visible=false text="Flip shade"
-    button settings.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24 text="Close"
+    label settings.own.hint visible=false
+    label settings.shade.hint visible=false
+    label settings.buffered style=muted size=12 x=10 y=72 w=440 h=16 visible=false
+    button settings.buffer.64 style=place size=14 x=10 y=90 w=80 h=26 text="64" visible=false
+    button settings.buffer.128 style=place size=14 x=98 y=90 w=80 h=26 text="128" visible=false
+    button settings.buffer.256 style=place size=14 x=186 y=90 w=80 h=26 text="256" visible=false
+    button settings.buffer.512 style=place size=14 x=274 y=90 w=80 h=26 text="512" visible=false
+    button settings.buffer.1024 style=place size=14 x=362 y=90 w=80 h=26 text="1024" visible=false
+    label settings.buffer.64.time style=muted size=12 x=10 y=120 w=80 h=16 visible=false
+    label settings.buffer.128.time style=muted size=12 x=98 y=120 w=80 h=16 visible=false
+    label settings.buffer.256.time style=muted size=12 x=186 y=120 w=80 h=16 visible=false
+    label settings.buffer.512.time style=muted size=12 x=274 y=120 w=80 h=16 visible=false
+    label settings.buffer.1024.time style=muted size=12 x=362 y=120 w=80 h=16 visible=false
+    label settings.device style=muted size=12 x=10 y=150 w=440 h=16 visible=false
+    button settings.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
     panel keyrow style=clear visible=false
       label keyrow.family style=muted size=13 anchor=northwest x=6 y=4 w=72 h=18
       label keyrow.act style=ink size=15 anchor=northwest x=84 y=3 w=200 h=18
       label keyrow.chord style=muted size=15 anchor=northeast x=-6 y=3 w=140 h=18
     list settings.keys style=clear visible=false anchor=stretch x=6 y=68 w=6 h=40 pitch=24 pad=3 plain=row pattern=keyrow
-  panel scan.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=520 h=480
-    label scan.ask.head style=muted size=14 x=10 y=8 w=300 h=18 text="VST3 plugins"
-    label scan.note style=ink size=14 x=10 y=32 w=500 h=18 text="No scan yet"
-    label scan.roots.head style=muted size=14 x=10 y=56 w=300 h=18 text="Roots"
+  panel scan.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=520 h=480 modal=true
+    label scan.ask.head style=muted size=14 x=10 y=8 w=300 h=18
+    label scan.note style=ink size=14 x=10 y=32 w=500 h=18
+    label scan.roots.head style=muted size=14 x=10 y=56 w=300 h=18
     panel scanroot style=clear visible=false
       label scanroot.path style=ink size=12 anchor=left|right x=6 y=5 w=34 h=16
       button scanroot.shed style=icon size=14 anchor=northeast x=-4 y=0 w=22 h=22 text="✕"
     list scan.roots style=clear anchor=left|right x=6 y=76 w=6 h=132 pitch=24 pad=3 plain=row pattern=scanroot
     field scan.path style=entry size=14 pad=6 anchor=left|right x=10 y=214 w=100 h=26
-    button scan.add style=place size=14 anchor=northeast x=-10 y=215 w=80 h=24 text="Add"
-    label scan.found.head style=muted size=14 x=10 y=248 w=300 h=18 text="Found"
+    button scan.add style=place size=14 anchor=northeast x=-10 y=215 w=80 h=24
+    label scan.found.head style=muted size=14 x=10 y=248 w=300 h=18
     panel scanrow style=clear visible=false
       label scanrow.name style=ink size=14 anchor=northwest x=6 y=3 w=160 h=18
       label scanrow.path style=muted size=12 anchor=left|right x=170 y=5 w=6 h=16
     list scan.rows style=clear anchor=stretch x=6 y=268 w=6 h=40 pitch=24 pad=3 plain=row pattern=scanrow
-    button scan.take style=place size=14 anchor=southwest x=10 y=-8 w=100 h=24 text="Scan"
-    button scan.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24 text="Close"
-  panel file.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=400 h=132
-    label file.ask.head style=muted size=14 x=10 y=8 w=380 h=18 text="Save as"
-    label file.named style=muted size=12 x=10 y=34 w=200 h=16 text="name"
+    button scan.take style=place size=14 anchor=southwest x=10 y=-8 w=100 h=24
+    button scan.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
+  panel file.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=400 h=132 modal=true
+    label file.ask.head style=muted size=14 x=10 y=8 w=380 h=18
+    label file.named style=muted size=12 x=10 y=34 w=200 h=16
     panel file.name.crop style=clear clip=true x=10 y=52 w=380 h=26
       field file.name style=entry size=15 pad=6 x=0 y=0 w=380 h=26
     label file.note style=muted size=12 x=10 y=82 w=380 h=16
-    button file.keep style=place size=14 anchor=southeast x=-98 y=-8 w=80 h=24 text="Save"
-    button file.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24 text="Cancel"
-  panel shelf.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=400 h=140
-    label shelf.ask.head style=muted size=14 x=10 y=8 w=380 h=18 text="Open session"
+    button file.keep style=place size=14 anchor=southeast x=-98 y=-8 w=80 h=24
+    button file.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
+  panel shelf.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=400 h=140 modal=true
+    label shelf.ask.head style=muted size=14 x=10 y=8 w=380 h=18
     label shelf.note style=muted size=13 anchor=southwest x=12 y=-72 w=376 h=18
     panel shelfrow style=clear visible=false
       label shelfrow.name style=ink size=15 anchor=northwest x=6 y=3 w=318 h=18
@@ -484,36 +499,36 @@ panel root style=clear anchor=stretch
     list shelf.rows style=clear anchor=stretch x=6 y=32 w=6 h=100 pitch=24 pad=3 mark=selected plain=row pattern=shelfrow
     panel shelf.name.crop style=clear clip=true visible=false anchor=southwest x=10 y=-40 w=282 h=26
       field shelf.name style=entry size=14 pad=6 x=0 y=0 w=282 h=26
-    button shelf.rename style=place size=14 visible=false anchor=southeast x=-10 y=-40 w=90 h=26 text="Rename"
-    button shelf.take style=place size=14 anchor=southeast x=-98 y=-8 w=80 h=24 text="Open"
-    button shelf.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24 text="Cancel"
-  panel preset.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=400 h=300
-    label preset.ask.head style=muted size=14 x=10 y=8 w=380 h=18 text="Presets"
+    button shelf.rename style=place size=14 visible=false anchor=southeast x=-10 y=-40 w=90 h=26
+    button shelf.take style=place size=14 anchor=southeast x=-98 y=-8 w=80 h=24
+    button shelf.cancel style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
+  panel preset.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=400 h=300 modal=true
+    label preset.ask.head style=muted size=14 x=10 y=8 w=380 h=18
     panel presetrow style=clear visible=false
       label presetrow.name style=ink size=15 anchor=northwest x=6 y=3 w=366 h=18
     list preset.rows style=clear anchor=stretch x=6 y=32 w=6 h=126 pitch=24 pad=3 mark=selected plain=row pattern=presetrow
-    button preset.take style=place size=14 anchor=southwest x=10 y=-94 w=80 h=24 text="Load"
-    button preset.shed style=place size=14 anchor=southwest x=98 y=-94 w=80 h=24 text="Delete"
-    label preset.named style=muted size=12 anchor=southwest x=10 y=-70 w=200 h=16 text="name"
+    button preset.take style=place size=14 anchor=southwest x=10 y=-94 w=80 h=24
+    button preset.shed style=place size=14 anchor=southwest x=98 y=-94 w=80 h=24
+    label preset.named style=muted size=12 anchor=southwest x=10 y=-70 w=200 h=16
     panel preset.name.crop style=clear clip=true anchor=southwest x=10 y=-40 w=282 h=26
       field preset.name style=entry size=14 pad=6 x=0 y=0 w=282 h=26
-    button preset.keep style=place size=14 anchor=southeast x=-10 y=-40 w=90 h=26 text="Save"
+    button preset.keep style=place size=14 anchor=southeast x=-10 y=-40 w=90 h=26
     label preset.note style=muted size=12 anchor=southwest x=10 y=-12 w=290 h=16
-    button preset.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24 text="Close"
-  panel recovery.ask style=sheet visible=false z=11 anchor=center x=0 y=0 w=400 h=124
-    label recovery.ask.head style=muted size=14 x=10 y=8 w=380 h=18 text="Recovery"
-    label recovery.note style=ink size=14 x=10 y=36 w=380 h=40 wrap=44 text="The last run left unsaved work. Recover it?"
-    button recovery.take style=place size=14 anchor=southwest x=10 y=-8 w=120 h=24 text="Recover"
-    button recovery.drop style=place size=14 anchor=southeast x=-10 y=-8 w=120 h=24 text="Discard"
-  panel ask style=sheet visible=false z=12 anchor=center x=0 y=0 w=420 h=132
+    button preset.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
+  panel recovery.ask style=sheet visible=false z=13 anchor=center x=0 y=0 w=400 h=124 modal=true
+    label recovery.ask.head style=muted size=14 x=10 y=8 w=380 h=18
+    label recovery.note style=ink size=14 x=10 y=36 w=380 h=40 wrap=44
+    button recovery.take style=place size=14 anchor=southwest x=10 y=-8 w=120 h=24
+    button recovery.drop style=place size=14 anchor=southeast x=-10 y=-8 w=120 h=24
+  panel ask style=sheet visible=false z=14 anchor=center x=0 y=0 w=420 h=132 modal=true
     label ask.head style=muted size=14 x=10 y=8 w=400 h=18
     label ask.note style=ink size=14 x=10 y=36 w=400 h=56 wrap=46
     button ask.one style=place size=14 anchor=southwest x=10 y=-8 w=120 h=24
     button ask.two style=place size=14 anchor=southwest x=140 y=-8 w=120 h=24
     button ask.three style=place size=14 anchor=southeast x=-10 y=-8 w=120 h=24
-  panel told style=sheet visible=false z=11 anchor=southwest x=8 y=-8 w=620 h=24
+  panel told style=sheet visible=false z=12 anchor=southwest x=8 y=-8 w=620 h=24
     label told.label style=ink size=13 x=8 y=4 w=604 h=16
-  panel menu style=menu visible=false z=11 anchor=northwest x=0 y=0 w=176 h=36
+  panel menu style=menu visible=false z=15 anchor=northwest x=0 y=0 w=176 h=36
     list menu.rows style=clear anchor=stretch x=6 y=6 w=6 h=6 pitch=24 pad=3 mark=selected plain=row quick=true
-  panel tip style=menu visible=false z=11 anchor=northwest x=0 y=0 w=280 h=24
-    label tip.label style=ink size=14 x=8 y=4 w=264 h=16
+  panel tip style=menu visible=false z=16 anchor=northwest x=0 y=0 w=280 h=24
+    label tip.label style=ink size=14 x=8 y=4 w=264 h=16 wrap=60

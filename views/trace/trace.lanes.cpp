@@ -3,6 +3,7 @@
 
 #include "../../commands.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "trace.internal.hpp"
 
@@ -44,10 +45,11 @@ void rowed(GUI::Handle page, Whole track) {
     if (::acted(page, cell, track, first + row)) return;
     GUI::set(
       page, (cell + "." + ::NAMED).c_str(), GUI::Text{lanes[first + row].name});
-    const String kind = KIND::spoken(lanes[first + row].kind);
+    const Whole kind = lanes[first + row].kind;
+    const Flag plain = KIND::spoken(kind) == lanes[first + row].name;
     GUI::set(
       page, (cell + "." + ::KIND).c_str(),
-      GUI::Text{kind == lanes[first + row].name ? String() : kind});
+      GUI::Text{plain ? String() : TEXT::get(KIND::shown(kind))});
     TRACE::routes(page, cell, track, first + row);
     TRACE::rested(page, cell, lanes[first + row].kind);
   }

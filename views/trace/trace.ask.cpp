@@ -9,8 +9,8 @@ using namespace SOUND;
 namespace TRACE = SOUND::VIEWS::TRACE;
 namespace ARRANGER = SOUND::VIEWS::ARRANGER;
 
-constexpr STRING::Hot EDITS = "Edit";
-constexpr STRING::Hot VELOCITY = "Velocity";
+constexpr STRING::Hot EDITS = "menu.trace.edit";
+constexpr STRING::Hot VELOCITY = "menu.trace.velocity";
 
 auto shown(Whole row) -> Flag {
   const Whole track = TRACE::attended();

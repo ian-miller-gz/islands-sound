@@ -16,7 +16,7 @@ constexpr Whole SHAPES = std::size(FADE::SHAPES);
 constexpr Whole ENDS = std::size(FADE::ENDS);
 constexpr Whole IN = 0, OUT = 1;
 constexpr Float GAP = 4.0f;
-constexpr STRING::Hot NAMES[] = {"In", "Out"};
+constexpr STRING::Hot NAMES[] = {"wave.rows.in", "wave.rows.out"};
 static_assert(SOUND::KIND::named(NAMES));
 static_assert(std::size(NAMES) == ::ENDS);
 

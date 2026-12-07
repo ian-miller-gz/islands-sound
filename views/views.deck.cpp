@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../control.hpp"
 #include "../render.hpp"
+#include "../text.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
 #include "views.ask.hpp"
@@ -46,6 +47,7 @@ void shown(GUI::Handle page, const TRANSPORT::Marker &marker) {
 }
 
 constexpr STRING::Hot TRACKS = "tracks";
+constexpr STRING::Hot LENT = "told.lent";
 
 void armed() {
   const Flag raise = !CONTROL::reel().armed;
@@ -60,7 +62,7 @@ void armed() {
 }  // namespace
 
 void SOUND::VIEWS::DECK::play() {
-  if (RENDER::VOICE::lent()) return TOLD::say("An export is running");
+  if (RENDER::VOICE::lent()) return TOLD::say(TEXT::get(::LENT));
   RENDER::spool();
   TRANSPORT::play(CONTROL::reel().armed);
 }

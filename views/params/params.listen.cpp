@@ -3,6 +3,7 @@
 #include <format>
 
 #include "../../control.hpp"
+#include "../../text.hpp"
 #include "params.internal.hpp"
 #include "params.listen.hpp"
 #include "params.map.hpp"
@@ -19,11 +20,12 @@ constexpr STRING::Hot LINE = "params.listen.line";
 constexpr STRING::Hot NOTICE = "params.notice";
 constexpr STRING::Hot CLOSE = "params.listen.close";
 constexpr STRING::Hot CANCEL = "params.listen.cancel";
-constexpr STRING::Hot HEARD = "cc {} ch {}";
+constexpr STRING::Hot HEARD = "params.listen.held.heard";
 constexpr Whole COUNTED = 1;
 constexpr STRING::Hot LISTENING = "listening";
 constexpr STRING::Hot REFUSED = "refused";
-constexpr STRING::Hot DEAF = "no midi input signal for this track";
+constexpr STRING::Hot DEAF = "params.notice.deaf";
+constexpr STRING::Hot HEARING = "params.listen.line.listening";
 
 struct Look {
   STRING::Hot text = nullptr;
@@ -31,7 +33,7 @@ struct Look {
 };
 
 constexpr auto LOOKS = std::to_array<Look>(
-  {{.text = LISTENING, .style = LISTENING}, {.text = DEAF, .style = REFUSED}});
+  {{.text = HEARING, .style = LISTENING}, {.text = DEAF, .style = REFUSED}});
 
 auto named(const Address &listen) -> String {
   if (listen.node.empty()) return {};
@@ -43,7 +45,7 @@ auto named(const Address &listen) -> String {
 auto held(const Address &listen) -> String {
   const CONTROL::MAP::Binding binding = CONTROL::MAP::bound(listen);
   if (listen.node.empty() || binding.number == NONE) return {};
-  return std::format(::HEARD, binding.number, binding.channel + ::COUNTED);
+  return TEXT::fill(::HEARD, binding.number, binding.channel + ::COUNTED);
 }
 
 auto shown(const Address &listen) -> Flag {
@@ -60,9 +62,9 @@ void show(GUI::Handle page) {
   GUI::set(page, ::BOX, GUI::Visibility{::shown(listen)});
   GUI::set(page, ::NAME, GUI::Text{::named(listen)});
   GUI::set(page, ::HELD, GUI::Text{::held(listen)});
-  GUI::set(page, ::LINE, GUI::Text{::LOOKS[deaf].text});
+  GUI::set(page, ::LINE, GUI::Text{TEXT::get(::LOOKS[deaf].text)});
   GUI::set(page, ::LINE, GUI::Style{::LOOKS[deaf].style});
-  GUI::set(page, ::NOTICE, GUI::Text{deaf ? String(::DEAF) : RACK::noted()});
+  GUI::set(page, ::NOTICE, GUI::Text{deaf ? TEXT::get(::DEAF) : RACK::noted()});
   GUI::set(page, ::NOTICE, GUI::Style{::REFUSED});
 }
 
@@ -84,7 +86,7 @@ auto SOUND::VIEWS::RACK::listen(GUI::Handle page) -> Flag {
 
 void SOUND::VIEWS::RACK::noticed(SHELL::Session &session) {
   if (::warned(CONTROL::MAP::listening()))
-    session.print(std::format("notice {}", ::DEAF));
+    session.print(std::format("notice {}", TEXT::get(::DEAF)));
   else if (!RACK::noted().empty())
     session.print(std::format("notice {}", RACK::noted()));
 }

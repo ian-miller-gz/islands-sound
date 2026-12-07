@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/graphics/windows.hpp>
 
+#include "../text.hpp"
 #include "views.internal.hpp"
+#include "views.tooltips.hpp"
 #include "views.split.hpp"
 #include "views.split.internal.hpp"
 #include "views.windows.internal.hpp"
@@ -10,7 +12,7 @@ namespace {
 using namespace SOUND;
 namespace WINDOWS = SOUND::VIEWS::WINDOWS;
 
-constexpr STRING::Hot TITLE = "Sound";
+constexpr STRING::Hot TITLE = "windows.away.title";
 constexpr Whole WIDE = 960, DEEP = 600;
 
 Whole out = GFX::WINDOWS::FIRST;
@@ -20,6 +22,7 @@ String stem;
 void loaded() {
   const String name = ::stem + WINDOWS::NAMES[WINDOWS::AWAY];
   VIEWS::sheet() = GUI::load(name.c_str(), VIEWS::SPLIT::layout());
+  if (TEXT::lay(VIEWS::sheet())) VIEWS::TOOLTIPS::lay(VIEWS::sheet());
   ::born += 1;
   WINDOWS::dressed() = false;
 }
@@ -45,7 +48,7 @@ auto SOUND::VIEWS::WINDOWS::generation() -> Whole { return ::born; }
 void SOUND::VIEWS::WINDOWS::open(Whole row) {
   const Stand stand(AWAY);
   if (!asked()) {
-    ::out = GFX::WINDOWS::open(::TITLE, ::WIDE, ::DEEP);
+    ::out = GFX::WINDOWS::open(TEXT::get(::TITLE).c_str(), ::WIDE, ::DEEP);
     ::loaded();
     SPLIT::mount();
     SPLIT::restore(SPLIT::SHUT, SPLIT::SHUT);

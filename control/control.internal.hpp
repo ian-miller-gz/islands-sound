@@ -10,7 +10,7 @@ namespace SOUND::CONTROL {
 struct Live {
   Whole track = NONE, lane = NONE;
   String aim;
-  Vector<AUDIO::PLUGIN::Event> arrived;
+  Vector<Struck> arrived;
   Vector<Heard> heard;
   Map<String, Whole> routed;
   Whole position = 0;

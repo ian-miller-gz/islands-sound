@@ -4,6 +4,7 @@
 #include <island/gui/stroke.hpp>
 
 #include "../../history.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.ask.hpp"
 #include "grips.internal.hpp"
@@ -11,7 +12,7 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot KIND = "Drop refused: other lane kind";
+constexpr STRING::Hot KIND = "told.drop.kind";
 using VIEWS::ARRANGEMENT::Box;
 using VIEWS::ARRANGEMENT::Carry;
 
@@ -81,7 +82,8 @@ void SOUND::VIEWS::ARRANGEMENT::grips() {
     ::shaped(landing(claim, gesture, snapping()), boxes()[claim.row]);
     return HISTORY::end();
   }
-  if (::strange(boxes()[claim.row], gesture.to.at.y)) VIEWS::TOLD::say(::KIND);
+  if (::strange(boxes()[claim.row], gesture.to.at.y))
+    VIEWS::TOLD::say(TEXT::get(::KIND));
   const Vector<Carry> carried = travelled(claim, gesture, snapping());
   if (carried.empty()) return HISTORY::end();
   const Flag stayed = std::ranges::all_of(carried, [](const Carry &carry) {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "trace.internal.hpp"
 
 auto SOUND::VIEWS::TRACE::kinded(
@@ -9,9 +10,9 @@ auto SOUND::VIEWS::TRACE::kinded(
   if (row < awake.size()) kind = awake[row];
   if (GUI::GET::clicked(page, door)) {
     Vector<String> rows;
-    for (const Whole each : awake) rows.push_back(String(KIND::spoken(each)));
+    for (const Whole each : awake) rows.push_back(TEXT::get(KIND::shown(each)));
     VIEWS::MENU::raise(rows, whose, door);
   }
-  GUI::set(page, door, GUI::Text{KIND::spoken(kind)});
+  GUI::set(page, door, GUI::Text{TEXT::get(KIND::shown(kind))});
   return row != NONE;
 }

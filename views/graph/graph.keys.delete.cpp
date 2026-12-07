@@ -3,13 +3,14 @@
 #include <island/gui/seat.hpp>
 
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "graph.keys.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot ROOTED = "track command unseats track";
-constexpr STRING::Hot TAKING = "recorder follows track";
+constexpr STRING::Hot ROOTED = "graph.notice.rooted";
+constexpr STRING::Hot TAKING = "graph.notice.taking";
 
 }  // namespace
 
@@ -33,11 +34,11 @@ void SOUND::VIEWS::WIRED::deleted(
   for (const String &node : nodes) {
     if (GRAPH::at(node) == NONE) continue;
     if (GRAPH::rooted(node)) {
-      GUI::set(page, VIEWS::WIRED::NOTICE, GUI::Text{::ROOTED});
+      GUI::set(page, VIEWS::WIRED::NOTICE, GUI::Text{TEXT::get(::ROOTED)});
       continue;
     }
     if (GRAPH::held().nodes[GRAPH::at(node)].seat == Node::RECORD) {
-      GUI::set(page, VIEWS::WIRED::NOTICE, GUI::Text{::TAKING});
+      GUI::set(page, VIEWS::WIRED::NOTICE, GUI::Text{TEXT::get(::TAKING)});
       continue;
     }
     VIEWS::WIRED::unseat(node);

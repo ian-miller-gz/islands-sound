@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "../transport.hpp"
 #include "views.flags.hpp"
 #include "views.internal.hpp"
@@ -9,8 +10,8 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot ERASES = "Delete";
-constexpr STRING::Hot EDITS = "Edit";
+constexpr STRING::Hot ERASES = "menu.signposts.delete";
+constexpr STRING::Hot EDITS = "menu.signposts.edit";
 constexpr STRING::Hot WHOSE = "signposts";
 constexpr Whole ERASE = 0;
 constexpr Whole NOWHERE = 0;
@@ -48,8 +49,8 @@ auto flagged(const Vector<VIEWS::Post> &standing, const GUI::NGA::Ask &ask)
 }
 
 void raise(const VIEWS::Post &post, Float x, Float y) {
-  Vector<String> rows{String(::ERASES)};
-  if (post.kind != VIEWS::Post::BOUND) rows.push_back(String(::EDITS));
+  Vector<String> rows{TEXT::get(::ERASES)};
+  if (post.kind != VIEWS::Post::BOUND) rows.push_back(TEXT::get(::EDITS));
   ::about = post;
   VIEWS::carried().clear();
   VIEWS::MENU::raise(rows, x, y, ::WHOSE);

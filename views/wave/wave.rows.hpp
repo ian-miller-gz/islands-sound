@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "../../text.hpp"
 #include "../rig/rig.hpp"
 #include "wave.placed.hpp"
 

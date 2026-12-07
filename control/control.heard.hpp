@@ -10,6 +10,14 @@ struct Heard {
   Whole edge = NONE;
 };
 
+struct Struck {
+  AUDIO::PLUGIN::Event edge;
+  Whole arrived = NONE;
+};
+
+auto arrival(const MIDI::Message &message) -> Whole;
+auto arrived() -> const Vector<Struck> &;
+
 auto read(const MIDI::Message &message, const String &device) -> Flag;
 auto heard() -> const Vector<Heard> &;
 void route(const String &node);

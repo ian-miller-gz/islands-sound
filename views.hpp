@@ -9,6 +9,7 @@
 #include "views/views.recall.hpp"
 #include "views/views.routes.hpp"
 #include "views/views.seen.hpp"
+#include "views/views.settled.hpp"
 #include "views/views.split.hpp"
 #include "views/views.swatch.hpp"
 #include "views/views.trial.hpp"

@@ -35,7 +35,6 @@ void run(Whole row) {
 
 auto SOUND::VIEWS::open(STRING::Hot assets) -> Status {
   ICONS::create();
-  settled();
   sheet() = GUI::mount(assets, ::LAYOUT);
   if (sheet() == GUI::NONE) return 1;
   GUI::wary(true);

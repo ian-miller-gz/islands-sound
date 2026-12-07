@@ -26,7 +26,7 @@ void raise() {
   Vector<String> rows;
   Vector<Flag> ticks;
   for (Whole row = 0; row < ::COUNT; ++row) {
-    rows.push_back(String(ROLL::NOTATIONS[row]));
+    rows.push_back(TEXT::get(ROLL::SHOWN::NOTATIONS[row]));
     ticks.push_back(row == ROLL::GET::notation());
   }
   VIEWS::MENU::raise(rows, ::WHOSE, ::DOOR, ticks);
@@ -76,7 +76,7 @@ void SOUND::VIEWS::ROLL::notate() {
   if (row < ::COUNT) faced().notation = row;
   if (GUI::GET::clicked(page, ::DOOR)) ::raise();
   const Whole notation = GET::notation();
-  GUI::set(page, ::DOOR, GUI::Text{String(NOTATIONS[notation])});
+  GUI::set(page, ::DOOR, GUI::Text{TEXT::get(SHOWN::NOTATIONS[notation])});
   ::shown(page, notation);
   ::settle(notation);
   map();

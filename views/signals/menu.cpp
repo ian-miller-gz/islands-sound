@@ -7,12 +7,13 @@
 
 #include "../../inventory.hpp"
 #include "../../shape.hpp"
+#include "../../text.hpp"
 #include "signals.bend.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot ERASES = "Delete";
+constexpr STRING::Hot ERASES = "menu.signals.delete";
 constexpr STRING::Hot SHAPED = "shape";
 constexpr STRING::Hot WHOSE = "signals";
 
@@ -22,11 +23,11 @@ struct Offer {
 };
 
 constexpr Offer OFFERS[] = {
-  {SHAPE::HOLD, "Step"},
-  {SHAPE::LINE, "Line"},
-  {SHAPE::RISE, "Rise"},
-  {SHAPE::FALL, "Fall"},
-  {SHAPE::EASE, "Ease"}};
+  {SHAPE::HOLD, "menu.signals.step"},
+  {SHAPE::LINE, "menu.signals.line"},
+  {SHAPE::RISE, "menu.signals.rise"},
+  {SHAPE::FALL, "menu.signals.fall"},
+  {SHAPE::EASE, "menu.signals.ease"}};
 
 Whole about = NONE;
 
@@ -38,8 +39,8 @@ auto mates(Whole row) -> Vector<Whole> {
 
 auto worded() -> Vector<String> {
   Vector<String> said;
-  for (const ::Offer &offer : ::OFFERS) said.push_back(String(offer.word));
-  said.push_back(String(::ERASES));
+  for (const ::Offer &offer : ::OFFERS) said.push_back(TEXT::get(offer.word));
+  said.push_back(TEXT::get(::ERASES));
   return said;
 }
 

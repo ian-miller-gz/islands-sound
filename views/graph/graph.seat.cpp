@@ -3,6 +3,7 @@
 
 #include "../../boards.hpp"
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "graph.seat.internal.hpp"
 
 namespace {
@@ -23,7 +24,7 @@ void knob(const String &box, Whole out, Whole shift) {
   const String hint = id + "." + HINTED;
   GUI::NODES::create(page, id.c_str(), "label", hint.c_str());
   GUI::set(page, hint.c_str(), GUI::Visibility{false});
-  GUI::set(page, hint.c_str(), GUI::Text{HINT});
+  GUI::set(page, hint.c_str(), GUI::Text{TEXT::get(HINT)});
 }
 
 void dot(const String &box) {

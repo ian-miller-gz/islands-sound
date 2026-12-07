@@ -3,6 +3,7 @@
 
 #include "../../commands.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "trace.edit.hpp"
 
 namespace {
@@ -12,6 +13,7 @@ namespace EDIT = SOUND::VIEWS::TRACE::EDIT;
 constexpr STRING::Hot DOOR = "trace.edit.channel";
 constexpr STRING::Hot LABEL = "trace.edit.channelled";
 constexpr STRING::Hot UNSET = "none";
+constexpr STRING::Hot UNSHOWN = "menu.channel.none";
 constexpr Whole BASE = 1;
 
 auto rows() -> const Vector<String>& {
@@ -22,6 +24,16 @@ auto rows() -> const Vector<String>& {
     return rows;
   }();
   return said;
+}
+
+auto said(Whole channel) -> String {
+  return channel == NONE ? TEXT::get(::UNSHOWN) : EDIT::spoken(channel);
+}
+
+auto shown() -> Vector<String> {
+  Vector<String> shown = ::rows();
+  shown.front() = TEXT::get(::UNSHOWN);
+  return shown;
 }
 
 }  // namespace
@@ -38,7 +50,7 @@ auto SOUND::VIEWS::TRACE::EDIT::channelling(GUI::Handle page) -> Flag {
   if (row < ::rows().size())
     COMMANDS::channel(sheet().track, sheet().lane, ::rows()[row]);
   if (shown && GUI::GET::clicked(page, ::DOOR))
-    VIEWS::MENU::raise(::rows(), ::DOOR, ::DOOR);
-  GUI::set(page, ::DOOR, GUI::Text{shown ? spoken(held()->channel) : String()});
+    VIEWS::MENU::raise(::shown(), ::DOOR, ::DOOR);
+  GUI::set(page, ::DOOR, GUI::Text{shown ? ::said(held()->channel) : String()});
   return row != NONE;
 }

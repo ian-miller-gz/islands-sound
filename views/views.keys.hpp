@@ -31,7 +31,10 @@ struct Chord {
   INPUT::KEYS::Action action = INPUT::KEYS::TEXT;
   Whole code = 0;
   Flag control = false, shift = false;
+  auto operator==(const Chord &) const -> Flag = default;
 };
+
+auto matched(const Chord &chord, const INPUT::KEYS::Event &key) -> Flag;
 
 auto chorded(const Chord &chord) -> Flag;
 

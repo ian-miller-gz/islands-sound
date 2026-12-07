@@ -74,7 +74,7 @@ void SOUND::VIEWS::ASK::frame() {
   for (Whole seat = 0; seat <= ::LAST; ++seat)
     if (::door(seat) != NONE && GUI::GET::clicked(page, ::DOORS[seat]))
       return ::take(::door(seat));
-  if (VIEWS::elsewhere(::PANEL, ::PANEL)) ::take(::door(::LAST));
+  if (VIEWS::escaped()) ::take(::door(::LAST));
 }
 
 auto SOUND::VIEWS::ASK::stated() -> String {

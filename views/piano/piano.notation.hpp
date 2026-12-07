@@ -13,6 +13,15 @@ constexpr STRING::Hot PRESENTATIONS[] = {"grid", "staff"};
 static_assert(SOUND::KIND::named(PRESENTATIONS));
 constexpr STRING::Hot ABSENT = "none";
 
+namespace SHOWN {
+
+constexpr STRING::Hot NOTATIONS[] = {
+  "menu.notation.tonal", "menu.notation.percussion"};
+constexpr STRING::Hot PRESENTATIONS[] = {
+  "menu.presentation.grid", "menu.presentation.staff"};
+
+}  // namespace SHOWN
+
 constexpr STRING::Hot TONIC = "piano.bench.tonic";
 constexpr STRING::Hot SCALE = "piano.bench.scale";
 constexpr STRING::Hot MAP = "piano.bench.map";

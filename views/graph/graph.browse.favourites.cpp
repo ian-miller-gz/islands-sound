@@ -9,8 +9,8 @@ namespace {
 using namespace SOUND;
 using namespace SOUND::VIEWS::WIRED::BROWSE;
 
-constexpr STRING::Hot FAVOURS = "Favourite";
-constexpr STRING::Hot UNFAVOURS = "Unfavourite";
+constexpr STRING::Hot FAVOURS = "menu.browse.favourite";
+constexpr STRING::Hot UNFAVOURS = "menu.browse.unfavourite";
 constexpr STRING::Hot PLUGGED[] = {PLUGIN::NATIVE, PLUGIN::VST3, FAVOURITES};
 
 Vector<Offer> held;

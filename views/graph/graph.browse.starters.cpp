@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../graph.hpp"
 #include "../../script.hpp"
+#include "../../text.hpp"
 #include "graph.browse.rested.hpp"
 #include "graph.browse.starters.hpp"
 
@@ -13,11 +14,11 @@ struct Starter {
 };
 
 constexpr Starter TABLE[] = {
-  {"stop", "stop"},
-  {"loop", "loop on"},
-  {"unloop", "loop off"},
-  {"dark", "settings shade dark"},
-  {"light", "settings shade light"}};
+  {"graph.browse.starter.stop", "stop"},
+  {"graph.browse.starter.loop", "loop on"},
+  {"graph.browse.starter.unloop", "loop off"},
+  {"graph.browse.starter.dark", "settings shade dark"},
+  {"graph.browse.starter.light", "settings shade light"}};
 
 auto shelf(const String &home) -> String { return home + WITHIN + STARTERS; }
 
@@ -32,7 +33,7 @@ auto directory(const String &home) -> Offer {
 
 auto row(const Starter &one, const String &filing) -> Offer {
   return {
-    .name = one.name,
+    .name = TEXT::get(one.name),
     .from = GRAPH::from(SCRIPT::NAME),
     .among = filing,
     .reading = one.lines,

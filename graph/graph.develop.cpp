@@ -53,8 +53,8 @@ auto SOUND::GRAPH::develop(const String &node, const AUDIO::PLUGIN::Event &edge)
 }
 
 auto SOUND::GRAPH::develop(
-  const String &node, Whole out, Whole at,
-  const Vector<Vector<Float>> &lanes) -> Flag {
+  const String &node, Whole out, Whole at, const Vector<Vector<Float>> &lanes)
+  -> Flag {
   Run *held = ::reached(node, out);
   if (held == nullptr) return false;
   Vector<Vector<Float>> &run = held->laid;
@@ -85,9 +85,9 @@ void SOUND::GRAPH::clear(const String &node) {
   tape.dialled.clear();
 }
 
-auto SOUND::GRAPH::hand(const String &node, const AUDIO::PLUGIN::Event &edge)
-  -> Flag {
+auto SOUND::GRAPH::hand(
+  const String &node, const AUDIO::PLUGIN::Event &edge, Whole arrived) -> Flag {
   if (!rooted(node)) return false;
   const Whole out = worn(node, KIND::NOTES);
-  return out != NONE && hand(node, out, edge);
+  return out != NONE && hand(node, out, edge, arrived);
 }

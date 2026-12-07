@@ -3,7 +3,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <format>
+#include <iterator>
+#include <ranges>
 
+#include "../../text.hpp"
 #include "trace.edit.hpp"
 
 namespace {
@@ -14,8 +17,13 @@ constexpr STRING::Hot FORCE = "trace.edit.force";
 constexpr STRING::Hot AMOUNT = "trace.edit.amount";
 constexpr Whole LEAST = 1;
 
-const Vector<String> MODES = {"as written", "scaled", "fixed"};
+constexpr STRING::Hot MODES[] = {
+  "menu.force.as-written", "menu.force.scaled", "menu.force.fixed"};
 constexpr STRING::Hot UNITS[] = {"", "%", ""};
+
+auto rows() -> Vector<String> {
+  return TEXT::GET::strings(::MODES);
+}
 
 auto notes() -> Flag {
   const ARRANGEMENT::TRACK::Lane *lane = EDIT::held();
@@ -36,7 +44,9 @@ auto seated(GUI::Handle page) -> Flag {
 void shown(GUI::Handle page) {
   const Force &force = EDIT::sheet().force;
   const Flag notes = ::notes();
-  GUI::set(page, ::FORCE, GUI::Text{notes ? ::MODES[force.mode] : String()});
+  GUI::set(
+    page, ::FORCE,
+    GUI::Text{notes ? TEXT::get(::MODES[force.mode]) : String()});
   const Flag amounted = notes && force.mode != Force::WRITTEN;
   GUI::set(page, ::AMOUNT, GUI::Visibility{amounted});
   if (!amounted) return void(GUI::set(page, ::AMOUNT, GUI::Text{""}));
@@ -63,9 +73,9 @@ void SOUND::VIEWS::TRACE::EDIT::forced(GUI::Handle page) {
 auto SOUND::VIEWS::TRACE::EDIT::forcing(GUI::Handle page) -> Flag {
   Force &force = sheet().force;
   const Whole row = VIEWS::MENU::taken(::FORCE);
-  if (row < ::MODES.size() && row != force.mode) force = {.mode = row};
+  if (row < std::size(::MODES) && row != force.mode) force = {.mode = row};
   if (GUI::GET::clicked(page, ::FORCE))
-    VIEWS::MENU::raise(::MODES, ::FORCE, ::FORCE);
+    VIEWS::MENU::raise(::rows(), ::FORCE, ::FORCE);
   if (GUI::GET::dialled(page, ::AMOUNT))
     force.amount =
       static_cast<Whole>(std::lround(GUI::GET::value(page, ::AMOUNT)));

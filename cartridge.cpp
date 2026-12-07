@@ -5,8 +5,10 @@ namespace SOUND {
 namespace {
 
 auto initialize(STRING::Hot assets) -> Status {
+  SOUND::VIEWS::settled();
   SOUND::COMMANDS::fresh();
   SOUND::SPECTRUM::open();
+  if (const Status refused = SOUND::TEXT::open(assets)) return refused;
   return SOUND::VIEWS::open(assets);
 }
 
@@ -22,6 +24,7 @@ void close() {
   SOUND::COMMANDS::leaving();
   SOUND::RENDER::VOICE::drop();
   SOUND::VIEWS::close();
+  SOUND::TEXT::close();
   SOUND::CONTROL::close();
   SOUND::GRAPH::close();
   SOUND::TIMELINE::DERIVE::close();

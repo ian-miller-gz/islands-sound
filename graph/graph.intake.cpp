@@ -1,92 +1,60 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <threads.hpp>
-
+#include "graph.intake.hpp"
 #include "graph.internal.hpp"
 
 namespace {
 using namespace SOUND;
-using std::memory_order_acquire;
-using std::memory_order_relaxed;
-using std::memory_order_release;
 
-THREADS::Shared<Whole> face{0};
-THREADS::Shared<Whole> spent{0};
-Whole counts[2] = {0, 0};
-Whole counted = 0;
-Whole reading = 0;
-Flag standing = false;
+Whole numbers = 0;
+Whole numbered = 0;
 
-const GRAPH::Intake nothing;
-
-auto acknowledged() -> Flag {
-  return ::spent.load(memory_order_acquire) == ::counted;
+void settled(GRAPH::Stand &stand, Whole done) {
+  GRAPH::Intake &held = stand.held;
+  Whole gone = 0;
+  while (gone < held.size && held.handed[gone].number <= done) ++gone;
+  for (Whole slot = gone; slot < held.size; ++slot)
+    held.handed[slot - gone] = held.handed[slot];
+  held.size -= gone;
 }
 
-void settled() {
-  if (!::acknowledged()) return;
-  for (Whole node = 0; node < GRAPH::held().nodes.size(); ++node) {
-    GRAPH::Stand &stand = GRAPH::stand(node);
-    GRAPH::Intake &held = stand.held;
-    for (Whole slot = stand.sent; slot < held.size; ++slot)
-      held.handed[slot - stand.sent] = held.handed[slot];
-    held.size -= stand.sent;
-    stand.sent = 0;
-  }
+auto pending(const GRAPH::Stand &stand) -> Flag {
+  const GRAPH::Intake &held = stand.held;
+  return held.size != 0 && held.handed[held.size - 1].number > ::numbered;
 }
 
 auto pending() -> Flag {
   for (Whole node = 0; node < GRAPH::held().nodes.size(); ++node)
-    if (GRAPH::stand(node).held.size != GRAPH::stand(node).sent) return true;
+    if (::pending(GRAPH::stand(node))) return true;
   return false;
 }
 
 }  // namespace
 
 void SOUND::GRAPH::append(Stand &stand, const Handed &entry) {
-  ::settled();
+  ::settled(stand, INTAKE::applied());
   GRAPH::Intake &held = stand.held;
   if (held.size == GRAPH::SLOTS) {
+    if (held.handed[0].number > ::numbered) FAULTS::dropped();
     for (Whole slot = 1; slot < GRAPH::SLOTS; ++slot)
       held.handed[slot - 1] = held.handed[slot];
     --held.size;
-    if (stand.sent != 0)
-      --stand.sent;
-    else
-      FAULTS::dropped();
   }
-  held.handed[held.size++] = entry;
+  held.handed[held.size] = entry;
+  held.handed[held.size++].number = ++::numbers;
   FAULTS::handed();
 }
 
-void SOUND::GRAPH::flush(Flag alone) {
-  if (!alone && !::acknowledged()) return;
-  ::settled();
+void SOUND::GRAPH::flush() {
+  const Whole done = INTAKE::applied();
+  for (Whole node = 0; node < held().nodes.size(); ++node)
+    ::settled(stand(node), done);
   if (!::pending()) return;
-  const Whole live = ::face.load(memory_order_relaxed);
+  const INTAKE::Face face = INTAKE::writing();
   for (Whole node = 0; node < held().nodes.size(); ++node) {
     Stand &stand = GRAPH::stand(node);
-    stand.intakes[1 - live] = stand.held;
-    stand.stamps[1 - live] = ::counted + 1;
-    stand.sent = stand.held.size;
+    stand.intakes[face.index] = stand.held;
+    stand.stamps[face.index] = face.count;
   }
-  ::counts[1 - live] = ++::counted;
-  ::face.store(1 - live, memory_order_release);
-}
-
-void SOUND::GRAPH::take() {
-  const Whole live = ::face.load(memory_order_acquire);
-  ::reading = live;
-  ::standing = ::counts[live] != ::spent.load(memory_order_relaxed);
-  if (!::standing) return;
-  ::spent.store(::counts[live], memory_order_release);
-  for (const Stand *stand : played().stands)
-    if (stand->stamps[live] == ::counts[live])
-      FAULTS::taken(stand->intakes[live].size);
-}
-
-auto SOUND::GRAPH::PLAN::taken(Whole node) -> const Intake & {
-  const Vector<Stand *> &stands = played().stands;
-  if (!::standing || node >= stands.size()) return ::nothing;
-  if (stands[node]->stamps[::reading] != ::counts[::reading]) return ::nothing;
-  return stands[node]->intakes[::reading];
+  ::numbered = ::numbers;
+  INTAKE::publish();
 }

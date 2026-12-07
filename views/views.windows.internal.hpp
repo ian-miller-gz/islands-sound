@@ -9,6 +9,8 @@ namespace SOUND::VIEWS::WINDOWS {
 
 void dress(GUI::Handle page);
 
+void lay();
+
 auto dressed() -> Flag &;
 
 auto revived() -> Flag;

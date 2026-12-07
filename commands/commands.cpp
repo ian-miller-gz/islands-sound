@@ -86,7 +86,7 @@ auto SOUND::COMMANDS::table() -> const Vector<SHELL::Command>& {
   static const Vector<SHELL::Command> table = [] {
     Vector<SHELL::Command> words = ::rows;
     for (const Vector<SHELL::Command>& more :
-         {later(), offered(), logic(), RENDER::words()})
+         {later(), offered(), logic(), RENDER::words(), RENDER::measures()})
       words.insert(words.end(), more.begin(), more.end());
     for (const VIEWS::View& unit : VIEWS::roster())
       words.insert(words.end(), unit.words.begin(), unit.words.end());

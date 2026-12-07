@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "../../text.hpp"
 #include "../views.hpp"
 
 namespace SOUND::VIEWS::TRACKS {

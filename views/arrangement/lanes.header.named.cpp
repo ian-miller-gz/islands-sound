@@ -3,6 +3,7 @@
 
 #include "../../boards.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "lanes.internal.hpp"
 
 namespace {
@@ -48,5 +49,7 @@ void SOUND::VIEWS::ARRANGEMENT::named(const Stand &stand, Whole row) {
   GUI::set(page, label.c_str(), GUI::Size{roomy ? ::LETTER : SMALL});
   GUI::set(page, label.c_str(), GUI::Style{::worn(stand.kind, roomy)});
   GUI::set(
-    page, label.c_str(), GUI::Text{said ? String(stand.kind) : String()});
+    page, label.c_str(),
+    GUI::Text{
+      said ? TEXT::get(KIND::shown(KIND::meant(stand.kind))) : String()});
 }

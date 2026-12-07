@@ -2,6 +2,7 @@
 #include <format>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.internal.hpp"
 #include "views.presets.hpp"
 
@@ -15,8 +16,7 @@ constexpr STRING::Hot KEEP = "preset.keep";
 constexpr STRING::Hot TAKE = "preset.take";
 constexpr STRING::Hot SHED = "preset.shed";
 constexpr STRING::Hot CLOSE = "preset.close";
-constexpr STRING::Hot DOOR = "preset";
-constexpr STRING::Hot TITLE = "Presets of {}";
+constexpr STRING::Hot TITLE = "preset.ask.head.title";
 
 String whose;
 
@@ -46,7 +46,7 @@ void SOUND::VIEWS::PRESETS::raise(const String &node) {
   const GUI::Handle page = document();
   if (COMMANDS::PRESETS::plug(node).empty()) return;
   ::whose = node;
-  GUI::set(page, ::HEAD, GUI::Text{std::format(::TITLE, VIEWS::named(node))});
+  GUI::set(page, ::HEAD, GUI::Text{TEXT::fill(::TITLE, VIEWS::named(node))});
   GUI::set(page, NAME, GUI::Text{String()});
   GUI::set(page, ROWS, GUI::Cursor{GUI::Cursor::NONE});
   listed(page, node, String());
@@ -71,6 +71,5 @@ void SOUND::VIEWS::presets() {
     return PRESETS::taken(page, ::whose, name);
   if (!name.empty() && GUI::GET::clicked(page, ::SHED))
     return PRESETS::shed(page, ::whose, name);
-  if (GUI::GET::clicked(page, ::CLOSE) || VIEWS::elsewhere(::DOOR, ::ASK))
-    ::lower(page);
+  if (GUI::GET::clicked(page, ::CLOSE) || VIEWS::escaped()) ::lower(page);
 }

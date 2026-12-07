@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
 #include "views.internal.hpp"
@@ -15,8 +16,7 @@ constexpr STRING::Hot ROWS = "shelf.rows";
 constexpr STRING::Hot NOTE = "shelf.note";
 constexpr STRING::Hot TAKE = "shelf.take";
 constexpr STRING::Hot CANCEL = "shelf.cancel";
-constexpr STRING::Hot DOOR = "shelf";
-constexpr STRING::Hot EMPTY = "No saved sessions";
+constexpr STRING::Hot EMPTY = "shelf.note.empty";
 constexpr Float HEAD = 32.0f, FOOT = 100.0f;
 constexpr Whole SHOWN = 10;
 
@@ -33,7 +33,7 @@ void sized(GUI::Handle page) {
   GUI::set(
     page, ::ASK, GUI::Extent{size.w, ::HEAD + Float(rows) * step + ::FOOT});
   GUI::set(page, ::ROWS, GUI::Rows{::names.size()});
-  if (::names.empty()) GUI::set(page, ::NOTE, GUI::Text{String(::EMPTY)});
+  if (::names.empty()) GUI::set(page, ::NOTE, GUI::Text{TEXT::get(::EMPTY)});
 }
 
 void chosen(GUI::Handle page) {
@@ -73,8 +73,7 @@ void SOUND::VIEWS::FILE::shelf() {
   const Flag typing = retitled();
   if (ASK::busy()) return;
   if (!typing) ::chosen(page);
-  if (!GUI::GET::clicked(page, ::CANCEL) && !VIEWS::elsewhere(::DOOR, ::ASK))
-    return;
+  if (!GUI::GET::clicked(page, ::CANCEL) && !VIEWS::escaped()) return;
   ::up = false;
   retitle(String());
 }

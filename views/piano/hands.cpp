@@ -18,8 +18,8 @@ namespace HANDS = SOUND::VIEWS::ROLL::HANDS;
 
 constexpr STRING::Hot MOVED = "move";
 constexpr STRING::Hot PULLED = "stretch";
-constexpr STRING::Hot STOPPED = "stretch stopped: clip close";
-constexpr STRING::Hot MET = "stretch stopped: next note";
+constexpr STRING::Hot STOPPED = "piano.notice.stopped",
+                      MET = "piano.notice.met";
 
 VIEWS::Sided<Vector<VIEWS::ROLL::Pip>> following;
 Flag pulling = false;
@@ -130,7 +130,8 @@ auto walled(
   }
   if (seated.empty()) return shift;
   const Integer kept = HANDS::walled(seated, shift.at);
-  VIEWS::ROLL::said(kept == shift.at ? "" : VIEWS::ROLL::WALLED);
+  VIEWS::ROLL::said(
+    kept == shift.at ? String() : TEXT::get(VIEWS::ROLL::WALLED));
   shift.at = kept;
   return shift;
 }
@@ -199,8 +200,7 @@ void sharing(
     const VIEWS::ROLL::Pip &pip = drawn[row];
     if (pip.index == NONE || pip.stock >= INVENTORY::held().stocks.size())
       continue;
-    ::reaching(stocks, pip.stock)
-      .push_back({pip.index, ::grew(pip, growth)});
+    ::reaching(stocks, pip.stock).push_back({pip.index, ::grew(pip, growth)});
   }
 }
 
@@ -212,7 +212,7 @@ void pulled(GUI::Handle page, Whole row, const VIEWS::ROLL::Pip &pip, Float x) {
   const Whole length = ::lengthened(pip, x);
   const Integer asked =
     Integer(pip.length) + HANDS::travelled(x - HANDS::resting(pip.length));
-  VIEWS::ROLL::said(Integer(length) < asked ? ::STOPPED : "");
+  VIEWS::ROLL::said(Integer(length) < asked ? TEXT::get(::STOPPED) : String());
   Vector<::Stretch> stocks;
   ::reaching(stocks, pip.stock).push_back({pip.index, length});
   if (GUI::NGA::GET::selected(page, ::plate(row).c_str()))
@@ -223,7 +223,7 @@ void pulled(GUI::Handle page, Whole row, const VIEWS::ROLL::Pip &pip, Float x) {
     for (const ::Reach &reach : stock.reaches) {
       if (SCORE::stretch(score, reach.index, reach.length)) moved = true;
       if (score.notes[reach.index].length < reach.length)
-        VIEWS::ROLL::said(::MET);
+        VIEWS::ROLL::said(TEXT::get(::MET));
     }
     if (!moved) continue;
     VIEWS::ROLL::took(stock.stock);

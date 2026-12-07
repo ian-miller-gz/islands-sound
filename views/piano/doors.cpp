@@ -12,7 +12,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot TONICS = "piano.tonic";
 constexpr STRING::Hot SCALES = "piano.scale";
-constexpr STRING::Hot RESTING = "off";
+constexpr STRING::Hot RESTING = "menu.scale.off";
 constexpr STRING::Hot FIRST = "major";
 
 auto standing(const Key &key) -> Flag {
@@ -50,7 +50,7 @@ void scales(GUI::Handle page) {
   if (!GUI::GET::clicked(page, VIEWS::ROLL::SCALE)) return;
   Vector<String> rows;
   for (STRING::Hot name : names) rows.push_back(String(name));
-  rows.push_back(String(::RESTING));
+  rows.push_back(TEXT::get(::RESTING));
   ::raise(VIEWS::ROLL::SCALE, ::SCALES, rows);
 }
 
@@ -66,14 +66,15 @@ void SOUND::VIEWS::ROLL::doors() {
     page, VIEWS::ROLL::TONIC, GUI::Text{String(SCORE::classed(held.tonic))});
   GUI::set(
     page, VIEWS::ROLL::SCALE,
-    GUI::Text{::standing(held) ? held.scale : String(::RESTING)});
+    GUI::Text{::standing(held) ? held.scale : TEXT::get(::RESTING)});
 }
 
 void SOUND::VIEWS::ROLL::doors(SHELL::Session &session) {
   const GUI::Handle page = document();
   notate(session);
   if (GET::notation() != TONAL) return;
-  session.print(std::format(
-    "bench key {} {}", String(GUI::GET::text(page, VIEWS::ROLL::TONIC)),
-    String(GUI::GET::text(page, VIEWS::ROLL::SCALE))));
+  session.print(
+    std::format(
+      "bench key {} {}", String(GUI::GET::text(page, VIEWS::ROLL::TONIC)),
+      String(GUI::GET::text(page, VIEWS::ROLL::SCALE))));
 }

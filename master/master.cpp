@@ -77,7 +77,7 @@ void SOUND::MASTER::gathered(
 }
 
 void SOUND::MASTER::readied() {
-  GRAPH::flush(true);
+  GRAPH::flush();
   RENDER::plan();
   GRAPH::rest();
   RENDER::restore();

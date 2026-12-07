@@ -4,6 +4,7 @@
 
 #include "../../commands.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../views.letters.hpp"
 #include "trace.edit.hpp"
 #include "trace.edit.to.hpp"
@@ -19,11 +20,11 @@ constexpr STRING::Hot DETAIL = "detail";
 constexpr STRING::Hot TICK = "✓";
 constexpr STRING::Hot LIT = "ink";
 constexpr STRING::Hot DIM = "muted";
-constexpr STRING::Hot CHANNEL = "ch {}";
+constexpr STRING::Hot CHANNEL = "trace.edit.to.channel";
 constexpr STRING::Hot JOIN = ", ";
 
 auto named(Whole channel) -> String {
-  return std::format(::CHANNEL, EDIT::spoken(channel));
+  return TEXT::fill(::CHANNEL, EDIT::spoken(channel));
 }
 
 auto joined(const TO::Grouped &row) -> String {

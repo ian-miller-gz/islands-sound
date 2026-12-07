@@ -2,8 +2,8 @@
 #include <algorithm>
 #include <format>
 
+#include "graph.browse.called.hpp"
 #include "graph.browse.crop.hpp"
-#include "graph.browse.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -19,7 +19,8 @@ constexpr STRING::Hot PALETTE = "graph.palette";
 constexpr Float SEATED = 6.0f;
 
 auto titled(const Offer &offer) -> String {
-  return offer.directory ? std::format("{} {}", offer.name, INTO) : offer.name;
+  return offer.directory ? std::format("{} {}", called(offer.name), INTO)
+                         : offer.name;
 }
 
 auto part(GUI::Handle page, STRING::Hot cell) -> Float {
@@ -48,7 +49,7 @@ auto fitted(GUI::Handle page, const Vector<Offer> &rows) -> Fit {
 
 auto SOUND::VIEWS::WIRED::BROWSE::crossed(const Offer &offer) -> String {
   if (offer.directory) return std::to_string(offer.holds);
-  return std::format("{} {} {}", filed(offer), UNDER, stated(offer));
+  return std::format("{} {} {}", called(filed(offer)), UNDER, stated(offer));
 }
 
 void SOUND::VIEWS::WIRED::BROWSE::listing(

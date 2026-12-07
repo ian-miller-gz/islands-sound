@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "trace.edit.hpp"
 
@@ -79,8 +80,9 @@ void SOUND::VIEWS::TRACE::editing(SHELL::Session &session) {
   const GUI::Handle page = document();
   if (!EDIT::standing(page)) return session.print("edit down");
   const EDIT::Sheet &held = EDIT::sheet();
-  session.print(std::format(
-    "edit track {} lane {} name {} kind {} {}", held.track, held.lane,
-    String(GUI::GET::text(page, EDIT::NAMED)), KIND::spoken(held.kind),
-    held.admitting ? EDIT::ADMITS : EDIT::SHUT));
+  session.print(
+    std::format(
+      "edit track {} lane {} name {} kind {} {}", held.track, held.lane,
+      String(GUI::GET::text(page, EDIT::NAMED)), KIND::spoken(held.kind),
+      TEXT::get(held.admitting ? EDIT::ADMITS : EDIT::SHUT)));
 }

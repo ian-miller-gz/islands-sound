@@ -8,7 +8,7 @@ using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
 namespace RATIO = TIMELINE::RATIO;
 
-constexpr STRING::Hot NAME = "Stretch";
+constexpr STRING::Hot NAME = "wave.rows.stretch";
 constexpr STRING::Hot UNIT = "%";
 
 struct Staged {

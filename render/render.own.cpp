@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "render.internal.hpp"
+#include "render.live.hpp"
+#include "render.placed.hpp"
 
 namespace {
 using namespace SOUND;
@@ -15,7 +17,8 @@ void handed(RENDER::Wave &wave, const GRAPH::Intake &intake, Whole frames) {
     const Flag tapped = lifts && keyed && struck[edge.index] && frames > 0;
     if (keyed) struck[edge.index] = !lifts;
     wave.events.push_back(edge);
-    wave.events.back().offset = tapped ? frames - 1 : 0;
+    wave.events.back().offset =
+      RENDER::placed(intake.handed[slot], tapped, frames);
   }
 }
 
@@ -44,4 +47,5 @@ void SOUND::RENDER::own(Wave &wave, Whole node, const Pass &pass) {
           turn.offset - legs[leg].start + legs[leg].offset;
       }
   ::handed(wave, GRAPH::PLAN::taken(node), pass.frames);
+  LIVE::give(wave.events, node, pass.frames);
 }

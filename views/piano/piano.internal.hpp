@@ -6,6 +6,7 @@
 
 #include "../../history.hpp"
 #include "../../score.hpp"
+#include "../../text.hpp"
 #include "../views.changes.hpp"
 #include "../views.marks.hpp"
 #include "piano.face.hpp"
@@ -155,10 +156,9 @@ void took(Whole stock);
 
 auto barred() -> Whole;
 
-void said(STRING::Hot text);
-constexpr STRING::Hot WALLED =
-  "a note stays inside its clip and on the keyboard";
-constexpr STRING::Hot COVERED = "a note stands there already";
+void said(const String &text);
+constexpr STRING::Hot WALLED = "piano.notice.walled";
+constexpr STRING::Hot COVERED = "piano.notice.covered";
 
 void range();
 void range(SHELL::Session &session);

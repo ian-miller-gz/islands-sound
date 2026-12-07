@@ -31,8 +31,8 @@ auto SOUND::GRAPH::vetted(const String &node, Whole parameter) -> STRING::Hot {
 }
 
 auto SOUND::GRAPH::dial(
-  const String &node, Whole at, Whole parameter, Float value,
-  Whole channel) -> STRING::Hot {
+  const String &node, Whole at, Whole parameter, Float value, Whole channel)
+  -> STRING::Hot {
   const STRING::Hot why = vetted(node, parameter);
   if (why[0] != '\0') return why;
   Vector<AUDIO::PLUGIN::Event> &run = written(stand(GRAPH::at(node))).dialled;
@@ -65,9 +65,10 @@ auto SOUND::GRAPH::hand(const String &node, Whole parameter, Float value)
 }
 
 auto SOUND::GRAPH::hand(
-  const String &node, Whole out, const AUDIO::PLUGIN::Event &edge) -> Flag {
+  const String &node, Whole out, const AUDIO::PLUGIN::Event &edge,
+  Whole arrived) -> Flag {
   if (!::takes(node, out)) return false;
-  append(stand(at(node)), {out, edge});
+  append(stand(at(node)), {out, edge, arrived});
   return true;
 }
 

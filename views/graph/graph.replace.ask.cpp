@@ -3,13 +3,14 @@
 #include <utility>
 
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "graph.replace.hpp"
 
 namespace {
 using namespace SOUND;
 namespace BROWSE = SOUND::VIEWS::WIRED::BROWSE;
 
-constexpr STRING::Hot ADDS = "Add";
+constexpr STRING::Hot ADDS = "menu.graph.add";
 
 String pending;
 
@@ -55,7 +56,7 @@ void SOUND::VIEWS::WIRED::take(
   const GUI::Position at = GUI::GET::origin(page, cell.c_str());
   const GUI::Extent size = GUI::GET::measured(page, cell.c_str());
   Vector<String> rows;
-  for (const ::Act &act : ::ACTS) rows.push_back(String(act.label));
+  for (const ::Act &act : ::ACTS) rows.push_back(TEXT::get(act.label));
   ::pending = plugin;
   VIEWS::MENU::raise(rows, at.x + size.w, at.y + size.h, WHOSE);
   if (String(list) == BROWSE::ROWS) raise(among(plugin));

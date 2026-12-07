@@ -11,7 +11,7 @@ using namespace SOUND;
 
 constexpr Whole SMOOTH = 0;
 constexpr STRING::Hot KIND = "tempo";
-constexpr STRING::Hot FORM = "beats a minute, as 120";
+constexpr STRING::Hot FORM = "told.changes.tempo";
 
 Flag dialling = false;
 

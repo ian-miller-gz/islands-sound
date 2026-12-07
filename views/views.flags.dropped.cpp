@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "../transport.hpp"
 #include "views.ask.hpp"
 #include "views.internal.hpp"
@@ -8,11 +9,11 @@ namespace {
 using namespace SOUND;
 using VIEWS::Post;
 
-constexpr STRING::Hot TAKEN = "tag refused: a tag stands there";
-constexpr STRING::Hot OPENED = "loop refused: a loop opens there";
-constexpr STRING::Hot LOOPED = "loop refused";
-constexpr STRING::Hot OPENS = "start stops a beat before the end";
-constexpr STRING::Hot CLOSES = "end stops a beat after the start";
+constexpr STRING::Hot TAKEN = "told.flags.taken";
+constexpr STRING::Hot OPENED = "told.flags.opened";
+constexpr STRING::Hot LOOPED = "told.flags.looped";
+constexpr STRING::Hot OPENS = "told.flags.opens";
+constexpr STRING::Hot CLOSES = "told.flags.closes";
 
 auto beat(Whole at) -> Whole {
   return TRANSPORT::beaten(TRANSPORT::metred(at));
@@ -26,7 +27,7 @@ auto walled(Span pair, Flag closing) -> Span {
   } else {
     pair.from = pair.to > step ? pair.to - step : 0;
   }
-  VIEWS::TOLD::say(closing ? ::CLOSES : ::OPENS);
+  VIEWS::TOLD::say(TEXT::get(closing ? ::CLOSES : ::OPENS));
   return pair;
 }
 
@@ -35,7 +36,7 @@ void tagged(const Post &post, Whole place) {
   const Tag held = tags[post.at];
   for (Whole at = 0; at < tags.size(); ++at)
     if (at != post.at && tags[at].at == place)
-      return VIEWS::TOLD::say(::TAKEN);
+      return VIEWS::TOLD::say(TEXT::get(::TAKEN));
   COMMANDS::flagged(held.at);
   COMMANDS::flagged(place, held.text);
 }
@@ -53,11 +54,11 @@ void looped(const Post &post, Whole place) {
     {post.closing ? held.from : place, post.closing ? place : held.to},
     post.closing);
   if (pair.from == held.from && pair.to == held.to) return;
-  if (::opened(post, pair.from)) return VIEWS::TOLD::say(::OPENED);
+  if (::opened(post, pair.from)) return VIEWS::TOLD::say(TEXT::get(::OPENED));
   COMMANDS::looped(held.from);
   if (COMMANDS::looped(pair.from, pair.to, held.text)) return;
   COMMANDS::looped(held.from, held.to, held.text);
-  VIEWS::TOLD::say(::LOOPED);
+  VIEWS::TOLD::say(TEXT::get(::LOOPED));
 }
 
 void bound(const Post &post, Whole place) {

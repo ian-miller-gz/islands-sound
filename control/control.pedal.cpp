@@ -6,11 +6,8 @@
 namespace {
 using namespace SOUND;
 
-constexpr Whole PEDAL = 64;
-constexpr Whole HALF = (CONTROL::LOUDEST + 1) / 2;
-
 void send(CONTROL::Live &live, const AUDIO::PLUGIN::Event &edge) {
-  live.arrived.push_back(edge);
+  live.arrived.push_back({edge});
   CONTROL::capture(edge);
 }
 
@@ -27,10 +24,10 @@ void release(CONTROL::Live &live, Whole pitch) {
 }  // namespace
 
 auto SOUND::CONTROL::pedal(const MIDI::Message &message) -> Flag {
-  if (message.kind != MIDI::Message::CONTROL || message.first != ::PEDAL)
+  if (message.kind != MIDI::Message::CONTROL || message.first != CONTROL::PEDAL)
     return false;
   Live &live = standing();
-  live.sustained = message.second >= ::HALF;
+  live.sustained = message.second >= CONTROL::HALF;
   if (!live.sustained) lift();
   return true;
 }

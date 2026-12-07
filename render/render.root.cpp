@@ -3,6 +3,8 @@
 
 #include "../kind.hpp"
 #include "render.internal.hpp"
+#include "render.live.hpp"
+#include "render.placed.hpp"
 
 namespace {
 using namespace SOUND;
@@ -29,7 +31,7 @@ void handed(
     const Flag tapped = lifts && keyed && struck[edge.index] && frames > 0;
     if (keyed) struck[edge.index] = edge.kind == AUDIO::PLUGIN::Event::NOTE_ON;
     into.push_back(edge);
-    into.back().offset = tapped ? frames - 1 : 0;
+    into.back().offset = RENDER::placed(intake.handed[slot], tapped, frames);
     if (lifts) RENDER::STRUCK::lifted(root, out, edge.index);
   }
 }
@@ -60,6 +62,7 @@ void passed(
   const Flag keyed = KIND::carries(worn.kind, AUDIO::PLUGIN::Event::NOTE_ON);
   ::broken(into, root, out, pass);
   ::handed(into, root, out, worn.kind, pass.frames);
+  RENDER::LIVE::give(into, root, out, pass.frames);
   if (still) RENDER::STRUCK::cut(root, out, 0, into);
   for (Whole leg = 0; leg < count && !still; ++leg) {
     const Whole at = ::last(pass, legs[leg]);

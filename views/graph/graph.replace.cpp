@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <format>
 
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "graph.keys.hpp"
 #include "graph.replace.hpp"
 
 namespace {
 using namespace SOUND;
 namespace BROWSE = SOUND::VIEWS::WIRED::BROWSE;
+
+constexpr STRING::Hot REPLACING = "graph.browse.head.replacing";
 
 Map<GUI::Handle, String> replaced;
 
@@ -48,5 +50,5 @@ auto SOUND::VIEWS::WIRED::BROWSE::narrow(
 
 auto SOUND::VIEWS::WIRED::BROWSE::titled() -> String {
   const String node = replacing();
-  return node.empty() ? String() : std::format("{} {}", REPLACES, node);
+  return node.empty() ? String() : TEXT::fill(::REPLACING, node);
 }

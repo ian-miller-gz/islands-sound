@@ -4,6 +4,7 @@
 #include "../../gates.hpp"
 #include "../../kind.hpp"
 #include "../../script.hpp"
+#include "../../text.hpp"
 #include "graph.browse.internal.hpp"
 #include "graph.internal.hpp"
 #include "graph.seat.dress.hpp"
@@ -17,7 +18,8 @@ constexpr STRING::Hot WORDS[] = {
 static_assert(SOUND::KIND::named(WORDS));
 static_assert(std::size(WORDS) == VIEWS::WIRED::BROWSE::PLUGINS + 1);
 constexpr STRING::Hot LOST = "missing";
-constexpr STRING::Hot LEAD = "ch";
+constexpr STRING::Hot MISSING = "graph.node.missing";
+constexpr STRING::Hot LEAD = "graph.node.channel";
 constexpr Whole FIRST = 1;
 
 struct Dress {
@@ -39,7 +41,7 @@ constexpr Dress DRESSES[] = {
 auto told(const Node &node) -> String {
   if (SCRIPT::executor(node.name) || GATES::gate(node.name))
     return VIEWS::WIRED::said(node);
-  if (GRAPH::missing(node.name)) return ::LOST;
+  if (GRAPH::missing(node.name)) return TEXT::get(::MISSING);
   const String lacking = VIEWS::lacking(node.name);
   return lacking.empty() ? VIEWS::device(node.name) : lacking;
 }
@@ -68,6 +70,6 @@ auto SOUND::VIEWS::WIRED::dotted(const Node &node) -> Flag {
 auto SOUND::VIEWS::WIRED::subtitled(const Node &node) -> String {
   const String told = ::told(node);
   if (node.channel == NONE) return told;
-  const String held = std::format("{} {}", ::LEAD, node.channel + ::FIRST);
+  const String held = TEXT::fill(::LEAD, node.channel + ::FIRST);
   return told.empty() ? held : std::format("{} {}", told, held);
 }

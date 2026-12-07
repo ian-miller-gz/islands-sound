@@ -4,6 +4,7 @@
 #include <island/graphics/windows.hpp>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
 #include "views.internal.hpp"
@@ -13,7 +14,10 @@ using namespace SOUND;
 namespace FILE = VIEWS::FILE;
 
 constexpr STRING::Hot GUARD = "file.guard";
-constexpr STRING::Hot UNNAMED = "unnamed";
+constexpr STRING::Hot HEAD = "ask.guard.head", UNNAMED = "ask.guard.unnamed";
+constexpr STRING::Hot SAVES = "ask.guard.save", DISCARDS = "ask.guard.discard",
+                      CANCELS = "ask.guard.cancel";
+constexpr STRING::Hot FRESH = "told.fresh";
 enum Door : Whole { SAVE, DISCARD, CANCEL };
 
 struct Want {
@@ -31,7 +35,7 @@ void go() {
     return VIEWS::TOLD::say(COMMANDS::open(act.name));
   if (act.intent != FILE::FRESH) return;
   COMMANDS::fresh();
-  VIEWS::TOLD::say("new session");
+  VIEWS::TOLD::say(TEXT::get(::FRESH));
 }
 
 void save() {
@@ -42,8 +46,10 @@ void save() {
   }
   const String said = COMMANDS::save(name);
   VIEWS::TOLD::say(said);
-  if (FILE::refused(said)) ::want = {};
-  else ::go();
+  if (FILE::refused(said))
+    ::want = {};
+  else
+    ::go();
 }
 
 void left(SHELL::Session &session) {
@@ -51,8 +57,7 @@ void left(SHELL::Session &session) {
   session.print(COMMANDS::dirty() ? "leave asked" : "leaving");
 }
 
-[[maybe_unused]] const Flag offered = COMMANDS::offer(
-  {{"leave", "", ::left}});
+[[maybe_unused]] const Flag offered = COMMANDS::offer({{"leave", "", ::left}});
 
 }  // namespace
 
@@ -67,8 +72,9 @@ void SOUND::VIEWS::FILE::ask(Intent intent, const String &name) {
   const String &held = SESSION::held().name;
   ASK::raise(
     ::GUARD,
-    {"Save changes", held.empty() ? String(::UNNAMED) : held,
-     {"Save", "Discard", "Cancel"}});
+    {TEXT::get(::HEAD),
+     held.empty() ? TEXT::get(::UNNAMED) : held,
+     {TEXT::get(::SAVES), TEXT::get(::DISCARDS), TEXT::get(::CANCELS)}});
 }
 
 void SOUND::VIEWS::FILE::guard(Flag saved) {

@@ -7,6 +7,7 @@
 #include "render.hpp"
 #include "session.hpp"
 #include "spectrum.hpp"
+#include "text.hpp"
 #include "timeline.hpp"
 #include "views.hpp"
 #include "commands.hpp"

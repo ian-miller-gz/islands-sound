@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
 #include <string>
 
+#include "../../text.hpp"
 #include "../views.letters.hpp"
 #include "params.map.hpp"
 
@@ -10,6 +10,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot CHANNEL = ".channel";
 constexpr STRING::Hot DEVICE = ".device";
+constexpr STRING::Hot LEAD = "params.map.rows.channel";
 constexpr Whole COUNTED = 1;
 constexpr Float LETTER = 13.0f;
 
@@ -29,5 +30,5 @@ void SOUND::VIEWS::RACK::stamp(
       binding.device, GUI::GET::extent(page, id.c_str()).w, ::LETTER)});
   GUI::set(
     page, (row + ::CHANNEL).c_str(),
-    GUI::Text{std::format("ch {}", ::tuned(binding.channel))});
+    GUI::Text{TEXT::fill(::LEAD, ::tuned(binding.channel))});
 }

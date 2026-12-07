@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <iterator>
 
+#include "../../text.hpp"
 #include "signals.bend.hpp"
 
 namespace {
@@ -13,13 +14,13 @@ struct Offer {
   Float bend = 0.0f;
 };
 
-constexpr Offer OFFERS[] = {{"Straighten", 0.0f}};
+constexpr Offer OFFERS[] = {{"menu.bend.straighten", 0.0f}};
 
 Whole about = NONE;
 
 auto worded() -> Vector<String> {
   Vector<String> said;
-  for (const ::Offer &offer : ::OFFERS) said.push_back(String(offer.label));
+  for (const ::Offer &offer : ::OFFERS) said.push_back(TEXT::get(offer.label));
   return said;
 }
 

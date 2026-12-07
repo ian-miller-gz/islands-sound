@@ -5,9 +5,9 @@
 #include "../transport.hpp"
 #include "views.ask.hpp"
 #include "views.deck.tempo.hpp"
-#include "views.file.hpp"
 #include "views.hotkeys.hpp"
 #include "views.internal.hpp"
+#include "views.raised.hpp"
 
 namespace {
 using namespace SOUND;
@@ -18,9 +18,7 @@ constexpr Whole ARM = 'R';
 constexpr Whole LOOP = 'L';
 constexpr Whole METRONOME = 'M';
 
-void metronome() {
-  TRANSPORT::CLICK::sound(!TRANSPORT::CLICK::sounding());
-}
+void metronome() { TRANSPORT::CLICK::sound(!TRANSPORT::CLICK::sounding()); }
 
 struct Key {
   VIEWS::Chord chord;
@@ -42,8 +40,8 @@ constexpr Key ROWS[] = {
 Flag typing = false, gripped = false;
 
 auto aside() -> Flag {
-  return ::typing || VIEWS::ASK::busy() || VIEWS::FILE::sheeted() ||
-         VIEWS::FILE::shelved() || VIEWS::MENU::standing();
+  return ::typing || VIEWS::RAISED::up() || VIEWS::ASK::busy() ||
+         VIEWS::MENU::standing();
 }
 
 auto spoken(const VIEWS::Chord &chord) -> Flag {

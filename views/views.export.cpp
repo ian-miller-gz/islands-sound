@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.ask.hpp"
 #include "views.export.hpp"
@@ -21,7 +22,8 @@ constexpr STRING::Hot NAMED = "name";
 constexpr STRING::Hot CHOSEN = "✓";
 constexpr STRING::Hot LIT = "exportchosen";
 constexpr STRING::Hot PLAIN = "ink";
-constexpr STRING::Hot BUSSED = " (bus)";
+constexpr STRING::Hot BUSSED = "export.rows.bussed";
+constexpr STRING::Hot APART = " ";
 constexpr Float HEAD = 32.0f;
 constexpr Float FOOT = 112.0f;
 
@@ -36,11 +38,10 @@ void rowed(GUI::Handle page, const String &cell, Whole track) {
   const Flag ticked = ::chosen[track];
   const Flag lit = ticked && track != GUI::GET::cursor(page, ::ROWS);
   const String tick = cell + "." + ::TICK, name = cell + "." + ::NAMED;
-  GUI::set(
-    page, tick.c_str(), GUI::Text{ticked ? String(::CHOSEN) : String()});
+  GUI::set(page, tick.c_str(), GUI::Text{ticked ? String(::CHOSEN) : String()});
   GUI::set(
     page, name.c_str(),
-    GUI::Text{row.name + (row.bus ? String(::BUSSED) : String())});
+    GUI::Text{row.name + (row.bus ? ::APART + TEXT::get(::BUSSED) : String())});
   GUI::set(page, tick.c_str(), GUI::Style{lit ? ::LIT : ::PLAIN});
   GUI::set(page, name.c_str(), GUI::Style{lit ? ::LIT : ::PLAIN});
 }
@@ -90,6 +91,6 @@ void SOUND::VIEWS::exporting() {
   if (EXPORT::asked() || GUI::GET::clicked(page, ::TAKE))
     GUI::set(page, ::NOTE, GUI::Text{EXPORT::take(::chosen, folder)});
   if (ASK::busy()) return;
-  if (GUI::GET::clicked(page, ::CANCEL) || VIEWS::elsewhere(::DOOR, ::ASK))
+  if (GUI::GET::clicked(page, ::CANCEL) || VIEWS::escaped())
     ::raised(page, false);
 }

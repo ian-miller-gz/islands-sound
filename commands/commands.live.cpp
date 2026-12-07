@@ -59,13 +59,14 @@ void turned(const CONTROL::MAP::Turn &turn) {
 
 void route() {
   const Vector<Whole> delivered = COMMANDS::deliver();
+  COMMANDS::routes();
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   const Whole track = CONTROL::driven();
-  const Vector<AUDIO::PLUGIN::Event> &arrived = CONTROL::arrived();
+  const Vector<CONTROL::Struck> &arrived = CONTROL::arrived();
   if (track < tracks.size() && !tracks[track].root.empty())
     for (Whole at = 0; at < arrived.size(); ++at)
       if (std::ranges::find(delivered, at) == delivered.end())
-        GRAPH::hand(tracks[track].root, arrived[at]);
+        GRAPH::hand(tracks[track].root, arrived[at].edge, arrived[at].arrived);
   CONTROL::taken();
   for (const CONTROL::MAP::Turn &turn : CONTROL::MAP::drained()) ::turned(turn);
 }

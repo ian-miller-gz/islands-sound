@@ -15,7 +15,7 @@ constexpr STRING::Hot STEMS[] = {".metre.", ".key."};
 static_assert(SOUND::KIND::named(STEMS));
 constexpr char SPACE = ' ';
 constexpr STRING::Hot KIND = "key";
-constexpr STRING::Hot FORM = "a tonic and a scale, as C major";
+constexpr STRING::Hot FORM = "told.changes.key";
 
 String seat;
 

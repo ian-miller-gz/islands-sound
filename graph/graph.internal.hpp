@@ -19,15 +19,16 @@ struct Tape {
   Whole stamp = 0;
 };
 
+constexpr Whole FACES = 3;
+
 struct Stand {
   const PLUGIN::Offer *offer = nullptr;
   void *instance = nullptr;
   Tape tapes[2];
   Intake held;
-  Intake intakes[2];
+  Intake intakes[FACES];
   Vector<AUDIO::PLUGIN::Event> stood;
-  Whole sent = 0;
-  Whole stamps[2] = {0, 0};
+  Whole stamps[FACES] = {};
   Whole heard = 0;
   Whole stirred = 1;
   Whole born = 0;

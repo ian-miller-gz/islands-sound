@@ -41,7 +41,7 @@ constexpr Float HALF = CELL / 2.0f;
 constexpr STRING::Hot PLAYING = "▶";
 constexpr STRING::Hot BYPASSED = "▷";
 constexpr STRING::Hot HINTED = "hint";
-constexpr STRING::Hot HINT = "Bypass";
+constexpr STRING::Hot HINT = "graph.knob.hint";
 constexpr STRING::Hot LABELLED = "label";
 
 auto banded() -> GUI::Extent;

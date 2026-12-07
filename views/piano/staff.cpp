@@ -3,6 +3,7 @@
 #include <format>
 
 #include "../../score.hpp"
+#include "../../text.hpp"
 #include "piano.heads.hpp"
 #include "piano.rows.hpp"
 #include "piano.staff.hpp"
@@ -31,7 +32,7 @@ auto named(const Vector<Voice> &voices, Whole pitch) -> Flag {
 
 auto worded(Whole pitch) -> String {
   const ROLL::Drum *drum = ROLL::GET::drum(pitch);
-  return drum != nullptr ? String(drum->name) : ROLL::spelled(pitch);
+  return drum != nullptr ? TEXT::get(drum->name) : ROLL::spelled(pitch);
 }
 
 auto before(const STAFF::Line &one, const STAFF::Line &two) -> Flag {

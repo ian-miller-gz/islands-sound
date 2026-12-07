@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../history.hpp"
 #include "../../session.hpp"
+#include "../../text.hpp"
 #include "graph.replace.hpp"
 
 namespace {
@@ -10,8 +9,8 @@ using namespace SOUND;
 
 constexpr STRING::Hot REPLACED = "replace";
 constexpr STRING::Hot WIRED = "wire";
-constexpr STRING::Hot REFUSED = "plugin not made";
-constexpr STRING::Hot DROPPED = "{} wires dropped";
+constexpr STRING::Hot REFUSED = "graph.notice.refused";
+constexpr STRING::Hot DROPPED = "graph.notice.dropped";
 
 auto held(const String &node) -> const Node & {
   return GRAPH::held().nodes[GRAPH::at(node)];
@@ -62,8 +61,8 @@ auto redrawn(const Node &old, const String &fresh) -> Whole {
 }
 
 auto said(const String &fresh, Whole dropped) -> String {
-  if (fresh.empty()) return ::REFUSED;
-  return dropped == 0 ? String() : std::format(::DROPPED, dropped);
+  if (fresh.empty()) return TEXT::get(::REFUSED);
+  return dropped == 0 ? String() : TEXT::fill(::DROPPED, dropped);
 }
 
 }  // namespace

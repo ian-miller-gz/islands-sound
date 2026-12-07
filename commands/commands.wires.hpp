@@ -2,6 +2,7 @@
 #pragma once
 #include <island/midi.hpp>
 
+#include "../graph.hpp"
 #include "../history.hpp"
 
 namespace SOUND::COMMANDS {
@@ -16,6 +17,10 @@ struct Edged {
 auto edged(const MIDI::Message &message) -> Edged;
 auto deliver() -> Vector<Whole>;
 auto channel(const String &node) -> Whole;
+auto chosen(const Vector<GRAPH::Reach> &reaches, Whole at, Whole channel)
+  -> Flag;
+void routes();
+auto direct(const MIDI::Message &message) -> Flag;
 auto feed(const String &node, const String &root, const Vector<Whole> &lanes)
   -> Edit;
 void readmit(const Edit &edit, Flag standing);

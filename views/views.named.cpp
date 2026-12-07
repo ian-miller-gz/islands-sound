@@ -3,11 +3,14 @@
 #include <island/audio.hpp>
 
 #include "../graph.hpp"
+#include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.hpp"
 
 namespace {
 using namespace SOUND;
+
+constexpr STRING::Hot NEEDS = "views.lacking.needs";
 
 auto entered(const String &root) -> String {
   for (const ARRANGEMENT::Track &track : TIMELINE::held().tracks)
@@ -62,6 +65,6 @@ auto SOUND::VIEWS::lacking(const String &node) -> String {
   const Whole at = GRAPH::at(node);
   if (in == NONE || at == NONE || in >= GRAPH::held().nodes[at].ins.size())
     return {};
-  return std::format(
-    "needs {} in", KIND::spoken(GRAPH::held().nodes[at].ins[in].kind));
+  return TEXT::fill(
+    ::NEEDS, KIND::spoken(GRAPH::held().nodes[at].ins[in].kind));
 }

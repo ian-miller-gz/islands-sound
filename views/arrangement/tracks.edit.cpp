@@ -14,16 +14,14 @@ namespace TRACKS = SOUND::VIEWS::TRACKS;
 constexpr STRING::Hot MODE = "tracks.edit.mode";
 constexpr STRING::Hot ACCEPT = "tracks.edit.accept";
 constexpr STRING::Hot CANCEL = "tracks.edit.cancel";
-constexpr STRING::Hot TRACKED = "Track";
-constexpr STRING::Hot BUSSED = "Bus";
+constexpr STRING::Hot TRACKED = "menu.mode.track", BUSSED = "menu.mode.bus";
 constexpr Whole BUS = 1;
 
 constexpr Whole UNDO = 'Z';
 
-Whole about = NONE;
+Whole about = NONE, colour = NONE;
 String root, raised;
 Flag bussed = false;
-Whole colour = NONE;
 Flag fresh = false;
 
 auto held() -> const ARRANGEMENT::Track * {
@@ -67,10 +65,10 @@ auto chosen(GUI::Handle page) -> Flag {
   if (row != NONE) ::bussed = row == ::BUS;
   if (GUI::GET::clicked(page, ::MODE)) {
     VIEWS::MENU::raise(
-      {String(::TRACKED), String(::BUSSED)}, TRACKS::SHEET, ::MODE);
+      {TEXT::get(::TRACKED), TEXT::get(::BUSSED)}, TRACKS::SHEET, ::MODE);
     VIEWS::MENU::veil(false);
   }
-  GUI::set(page, ::MODE, GUI::Text{::bussed ? ::BUSSED : ::TRACKED});
+  GUI::set(page, ::MODE, GUI::Text{TEXT::get(::bussed ? ::BUSSED : ::TRACKED)});
   return row != NONE;
 }
 
@@ -114,7 +112,9 @@ void SOUND::VIEWS::TRACKS::editing() {
 void SOUND::VIEWS::TRACKS::editing(SHELL::Session &session) {
   const GUI::Handle page = document();
   if (!GUI::GET::visibility(page, SHEET)) return session.print("edit down");
-  session.print(std::format(
-    "edit track {} name {} {} colour {}", ::about,
-    String(GUI::GET::text(page, FIELD)), ::bussed ? "bus" : "track", ::colour));
+  session.print(
+    std::format(
+      "edit track {} name {} {} colour {}", ::about,
+      String(GUI::GET::text(page, FIELD)), ::bussed ? "bus" : "track",
+      ::colour));
 }

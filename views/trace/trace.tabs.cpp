@@ -3,6 +3,7 @@
 #include <span>
 
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "trace.internal.hpp"
 
 namespace {
@@ -15,8 +16,8 @@ constexpr STRING::Hot RESTINGWORD = "tabword";
 constexpr STRING::Hot STANDINGWORD = "standingword";
 constexpr STRING::Hot PLATE = "plate";
 constexpr STRING::Hot FOOT = "trace.face.foot";
-constexpr STRING::Hot UNCHOSEN = "no track chosen";
-constexpr STRING::Hot UNCLIPPED = "no clips";
+constexpr STRING::Hot UNCHOSEN = "trace.empty.unchosen";
+constexpr STRING::Hot UNCLIPPED = "trace.empty.unclipped";
 constexpr Float FOOTED = 1.0f;
 
 constexpr STRING::Hot LANING[] = {TRACE::KINDED, TRACE::GROW};
@@ -69,7 +70,7 @@ void SOUND::VIEWS::TRACE::turned(GUI::Handle page) {
   const Tab &tab = ::TABS[::faced];
   ::footed(page, tab);
   GUI::set(page, EMPTY, GUI::Visibility{false});
-  GUI::set(page, EMPTY, GUI::Text{tab.empty});
+  GUI::set(page, EMPTY, GUI::Text{TEXT::get(tab.empty)});
 }
 
 void SOUND::VIEWS::TRACE::read() { ::TABS[::faced].read(); }

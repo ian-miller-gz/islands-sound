@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <iterator>
+#include <ranges>
 
 #include <island/gui/nga.hpp>
 
 #include "../../fade.hpp"
+#include "../../text.hpp"
 #include "wave.internal.hpp"
 
 namespace {
@@ -13,6 +15,11 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 constexpr Whole ENDS = std::size(FADE::ENDS);
 constexpr Whole SHAPES = std::size(FADE::SHAPES);
 constexpr Float TENTH = 0.1f;
+constexpr STRING::Hot ROWS[] = {
+  "menu.fade.line", "menu.fade.fast", "menu.fade.slow", "menu.fade.power",
+  "menu.fade.even"};
+constexpr STRING::Hot OFF = "menu.fade.off";
+static_assert(std::size(ROWS) == ::SHAPES);
 
 WAVE::Asked about;
 
@@ -40,9 +47,8 @@ void laid(WAVE::Clip &clip, const FADE::End &end, Whole taken) {
 }  // namespace
 
 auto SOUND::VIEWS::WAVE::worded() -> Vector<String> {
-  Vector<String> said;
-  for (const FADE::Shape &shape : FADE::SHAPES) said.push_back(shape.word);
-  said.push_back(FADE::OFF);
+  Vector<String> said = TEXT::GET::strings(::ROWS);
+  said.push_back(TEXT::get(::OFF));
   return said;
 }
 

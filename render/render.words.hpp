@@ -6,4 +6,6 @@ namespace SOUND::RENDER {
 
 auto words() -> Vector<SHELL::Command>;
 
+auto measures() -> Vector<SHELL::Command>;
+
 }  // namespace SOUND::RENDER

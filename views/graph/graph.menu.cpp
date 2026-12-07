@@ -6,6 +6,7 @@
 #include <island/gui/seat.hpp>
 
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "graph.menu.hpp"
 #include "graph.replace.hpp"
 
@@ -32,7 +33,7 @@ void hang(
   for (const Act &act : acts)
     if (act.shown == nullptr || act.shown(subject)) {
       ::run.push_back(&act);
-      rows.push_back(String(act.label));
+      rows.push_back(TEXT::get(act.label));
     }
   VIEWS::MENU::raise(rows, ask.x, ask.y, VIEWS::WIRED::WHOSE);
 }

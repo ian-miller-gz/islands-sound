@@ -13,20 +13,21 @@ namespace RIG = SOUND::VIEWS::RIG;
 
 enum : Whole { GAIN, RANGE };
 constexpr STRING::Hot UNIT = "dB";
+constexpr STRING::Hot NAMES[] = {"wave.rows.gain", "wave.rows.range"};
 constexpr Float SILENT = 0.0f, LOUDEST = 60.0f;
 constexpr Float NARROWEST = 20.0f, WIDEST = 120.0f;
 
 struct Row {
   STRING::Hot name = "";
   Float least = 0.0f, most = 0.0f, resting = 0.0f;
-  Float LANE::Face::*field = nullptr;
-  Float SPECTRUM::Settings::*held = nullptr;
+  Float LANE::Face::* field = nullptr;
+  Float SPECTRUM::Settings::* held = nullptr;
 };
 
 constexpr Row ROWS[] = {
-  {"Gain", ::SILENT, ::LOUDEST, SPECTRUM::GAIN, &LANE::Face::gain,
+  {::NAMES[::GAIN], ::SILENT, ::LOUDEST, SPECTRUM::GAIN, &LANE::Face::gain,
    &SPECTRUM::Settings::gain},
-  {"Range", ::NARROWEST, ::WIDEST, SPECTRUM::RANGE, &LANE::Face::range,
+  {::NAMES[::RANGE], ::NARROWEST, ::WIDEST, SPECTRUM::RANGE, &LANE::Face::range,
    &SPECTRUM::Settings::range}};
 
 template <Whole At>

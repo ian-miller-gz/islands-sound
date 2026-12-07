@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../commands.hpp"
 #include "../session.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.internal.hpp"
 
@@ -13,6 +12,7 @@ constexpr STRING::Hot ASK = "recovery.ask";
 constexpr STRING::Hot NOTE = "recovery.note";
 constexpr STRING::Hot TAKE = "recovery.take";
 constexpr STRING::Hot DROP = "recovery.drop";
+constexpr STRING::Hot FOUND = "recovery.note.found";
 
 Flag hidden = false;
 Whole offer = 0;
@@ -23,7 +23,7 @@ String unnamed;
 auto note(GUI::Handle page) -> String {
   if (::unnamed.empty()) ::unnamed = GUI::GET::text(page, ::NOTE);
   const String &name = SESSION::held().name;
-  return name.empty() ? ::unnamed : std::format("Unsaved work found: {}", name);
+  return name.empty() ? ::unnamed : TEXT::fill(::FOUND, name);
 }
 
 auto shown() -> Flag {

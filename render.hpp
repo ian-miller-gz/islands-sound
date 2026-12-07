@@ -6,3 +6,4 @@
 #include "render/render.click.hpp"
 #include "render/render.words.hpp"
 #include "render/render.plan.hpp"
+#include "render/render.live.hpp"

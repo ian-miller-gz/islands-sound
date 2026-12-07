@@ -5,6 +5,7 @@
 #include "../../graph.hpp"
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
+#include "graph.browse.called.hpp"
 #include "graph.replace.hpp"
 
 namespace {
@@ -79,7 +80,7 @@ auto SOUND::VIEWS::WIRED::BROWSE::filed(const Offer &offer) -> String {
 auto SOUND::VIEWS::WIRED::BROWSE::stated(const Offer &offer) -> String {
   return offer.reading.empty()
            ? std::format(
-               "{} {} {}", spelled(offer.takes), INTO, spelled(offer.gives))
+               "{} {} {}", voiced(offer.takes), INTO, voiced(offer.gives))
            : offer.reading;
 }
 

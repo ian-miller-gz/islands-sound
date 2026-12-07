@@ -14,7 +14,7 @@ auto celled(const GUI::SAC::STROKE::Cell &cell) -> Cell;
 
 auto held(const Score &score, const Cell &cell, Whole at, Whole span) -> Whole;
 
-void said(GUI::Handle page, STRING::Hot text);
+void said(GUI::Handle page, const String &text);
 
 void open(const Cell &cell);
 

@@ -5,6 +5,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../../boards.hpp"
+#include "../../text.hpp"
 #include "wave.overs.hpp"
 #include "wave.spectrum.hpp"
 
@@ -13,7 +14,7 @@ using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
 
 constexpr STRING::Hot PATTERN = "wavehz", INK = "muted";
-constexpr STRING::Hot HERTZ = "{:g}", KILO = "{:g}k";
+constexpr STRING::Hot HERTZ = "{:g}", KILO = "wavehz.kilo";
 constexpr Float TICKS[] = {50, 100, 200, 500, 1000, 2000, 5000, 10000};
 constexpr Float STRIDE = 2000.0f, THOUSAND = 1000.0f;
 constexpr Float INSET = 4.0f, WIDE = 32.0f, TALL = 14.0f, RAISED = 3.0f;
@@ -24,8 +25,9 @@ VIEWS::Sided<Vector<WAVE::Tick>> laid;
 auto named(Whole at) -> String { return std::format("{}.{}", ::PATTERN, at); }
 
 auto said(Float hz) -> String {
-  return hz < ::THOUSAND ? std::format(::HERTZ, hz)
-                         : std::format(::KILO, hz / ::THOUSAND);
+  return hz < ::THOUSAND
+           ? std::format(::HERTZ, hz)
+           : TEXT::fill(::KILO, std::format(::HERTZ, hz / ::THOUSAND));
 }
 
 auto offered(const SPECTRUM::Settings &settings, Whole bands) -> Vector<Float> {

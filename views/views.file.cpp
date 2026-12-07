@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
+#include <ranges>
 
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
 #include "views.hotkeys.hpp"
@@ -14,9 +15,13 @@ namespace FILE = VIEWS::FILE;
 constexpr STRING::Hot DOOR = "file";
 constexpr STRING::Hot FILED = "file";
 
-const Vector<String> ROWS = {"New",     "Open",     "Save",
-                            "Save as", "Clean up", "Quit"};
+constexpr STRING::Hot ROWS[] = {"menu.file.new",      "menu.file.open",
+                                "menu.file.save",     "menu.file.save-as",
+                                "menu.file.clean-up", "menu.file.quit"};
 constexpr STRING::Hot PRUNE = "file.prune";
+constexpr STRING::Hot HEAD = "ask.prune.head", NOTE = "ask.prune.note";
+constexpr STRING::Hot REMOVES = "ask.prune.remove",
+                      CANCELS = "ask.prune.cancel";
 
 struct Key {
   VIEWS::Chord chord;
@@ -42,10 +47,10 @@ void mained(Whole row) {
   if (row == 3) return FILE::sheet(true);
   if (row == 5) return FILE::ask(FILE::QUIT);
   VIEWS::ASK::raise(
-    ::PRUNE,
-    {"Remove unused clips",
-     std::format("{} unused, undo history cleared", COMMANDS::unused()),
-     {"Remove", "Cancel"}, true});
+    ::PRUNE, {TEXT::get(::HEAD),
+              TEXT::fill(::NOTE, COMMANDS::unused()),
+              {TEXT::get(::REMOVES), TEXT::get(::CANCELS)},
+              true});
 }
 
 void took() {
@@ -57,7 +62,6 @@ void took() {
 }
 
 void keyed() {
-  if (FILE::sheeted() || FILE::shelved() || VIEWS::ASK::busy()) return;
   for (const ::Key &key : ::KEYS)
     if (VIEWS::chorded(key.chord)) return ::mained(key.row);
 }
@@ -79,6 +83,8 @@ void SOUND::VIEWS::file() {
     ::raised = false;
     return;
   }
-  VIEWS::MENU::raise(::ROWS, ::FILED, ::DOOR);
+  VIEWS::MENU::raise(
+    TEXT::GET::strings(::ROWS),
+    ::FILED, ::DOOR);
   ::raised = true;
 }

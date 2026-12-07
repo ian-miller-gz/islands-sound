@@ -2,6 +2,7 @@
 #include <format>
 
 #include "../../inventory.hpp"
+#include "../../text.hpp"
 #include "graph.browse.internal.hpp"
 
 namespace {
@@ -10,8 +11,8 @@ namespace BROWSE = SOUND::VIEWS::WIRED::BROWSE;
 using namespace BROWSE;
 
 constexpr STRING::Hot TO = "→";
-constexpr STRING::Hot AT = "@";
-constexpr STRING::Hot SECONDS = "s";
+constexpr STRING::Hot HEARD = "graph.browse.reading.wave";
+constexpr STRING::Hot SECONDS = "{:.1f}";
 
 String kept;
 Flag fresh = false;
@@ -27,9 +28,9 @@ auto reading(const INVENTORY::Heard &heard) -> String {
   const String rate = heard.rate == RATE
                         ? std::to_string(RATE)
                         : std::format("{} {} {}", heard.rate, ::TO, RATE);
-  return std::format(
-    "{} {} {} {:.1f} {}", heard.channels, ::AT, rate,
-    Float(heard.frames) / Float(heard.rate), ::SECONDS);
+  return TEXT::fill(
+    ::HEARD, heard.channels, rate,
+    std::format(::SECONDS, Float(heard.frames) / Float(heard.rate)));
 }
 
 auto listed(const String &filing) -> Vector<Offer> {

@@ -41,8 +41,6 @@ void recovery();
 auto recovering() -> Flag;
 auto asking() -> Flag;
 
-void settled();
-
 void dressed();
 
 void remembered();

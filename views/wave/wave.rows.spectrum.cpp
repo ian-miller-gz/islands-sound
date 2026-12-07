@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <format>
 #include <iterator>
+#include <ranges>
 
+#include "../../text.hpp"
 #include "../lane/lane.face.hpp"
 #include "wave.rows.hpp"
 #include "wave.spectrum.hpp"
@@ -13,8 +15,9 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 namespace LANE = SOUND::VIEWS::LANE;
 namespace RIG = SOUND::VIEWS::RIG;
 
-constexpr STRING::Hot NAME = "Show";
-constexpr STRING::Hot LABELS[] = {"Wave", "Spectrum", "Both"};
+constexpr STRING::Hot NAME = "wave.rows.show";
+constexpr STRING::Hot LABELS[] = {
+  "menu.show.wave", "menu.show.spectrum", "menu.show.both"};
 constexpr WAVE::Show SHOWS[] = {
   {.name = "wave", .peaks = true, .rms = true, .cells = false},
   {.name = "spectrum", .peaks = false, .rms = false, .cells = true},
@@ -27,7 +30,7 @@ constexpr Whole STEPS = std::size(LABELS) - 1;
 static_assert(std::size(SHOWS) == std::size(LABELS));
 
 auto labels() -> Vector<String> {
-  return {std::begin(::LABELS), std::end(::LABELS)};
+  return TEXT::GET::strings(::LABELS);
 }
 
 auto published() -> AUDIO::PLUGIN::Control {

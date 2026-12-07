@@ -4,9 +4,11 @@
 #include <common.hpp>
 
 #include "../graph.hpp"
+#include "../text.hpp"
 
 #include "views.controls.hpp"
 #include "views.internal.hpp"
+#include "views.tooltips.hpp"
 #include "views.split.internal.hpp"
 
 namespace {
@@ -19,6 +21,7 @@ auto revived() -> Flag {
   if (GUI::GET::generation(second.page) != 0) return false;
   second.page =
     GUI::load(VIEWS::SPLIT::named().c_str(), VIEWS::SPLIT::layout());
+  if (TEXT::lay(second.page)) VIEWS::TOOLTIPS::lay(second.page);
   second.fresh = true;
   return true;
 }

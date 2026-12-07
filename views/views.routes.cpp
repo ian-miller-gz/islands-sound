@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../graph.hpp"
 #include "../kind.hpp"
+#include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.routes.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot CHANNEL = "ch {}";
+constexpr STRING::Hot CHANNEL = "routes.channel";
 constexpr Whole FIRST = 1;
 
 }  // namespace
@@ -22,7 +21,7 @@ auto SOUND::VIEWS::routed(Whole track, Whole lane) -> Route {
   Route route;
   const Whole channel = GRAPH::GET::channel(root, lane);
   if (channel < KIND::CHANNELS)
-    route.channel = std::format(::CHANNEL, channel + ::FIRST);
+    route.channel = TEXT::fill(::CHANNEL, channel + ::FIRST);
   for (const GRAPH::Destination &each : GRAPH::destinations(root, lane))
     (each.wired ? route.wires : route.holders).push_back(named(each.node));
   route.lost = route.holders.empty() && route.wires.empty();

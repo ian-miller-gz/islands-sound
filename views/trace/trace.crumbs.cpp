@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../inventory.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../arranger/arranger.face.hpp"
 #include "../lane/lane.face.hpp"
@@ -34,7 +35,7 @@ auto marked(ATTENTION::Slot &one) -> Mark {
 }
 
 auto named(const ARRANGEMENT::TRACK::Lane &lane) -> String {
-  return lane.name.empty() ? String(KIND::spoken(lane.kind)) : lane.name;
+  return lane.name.empty() ? TEXT::get(KIND::shown(lane.kind)) : lane.name;
 }
 
 auto clipped(const ARRANGEMENT::Track &track, const Mark &mark) -> String {

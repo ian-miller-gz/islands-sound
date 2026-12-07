@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "../../text.hpp"
 #include "rig.hpp"
 #include "rig.typed.hpp"
 
@@ -12,10 +13,12 @@ using namespace SOUND;
 constexpr char COMMA = ',';
 constexpr char POINT = '.';
 constexpr STRING::Hot BLANKS = " \t";
+constexpr STRING::Hot UNREAD = "told.typed.unread";
+constexpr STRING::Hot HELD = "told.typed.held";
 
 auto worded(
-  const AUDIO::PLUGIN::Control &published, const String &run,
-  Float &value) -> Flag {
+  const AUDIO::PLUGIN::Control &published, const String &run, Float &value)
+  -> Flag {
   if (published.steps == 0 || published.labels.size() != published.steps + 1)
     return false;
   for (Whole step = 0; step < published.labels.size(); ++step) {
@@ -39,8 +42,8 @@ auto pointed(String text) -> String {
 }
 
 auto numbered(
-  const AUDIO::PLUGIN::Control &published, const String &run,
-  Float &value) -> Flag {
+  const AUDIO::PLUGIN::Control &published, const String &run, Float &value)
+  -> Flag {
   const String text = ::pointed(run);
   char *end = nullptr;
   const Float number = std::strtof(text.c_str(), &end);
@@ -72,7 +75,7 @@ auto SOUND::VIEWS::RIG::reading(
 auto SOUND::VIEWS::RIG::refused(
   const AUDIO::PLUGIN::Control &published, const String &run,
   const Reading &reading) -> String {
-  if (!reading.read) return "cannot read \"" + ::trimmed(run) + "\"";
+  if (!reading.read) return TEXT::fill(::UNREAD, ::trimmed(run));
   if (!reading.held) return {};
-  return "past the range, set to " + worded(published, reading.value);
+  return TEXT::fill(::HELD, worded(published, reading.value));
 }

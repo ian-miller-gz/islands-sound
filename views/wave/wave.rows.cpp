@@ -59,7 +59,7 @@ void turned(
 
 void turned(GUI::Handle page, const Vector<RIG::Source> &sources) {
   Vector<String> names;
-  for (const RIG::Source &source : sources) names.push_back(source.name);
+  for (const RIG::Source &one : sources) names.push_back(TEXT::get(one.name));
   const Float column = RIG::column(page, WAVE::ROWS, names);
   for (Whole row = 0; row < sources.size(); ++row)
     ::turned(page, row, sources[row], column);

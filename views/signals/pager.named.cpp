@@ -5,14 +5,15 @@
 #include "../../graph.hpp"
 #include "../../kind.hpp"
 #include "../../render.hpp"
+#include "../../text.hpp"
 #include "../lane/lane.mark.hpp"
 #include "signals.plotted.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot NOTHING = "none";
-constexpr STRING::Hot MISSING = "missing";
+constexpr STRING::Hot NOTHING = "lane.number.name.nothing";
+constexpr STRING::Hot MISSING = "lane.number.name.missing";
 constexpr Float THOUSAND = 1000.0f;
 constexpr Float TENTHS = 10.0f;
 constexpr Float HALF = 0.5f;
@@ -55,8 +56,8 @@ auto SOUND::VIEWS::SIGNALS::governs() -> String {
 auto SOUND::VIEWS::SIGNALS::named() -> String {
   if (paged() != KIND::LOGIC) return ::spelled(governs(), mapped(), number());
   const Address aim = addressed();
-  if (aim.node.empty()) return ::NOTHING;
-  if (orphaned()) return std::format("{} {}", aim.node, ::MISSING);
+  if (aim.node.empty()) return TEXT::get(::NOTHING);
+  if (orphaned()) return TEXT::fill(::MISSING, aim.node);
   return std::format("{} {}", aim.node, VIEWS::named(aim.node, aim.parameter));
 }
 

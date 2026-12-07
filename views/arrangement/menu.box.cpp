@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-
 #include "../../commands.hpp"
+#include "../../text.hpp"
 #include "../lane/lane.mark.hpp"
 #include "../views.menu.acts.hpp"
 #include "arrangement.internal.hpp"
@@ -13,11 +13,11 @@ using namespace SOUND;
 namespace ARRANGEMENT = SOUND::VIEWS::ARRANGEMENT;
 using VIEWS::MENU::Act;
 
-constexpr STRING::Hot EDITS = "Edit";
-constexpr STRING::Hot JOINS = "Append";
-constexpr STRING::Hot LIFTS = "Delete";
-constexpr STRING::Hot SPLITS = "Split";
-constexpr STRING::Hot NAMES = "Rename";
+constexpr STRING::Hot EDITS = "menu.box.edit";
+constexpr STRING::Hot JOINS = "menu.box.append";
+constexpr STRING::Hot LIFTS = "menu.box.delete";
+constexpr STRING::Hot SPLITS = "menu.box.split";
+constexpr STRING::Hot NAMES = "menu.box.rename";
 constexpr Whole JOINED = 2;
 
 Whole asked = 0;
@@ -93,7 +93,7 @@ auto SOUND::VIEWS::ARRANGEMENT::BOX::labels(Whole row, Float across)
   -> Vector<String> {
   ::asked = ::cut(across);
   Vector<String> said;
-  for (const Act *act : ::shown(row)) said.push_back(String(act->word));
+  for (const Act *act : ::shown(row)) said.push_back(TEXT::get(act->word));
   return said;
 }
 

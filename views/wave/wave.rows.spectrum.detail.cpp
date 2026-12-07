@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 #include <format>
-#include <iterator>
+#include <ranges>
 
+#include "../../text.hpp"
 #include "../lane/lane.face.hpp"
 #include "wave.rows.hpp"
 #include "wave.spectrum.hpp"
@@ -14,8 +15,10 @@ namespace LANE = SOUND::VIEWS::LANE;
 namespace RIG = SOUND::VIEWS::RIG;
 
 enum : Whole { WINDOW, SCALE };
-constexpr STRING::Hot SCALES[] = {"Linear", "Log", "Mel"};
+constexpr STRING::Hot SCALES[] = {
+  "menu.scale.linear", "menu.scale.log", "menu.scale.mel"};
 static_assert(std::size(SCALES) == std::size(SPECTRUM::SCALES));
+constexpr STRING::Hot NAMES[] = {"wave.rows.window", "wave.rows.scale"};
 
 struct Row {
   STRING::Hot name = "";
@@ -32,7 +35,7 @@ auto sizes() -> Vector<String> {
 }
 
 auto scales() -> Vector<String> {
-  return {std::begin(::SCALES), std::end(::SCALES)};
+  return TEXT::GET::strings(::SCALES);
 }
 
 auto sized() -> Whole {
@@ -43,10 +46,10 @@ auto sized() -> Whole {
 auto scaled() -> Whole { return WAVE::settings().scale; }
 
 constexpr Row ROWS[] = {
-  {"Window", ::sizes, [](LANE::Face &one) -> Whole & { return one.size; },
-   ::sized},
-  {"Scale", ::scales, [](LANE::Face &one) -> Whole & { return one.scale; },
-   ::scaled}};
+  {::NAMES[::WINDOW], ::sizes,
+   [](LANE::Face &one) -> Whole & { return one.size; }, ::sized},
+  {::NAMES[::SCALE], ::scales,
+   [](LANE::Face &one) -> Whole & { return one.scale; }, ::scaled}};
 
 template <Whole At>
 auto published() -> AUDIO::PLUGIN::Control {
@@ -75,26 +78,9 @@ auto source() -> RIG::Source {
     .write = ::write<At>};
 }
 
-void door(GUI::Handle page, Whole row, const RIG::Source &source) {
-  const String cell = std::format("{}.{}", WAVE::ROWS, row);
-  const Whole taken = VIEWS::MENU::taken(cell.c_str());
-  if (taken != NONE) source.write(Float(taken));
-  if (!GUI::GET::visibility(page, cell.c_str())) return;
-  const String door = cell + "." + RIG::STEPPED;
-  GUI::set(page, door.c_str(), GUI::Visibility{true});
-  if (RIG::asked(page, cell))
-    VIEWS::MENU::raise(source.published().labels, cell.c_str(), door.c_str());
-}
-
 }  // namespace
 
 auto SOUND::VIEWS::WAVE::DETAIL::sources() -> Vector<RIG::Source> {
   if (!show().cells) return {};
   return {::source<::WINDOW>(), ::source<::SCALE>()};
-}
-
-void SOUND::VIEWS::WAVE::DETAIL::doors(GUI::Handle page, Whole first) {
-  const Vector<RIG::Source> rows = sources();
-  for (Whole row = 0; row < rows.size(); ++row)
-    ::door(page, first + row, rows[row]);
 }

@@ -14,7 +14,8 @@ using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 
 constexpr STRING::Hot MAPS = "piano.map";
-constexpr STRING::Hot LACKS = "track lacks instrument";
+constexpr STRING::Hot LACKS = "piano.notice.lacks";
+constexpr STRING::Hot UNMAPPED = "piano.bench.map.unmapped";
 constexpr STRING::Hot MORE = "{} +{}";
 constexpr Whole SHOWN = 1;
 
@@ -48,7 +49,7 @@ void raise(const Vector<String> &nodes) {
 }
 
 auto said(const Vector<String> &names) -> String {
-  if (names.empty()) return ROLL::ABSENT;
+  if (names.empty()) return TEXT::get(::UNMAPPED);
   if (names.size() <= ::SHOWN) return names.front();
   return std::format(::MORE, names.front(), names.size() - ::SHOWN);
 }
@@ -78,7 +79,7 @@ void SOUND::VIEWS::ROLL::map() {
   GUI::set(page, MAP, GUI::Text{::said(GET::mapped())});
   if (!GUI::GET::clicked(page, MAP)) return;
   if (nodes.empty())
-    GUI::set(page, NOTICE, GUI::Text{::LACKS});
+    GUI::set(page, NOTICE, GUI::Text{TEXT::get(::LACKS)});
   else
     ::raise(nodes);
 }

@@ -57,7 +57,7 @@ void SOUND::CONTROL::give(const Holdings &kept) {
   MAP::give(kept.bindings);
 }
 
-auto SOUND::CONTROL::arrived() -> const Vector<AUDIO::PLUGIN::Event> & {
+auto SOUND::CONTROL::arrived() -> const Vector<Struck> & {
   return ::live.arrived;
 }
 

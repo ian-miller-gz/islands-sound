@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <format>
 #include <iterator>
+#include <ranges>
 
+#include "../../text.hpp"
 #include "../lane/lane.face.hpp"
 #include "wave.peaks.hpp"
 #include "wave.rows.hpp"
@@ -13,14 +15,14 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 namespace LANE = SOUND::VIEWS::LANE;
 namespace RIG = SOUND::VIEWS::RIG;
 
-constexpr STRING::Hot NAME = "Level";
-constexpr STRING::Hot LABELS[] = {"Linear", "dB"};
+constexpr STRING::Hot NAME = "wave.rows.level";
+constexpr STRING::Hot LABELS[] = {"menu.level.linear", "menu.level.db"};
 constexpr STRING::Hot READINGS[] = {"linear", "db"};
 constexpr STRING::Hot LINE = "wave level {}";
 constexpr Whole STEPS = std::size(LABELS) - 1;
 
 auto labels() -> Vector<String> {
-  return {std::begin(::LABELS), std::end(::LABELS)};
+  return TEXT::GET::strings(::LABELS);
 }
 
 auto published() -> AUDIO::PLUGIN::Control {

@@ -10,8 +10,17 @@ namespace SOUND::KIND {
 constexpr STRING::Hot NAMES[] = {"audio",   "notes", "control",
                                  "program", "logic", "data"};
 
+constexpr STRING::Hot SHOWN[] = {"kind.audio",   "kind.notes", "kind.control",
+                                 "kind.program", "kind.logic", "kind.data"};
+constexpr STRING::Hot UNKNOWN = "kind.unknown";
+static_assert(std::size(SHOWN) == std::size(NAMES));
+
 constexpr auto spoken(Whole kind) -> STRING::Hot {
   return kind < std::size(NAMES) ? NAMES[kind] : "unknown";
+}
+
+constexpr auto shown(Whole kind) -> STRING::Hot {
+  return kind < std::size(SHOWN) ? SHOWN[kind] : UNKNOWN;
 }
 
 constexpr auto meant(const String &token) -> Whole {

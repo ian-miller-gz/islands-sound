@@ -6,6 +6,7 @@
 
 #include "../commands.hpp"
 #include "../session.hpp"
+#include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.ask.hpp"
 #include "views.export.hpp"
@@ -16,6 +17,13 @@ namespace fs = std::filesystem;
 
 constexpr STRING::Hot REPLACE = "export.replace";
 constexpr STRING::Hot SUFFIX = ".wav";
+constexpr STRING::Hot NEEDED = "export.note.needed";
+constexpr STRING::Hot UNCHOSEN = "export.note.unchosen";
+constexpr STRING::Hot RUNNING = "export.note.running";
+constexpr STRING::Hot HEAD = "ask.export.replace.head";
+constexpr STRING::Hot STANDING = "ask.export.replace.note";
+constexpr STRING::Hot DOORS[] = {
+  "ask.export.replace.replace", "ask.export.replace.cancel"};
 Flag agreed = false, ran = false;
 
 auto plain(String name) -> String {
@@ -29,7 +37,8 @@ auto targets(const Vector<Flag> &chosen, const String &folder)
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   Vector<String> paths(tracks.size());
   Vector<String> taken;
-  for (Whole track = 0; track < tracks.size() && track < chosen.size(); ++track) {
+  for (Whole track = 0; track < tracks.size() && track < chosen.size();
+       ++track) {
     if (!chosen[track]) continue;
     const String base = ::plain(tracks[track].name);
     String name = base;
@@ -54,21 +63,22 @@ auto SOUND::VIEWS::EXPORT::asked() -> Flag {
   return ::agreed = ASK::taken(::REPLACE) == 0;
 }
 
-auto SOUND::VIEWS::EXPORT::take(const Vector<Flag> &chosen, const String &folder)
-  -> String {
-  if (folder.empty()) return "folder needed";
+auto SOUND::VIEWS::EXPORT::take(
+  const Vector<Flag> &chosen, const String &folder) -> String {
+  if (folder.empty()) return TEXT::get(::NEEDED);
   const Vector<String> paths = ::targets(chosen, folder);
-  if (std::ranges::all_of(paths, &String::empty)) return "nothing chosen";
+  if (std::ranges::all_of(paths, &String::empty)) return TEXT::get(::UNCHOSEN);
   const Whole stood = ::standing(paths);
   if (stood != 0 && !std::exchange(::agreed, false)) {
     ASK::raise(
-      ::REPLACE,
-      {"Replace files", std::format("Existing files: {}", stood),
-       {"Replace", "Cancel"}, true});
+      ::REPLACE, {TEXT::get(::HEAD),
+                  TEXT::fill(::STANDING, stood),
+                  {TEXT::get(::DOORS[0]), TEXT::get(::DOORS[1])},
+                  true});
     return "";
   }
   keep(folder);
-  if (!COMMANDS::EXPORTS::begin(paths)) return "an export is running";
+  if (!COMMANDS::EXPORTS::begin(paths)) return TEXT::get(::RUNNING);
   return COMMANDS::EXPORTS::running() ? COMMANDS::EXPORTS::progress()
                                       : COMMANDS::EXPORTS::told();
 }

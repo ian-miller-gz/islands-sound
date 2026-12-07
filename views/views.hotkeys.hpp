@@ -54,7 +54,7 @@ auto offer(STRING::Hot family, const Table &table) -> Flag {
   return true;
 }
 
-void paged(GUI::Handle page, Flag keys);
+void stood(GUI::Handle page);
 
 void turned(GUI::Handle page);
 

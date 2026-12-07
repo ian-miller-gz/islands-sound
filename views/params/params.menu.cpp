@@ -14,13 +14,13 @@ using namespace SOUND;
 namespace RACK = SOUND::VIEWS::RACK;
 
 constexpr STRING::Hot ROWS = "params.rows";
-constexpr STRING::Hot RESETS = "Reset";
-constexpr STRING::Hot TYPES = "Type";
-constexpr STRING::Hot ARMS = "Arm";
-constexpr STRING::Hot DISARMS = "Disarm";
-constexpr STRING::Hot NUMBERS = "Number";
-constexpr STRING::Hot RESTORES = "Restore";
-constexpr STRING::Hot RELEASES = "Release";
+constexpr STRING::Hot RESETS = "menu.params.reset";
+constexpr STRING::Hot TYPES = "menu.params.type";
+constexpr STRING::Hot ARMS = "menu.params.arm";
+constexpr STRING::Hot DISARMS = "menu.params.disarm";
+constexpr STRING::Hot NUMBERS = "menu.params.number";
+constexpr STRING::Hot RESTORES = "menu.params.restore";
+constexpr STRING::Hot RELEASES = "menu.params.release";
 
 auto stands(Whole) -> Flag {
   const Vector<RACK::Row> rows = RACK::rows();

@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <format>
 #include <iterator>
+#include <ranges>
 
+#include "../../text.hpp"
 #include "../lane/lane.face.hpp"
 #include "wave.rows.hpp"
 #include "wave.spectrum.hpp"
@@ -13,13 +15,13 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 namespace LANE = SOUND::VIEWS::LANE;
 namespace RIG = SOUND::VIEWS::RIG;
 
-constexpr STRING::Hot NAME = "Map";
-constexpr STRING::Hot LABELS[] = {"Warm", "Grey"};
+constexpr STRING::Hot NAME = "wave.rows.map";
+constexpr STRING::Hot LABELS[] = {"menu.map.warm", "menu.map.grey"};
 constexpr Whole STEPS = std::size(LABELS) - 1;
 static_assert(std::size(LABELS) == std::size(WAVE::PREFIXES));
 
 auto labels() -> Vector<String> {
-  return {std::begin(::LABELS), std::end(::LABELS)};
+  return TEXT::GET::strings(::LABELS);
 }
 
 auto published() -> AUDIO::PLUGIN::Control {

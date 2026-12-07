@@ -4,6 +4,10 @@
 
 namespace SOUND::RENDER::VOICE {
 
+constexpr Whole SIZES[] = {64, 128, 256, 512, 1024};
+
+constexpr Whole RESTING = 256;
+
 struct Blocks {
   Whole begun = 0;
   Whole ended = 0;
@@ -21,5 +25,7 @@ void lend(Flag on);
 void claim();
 
 void drop();
+
+auto buffer(Whole frames) -> Status;
 
 }  // namespace SOUND::RENDER::VOICE

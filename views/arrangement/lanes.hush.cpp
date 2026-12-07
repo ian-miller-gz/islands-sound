@@ -10,6 +10,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot MUTE = "mute";
 constexpr STRING::Hot SOLO = "solo";
+constexpr STRING::Hot MUTES = "lane.mute", SOLOS = "lane.solo";
 constexpr Float LETTER = 11.0f;
 constexpr Float UNDER = 15.0f;
 
@@ -27,7 +28,7 @@ void door(const String &id, STRING::Hot letter) {
     {VIEWS::ARRANGEMENT::SIDE, VIEWS::ARRANGEMENT::SIDE});
   GUI::NGA::set(page, id.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
   GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::CREST});
-  GUI::set(page, id.c_str(), GUI::Text{String(letter)});
+  GUI::set(page, id.c_str(), GUI::Text{TEXT::get(letter)});
   GUI::set(page, id.c_str(), GUI::Size{::LETTER});
 }
 
@@ -38,8 +39,8 @@ void build(const Vector<VIEWS::ARRANGEMENT::Stand> &stands) {
     GUI::NODES::remove(page, ::doors(::stood()[row]).solo.c_str());
   }
   for (Whole row = ::stood().size(); row < stands.size(); ++row) {
-    ::door(::doors(stands[row].id).mute, "M");
-    ::door(::doors(stands[row].id).solo, "S");
+    ::door(::doors(stands[row].id).mute, ::MUTES);
+    ::door(::doors(stands[row].id).solo, ::SOLOS);
   }
 }
 

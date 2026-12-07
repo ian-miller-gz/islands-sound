@@ -3,6 +3,7 @@
 
 #include "../../commands.hpp"
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "../views.letters.hpp"
 #include "params.group.hpp"
 
@@ -11,8 +12,8 @@ using namespace SOUND;
 namespace RACK = SOUND::VIEWS::RACK;
 namespace RIG = SOUND::VIEWS::RIG;
 
-constexpr STRING::Hot LEAD = "ch";
-constexpr STRING::Hot ABSENT = "none";
+constexpr STRING::Hot LEAD = "params.rows.group.lead";
+constexpr STRING::Hot ABSENT = "menu.group.none";
 constexpr Whole FIRST = 1;
 
 auto answering(const RACK::Row &row) -> Flag {
@@ -22,12 +23,12 @@ auto answering(const RACK::Row &row) -> Flag {
 }
 
 auto spoken(Whole channel) -> String {
-  return channel == NONE ? String(::ABSENT)
+  return channel == NONE ? TEXT::get(::ABSENT)
                          : std::format("{}", channel + ::FIRST);
 }
 
 auto choices() -> Vector<String> {
-  Vector<String> run = {::ABSENT};
+  Vector<String> run = {TEXT::get(::ABSENT)};
   for (Whole channel = 0; channel < KIND::CHANNELS; ++channel)
     run.push_back(::spoken(channel));
   return run;
@@ -64,7 +65,7 @@ void SOUND::VIEWS::RACK::group(
   GUI::set(page, id.c_str(), GUI::Position{west, east.y});
   GUI::set(
     page, id.c_str(),
-    GUI::Text{std::format("{} {}", ::LEAD, ::spoken(channel))});
+    GUI::Text{std::format("{} {}", TEXT::get(::LEAD), ::spoken(channel))});
   ::cropped(page, cell, row, west);
 }
 

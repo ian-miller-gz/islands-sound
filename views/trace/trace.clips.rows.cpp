@@ -3,6 +3,7 @@
 #include <island/gui/tip.hpp>
 
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../arranger/arranger.face.hpp"
 #include "../lane/lane.mark.hpp"
 #include "../views.letters.hpp"
@@ -53,7 +54,7 @@ void rowed(GUI::Handle page, const Vector<TRACE::Clipped> &rows) {
     ::named(page, cell + "." + ::NAMED, one.name);
     GUI::set(
       page, (cell + "." + ::KINDED).c_str(),
-      GUI::Text{String(KIND::spoken(one.kind))});
+      GUI::Text{TEXT::get(KIND::shown(one.kind))});
     GUI::set(
       page, (cell + "." + ::PLACED).c_str(),
       GUI::Text{std::format(::SPAN, one.place, one.bars)});

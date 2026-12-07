@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <format>
 
 #include "../../inventory.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../../transport.hpp"
 #include "../lane/lane.mark.hpp"
@@ -17,7 +17,7 @@ using VIEWS::ARRANGEMENT::Copied;
 using VIEWS::ARRANGEMENT::Row;
 
 constexpr Whole HALVED = 2;
-constexpr STRING::Hot REFUSED = "paste refused: mark matching lane";
+constexpr STRING::Hot REFUSED = "told.paste.refused";
 
 auto fits(const Row &row, const Copied &clip) -> Flag {
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
@@ -99,6 +99,6 @@ void SOUND::VIEWS::ARRANGEMENT::paste(GUI::Handle) {
   }
   Vector<Row> seats = ::marked(clips, LANE::marked());
   if (seats.empty()) seats = ::origin(clips);
-  if (seats.empty()) return TOLD::say(::REFUSED);
+  if (seats.empty()) return TOLD::say(TEXT::get(::REFUSED));
   pasted(seats, ::landing(closes - opens));
 }

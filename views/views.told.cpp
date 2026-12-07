@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.ask.hpp"
 #include "views.internal.hpp"
@@ -12,7 +13,7 @@ constexpr STRING::Hot JOIN = ", ";
 constexpr STRING::Hot MORE = "…";
 constexpr Whole LONGEST = 76;
 
-constexpr STRING::Hot STRETCHING = "Stretching audio…";
+constexpr STRING::Hot STRETCHING = "told.stretching";
 
 String standing;
 Flag fresh = false, stretching = false;
@@ -33,8 +34,8 @@ void deriving() {
   const Flag busy = TIMELINE::DERIVE::pending() != 0;
   if (busy == ::stretching) return;
   ::stretching = busy;
-  if (busy) return VIEWS::TOLD::say(::STRETCHING);
-  if (::standing == ::folded(::STRETCHING)) ::standing.clear();
+  if (busy) return VIEWS::TOLD::say(TEXT::get(::STRETCHING));
+  if (::standing == ::folded(TEXT::get(::STRETCHING))) ::standing.clear();
 }
 
 }  // namespace

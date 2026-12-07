@@ -11,13 +11,13 @@ using namespace SOUND;
 using VIEWS::WIRED::MENU::Act;
 using VIEWS::WIRED::MENU::entered;
 
-constexpr STRING::Hot UNSEATS = "Delete";
-constexpr STRING::Hot TRACKED = "Make track";
-constexpr STRING::Hot BUSSED = "Make bus";
-constexpr STRING::Hot PRESETS = "Presets…";
-constexpr STRING::Hot COPIES = "Copy settings";
-constexpr STRING::Hot PASTES = "Paste settings";
-constexpr STRING::Hot RESETS = "Reset settings";
+constexpr STRING::Hot UNSEATS = "menu.graph.delete";
+constexpr STRING::Hot TRACKED = "menu.graph.make-track";
+constexpr STRING::Hot BUSSED = "menu.graph.make-bus";
+constexpr STRING::Hot PRESETS = "menu.graph.presets";
+constexpr STRING::Hot COPIES = "menu.graph.copy-settings";
+constexpr STRING::Hot PASTES = "menu.graph.paste-settings";
+constexpr STRING::Hot RESETS = "menu.graph.reset-settings";
 
 void replace(const String &node) { VIEWS::WIRED::replacing(node); }
 void unseat(const String &node) { VIEWS::WIRED::unseat(node); }

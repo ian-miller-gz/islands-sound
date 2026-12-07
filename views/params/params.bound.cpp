@@ -4,6 +4,7 @@
 #include <string>
 
 #include "../../control.hpp"
+#include "../../text.hpp"
 #include "params.internal.hpp"
 #include "params.kept.hpp"
 #include "params.listen.hpp"
@@ -13,7 +14,7 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot CC = "cc";
+constexpr STRING::Hot CC = "params.rows.bound.cc";
 constexpr STRING::Hot DEVICE = "device";
 constexpr STRING::Hot MUTED = "muted";
 constexpr STRING::Hot LISTENING = "listening";
@@ -68,15 +69,18 @@ void SOUND::VIEWS::RACK::bound(
     GUI::Style{listened ? ::LISTENING : ::WORN[::waiting(row)]});
   GUI::set(
     page, id.c_str(),
-    GUI::Text{listened ? String(::CC) : std::format("{} {}", ::CC, number)});
+    GUI::Text{
+      listened ? TEXT::get(::CC)
+               : std::format("{} {}", TEXT::get(::CC), number)});
 }
 
 void SOUND::VIEWS::RACK::bound(SHELL::Session &session) {
   for (const CONTROL::MAP::Binding &binding : CONTROL::MAP::held())
-    session.print(std::format(
-      "bound {} {} cc {} channel {}{}", binding.address.node,
-      binding.address.parameter, binding.number, ::heard(binding),
-      ::mode(binding)));
+    session.print(
+      std::format(
+        "bound {} {} cc {} channel {}{}", binding.address.node,
+        binding.address.parameter, binding.number, ::heard(binding),
+        ::mode(binding)));
   unheard(session);
   skipped(session);
   const Address listen = CONTROL::MAP::listening();

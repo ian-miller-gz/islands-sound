@@ -4,6 +4,7 @@
 
 #include "../../control.hpp"
 #include "../../graph.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.attention.hpp"
 #include "signals.internal.hpp"
@@ -11,13 +12,12 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot NONESUCH = "none";
+constexpr STRING::Hot NONESUCH = "lane.mapping.rows.nonesuch";
 constexpr STRING::Hot FURTHER = "...";
-constexpr STRING::Hot NAME = "name";
-constexpr STRING::Hot WORDS = "words";
-constexpr STRING::Hot PLAIN = "ink";
-constexpr STRING::Hot GREY = "muted";
-constexpr STRING::Hot BARE = "no params";
+constexpr STRING::Hot NAME = "name", WORDS = "words";
+constexpr STRING::Hot PLAIN = "ink", GREY = "muted";
+constexpr STRING::Hot BARE = "lane.mapping.rows.bare",
+                      COUNTED = "lane.mapping.rows.counted";
 
 auto publishing(const String &name) -> VIEWS::SIGNALS::Offer {
   return {.name = name, .words = GRAPH::parameters(name)};
@@ -46,14 +46,14 @@ auto landing(const String &root, Whole lane) -> Vector<String> {
 
 auto spoken(const VIEWS::SIGNALS::Offer &offer) -> String {
   if (offer.words == NONE) return {};
-  if (offer.words == 0) return String(::BARE);
-  return std::format("{} params", offer.words);
+  if (offer.words == 0) return TEXT::get(::BARE);
+  return TEXT::fill(::COUNTED, offer.words);
 }
 
 }  // namespace
 
 auto SOUND::VIEWS::SIGNALS::reached() -> Vector<Offer> {
-  Vector<Offer> rows = {{.name = String(::NONESUCH)}};
+  Vector<Offer> rows = {{.name = TEXT::get(::NONESUCH)}};
   const Whole track = attended();
   const Whole lane = laned();
   if (track != NONE && lane != NONE)

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 #include <island/gui/stroke.hpp>
 
 #include "../../boards.hpp"
 #include "../../commands.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.ask.hpp"
 #include "arrangement.internal.hpp"
@@ -17,8 +16,8 @@ using namespace SOUND;
 constexpr STRING::Hot BED = "kept";
 constexpr STRING::Hot DRESSED = "outtake";
 constexpr Float ORIGIN = 0.0f;
-constexpr STRING::Hot HOW = "Drag onto lane: restore";
-constexpr STRING::Hot TAKEN = "restore refused: clip standing";
+constexpr STRING::Hot HOW = "told.outtakes.how";
+constexpr STRING::Hot TAKEN = "told.outtakes.taken";
 
 struct Plate {
   Whole track = 0, lane = 0, band = 0, out = 0;
@@ -92,13 +91,13 @@ auto landed(const ::Plate &plate, const GUI::SAC::STROKE::Gesture &gesture)
 void lifted(const GUI::SAC::STROKE::Gesture &gesture) {
   const Whole plate = ::pressed(gesture.from.at.x, gesture.from.at.y);
   if (plate == NONE) return;
-  if (!gesture.dragged) return VIEWS::TOLD::say(::HOW);
+  if (!gesture.dragged) return VIEWS::TOLD::say(TEXT::get(::HOW));
   const ::Plate &held = ::shown()[plate];
   const Whole aimed = ::landed(held, gesture);
   const Whole at =
     VIEWS::ARRANGEMENT::snapping() ? VIEWS::ARRANGEMENT::runged(aimed) : aimed;
   if (!COMMANDS::restored(held.track, held.lane, held.out, at))
-    VIEWS::TOLD::say(::TAKEN);
+    VIEWS::TOLD::say(TEXT::get(::TAKEN));
 }
 
 }  // namespace
@@ -131,7 +130,8 @@ void SOUND::VIEWS::ARRANGEMENT::outtakes() {
 void SOUND::VIEWS::ARRANGEMENT::outtakes(SHELL::Session &session) {
   session.print(std::format("kept {}", ::shown().size()));
   for (Whole plate = 0; plate < ::shown().size(); ++plate)
-    session.print(std::format(
-      "kept {} track {} lane {} at {} for {}", plate, ::shown()[plate].track,
-      ::shown()[plate].lane, ::shown()[plate].at, ::shown()[plate].frames));
+    session.print(
+      std::format(
+        "kept {} track {} lane {} at {} for {}", plate, ::shown()[plate].track,
+        ::shown()[plate].lane, ::shown()[plate].at, ::shown()[plate].frames));
 }

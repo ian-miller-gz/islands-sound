@@ -35,7 +35,7 @@ void stage(Integer Interval::*part, Float value) {
 
 namespace PITCH {
 
-constexpr STRING::Hot NAME = "Pitch";
+constexpr STRING::Hot NAME = "wave.rows.pitch";
 
 auto published() -> AUDIO::PLUGIN::Control {
   constexpr Float span = Float(TIMELINE::SHIFT::SPAN);
@@ -53,7 +53,7 @@ void write(Float value) { ::stage(&Interval::semitones, value); }
 
 namespace CENTS {
 
-constexpr STRING::Hot NAME = "Cents";
+constexpr STRING::Hot NAME = "wave.rows.cents";
 
 auto published() -> AUDIO::PLUGIN::Control {
   constexpr Float fine = Float(TIMELINE::SHIFT::FINE);

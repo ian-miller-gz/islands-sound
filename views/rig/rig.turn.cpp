@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/gui/tip.hpp>
 
+#include "../../text.hpp"
 #include "../views.ask.hpp"
 #include "../views.letters.hpp"
 #include "rig.hpp"
@@ -23,8 +24,7 @@ auto run(GUI::Handle page, STRING::Hot id) -> Float {
 }
 
 void name(GUI::Handle page, const String &cell, const RIG::Source &source) {
-  const String id = cell + "." + RIG::NAMED;
-  const String whole = source.name;
+  const String id = cell + "." + RIG::NAMED, whole = TEXT::get(source.name);
   const String shown = VIEWS::LETTERS::cropped(
     whole, GUI::GET::extent(page, id.c_str()).w, RIG::LETTER);
   GUI::set(page, id.c_str(), GUI::Text{shown});
@@ -56,7 +56,7 @@ void typed(
   const String run = GUI::GET::text(page, dial.c_str());
   const RIG::Reading reading = RIG::reading(published, run);
   const String said = RIG::refused(published, run, reading);
-  if (!said.empty()) VIEWS::TOLD::say(String(source.name) + ": " + said);
+  if (!said.empty()) VIEWS::TOLD::say(TEXT::get(source.name) + ": " + said);
   if (reading.read) source.write(reading.value);
 }
 

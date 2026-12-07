@@ -85,7 +85,7 @@ void SOUND::VIEWS::ROLL::moved(GUI::Handle page, const Step &step) {
   if (!floating) pips = seated(page);
   Vector<Landing> landings;
   if (pips.empty()) return;
-  if (!::planned(pips, step, landings)) return said(WALLED);
+  if (!::planned(pips, step, landings)) return said(TEXT::get(WALLED));
   said("");
   if (floating) return ::floated(landings);
   landed(landings, ::NUDGED);

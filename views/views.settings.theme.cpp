@@ -2,6 +2,8 @@
 #include <format>
 
 #include "views.internal.hpp"
+#include "views.settings.hpp"
+#include "views.settled.hpp"
 #include "views.trial.hpp"
 
 namespace {
@@ -17,7 +19,6 @@ constexpr STRING::Hot UP = "up";
 constexpr STRING::Hot DOWN = "down";
 constexpr STRING::Hot KEPT = "kept";
 constexpr STRING::Hot LAUNCHER = "configs/launcher.yaml";
-constexpr STRING::Hot PATH = "configs/sound.yaml";
 
 Flag own = false;
 String worn;
@@ -26,19 +27,9 @@ auto named(GUI::Theme shade) -> String {
   return shade == GUI::DARK ? NIGHT : DAY;
 }
 
-auto lined(STRING::Hot path, STRING::Hot wanted) -> String {
-  IO::STREAMS::Input in(path);
-  String line, key, value;
-  while (std::getline(in, line))
-    if (STRING::pair(line, key, value) && key == wanted) return value;
-  return {};
-}
-
 void written() {
-  IO::STREAMS::Output out(::PATH);
-  if (!out) return;
-  out << ::OWNED << ": " << (::own ? ::OWN : ::LAUNCHED) << "\n"
-      << ::SHADED << ": " << ::worn << "\n";
+  VIEWS::KEPT::put(::OWNED, ::own ? ::OWN : ::LAUNCHED);
+  VIEWS::KEPT::put(::SHADED, ::worn);
 }
 
 void wear(const String &shade) {
@@ -56,9 +47,10 @@ void SOUND::VIEWS::owned(Flag on) {
 }
 
 void SOUND::VIEWS::settled() {
-  ::own = ::lined(::PATH, ::OWNED) == ::OWN;
-  ::wear(::own ? ::lined(::PATH, ::SHADED) : ::lined(::LAUNCHER, ::OWNED));
+  ::own = KEPT::get(::OWNED) == ::OWN;
+  ::wear(::own ? KEPT::get(::SHADED) : KEPT::get(::LAUNCHER, ::OWNED));
   ::worn = ::named(GUI::GET::theme());
+  AUDIO::settled();
 }
 
 void SOUND::VIEWS::remembered() {
@@ -73,7 +65,8 @@ void SOUND::VIEWS::settings(SHELL::Session &session) {
   const String trial = TRIAL::standing()
                          ? std::format(" {} {}", ::KEPT, ::named(TRIAL::kept()))
                          : String();
-  session.print(std::format(
-    "settings theme {} shade {} plate {}{}", ::own ? ::OWN : ::LAUNCHED,
-    ::named(GUI::GET::theme()), VIEWS::asking() ? ::UP : ::DOWN, trial));
+  session.print(
+    std::format(
+      "settings theme {} shade {} plate {}{}", ::own ? ::OWN : ::LAUNCHED,
+      ::named(GUI::GET::theme()), VIEWS::asking() ? ::UP : ::DOWN, trial));
 }

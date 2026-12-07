@@ -13,8 +13,8 @@ auto noted(const MIDI::Message &message) -> Flag {
 }
 
 auto turned(
-  CONTROL::Live &live, const MIDI::Message &message,
-  const String &device) -> Flag {
+  CONTROL::Live &live, const MIDI::Message &message, const String &device)
+  -> Flag {
   if (live.taking)
     live.take.dialled.push_back(
       {.number = message.first,
@@ -31,12 +31,16 @@ auto struck(CONTROL::Live &live, const MIDI::Message &message) -> Flag {
     .index = message.first,
     .value = on ? Float(message.second) / Float(CONTROL::LOUDEST) : 0.0f};
   if (CONTROL::hold(edge)) return true;
-  live.arrived.push_back(edge);
+  live.arrived.push_back({edge, CONTROL::arrival(message)});
   CONTROL::capture(edge);
   return true;
 }
 
 }  // namespace
+
+auto SOUND::CONTROL::arrival(const MIDI::Message &message) -> Whole {
+  return message.arrived == MIDI::UNSTAMPED ? NONE : message.arrived;
+}
 
 auto SOUND::CONTROL::read() -> Whole {
   static Vector<MIDI::Message> wire(::ROOM);
