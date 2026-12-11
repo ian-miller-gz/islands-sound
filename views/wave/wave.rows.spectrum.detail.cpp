@@ -19,12 +19,14 @@ constexpr STRING::Hot SCALES[] = {
   "menu.scale.linear", "menu.scale.log", "menu.scale.mel"};
 static_assert(std::size(SCALES) == std::size(SPECTRUM::SCALES));
 constexpr STRING::Hot NAMES[] = {"wave.rows.window", "wave.rows.scale"};
+constexpr STRING::Hot TIP = "menu.detail.hint";
 
 struct Row {
   STRING::Hot name = "";
   auto (*labels)() -> Vector<String> = nullptr;
   Whole &(*field)(LANE::Face &) = nullptr;
   auto (*chosen)() -> Whole = nullptr;
+  auto (*hints)() -> Vector<String> = nullptr;
 };
 
 auto sizes() -> Vector<String> {
@@ -47,9 +49,11 @@ auto scaled() -> Whole { return WAVE::settings().scale; }
 
 constexpr Row ROWS[] = {
   {::NAMES[::WINDOW], ::sizes,
-   [](LANE::Face &one) -> Whole & { return one.size; }, ::sized},
+   [](LANE::Face &one) -> Whole & { return one.size; }, ::sized,
+   []() -> Vector<String> { return {TEXT::get(::TIP)}; }},
   {::NAMES[::SCALE], ::scales,
-   [](LANE::Face &one) -> Whole & { return one.scale; }, ::scaled}};
+   [](LANE::Face &one) -> Whole & { return one.scale; }, ::scaled,
+   []() -> Vector<String> { return VIEWS::TOOLTIPS::filled(::SCALES); }}};
 
 template <Whole At>
 auto published() -> AUDIO::PLUGIN::Control {
@@ -83,4 +87,8 @@ auto source() -> RIG::Source {
 auto SOUND::VIEWS::WAVE::DETAIL::sources() -> Vector<RIG::Source> {
   if (!show().cells) return {};
   return {::source<::WINDOW>(), ::source<::SCALE>()};
+}
+
+auto SOUND::VIEWS::WAVE::DETAIL::hinted(Whole at) -> Vector<String> {
+  return at < std::size(::ROWS) ? ::ROWS[at].hints() : Vector<String>{};
 }

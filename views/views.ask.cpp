@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <utility>
 
+#include <island/gui/tip.hpp>
+
 #include "../score.hpp"
+#include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.internal.hpp"
 
@@ -33,15 +36,19 @@ void take(Whole door) {
   ::spent = true;
 }
 
+void said(GUI::Handle page, Whole seat) {
+  const Whole door = ::door(seat);
+  GUI::set(page, ::DOORS[seat], GUI::Visibility{door != NONE});
+  if (door == NONE) return GUI::TIP::note(page, ::DOORS[seat], String());
+  const String &answer = ::plate.doors[door];
+  GUI::set(page, ::DOORS[seat], GUI::Text{TEXT::get(answer)});
+  GUI::TIP::note(page, ::DOORS[seat], TEXT::get(answer + GUI::TIP::HINT));
+}
+
 void dressed(GUI::Handle page) {
   GUI::set(page, ::HEAD, GUI::Text{::plate.head});
   GUI::set(page, ::NOTE, GUI::Text{::plate.note});
-  for (Whole seat = 0; seat <= ::LAST; ++seat) {
-    const Whole door = ::door(seat);
-    GUI::set(page, ::DOORS[seat], GUI::Visibility{door != NONE});
-    if (door != NONE)
-      GUI::set(page, ::DOORS[seat], GUI::Text{::plate.doors[door]});
-  }
+  for (Whole seat = 0; seat <= ::LAST; ++seat) ::said(page, seat);
   if (!std::exchange(::seated, true))
     GUI::edit(page, ::DOORS[::plate.grave ? ::LAST : 0]);
 }
@@ -81,6 +88,6 @@ auto SOUND::VIEWS::ASK::stated() -> String {
   if (!::up) return {};
   String doors;
   for (const String &door : ::plate.doors)
-    doors += (doors.empty() ? "" : "|") + door;
+    doors += (doors.empty() ? "" : "|") + TEXT::get(door);
   return "ask " + ::claim + ": " + ::plate.note + " [" + doors + "]";
 }

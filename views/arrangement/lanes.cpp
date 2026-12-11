@@ -229,7 +229,8 @@ auto SOUND::VIEWS::ARRANGEMENT::ribbons() -> Vector<Ribbon> {
       ++last;
     runs.push_back(
       {::seating()[row].top - TITLE,
-       ::seating()[last].top + ::seating()[last].depth, ::stood()[row].name});
+       ::seating()[last].top + ::seating()[last].depth, ::stood()[row].name,
+       ::stood()[row].track});
     row = last + 1;
   }
   return runs;
@@ -238,15 +239,16 @@ auto SOUND::VIEWS::ARRANGEMENT::ribbons() -> Vector<Ribbon> {
 void SOUND::VIEWS::ARRANGEMENT::bands(SHELL::Session &session) {
   session.print(std::format("bands {} deep {}", ::stood().size(), deep()));
   for (Whole row = 0; row < ::stood().size(); ++row)
-    session.print(std::format(
-      "band {} track {} {} lane {} {} {} {} at {} deep {} wears {} curb {}",
-      row, ::stood()[row].track, ::stood()[row].name, ::stood()[row].lane,
-      ::stood()[row].standing, String(::stood()[row].kind),
-      !::stood()[row].laden                                ? "cable"
-      : shut(::stood()[row].root, ::stood()[row].fold) ? "shut"
-                                                           : "open",
-      ::seating()[row].top, ::seating()[row].depth, ::stood()[row].dress,
-      ::carried(::stood()[row])));
+    session.print(
+      std::format(
+        "band {} track {} {} lane {} {} {} {} at {} deep {} wears {} curb {}",
+        row, ::stood()[row].track, ::stood()[row].name, ::stood()[row].lane,
+        ::stood()[row].standing, String(::stood()[row].kind),
+        !::stood()[row].laden                            ? "cable"
+        : shut(::stood()[row].root, ::stood()[row].fold) ? "shut"
+                                                         : "open",
+        ::seating()[row].top, ::seating()[row].depth, ::stood()[row].dress,
+        ::carried(::stood()[row])));
   const Whole armed = banded(CONTROL::driven(), CONTROL::laned());
   if (armed != NONE && CONTROL::reel().armed)
     session.print(std::format("armed band {}", armed));

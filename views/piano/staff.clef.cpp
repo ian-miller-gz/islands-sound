@@ -28,6 +28,7 @@ void build(GUI::Handle page, Flag wanted) {
   const String inks[] = {
     SIGNS::clef(0), SIGNS::clef(1), SIGNS::named(0), SIGNS::named(1)};
   if (!wanted) {
+    SIGNS::headed(page, false, ::BARE);
     for (const String &id : inks) BOARDS::drop(page, id);
     ROLL::STAFF::lined(page, plate, ::BARE, 0);
     return BOARDS::drop(page, plate);
@@ -39,20 +40,22 @@ void build(GUI::Handle page, Flag wanted) {
 }
 
 void seat(GUI::Handle page) {
-  const Float down = GUI::NGA::GET::zoom(page, ROLL::board().c_str()).down;
+  const Float zoom = GUI::NGA::GET::zoom(page, ROLL::board().c_str()).value;
   const GUI::Extent span = ROLL::STAFF::spanned();
   const Float lines[] = {span.w + ROLL::HALF * span.h, span.w + span.h};
-  const Float west = ROLL::RAILED + ::AIR;
-  const Float clef = SIGNS::clefed(page, west, lines, down);
-  const Float column = west + clef + ::AIR;
+  const Float air = ::AIR * zoom;
+  const Float west = ROLL::RAILED + air;
+  const Float clef = SIGNS::clefed(page, west, lines, zoom);
+  const Float column = west + clef + air;
   const Float wide =
-    column + SIGNS::metred(page, column, lines, down) + ::AIR - ROLL::RAILED;
+    column + SIGNS::metred(page, column, lines, zoom) + air - ROLL::RAILED;
   const String plate = ::named(::PLATE);
   ::east() = ROLL::RAILED + wide;
   GUI::set(page, plate.c_str(), GUI::Position{ROLL::RAILED, ::NORTH});
   GUI::set(
     page, plate.c_str(), GUI::Extent{wide, ROLL::STAFF::deep() - ::NORTH});
   ROLL::STAFF::lined(page, plate, wide, ROLL::STAFF::GET::rules().size());
+  SIGNS::headed(page, true, zoom);
 }
 
 }  // namespace

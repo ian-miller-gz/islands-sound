@@ -31,6 +31,7 @@ auto slopes() -> const Vector<Slope> &;
 auto centred(Integer place) -> Float;
 auto tipped(Integer place, Flag foot) -> Float;
 auto anchored(const Stem &stem) -> Float;
+auto topped(const Stem &stem) -> Float;
 auto ended(const Beam &beam, const Vector<Stem> &stems) -> Ends;
 void cut(const String &id, const Box &box);
 void cut(const String &id, const Ends &ends);

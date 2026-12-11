@@ -75,8 +75,8 @@ void stand(GUI::Handle page, Whole row);
 void drop(GUI::Handle page, Whole row);
 void dress(GUI::Handle page, Whole row, const Worn &now);
 
-auto side(const Vector<Pip> &pips) -> Float;
-void sized(GUI::Handle page, Whole row, Float side, Float aside);
+auto side() -> Float;
+void sized(GUI::Handle page, Whole row, Float aside);
 void ruled(GUI::Handle page, Whole row, Float wide, Float aside);
 
 auto banded(const Pip &pip) -> Whole;

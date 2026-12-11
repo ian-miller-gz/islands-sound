@@ -12,7 +12,6 @@ namespace {
 using namespace SOUND;
 
 constexpr Float STILL = 0.0f, UNTURNED = 0.0f, SAME = 1.0f;
-constexpr Float STEP = 1.1f;
 constexpr Float NOTCH = 48.0f;
 
 using Act = void (*)(const VIEWS::View &unit, const GUI::NGA::Wheel &turn);
@@ -52,13 +51,15 @@ void slide(const VIEWS::View &unit, const GUI::NGA::Wheel &turn) {
 }
 
 void zoom(const VIEWS::View &unit, const GUI::NGA::Wheel &turn) {
-  const Float by = std::pow(::STEP, turn.turns);
-  ::scaled(unit, turn, by, VIEWS::GET::face(unit).split ? ::SAME : by);
+  const Float by = std::pow(VIEWS::WHEEL::STEP, turn.turns);
+  ::scaled(unit, turn, by, VIEWS::GET::split(unit) ? ::SAME : by);
 }
 
 void deepen(const VIEWS::View &unit, const GUI::NGA::Wheel &turn) {
-  if (VIEWS::GET::face(unit).flat) return;
-  ::scaled(unit, turn, ::SAME, std::pow(::STEP, turn.turns));
+  const VIEWS::View &face = VIEWS::GET::face(unit);
+  if (face.spread != nullptr && face.spread(turn)) return;
+  if (face.flat) return;
+  ::scaled(unit, turn, ::SAME, std::pow(VIEWS::WHEEL::STEP, turn.turns));
 }
 
 constexpr Law LAWS[] = {

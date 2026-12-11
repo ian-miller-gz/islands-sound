@@ -73,7 +73,7 @@ auto SOUND::VIEWS::EXPORT::take(
     ASK::raise(
       ::REPLACE, {TEXT::get(::HEAD),
                   TEXT::fill(::STANDING, stood),
-                  {TEXT::get(::DOORS[0]), TEXT::get(::DOORS[1])},
+                  {::DOORS[0], ::DOORS[1]},
                   true});
     return "";
   }

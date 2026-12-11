@@ -20,6 +20,7 @@ struct Face {
 };
 
 auto drawn(Float spaces) -> Float;
+
 auto drawn(Across weight) -> Float;
 auto drawn(Down weight) -> Float;
 auto drawn(Face weight) -> Float;

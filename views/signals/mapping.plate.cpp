@@ -25,11 +25,11 @@ void seated(GUI::Handle page, Float tall) {
 }  // namespace
 
 auto SOUND::VIEWS::SIGNALS::hung() -> Flag {
-  return GUI::GET::visibility(document(), ::PANEL);
+  return GUI::GET::visibility(TOOLS::page(), ::PANEL);
 }
 
 void SOUND::VIEWS::SIGNALS::hang(const Vector<Offer> &rows) {
-  const GUI::Handle page = document();
+  const GUI::Handle page = TOOLS::page();
   const Float step =
     GUI::GET::pitch(page, ::ROWS) + GUI::GET::pad(page, ::ROWS);
   const Float deep = Float(std::min(rows.size(), ::WINDOW)) * step;

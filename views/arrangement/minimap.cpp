@@ -54,9 +54,3 @@ void SOUND::VIEWS::ARRANGEMENT::minimap() {
   VIEWS::marked(id, across);
   slider();
 }
-
-void SOUND::VIEWS::ARRANGEMENT::spare(GUI::Handle page, Float east) {
-  const String id = map();
-  const GUI::Extent held = GUI::GET::extent(page, id.c_str());
-  if (held.w != east) GUI::set(page, id.c_str(), GUI::Extent{east, held.h});
-}

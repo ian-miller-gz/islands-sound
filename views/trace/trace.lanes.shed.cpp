@@ -35,7 +35,7 @@ auto SOUND::VIEWS::TRACE::shed(Whole track, Whole lane) -> Flag {
     {TEXT::get(::HEAD),
      TEXT::fill(
        ::NOTE, held.name, clips, clips == 1 ? String() : TEXT::get(::PLURAL)),
-     {TEXT::get(::DELETES), TEXT::get(::CANCELS)},
+     {::DELETES, ::CANCELS},
      true});
   return false;
 }

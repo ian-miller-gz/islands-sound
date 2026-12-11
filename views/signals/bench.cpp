@@ -4,22 +4,23 @@
 #include <format>
 
 #include "../../transport.hpp"
-#include "signals.internal.hpp"
+#include "signals.panel.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot SNAP = "signals.bench.snap";
+using VIEWS::SIGNALS::KEPT::BEAT;
+using VIEWS::SIGNALS::KEPT::SNAP;
+
 constexpr Whole WHOLE = 4;
 constexpr Whole RUNGS[] = {32, 16, 8, 4, 2, 1};
 constexpr Whole CLIMBED = sizeof(::RUNGS) / sizeof(::RUNGS[0]) - 1;
 constexpr Float FINEST = 0.0f;
-constexpr Float BEAT = 3.0f;
 constexpr Whole LEAST = 1;
 constexpr GUI::Dial::Graphic LETTERED = GUI::Dial::NONE;
 
-VIEWS::Sided<Flag> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::WINDOWS::Each<Flag> stood;
+VIEWS::WINDOWS::Each<Whole> born;
 
 auto rung(Whole index) -> Whole {
   return PULSES * ::WHOLE / ::RUNGS[std::min(index, ::CLIMBED)];
@@ -39,10 +40,7 @@ auto climbed(Whole denominator) -> Float {
   return Float(nearest);
 }
 
-auto pulsed() -> Whole {
-  if (!::stood()) return ::rung(Whole(::BEAT));
-  return ::rung(Whole(GUI::GET::value(VIEWS::document(), ::SNAP)));
-}
+auto pulsed() -> Whole { return ::rung(Whole(VIEWS::SIGNALS::KEPT::snap())); }
 
 void shaped(GUI::Handle page) {
   if (VIEWS::reborn(::born())) ::stood() = false;
@@ -50,7 +48,7 @@ void shaped(GUI::Handle page) {
     page, ::SNAP,
     GUI::Dial{::FINEST, Float(::CLIMBED), ::BEAT, ::CLIMBED, ::LETTERED});
   if (::stood()) return;
-  GUI::set(page, ::SNAP, GUI::Value{::BEAT});
+  VIEWS::SIGNALS::KEPT::forget();
   ::stood() = true;
 }
 
@@ -66,9 +64,11 @@ void taken(GUI::Handle page) {
 }  // namespace
 
 void SOUND::VIEWS::SIGNALS::bench() {
-  const GUI::Handle page = document();
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   ::shaped(page);
   ::taken(page);
+  KEPT::sync(page);
   if (GUI::GET::editing(page) == ::SNAP) return;
   GUI::set(
     page, ::SNAP,
@@ -85,6 +85,7 @@ auto SOUND::VIEWS::SIGNALS::settled(Whole frames) -> Whole {
 }
 
 void SOUND::VIEWS::SIGNALS::bench(SHELL::Session &session) {
-  session.print(std::format(
-    "bench rung 1/{} grain {}", PULSES * ::WHOLE / ::pulsed(), grain()));
+  session.print(
+    std::format(
+      "bench rung 1/{} grain {}", PULSES * ::WHOLE / ::pulsed(), grain()));
 }

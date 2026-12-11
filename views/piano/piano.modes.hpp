@@ -13,6 +13,8 @@ constexpr Whole GRID = 0, STAFF = 1;
 
 namespace GET {
 
+auto drawing() -> Whole;
+
 auto notation() -> Whole;
 
 auto presentation() -> Whole;

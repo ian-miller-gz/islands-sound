@@ -8,6 +8,7 @@
 #include "../../timeline.hpp"
 #include "../../transport.hpp"
 #include "signals.overridden.hpp"
+#include "signals.panel.hpp"
 #include "signals.plotted.hpp"
 
 namespace {
@@ -59,16 +60,18 @@ auto SOUND::VIEWS::SIGNALS::sounded() -> Float {
 }
 
 void SOUND::VIEWS::SIGNALS::restore() {
-  const GUI::Handle page = document();
   const Flag on = overridden();
-  GUI::set(page, ::DOOR, GUI::Visibility{on});
   read(on);
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
+  GUI::set(page, ::DOOR, GUI::Visibility{on});
   if (on && GUI::GET::clicked(page, ::DOOR)) CONTROL::restore(target());
 }
 
 void SOUND::VIEWS::SIGNALS::restore(SHELL::Session &session) {
   const Flag on = overridden();
-  session.print(std::format(
-    "segments {} restore {} reads {}", on ? ::WORN : ::LIVE,
-    on ? ::SHOWN : ::HIDDEN, ::said(on)));
+  session.print(
+    std::format(
+      "segments {} restore {} reads {}", on ? ::WORN : ::LIVE,
+      on ? ::SHOWN : ::HIDDEN, ::said(on)));
 }

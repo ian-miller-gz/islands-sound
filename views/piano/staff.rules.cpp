@@ -85,6 +85,7 @@ void SOUND::VIEWS::ROLL::STAFF::ruled(const Vector<Integer> &rules) {
     ::kept().clear();
   }
   ::cut(page);
+  STAFF::paged(page, ::drawn().size(), ::reach(), ::kept().back());
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::rule(Whole line) -> String {

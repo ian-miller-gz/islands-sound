@@ -53,10 +53,12 @@ void placed(GUI::Handle page, Whole at, const LOUDNESS::Stem &stem) {
 auto SOUND::VIEWS::ROLL::LOUDNESS::gathered() -> Vector<Stem> {
   Vector<Stem> stems;
   const Vector<Pip> &plates = ROLL::plates();
-  for (Whole row = 0; row < plates.size(); ++row)
-    if (plates[row].stock != NONE && plates[row].index != NONE)
-      stems.push_back(
-        {row, plates[row].stock, plates[row].index, across(plates[row].at)});
+  for (Whole row = 0; row < plates.size(); ++row) {
+    const SYSTEMS::Place at = SYSTEMS::placed(plates[row].at);
+    if (plates[row].stock == NONE || plates[row].index == NONE) continue;
+    if (at.system == GET::system())
+      stems.push_back({row, plates[row].stock, plates[row].index, at.x});
+  }
   return stems;
 }
 

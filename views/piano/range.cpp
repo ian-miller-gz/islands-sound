@@ -33,9 +33,10 @@ auto held(const Span &span) -> Float {
   const String board = VIEWS::ROLL::board();
   const Float pan = GUI::NGA::GET::pan(page, board.c_str()).x;
   const Float zoom = GUI::NGA::GET::zoom(page, board.c_str()).value;
-  const Float opens = (VIEWS::ROLL::across(span.opens) - pan) * zoom;
-  const Float wide =
-    (VIEWS::ROLL::across(span.closes) - VIEWS::ROLL::across(span.opens)) * zoom;
+  const VIEWS::ROLL::SYSTEMS::Piece piece =
+    VIEWS::ROLL::SYSTEMS::cut(span.opens, span.closes).front();
+  const Float opens = (piece.from - pan) * zoom;
+  const Float wide = (piece.to - piece.from) * zoom;
   const Float room = std::max(::INSET, wide - ::NAMED - ::INSET);
   return std::clamp(VIEWS::ROLL::margin() + ::INSET - opens, ::INSET, room);
 }
@@ -52,8 +53,7 @@ void build(GUI::Handle page, Whole count) {
     GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ROLL::LIT});
     const String name = id + "." + ::LETTERED;
     BOARDS::place(
-      page, id.c_str(), "label", name, {::INSET, ::UNDER},
-      {::NAMED, ::LETTER});
+      page, id.c_str(), "label", name, {::INSET, ::UNDER}, {::NAMED, ::LETTER});
     GUI::set(page, name.c_str(), GUI::Style{::INKED});
     GUI::set(page, name.c_str(), GUI::Size{::LETTER});
     GUI::set(page, name.c_str(), GUI::Depth{VIEWS::ROLL::CREST});
@@ -81,12 +81,13 @@ void SOUND::VIEWS::ROLL::range() {
   const String bed = ::ground();
   for (Whole span = 0; span < lit.size(); ++span) {
     const String id = GUI::SAC::SEAT::named(bed.c_str(), span);
-    const Float opens = across(lit[span].opens);
-    const Float closes = across(lit[span].closes);
-    GUI::set(page, id.c_str(), GUI::Position{opens, ::NORTH});
+    const Vector<SYSTEMS::Piece> pieces =
+      SYSTEMS::cut(lit[span].opens, lit[span].closes);
+    const SYSTEMS::Piece &piece = pieces.front();
+    GUI::set(page, id.c_str(), GUI::Position{piece.from, piece.top + ::NORTH});
     GUI::set(
-      page, id.c_str(),
-      GUI::Extent{closes > opens ? closes - opens : 0.0f, ROWS::deep()});
+      page, id.c_str(), GUI::Extent{piece.to - piece.from, ROWS::deep()});
+    SYSTEMS::hung(page, id, pieces, {::GROUND, ROWS::deep()});
     const String name = id + "." + ::LETTERED;
     GUI::set(page, name.c_str(), GUI::Text{lit[span].name});
     GUI::set(page, name.c_str(), GUI::Position{::held(lit[span]), ::UNDER});

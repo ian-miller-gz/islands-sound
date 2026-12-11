@@ -49,7 +49,5 @@ auto SOUND::VIEWS::ROLL::STAFF::pitch(Float y, Whole) -> Whole {
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::deep() -> Float {
-  Integer lowest = FOOT;
-  for (const Line &line : GET::lines()) lowest = std::max(lowest, line.place);
-  return Float(lowest - top() + 1) * STEP;
+  return Float(foot() - top() + 1) * STEP;
 }

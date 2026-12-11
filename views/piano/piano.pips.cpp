@@ -5,9 +5,6 @@
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
-#include "../../inventory.hpp"
-#include "../../timeline.hpp"
-#include "../lane/lane.mark.hpp"
 #include "piano.hands.hpp"
 #include "piano.modes.hpp"
 #include "piano.pips.hpp"
@@ -19,12 +16,13 @@ using namespace SOUND;
 auto boxed(
   const VIEWS::ROLL::Pip &pip, Flag struck,
   const VIEWS::ROLL::ROWS::Ladder &ladder) -> VIEWS::ROLL::Box {
-  const Float x = VIEWS::ROLL::across(pip.at);
-  const Float lane = ladder.lane(pip.pitch, pip.at);
+  const VIEWS::ROLL::SYSTEMS::Place at = VIEWS::ROLL::SYSTEMS::placed(pip.at);
+  const Float lane = at.y + ladder.lane(pip.pitch, pip.at);
   if (struck)
     return {
-      {x, lane + VIEWS::ROLL::LIFT}, {VIEWS::ROLL::SPACE, VIEWS::ROLL::SPACE}};
-  return {{x, lane}, {VIEWS::ROLL::wide(pip.length), VIEWS::ROLL::TALL}};
+      {at.x, lane + VIEWS::ROLL::LIFT},
+      {VIEWS::ROLL::SPACE, VIEWS::ROLL::SPACE}};
+  return {{at.x, lane}, {VIEWS::ROLL::wide(pip.length), VIEWS::ROLL::TALL}};
 }
 
 VIEWS::Sided<Vector<VIEWS::ROLL::Box>> laid;
@@ -58,22 +56,6 @@ void placed(
 
 }  // namespace
 
-void SOUND::VIEWS::ROLL::gathered(
-  const LANE::Clip &span, Whole track, Vector<Pip> &wanted) {
-  const Inventory &pool = INVENTORY::held();
-  if (span.stock >= pool.stocks.size()) return;
-  const Score &score = pool.stocks[span.stock].score;
-  const Whole opens = opened(span.at);
-  const Whole held = opened(span.frames);
-  for (Whole index = 0; index < score.notes.size(); ++index) {
-    const Note &note = score.notes[index];
-    if (note.at < span.from || note.at - span.from >= held) continue;
-    wanted.push_back(
-      {span.stock, index, note.pitch, opens + note.at - span.from, note.length,
-       track});
-  }
-}
-
 auto SOUND::VIEWS::ROLL::boxed(const Pip &pip) -> Box {
   return ::boxed(pip, GET::staffed(), ROWS::GET::ladder());
 }
@@ -85,15 +67,6 @@ auto SOUND::VIEWS::ROLL::shaded(const Pip &pip) -> Box {
   return {{box.at.x + inset, box.at.y + inset}, {STEP, STEP}};
 }
 
-auto SOUND::VIEWS::ROLL::pips() -> Vector<Pip> {
-  const LANE::Mark mark = LANE::edited(KIND::NOTES);
-  Vector<Pip> wanted;
-  for (const ARRANGEMENT::TRACK::LANE::Clip &span :
-       TIMELINE::spans(mark.track, mark.lane))
-    gathered(span, mark.track, wanted);
-  return wanted;
-}
-
 void SOUND::VIEWS::ROLL::seat(
   GUI::Handle page, const Vector<Pip> &wanted, const Vector<Pip> &shown) {
   dressed(page, wanted, shown);
@@ -103,5 +76,6 @@ void SOUND::VIEWS::ROLL::seat(
 }
 
 auto SOUND::VIEWS::ROLL::wide(Whole length) -> Float {
-  return std::max(across(length), LEAST / scaled());
+  const SYSTEMS::Piece piece = SYSTEMS::cut(0, length).front();
+  return std::max(piece.to - piece.from, LEAST / scaled());
 }

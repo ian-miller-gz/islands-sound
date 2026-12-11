@@ -41,6 +41,7 @@ void composed(GUI::Handle page, Whole n) {
   GUI::set(page, id.c_str(), GUI::Style{::PLAIN});
   GUI::set(page, id.c_str(), GUI::Position{across, down});
   GUI::set(page, id.c_str(), GUI::Extent{::CELL, ::CELL});
+  VIEWS::TOOLTIPS::note(page, id, ::GRID);
   ::inked(page, id, n);
 }
 

@@ -4,6 +4,8 @@
 #include "views.internal.hpp"
 #include "views.raised.hpp"
 #include "views.settings.hpp"
+#include "views.split.regions.hpp"
+#include "views.tools.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,7 +27,7 @@ constexpr Plate PLATES[] = {
   {"recovery.ask"},
   {"ask"}};
 
-Flag held = false;
+GUI::Handle held = GUI::NONE;
 
 auto standing(const Plate &plate) -> Flag {
   return GUI::GET::visibility(VIEWS::WINDOWS::face(), plate.panel);
@@ -47,6 +49,17 @@ auto owning(const Struck &struck) -> Flag {
   });
 }
 
+auto wanted() -> GUI::Handle {
+  if (SOUND::VIEWS::RAISED::up()) return VIEWS::WINDOWS::face();
+  return VIEWS::TOOLS::over() ? VIEWS::TOOLS::page() : GUI::NONE;
+}
+
+auto pressing() -> Flag {
+  const GUI::Handle twin = VIEWS::SPLIT::second();
+  return GUI::GET::held(VIEWS::SPLIT::home()) ||
+         (twin != GUI::NONE && GUI::GET::held(twin));
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::RAISED::up() -> Flag {
@@ -62,8 +75,12 @@ auto SOUND::VIEWS::RAISED::owned(const INPUT::KEYS::Event &key) -> Flag {
 }
 
 void SOUND::VIEWS::RAISED::hold() {
-  const Flag now = up();
+  const GUI::Handle now = ::wanted();
   if (now == ::held) return;
+  if (!up() && ::pressing()) return;
+  if (now != GUI::NONE)
+    GUI::claim(now, true);
+  else
+    GUI::claim(::held, false);
   ::held = now;
-  GUI::claim(WINDOWS::face(), now);
 }

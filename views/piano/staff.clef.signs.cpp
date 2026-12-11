@@ -31,21 +31,25 @@ auto SOUND::VIEWS::ROLL::STAFF::SIGNS::clef(Whole at) -> String {
   return std::format("{}.{}", board(), ::CLEFS[at]);
 }
 
+auto SOUND::VIEWS::ROLL::STAFF::SIGNS::clef(Whole at, Whole system) -> String {
+  return system == 0 ? clef(at) : std::format("{}.{}", clef(at), system);
+}
+
 auto SOUND::VIEWS::ROLL::STAFF::SIGNS::clefed(
-  GUI::Handle page, Float west, const Float (&lines)[2], Float down) -> Float {
+  GUI::Handle page, Float west, const Float (&lines)[2], Float zoom) -> Float {
   if (!ROLL::GET::pitched()) {
-    const Float wide = ::WIDE * EM * down;
+    const Float wide = ::WIDE * EM * zoom;
     const GUI::Position at = {west, lines[0] + (HALF - BASELINE) * EM};
-    lettered(page, clef(0), ::DRUM, {at, wide, EM}, down);
-    lettered(page, clef(1), "", {at, 0.0f, EM}, down);
+    lettered(page, clef(0), ::DRUM, {at, wide, EM}, zoom);
+    lettered(page, clef(1), "", {at, 0.0f, EM}, zoom);
     return wide;
   }
-  const Float wide = ::CLEF * EM * down;
+  const Float wide = ::CLEF * EM * zoom;
   const Float treble = ::TREBLED * EM, bass = ::BASSED * EM;
   const GUI::Position high = {west, centred(TREBLE_G) - BASELINE * treble};
   const GUI::Position low = {west, centred(BASS_F) - BASELINE * bass};
-  lettered(page, clef(0), ::TREBLE, {high, wide, treble}, down);
-  lettered(page, clef(1), ::BASS, {low, wide, bass}, down);
+  lettered(page, clef(0), ::TREBLE, {high, wide, treble}, zoom);
+  lettered(page, clef(1), ::BASS, {low, wide, bass}, zoom);
   return wide;
 }
 
@@ -64,26 +68,26 @@ void SOUND::VIEWS::ROLL::STAFF::SIGNS::inked(
 
 void SOUND::VIEWS::ROLL::STAFF::SIGNS::lettered(
   GUI::Handle page, const String &id, const STRING::Cold &text,
-  const Glyph &glyph, Float down) {
+  const Glyph &glyph, Float zoom) {
   GUI::set(page, id.c_str(), GUI::Text{text});
-  GUI::set(page, id.c_str(), GUI::Size{glyph.size * down});
+  GUI::set(page, id.c_str(), GUI::Size{glyph.size * zoom});
   GUI::set(page, id.c_str(), glyph.at);
   GUI::set(page, id.c_str(), GUI::Extent{glyph.wide, glyph.size});
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::SIGNS::metred(
-  GUI::Handle page, Float east, const Float (&lines)[2], Float down) -> Float {
+  GUI::Handle page, Float east, const Float (&lines)[2], Float zoom) -> Float {
   const TRANSPORT::Section section = opening();
   const STRING::Cold digits[] = {
     std::to_string(section.numerator), std::to_string(section.denominator)};
-  const Float tall = ::DIGIT / ::RISE, letter = ::ADVANCE * tall * down;
+  const Float tall = ::DIGIT / ::RISE, letter = ::ADVANCE * tall * zoom;
   const Float column =
     Float(std::max(digits[0].size(), digits[1].size())) * letter;
   for (Whole at = 0; at < std::size(digits); ++at) {
     const Float own = Float(digits[at].size()) * letter;
     const GUI::Position seat = {
       east + HALF * (column - own), lines[at] - BASELINE * tall};
-    lettered(page, named(at), digits[at], {seat, own, tall}, down);
+    lettered(page, named(at), digits[at], {seat, own, tall}, zoom);
   }
   return column;
 }

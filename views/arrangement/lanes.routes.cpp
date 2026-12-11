@@ -12,14 +12,10 @@ namespace BOARD = SOUND::VIEWS::ARRANGEMENT;
 
 constexpr STRING::Hot ROUTED = "route";
 constexpr STRING::Hot WARNED = "warn";
-constexpr STRING::Hot INK = "muted";
+constexpr STRING::Hot INK = "ink";
 constexpr STRING::Hot REFUSED = "refused";
-constexpr Float DOORS = 2.0f;
 constexpr Float GAP = 2.0f;
-constexpr Float WEST = BOARD::INSET + DOORS * BOARD::STEP;
-constexpr Float EAST = BOARD::GUTTER - BOARD::INSET;
-constexpr Float FOOT = BOARD::CURB + BOARD::PAD + BOARD::ARM;
-constexpr Float END = EAST - BOARD::SMALL;
+constexpr Float STRIPED = (BOARD::CABLE - BOARD::LINE) / 2.0f;
 
 VIEWS::Sided<Vector<String>> stood;
 VIEWS::Sided<Whole> born;
@@ -33,7 +29,7 @@ void label(const String &id, STRING::Hot style, const String &text) {
   BOARDS::place(page, BOARD::board().c_str(), "label", id, {}, {});
   GUI::set(page, id.c_str(), GUI::Style{style});
   GUI::set(page, id.c_str(), GUI::Text{text});
-  GUI::set(page, id.c_str(), GUI::Size{BOARD::SMALL});
+  GUI::set(page, id.c_str(), GUI::Size{BOARD::FLOOR});
   GUI::NGA::set(page, id.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
   GUI::set(page, id.c_str(), GUI::Depth{BOARD::CREST});
 }
@@ -49,22 +45,32 @@ void build(const Vector<BOARD::Stand> &stands) {
   }
 }
 
+void warned(const BOARD::Stand &stand, Flag open, Flag lost, Float north) {
+  const GUI::Handle page = VIEWS::document();
+  const String warn = ::part(stand.id, ::WARNED);
+  const Flag shown = lost && (open || !stand.laden);
+  const GUI::Extent extent =
+    shown ? GUI::Extent{BOARD::FLOOR, BOARD::LINE} : GUI::Extent{};
+  GUI::set(page, warn.c_str(), GUI::Position{BOARD::INSET, north});
+  GUI::set(page, warn.c_str(), extent);
+  GUI::set(page, warn.c_str(), GUI::Visibility{shown});
+}
+
 void laid(const BOARD::Stand &stand, Whole row) {
   const GUI::Handle page = VIEWS::document();
   const VIEWS::Route route = VIEWS::routed(stand.track, stand.lane);
-  const String warn = ::part(stand.id, ::WARNED);
   const String said = ::part(stand.id, ::ROUTED);
-  const Float north = BOARD::rail(row) + (stand.laden ? ::FOOT : 0.0f);
-  const Float east = route.lost ? BOARD::SMALL + ::GAP : 0.0f;
+  const Flag open = stand.laden && !BOARD::shut(stand.root, stand.fold);
+  const Float north =
+    BOARD::rail(row) + (stand.laden ? BOARD::HEAD::ROUTE : ::STRIPED);
+  const Float west = BOARD::INSET + (route.lost ? BOARD::FLOOR + ::GAP : 0.0f);
+  ::warned(stand, open, route.lost, north);
+  GUI::set(page, said.c_str(), GUI::Position{west, north});
   GUI::set(
-    page, warn.c_str(), GUI::Position{stand.laden ? ::WEST : ::END, north});
-  GUI::set(page, warn.c_str(), GUI::Extent{BOARD::SMALL, BOARD::SMALL});
-  GUI::set(page, warn.c_str(), GUI::Visibility{route.lost});
-  GUI::set(page, said.c_str(), GUI::Position{::WEST + east, north});
-  GUI::set(
-    page, said.c_str(), GUI::Extent{::EAST - ::WEST - east, BOARD::SMALL});
-  GUI::set(page, said.c_str(), GUI::Visibility{stand.laden});
-  if (stand.laden)
+    page, said.c_str(),
+    open ? GUI::Extent{BOARD::HEAD::EAST - west, BOARD::LINE} : GUI::Extent{});
+  GUI::set(page, said.c_str(), GUI::Visibility{open});
+  if (open)
     VIEWS::LETTERS::fit(
       page, said.c_str(), VIEWS::said(route, page, said.c_str()));
 }

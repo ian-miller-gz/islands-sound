@@ -13,9 +13,8 @@ using namespace SOUND;
 
 constexpr STRING::Hot CAPPED = "gutter";
 constexpr STRING::Hot GROUND = "ruler";
-constexpr STRING::Hot MARKED = "mark";
-constexpr STRING::Hot LABELED = "label";
-constexpr STRING::Hot CELL = "entry";
+constexpr STRING::Hot MARKED = "mark", LABELED = "label";
+constexpr STRING::Hot CELL = "entry", TIP = "ruler";
 constexpr STRING::Hot INK = "rulerink";
 constexpr Float HAIR = 2.0f;
 constexpr Float NORTH = 0.0f;
@@ -70,6 +69,7 @@ void build(Whole count) {
     const String id = ::tick(at);
     ::place(page, strip, "button", id, {}, {});
     GUI::set(page, id.c_str(), GUI::Style{::CELL});
+    VIEWS::TOOLTIPS::note(page, id, ::TIP);
     const String mark = ::cell(id, ::MARKED);
     ::place(page, id, "panel", mark, {}, {});
     GUI::set(page, mark.c_str(), GUI::Style{::INK});

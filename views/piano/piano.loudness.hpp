@@ -88,6 +88,8 @@ void rested();
 
 void toggle();
 
+void door();
+
 auto loud(Float velocity) -> Whole;
 
 auto edited(GUI::Handle page) -> Vector<Whole>;
@@ -96,7 +98,11 @@ void edited(SHELL::Session &session);
 void value(GUI::Handle page, const Vector<Stem> &stems);
 void value(SHELL::Session &session);
 
+void watch(GUI::Handle page);
+
 namespace GET {
+auto system() -> Whole;
+auto opened() -> Flag;
 auto grasp() -> Whole;
 auto wheeled() -> Whole;
 auto turning() -> Whole;

@@ -15,6 +15,7 @@ constexpr STRING::Hot PLATE = "panel";
 constexpr Float ABOVE = 2.0f;
 constexpr Flag WORDED = true;
 constexpr Flag BARE = false;
+constexpr STRING::Hot RULER = "ruler";
 
 VIEWS::Sided<Vector<FLAGS::Seat>> seats;
 VIEWS::Sided<Whole> born;
@@ -43,10 +44,10 @@ auto SOUND::VIEWS::FLAGS::seated(const String &strip) -> Seat & {
   if (VIEWS::reborn(::born())) ::seats().clear();
   for (Seat &one : ::seats())
     if (one.strip == strip) return one;
-  VIEWS::hoist(
-    strip, named(strip, VIEWS::ENDS, VIEWS::OPENED), ::BOUND, ::BARE);
-  VIEWS::hoist(
-    strip, named(strip, VIEWS::ENDS, VIEWS::CLOSED), ::BOUND, ::BARE);
+  for (STRING::Hot end : {VIEWS::OPENED, VIEWS::CLOSED})
+    VIEWS::hoist(
+      strip, named(strip, VIEWS::ENDS, end), ::BOUND, ::BARE,
+      named(::RULER, VIEWS::ENDS, end));
   ::seats().push_back(Seat{strip});
   return ::seats().back();
 }
@@ -67,8 +68,12 @@ void SOUND::VIEWS::FLAGS::loops(Seat &seat, Whole count) {
   for (Whole at = seat.loops; at < count; ++at) {
     const String id = numbered(seat.strip, VIEWS::CYCLE, at);
     ::place(seat.strip, id + "." + SPAN, ::PLATE, VIEWS::CYCLE);
-    VIEWS::hoist(seat.strip, id + "." + VIEWS::OPENED, ::LOOPED, ::WORDED);
-    VIEWS::hoist(seat.strip, id + "." + VIEWS::CLOSED, ::LOOPED, ::BARE);
+    VIEWS::hoist(
+      seat.strip, id + "." + VIEWS::OPENED, ::LOOPED, ::WORDED,
+      named(::RULER, VIEWS::CYCLE, VIEWS::OPENED));
+    VIEWS::hoist(
+      seat.strip, id + "." + VIEWS::CLOSED, ::LOOPED, ::BARE,
+      named(::RULER, VIEWS::CYCLE, VIEWS::CLOSED));
     VIEWS::field(id + "." + VIEWS::OPENED, id);
   }
   seat.loops = count;
@@ -82,7 +87,9 @@ void SOUND::VIEWS::FLAGS::tags(Seat &seat, Whole count) {
   }
   for (Whole at = seat.tags; at < count; ++at) {
     const String id = numbered(seat.strip, VIEWS::TAG, at);
-    VIEWS::hoist(seat.strip, id, ::POSTED, ::WORDED);
+    VIEWS::hoist(
+      seat.strip, id, ::POSTED, ::WORDED,
+      std::format("{}.{}", ::RULER, VIEWS::TAG));
     VIEWS::field(id, id);
   }
   seat.tags = count;

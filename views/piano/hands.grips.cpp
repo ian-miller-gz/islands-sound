@@ -20,7 +20,8 @@ constexpr Float ORIGIN = 0.0f;
 
 struct Worn {
   Flag seen = false;
-  Float at = 0.0f, wide = 0.0f;
+  GUI::Position at;
+  Float wide = 0.0f;
   auto operator==(const Worn &) const -> Bool = default;
 };
 
@@ -47,7 +48,7 @@ void stand(GUI::Handle page, Whole row) {
 void wear(GUI::Handle page, Whole row, const Worn &now) {
   const String id = VIEWS::ROLL::HANDS::handle(row);
   GUI::set(page, id.c_str(), GUI::Visibility{now.seen});
-  GUI::set(page, id.c_str(), GUI::Position{now.at, ::ORIGIN});
+  GUI::set(page, id.c_str(), now.at);
   GUI::set(page, id.c_str(), GUI::Extent{now.wide, VIEWS::ROLL::TALL});
 }
 
@@ -57,8 +58,13 @@ auto SOUND::VIEWS::ROLL::HANDS::handle(Whole row) -> String {
   return ::plate(row) + "." + ::STEM;
 }
 
-auto SOUND::VIEWS::ROLL::HANDS::resting(Whole length) -> Float {
-  return wide(length) - ::gripped(length);
+auto SOUND::VIEWS::ROLL::HANDS::resting(const Pip &pip) -> GUI::Position {
+  const Float grip = ::gripped(pip.length);
+  const Vector<SYSTEMS::Piece> pieces =
+    SYSTEMS::cut(pip.at, pip.at + pip.length);
+  if (pieces.size() == 1) return {wide(pip.length) - grip, ::ORIGIN};
+  const SYSTEMS::Place from = SYSTEMS::placed(pip.at);
+  return {pieces.back().to - from.x - grip, pieces.back().top - from.y};
 }
 
 void SOUND::VIEWS::ROLL::HANDS::grip(
@@ -67,12 +73,11 @@ void SOUND::VIEWS::ROLL::HANDS::grip(
   ::stood() = std::min<Whole>(::stood(), drawn.size());
   ::worn().resize(::stood());
   for (; ::stood() < drawn.size(); ++::stood()) ::stand(page, ::stood());
-  const Flag seen = GET::notation() == TONAL && !ROLL::drawn();
+  const Flag seen = ROLL::GET::notation() == TONAL && !ROLL::drawn();
   for (Whole row = 0; row < drawn.size(); ++row) {
-    const Worn now = {
-      seen, resting(drawn[row].length), ::gripped(drawn[row].length)};
+    const Worn now = {seen, resting(drawn[row]), ::gripped(drawn[row].length)};
     const String id = HANDS::handle(row);
-    const Flag strayed = GUI::GET::position(page, id.c_str()).y != ::ORIGIN;
+    const Flag strayed = GUI::GET::position(page, id.c_str()).y != now.at.y;
     if (now == ::worn()[row] && !strayed) continue;
     ::wear(page, row, now);
     ::worn()[row] = now;

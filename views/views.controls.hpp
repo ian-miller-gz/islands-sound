@@ -17,6 +17,8 @@ auto face(const View &unit) -> const View &;
 
 auto board(const View &unit) -> String;
 
+auto split(const View &unit) -> Flag;
+
 }  // namespace GET
 
 }  // namespace SOUND::VIEWS

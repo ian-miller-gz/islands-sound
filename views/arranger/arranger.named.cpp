@@ -34,7 +34,9 @@ auto scoped(const String &named) -> String {
 
 }  // namespace
 
-void SOUND::VIEWS::ARRANGER::label(GUI::Handle page) {
+void SOUND::VIEWS::ARRANGER::label() {
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   const Whole kind = turned();
   const String text =
     kind == NONE ? String() : ::scoped(::named(LANE::edited(kind)));

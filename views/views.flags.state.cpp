@@ -20,7 +20,8 @@ void flag(
   SHELL::Session &session, STRING::Hot kind, Whole at, Whole frames, Float west,
   Float scale, VIEWS::Fold fold) {
   session.print(
-    std::format("flag {} {} {:g}", kind, at, fold(Float(frames), west, scale)));
+    std::format(
+      "flag {} {} {:g}", kind, at, fold(Float(frames), west, scale).x));
 }
 
 }  // namespace
@@ -29,10 +30,11 @@ void SOUND::VIEWS::flagged(
   SHELL::Session &session, Whole cells, Float west, Float scale, Fold fold) {
   const Setting &setting = TRANSPORT::held();
   const Flag ends = setting.ends.to > setting.ends.from;
-  session.print(std::format(
-    "cycle loops {} tags {} ends {} looping {} cells {}", setting.loops.size(),
-    setting.tags.size(), ends ? ::RUNNING : ::RESTING,
-    setting.looping ? ::RUNNING : ::RESTING, cells));
+  session.print(
+    std::format(
+      "cycle loops {} tags {} ends {} looping {} cells {}",
+      setting.loops.size(), setting.tags.size(), ends ? ::RUNNING : ::RESTING,
+      setting.looping ? ::RUNNING : ::RESTING, cells));
   for (Whole at = 0; at < setting.loops.size(); ++at) {
     ::flag(
       session, ::OPENED, at, framed(setting.loops[at].from), west, scale, fold);

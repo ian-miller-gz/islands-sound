@@ -3,6 +3,7 @@
 
 #include "../../kind.hpp"
 #include "wave.internal.hpp"
+#include "../views.tools.hpp"
 #include "wave.rows.hpp"
 
 namespace {
@@ -10,7 +11,7 @@ using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
 
 constexpr STRING::Hot TOOLS = "wave.tools";
-constexpr STRING::Hot DEPTHS[] = {TOOLS, "arranger.palette"};
+constexpr STRING::Hot DEPTHS[] = {TOOLS, "tools.palette"};
 static_assert(SOUND::KIND::named(DEPTHS));
 
 struct Grown {
@@ -18,7 +19,7 @@ struct Grown {
   Float by = 0.0f;
 };
 
-VIEWS::Sided<Grown> grown;
+VIEWS::WINDOWS::Each<Grown> grown;
 
 auto inside(GUI::Handle page) -> Float {
   const Float tools = GUI::GET::extent(page, ::TOOLS).h - ::grown().by;
@@ -45,4 +46,4 @@ void SOUND::VIEWS::WAVE::fit(GUI::Handle page, Whole rows) {
   ::grown().by = by;
 }
 
-void SOUND::VIEWS::WAVE::SHED::band() { fit(document(), 0); }
+void SOUND::VIEWS::WAVE::SHED::band() { fit(TOOLS::page(), 0); }

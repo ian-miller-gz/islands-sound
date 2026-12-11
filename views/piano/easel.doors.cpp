@@ -17,6 +17,7 @@ constexpr Door DOORS[] = {
 }  // namespace
 
 void SOUND::VIEWS::ROLL::mirrors(GUI::Handle page) {
+  if (!VIEWS::TOOLS::serves()) return;
   for (const ::Door &door : ::DOORS)
-    if (GUI::GET::clicked(page, door.id)) door.act(page);
+    if (GUI::GET::clicked(VIEWS::TOOLS::page(), door.id)) door.act(page);
 }

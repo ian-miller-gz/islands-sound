@@ -12,6 +12,7 @@
 #include "views/views.settled.hpp"
 #include "views/views.split.hpp"
 #include "views/views.swatch.hpp"
+#include "views/views.tools.hpp"
 #include "views/views.trial.hpp"
 #include "views/views.tune.hpp"
 #include "views/views.wired.hpp"

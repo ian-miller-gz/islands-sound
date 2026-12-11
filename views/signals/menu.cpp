@@ -37,11 +37,11 @@ auto mates(Whole row) -> Vector<Whole> {
   return rows;
 }
 
-auto worded() -> Vector<String> {
-  Vector<String> said;
-  for (const ::Offer &offer : ::OFFERS) said.push_back(TEXT::get(offer.word));
-  said.push_back(TEXT::get(::ERASES));
-  return said;
+auto worded(VIEWS::TOOLTIPS::Reading said) -> Vector<String> {
+  Vector<String> rows;
+  for (const ::Offer &offer : ::OFFERS) rows.push_back(said(offer.word));
+  rows.push_back(said(::ERASES));
+  return rows;
 }
 
 auto standing(Whole row) -> Whole {
@@ -90,5 +90,7 @@ void SOUND::VIEWS::SIGNALS::menu() {
   const Whole row = GUI::SAC::SEAT::row(String(ask.target), board().c_str());
   if (row >= shown().size() || shown()[row].index == NONE) return;
   ::about = row;
-  VIEWS::MENU::raise(::worded(), ask.x, ask.y, ::WHOSE, ::standing(row));
+  VIEWS::MENU::raise(
+    ::worded(TEXT::get), ask.x, ask.y, ::WHOSE, ::standing(row));
+  VIEWS::MENU::tips(::worded(VIEWS::TOOLTIPS::filled));
 }

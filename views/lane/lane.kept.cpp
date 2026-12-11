@@ -2,11 +2,13 @@
 #include <format>
 
 #include "../../timeline.hpp"
+#include "../piano/piano.notation.hpp"
 #include "lane.internal.hpp"
 
 namespace {
 using namespace SOUND;
 namespace LANE = SOUND::VIEWS::LANE;
+namespace ROLL = SOUND::VIEWS::ROLL;
 
 constexpr STRING::Hot COUNT = "lane faces {}";
 constexpr STRING::Hot LINE =
@@ -28,7 +30,8 @@ auto mapped(const Vector<String> &names) -> String {
 auto stated(const LANE::Face &one) -> String {
   return std::format(
     ::LINE, one.track, one.lane, one.pan.x, one.pan.y, one.zoom.value,
-    one.zoom.down, ::number(one.number), one.notation, ::mapped(one.mapped));
+    one.zoom.down, ::number(one.number),
+    ROLL::DRAWINGS[ROLL::clamp(one.drawing)].notation, ::mapped(one.mapped));
 }
 
 }  // namespace

@@ -13,7 +13,7 @@ namespace {
 using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 
-constexpr STRING::Hot MAPS = "piano.map";
+constexpr STRING::Hot MAPS = "piano.map", TIP = "menu.map.hint";
 constexpr STRING::Hot LACKS = "piano.notice.lacks";
 constexpr STRING::Hot UNMAPPED = "piano.bench.map.unmapped";
 constexpr STRING::Hot MORE = "{} +{}";
@@ -46,6 +46,7 @@ void raise(const Vector<String> &nodes) {
   Vector<Flag> ticks;
   for (const String &node : nodes) ticks.push_back(::held(mapped, node));
   VIEWS::MENU::raise(nodes, ::MAPS, ROLL::MAP, ticks);
+  VIEWS::MENU::tips({TEXT::get(::TIP)});
 }
 
 auto said(const Vector<String> &names) -> String {
@@ -72,14 +73,15 @@ auto SOUND::VIEWS::ROLL::GET::instruments() -> Vector<String> {
 }
 
 void SOUND::VIEWS::ROLL::map() {
-  const GUI::Handle page = document();
   const Vector<String> nodes = GET::instruments();
   const Whole row = MENU::taken(::MAPS);
   if (row < nodes.size()) ::toggle(nodes[row]);
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   GUI::set(page, MAP, GUI::Text{::said(GET::mapped())});
   if (!GUI::GET::clicked(page, MAP)) return;
   if (nodes.empty())
-    GUI::set(page, NOTICE, GUI::Text{TEXT::get(::LACKS)});
+    GUI::set(document(), NOTICE, GUI::Text{TEXT::get(::LACKS)});
   else
     ::raise(nodes);
 }

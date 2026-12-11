@@ -22,9 +22,9 @@ struct Worn {
 VIEWS::Sided<VIEWS::Pool> pool;
 VIEWS::Sided<Vector<Worn>> worn;
 
-auto place(Integer at) -> Float {
-  return at < 0 ? Float(at) / Float(VIEWS::ROLL::GRAIN)
-                : VIEWS::ROLL::across(Whole(at));
+auto place(Integer at) -> VIEWS::ROLL::SYSTEMS::Place {
+  if (at < 0) return {0, Float(at) / VIEWS::ROLL::grain(), 0.0f};
+  return VIEWS::ROLL::SYSTEMS::placed(Whole(at));
 }
 
 void build(Whole count) {
@@ -69,7 +69,8 @@ void SOUND::VIEWS::ROLL::grid() {
   const Flag laid = papered(), scoped = GRID::scoped();
   for (Whole at = 0; at < marks.size(); ++at) {
     const String id = GRID::named(at);
-    GUI::set(page, id.c_str(), GUI::Position{::place(marks[at].at), extent.w});
+    const SYSTEMS::Place place = ::place(marks[at].at);
+    GUI::set(page, id.c_str(), GUI::Position{place.x, place.y + extent.w});
     ::wear(page, at, {GRID::tier(marks[at]), laid, scoped, {wide, extent.h}});
   }
   PAPER::grid(marks);

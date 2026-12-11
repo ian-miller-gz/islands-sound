@@ -7,16 +7,15 @@
 namespace {
 using namespace SOUND;
 
-constexpr Float CARET = 12.0f;
-constexpr Float DOTTED = 24.0f;
-constexpr Float SPECK = 16.0f;
-constexpr Float HALF = 0.5f;
-constexpr Float TWICE = 2.0f;
+constexpr Float FILL = 0.85f;
+constexpr Float DOTTED = VIEWS::ARRANGEMENT::ARM * FILL;
+constexpr Float SPECK = VIEWS::ARRANGEMENT::CABLE * FILL;
 constexpr STRING::Hot ARMED = "arm";
 constexpr STRING::Hot MARKED = "arming";
 constexpr STRING::Hot PLAIN = "arm";
 constexpr STRING::Hot DOT = "●";
-constexpr Whole TAKEN[] = {KIND::AUDIO, KIND::NOTES, KIND::LOGIC, KIND::CONTROL};
+constexpr Whole TAKEN[] = {
+  KIND::AUDIO, KIND::NOTES, KIND::LOGIC, KIND::CONTROL};
 
 auto driving(Whole track, Whole lane) -> Flag {
   return CONTROL::reel().armed && CONTROL::driven() == track &&
@@ -39,17 +38,17 @@ void armed(
   GUI::Handle page, const VIEWS::ARRANGEMENT::Stand &stand, Whole row) {
   namespace BOARD = VIEWS::ARRANGEMENT;
   const String id = BOARD::armer(stand.id);
-  const Float side = stand.laden ? BOARD::ARM : BOARD::CABLE;
-  const Float west = BOARD::GUTTER - ::CARET - BOARD::ARM -
-                     BOARD::INSET * ::TWICE + (BOARD::ARM - side) * ::HALF;
-  const Float north = BOARD::rail(row) +
-                      (stand.laden ? BOARD::CURB + BOARD::PAD : 0.0f);
+  const Flag shown = stand.laden || ::takes(stand);
+  const Float side = shown ? (stand.laden ? BOARD::ARM : BOARD::CABLE) : 0.0f;
+  const Float west =
+    stand.laden ? BOARD::HEAD::RECORD : BOARD::HEAD::EAST - BOARD::CABLE;
+  const Float north =
+    BOARD::rail(row) + (stand.laden ? BOARD::HEAD::DOORS : 0.0f);
   GUI::set(page, id.c_str(), GUI::Position{west, north});
   GUI::set(page, id.c_str(), GUI::Extent{side, side});
   GUI::set(page, id.c_str(), GUI::Text{String(::DOT)});
-  GUI::set(
-    page, id.c_str(), GUI::Size{stand.laden ? ::DOTTED : ::SPECK});
-  GUI::set(page, id.c_str(), GUI::Visibility{stand.laden || ::takes(stand)});
+  GUI::set(page, id.c_str(), GUI::Size{stand.laden ? ::DOTTED : ::SPECK});
+  GUI::set(page, id.c_str(), GUI::Visibility{shown});
   GUI::set(
     page, id.c_str(),
     GUI::Style{::arming(stand.track, stand.lane) ? ::MARKED : ::PLAIN});

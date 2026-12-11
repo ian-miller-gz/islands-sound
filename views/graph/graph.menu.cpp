@@ -29,13 +29,15 @@ void hang(
   const String &subject, std::span<const Act> acts, const GUI::NGA::Ask &ask) {
   ::about = subject;
   ::run.clear();
-  Vector<String> rows;
+  Vector<String> rows, lines;
   for (const Act &act : acts)
     if (act.shown == nullptr || act.shown(subject)) {
       ::run.push_back(&act);
       rows.push_back(TEXT::get(act.label));
+      lines.push_back(VIEWS::TOOLTIPS::filled(act.label));
     }
   VIEWS::MENU::raise(rows, ask.x, ask.y, VIEWS::WIRED::WHOSE);
+  VIEWS::MENU::tips(lines);
 }
 
 void took(Whole row) {

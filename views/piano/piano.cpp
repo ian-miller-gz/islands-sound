@@ -19,28 +19,6 @@ VIEWS::Sided<Vector<VIEWS::ROLL::Pip>> shown;
 VIEWS::Sided<Flag> parked;
 VIEWS::Sided<Whole> born;
 
-void tools() {
-  VIEWS::ROLL::ROWS::rows();
-  VIEWS::ROLL::STAFF::drawn();
-  VIEWS::ROLL::ruler();
-  VIEWS::ROLL::dials();
-  VIEWS::ROLL::doors();
-  VIEWS::ROLL::hands();
-  VIEWS::ROLL::keyed();
-  VIEWS::ROLL::rail();
-  VIEWS::ROLL::plus();
-  VIEWS::ROLL::easel();
-  VIEWS::ROLL::mirrors(VIEWS::document());
-  VIEWS::ROLL::keys();
-  VIEWS::ROLL::grid();
-  VIEWS::ROLL::range();
-  VIEWS::ROLL::STAFF::clef();
-  VIEWS::ROLL::seams();
-  VIEWS::ROLL::ends();
-  VIEWS::ROLL::head();
-  VIEWS::pointed(VIEWS::document(), VIEWS::ROLL::board(), !VIEWS::ROLL::drawn());
-}
-
 void plates(GUI::Handle page) {
   Vector<VIEWS::ROLL::Pip> wanted = VIEWS::ROLL::pips();
   VIEWS::ROLL::loosed(wanted);
@@ -60,6 +38,7 @@ void plates(GUI::Handle page) {
 
 void run() {
   const GUI::Handle page = VIEWS::document();
+  VIEWS::ROLL::SYSTEMS::laid();
   if (VIEWS::reborn(::born())) {
     ::shown().clear();
     ::parked() = VIEWS::LANE::GET::seen();
@@ -72,7 +51,7 @@ void run() {
     ::parked() = true;
   }
   VIEWS::ROLL::scripted(false);
-  ::tools();
+  VIEWS::ROLL::tools();
   ::plates(page);
   VIEWS::ROLL::loudness();
   VIEWS::ROLL::walk(page);
@@ -83,14 +62,15 @@ void run() {
 auto SOUND::VIEWS::ROLL::face() -> const VIEWS::View& {
   static const View unit = {
     .name = ::NAME,
-    .split = true,
+    .split = split,
     .least = least,
     .most = most,
     .controls = {ZOOM, PAN},
     .run = ::run,
     .state = state,
     .overview = overview,
-    .shed = shed};
+    .shed = shed,
+    .spread = spread};
   return unit;
 }
 

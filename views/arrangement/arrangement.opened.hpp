@@ -10,7 +10,7 @@ auto opened(GUI::Handle page, Whole row) -> Flag;
 
 namespace BOX {
 
-auto labels(Whole row, Float across) -> Vector<String>;
+auto labels(Whole row, Float across, TOOLTIPS::Reading said) -> Vector<String>;
 
 void take(Whole row, Whole taken);
 

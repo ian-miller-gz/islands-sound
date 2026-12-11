@@ -36,6 +36,8 @@ void clef();
 
 void lined(GUI::Handle page, const String &plate, Float wide, Whole count);
 
+void paged(GUI::Handle page, Whole count, Float reach, Float deep);
+
 namespace SIGNS {
 
 struct Glyph {
@@ -45,7 +47,10 @@ struct Glyph {
 
 auto named(Whole at) -> String;
 auto clef(Whole at) -> String;
-auto clefed(GUI::Handle page, Float west, const Float (&lines)[2], Float down)
+auto clef(Whole at, Whole system) -> String;
+
+void headed(GUI::Handle page, Flag wanted, Float zoom);
+auto clefed(GUI::Handle page, Float west, const Float (&lines)[2], Float zoom)
   -> Float;
 
 void inked(
@@ -54,9 +59,9 @@ void inked(
 
 void lettered(
   GUI::Handle page, const String &id, const STRING::Cold &text,
-  const Glyph &glyph, Float down);
+  const Glyph &glyph, Float zoom);
 
-auto metred(GUI::Handle page, Float east, const Float (&lines)[2], Float down)
+auto metred(GUI::Handle page, Float east, const Float (&lines)[2], Float zoom)
   -> Float;
 
 }  // namespace SIGNS

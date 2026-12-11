@@ -14,9 +14,8 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot STEM = "rail";
-constexpr STRING::Hot LABELED = "label";
-constexpr STRING::Hot INK = "muted";
+constexpr STRING::Hot STEM = "rail", TIP = "piano.rail";
+constexpr STRING::Hot LABELED = "label", INK = "muted";
 constexpr Float LETTER = 12.0f;
 constexpr Float INSET = 6.0f, PAD = 1.0f;
 constexpr Float ORIGIN = 0.0f;
@@ -57,6 +56,7 @@ void seat(GUI::Handle page, Whole section, Whole opens) {
       {::ORIGIN, VIEWS::ROLL::ROWS::lane(pitch, opens)},
       {VIEWS::ROLL::RAILED, VIEWS::ROLL::STEP});
     GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ROLL::RAISED});
+    VIEWS::TOOLTIPS::note(page, id, ::TIP);
     GUI::NGA::set(page, id.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
     BOARDS::place(
       page, id.c_str(), "label", ::cell(id), {::INSET, ::PAD},

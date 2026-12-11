@@ -20,6 +20,12 @@ struct Stand {
 
 void cells(const Vector<Stand> &stands);
 
+auto ground(const String &id) -> String;
+
+void dress(const Vector<Stand> &stands);
+
+void parting();
+
 auto cell(const String &id) -> String;
 
 void naming(const String &id);
@@ -27,22 +33,46 @@ void naming(const String &id);
 void named(const Stand &stand, Whole row);
 
 void hushes(const Vector<Stand> &stands);
-constexpr Float SIDE = 16.0f;
-constexpr Float STEP = SIDE + 2.0f;
-constexpr Float SMALL = 9.0f;
+constexpr Float FLOOR = 13.0f;
+constexpr Float LINE = 16.0f;
+constexpr Float SIDE = 22.0f;
+constexpr Float STEP = 29.0f;
 
 void routes(const Vector<Stand> &stands);
 
 void doors();
 void doors(const Vector<Stand> &stands);
 
+auto caret(const String &id) -> String;
+void carets(const Vector<Stand> &stands);
+
 constexpr Float ARM = 28.0f;
+
+namespace HEAD {
+
+constexpr Float TYPE = CURB + PAD;
+constexpr Float DOORS = TYPE + LINE + PAD;
+constexpr Float ROUTE = DOORS + ARM + PAD;
+constexpr Float CENTRED = (ARM - SIDE) / 2.0f;
+constexpr Float EAST = GUTTER - INSET;
+constexpr Float FOLD = INSET;
+constexpr Float RECORD = FOLD + SIDE + CURB;
+constexpr Float SOLO = EAST - SIDE;
+constexpr Float MUTE = SOLO - STEP;
+
+}  // namespace HEAD
 auto armer(const String &id) -> String;
 void arms(const Vector<Stand> &stands);
 void arm(const Stand &stand);
 auto shut(const String &track, const String &lane) -> Flag;
 
 auto shut(Whole band) -> Flag;
+
+auto ribbon(Whole row) -> String;
+auto hushers(Whole row) -> Vector<String>;
+void hang(Whole row);
+void hushes(const Ribbon &run, Whole row);
+auto doored(const String &id) -> Flag;
 
 auto overridden() -> Vector<Row>;
 void wear();

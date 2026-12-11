@@ -11,13 +11,11 @@ namespace {
 using namespace SOUND;
 namespace TRACKS = SOUND::VIEWS::TRACKS;
 
-constexpr STRING::Hot MODE = "tracks.edit.mode";
-constexpr STRING::Hot ACCEPT = "tracks.edit.accept";
+constexpr STRING::Hot MODE = "tracks.edit.mode", ACCEPT = "tracks.edit.accept";
 constexpr STRING::Hot CANCEL = "tracks.edit.cancel";
 constexpr STRING::Hot TRACKED = "menu.mode.track", BUSSED = "menu.mode.bus";
-constexpr Whole BUS = 1;
-
-constexpr Whole UNDO = 'Z';
+constexpr STRING::Hot MODES[] = {::TRACKED, ::BUSSED};
+constexpr Whole BUS = 1, UNDO = 'Z';
 
 Whole about = NONE, colour = NONE;
 String root, raised;
@@ -66,6 +64,7 @@ auto chosen(GUI::Handle page) -> Flag {
   if (GUI::GET::clicked(page, ::MODE)) {
     VIEWS::MENU::raise(
       {TEXT::get(::TRACKED), TEXT::get(::BUSSED)}, TRACKS::SHEET, ::MODE);
+    VIEWS::MENU::tips(VIEWS::TOOLTIPS::filled(::MODES));
     VIEWS::MENU::veil(false);
   }
   GUI::set(page, ::MODE, GUI::Text{TEXT::get(::bussed ? ::BUSSED : ::TRACKED)});

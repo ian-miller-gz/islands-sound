@@ -4,6 +4,7 @@
 #include "views.internal.hpp"
 #include "views.lit.hpp"
 #include "views.split.hpp"
+#include "views.tools.hpp"
 
 auto SOUND::VIEWS::icon(STRING::Hot view) -> String {
   return String(STRIP) + "." + view;
@@ -34,6 +35,7 @@ void SOUND::VIEWS::show() {
 }
 
 void SOUND::VIEWS::doors() {
+  TOOLS::seat();
   for (const View &unit : registry())
     if (unit.door != nullptr) unit.door();
   ATTENTION::doors();

@@ -4,6 +4,7 @@
 
 #include "graph.browse.called.hpp"
 #include "graph.browse.crop.hpp"
+#include "graph.panel.hpp"
 
 namespace {
 using namespace SOUND;
@@ -12,7 +13,6 @@ using namespace SOUND::VIEWS::WIRED::BROWSE;
 constexpr STRING::Hot PATTERN = "browserow";
 constexpr Float EDGE = 10.0f;
 
-constexpr STRING::Hot HOME = "graph";
 Float authored = 0.0f;
 Float deep = 0.0f;
 constexpr STRING::Hot PALETTE = "graph.palette";
@@ -37,12 +37,13 @@ auto fitted(GUI::Handle page, const Vector<Offer> &rows) -> Fit {
   const Float named = ::part(page, VIEWS::WIRED::NAME);
   const Float across =
     std::max(::part(page, CROSSING), named + name * advance * SIZED + AIR);
-  const GUI::Position seat = GUI::GET::position(page, PANEL);
-  const GUI::Extent home = GUI::GET::measured(page, ::HOME);
+  const GUI::Position seat = GUI::GET::origin(page, ::PALETTE);
+  const GUI::Extent door = GUI::GET::measured(page, ::PALETTE);
+  const Float west = GUI::GET::origin(page, VIEWS::WIRED::VIEW).x;
   const Float run = across + reading * advance * READ + RIM;
   const Fit whole{across, across - named - AIR, std::max(run, ::authored)};
-  if (home.w <= 0.0f) return whole;
-  return cut(whole, run, named, home.w + seat.x - ::EDGE);
+  if (door.w <= 0.0f) return whole;
+  return cut(whole, run, named, seat.x + door.w - west - ::EDGE);
 }
 
 }  // namespace

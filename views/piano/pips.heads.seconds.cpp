@@ -77,10 +77,7 @@ auto SOUND::VIEWS::ROLL::HEADS::flipped(const Vector<Pip> &pips)
 
 auto SOUND::VIEWS::ROLL::HEADS::shift(const Worn &now) -> Float {
   if (!now.flipped) return ::STILL;
-  const Float zoom =
-    GUI::NGA::GET::zoom(VIEWS::document(), board().c_str()).value;
-  if (zoom <= ::STILL) return ::STILL;
   const Float flip =
-    ::FLIP.ink * now.side / ::FULL / zoom - WEIGHTS::drawn(::FLIP.stem);
+    ::FLIP.ink * now.side / ::FULL - WEIGHTS::drawn(::FLIP.stem);
   return ::WAYS[::footed(now.pitch)] * flip;
 }

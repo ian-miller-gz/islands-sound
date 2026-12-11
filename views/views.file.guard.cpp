@@ -71,10 +71,9 @@ void SOUND::VIEWS::FILE::ask(Intent intent, const String &name) {
   if (!COMMANDS::dirty()) return ::go();
   const String &held = SESSION::held().name;
   ASK::raise(
-    ::GUARD,
-    {TEXT::get(::HEAD),
-     held.empty() ? TEXT::get(::UNNAMED) : held,
-     {TEXT::get(::SAVES), TEXT::get(::DISCARDS), TEXT::get(::CANCELS)}});
+    ::GUARD, {TEXT::get(::HEAD),
+              held.empty() ? TEXT::get(::UNNAMED) : held,
+              {::SAVES, ::DISCARDS, ::CANCELS}});
 }
 
 void SOUND::VIEWS::FILE::guard(Flag saved) {

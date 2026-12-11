@@ -2,6 +2,7 @@
 #pragma once
 #include <island/gui/ladder.hpp>
 
+#include "views.flags.hpp"
 #include "views.hpp"
 #include "views.kept.hpp"
 #include "views.ruler.hpp"
@@ -18,7 +19,6 @@ auto standings() -> Vector<Flag> &;
 constexpr STRING::Hot MARK = "selected";
 constexpr STRING::Hot PLAIN = "icon";
 
-constexpr STRING::Hot HANDLED = "handle";
 constexpr STRING::Hot BAR = "column.grip";
 
 void show();
@@ -61,44 +61,12 @@ constexpr STRING::Hot LABEL = "label";
 constexpr Float BAND = 9.0f;
 constexpr Float FLAG = 4.0f;
 
-struct Post {
-  enum Kind { CYCLED, TAGGED, BOUND };
-
-  Kind kind = CYCLED;
-  Whole at = 0;
-  Whole place = 0;
-  Flag closing = false;
-  String id;
-};
-
-auto posts(const String &strip) -> Vector<Post>;
-
-auto label(const Post &post) -> String;
-
-void dropped(const Post &post, Whole place);
-
 void cycled(Integer at, Whole span);
 
 void cycled();
 
 auto framed(Whole pulses) -> Whole;
 auto pulsed(Whole frames) -> Whole;
-
-using Fold = Float (*)(Float frames, Float west, Float scale);
-
-void flagged(
-  const String &strip, Float west, Float scale, Float down, Fold fold);
-
-void flagged(
-  SHELL::Session &session, Whole cells, Float west, Float scale, Fold fold);
-
-using Unfold = Whole (*)(Float place, Float west, Float scale);
-
-auto carried() -> String &;
-
-void handled(const String &strip, Float west, Float scale, Unfold unfold);
-
-void offered(const Vector<Post> &posts);
 
 using Pulsed = Whole (*)(Whole place);
 

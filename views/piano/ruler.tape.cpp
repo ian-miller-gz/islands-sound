@@ -2,27 +2,35 @@
 #include <island/gui/nga.hpp>
 
 #include "../views.internal.hpp"
-#include "piano.internal.hpp"
+#include "piano.ruler.hpp"
 
 namespace {
 using namespace SOUND;
+namespace RULER = SOUND::VIEWS::ROLL::RULER;
+
+VIEWS::Sided<RULER::Band> laying;
 
 auto west() -> Float {
   return GUI::NGA::GET::pan(VIEWS::document(), VIEWS::ROLL::board().c_str()).x;
 }
 
 auto placed(Whole frames) -> Float {
-  return (VIEWS::ROLL::across(VIEWS::ROLL::opened(frames)) - ::west()) *
-         VIEWS::ROLL::scaled();
+  return RULER::at(::laying(), Integer(VIEWS::ROLL::opened(frames)));
 }
 
 auto pulsed(Float place) -> Whole {
   const Float across = place / VIEWS::ROLL::scaled() + ::west();
-  return across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ROLL::GRAIN));
+  const Whole into = across <= 0.0f ? 0 : Whole(across * VIEWS::ROLL::grain());
+  return VIEWS::ROLL::SYSTEMS::GET::systems()[::laying().system].first + into;
 }
 
 }  // namespace
 
+auto SOUND::VIEWS::ROLL::RULER::tape(const Band &band) -> VIEWS::CHANGES::Tape {
+  ::laying() = band;
+  return {band.id, 0.0f, ::placed, ::pulsed};
+}
+
 auto SOUND::VIEWS::ROLL::tape() -> VIEWS::CHANGES::Tape {
-  return {strip(), 0.0f, ::placed, ::pulsed};
+  return RULER::tape(RULER::bands().front());
 }

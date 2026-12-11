@@ -9,6 +9,8 @@ using namespace SOUND;
 using INPUT::KEYS::Action;
 namespace HOTKEYS = SOUND::VIEWS::HOTKEYS;
 
+constexpr Whole DRAW = 'D';
+constexpr Whole PICK = 'S';
 constexpr Integer FORTH = 1;
 constexpr Integer BACK = -1;
 constexpr Float NOTCH = 1.0f;
@@ -32,6 +34,10 @@ void erased(GUI::Handle page) {
   VIEWS::SIGNALS::erase(page, VIEWS::SIGNALS::chosen());
 }
 
+void draw(GUI::Handle) { VIEWS::SIGNALS::drawn(true); }
+
+void pick(GUI::Handle) { VIEWS::SIGNALS::drawn(false); }
+
 template <Way way>
 void nudged(GUI::Handle page) {
   const Integer grain = Integer(VIEWS::SIGNALS::grain());
@@ -44,6 +50,8 @@ constexpr auto HIGHER = ::nudged<Way{.up = ::FORTH}>;
 constexpr auto LOWER = ::nudged<Way{.up = ::BACK}>;
 
 constexpr Key KEYS[] = {
+  {.letter = ::DRAW, .act = ::draw, .name = "draw"},
+  {.letter = ::PICK, .act = ::pick, .name = "select"},
   {.action = INPUT::KEYS::DELETE, .act = ::erased, .name = ::DELETES},
   {.action = INPUT::KEYS::ERASE, .act = ::erased, .name = ::DELETES},
   {.action = INPUT::KEYS::RIGHT,

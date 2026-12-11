@@ -57,14 +57,17 @@ auto SOUND::VIEWS::MENU::offer(
   if (row == NONE) return false;
   const Vector<Whole> run = ::shown(acts, row);
   if (run.empty()) return false;
-  Vector<String> labels;
-  for (const Whole at : run) labels.push_back(TEXT::get(acts[at].word));
+  Vector<String> labels, lines;
+  for (const Whole at : run) {
+    labels.push_back(TEXT::get(acts[at].word));
+    lines.push_back(TOOLTIPS::filled(acts[at].word));
+  }
   const GUI::NGA::Ask ask = GUI::NGA::GET::asked(page);
   ::raised = {.list = list, .row = row, .run = run};
-  if (asking == NONE) {
+  if (asking == NONE)
     ::hang(page, labels, list);
-    return false;
-  }
-  raise(labels, ask.x, ask.y, list);
+  else
+    raise(labels, ask.x, ask.y, list);
+  MENU::tips(lines);
   return false;
 }

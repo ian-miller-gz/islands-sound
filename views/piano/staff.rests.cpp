@@ -51,11 +51,12 @@ void seat(Whole at, const STAFF::Rest &rest, STAFF::Scale scale) {
   const Ink &ink = ::INKS[rest.beams];
   const Float size = ROLL::EM * scale.across, tall = ROLL::EM * scale.down;
   GUI::set(page, id.c_str(), GUI::Text{::RESTS[rest.beams]});
+  const ROLL::SYSTEMS::Place laid = ROLL::SYSTEMS::placed(rest.at);
   GUI::set(
     page, id.c_str(),
     GUI::Position{
-      ROLL::across(rest.at) + ROLL::HALF * ROLL::SPACE - ink.across * size,
-      STAFF::centred(::MIDDLE) - (ROLL::BASELINE - ink.rise) * tall});
+      laid.x + ROLL::HALF * ROLL::SPACE - ink.across * size,
+      laid.y + STAFF::centred(::MIDDLE) - (ROLL::BASELINE - ink.rise) * tall});
   GUI::set(page, id.c_str(), GUI::Size{size});
   GUI::set(page, id.c_str(), GUI::Extent{ink.east * size, tall});
 }

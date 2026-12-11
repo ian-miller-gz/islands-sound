@@ -16,13 +16,11 @@ struct Window {
 };
 
 auto window(GUI::Handle page) -> Window {
-  const Float grain = Float(VIEWS::ROLL::GRAIN);
-  const Float west =
-    GUI::NGA::GET::pan(page, VIEWS::ROLL::board().c_str()).x;
+  const Float grain = VIEWS::ROLL::grain();
+  const Float west = GUI::NGA::GET::pan(page, VIEWS::ROLL::board().c_str()).x;
   const Float from = west > ::STILL ? west : ::STILL;
   return {
-    Integer(from * grain),
-    Integer((from + VIEWS::ROLL::window().w) * grain)};
+    Integer(from * grain), Integer((from + VIEWS::ROLL::window().w) * grain)};
 }
 
 }  // namespace

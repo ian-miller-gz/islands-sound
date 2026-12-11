@@ -8,12 +8,11 @@
 #include "../../graph.hpp"
 #include "../views.split.hpp"
 #include "graph.browse.internal.hpp"
+#include "graph.panel.hpp"
 #include "graph.seat.dress.hpp"
 
 namespace {
 using namespace SOUND;
-
-constexpr STRING::Hot NAME = "graph";
 
 auto homed(const Node &node) -> String {
   const Berth held = GRAPH::berth(node.name, VIEWS::WIRED::steering());
@@ -36,17 +35,19 @@ void state(SHELL::Session &session) {
   const Whole chose =
     GUI::SAC::SEAT::selected(page, VIEWS::WIRED::board().c_str());
   const STRING::Cold said = GUI::GET::text(page, VIEWS::WIRED::NOTICE);
-  session.print(std::format(
-    "graph boxes {} standing {} wires {} chosen {} zoom {} notice {}",
-    nodes.size(), standing, GRAPH::held().wires.size(),
-    chose == NONE ? String("none") : std::to_string(chose),
-    GUI::NGA::GET::zoom(page, VIEWS::WIRED::board().c_str()).value,
-    said.empty() ? "-" : said));
+  session.print(
+    std::format(
+      "graph boxes {} standing {} wires {} chosen {} zoom {} notice {}",
+      nodes.size(), standing, GRAPH::held().wires.size(),
+      chose == NONE ? String("none") : std::to_string(chose),
+      GUI::NGA::GET::zoom(page, VIEWS::WIRED::board().c_str()).value,
+      said.empty() ? "-" : said));
   for (Whole index = 0; index < nodes.size(); ++index)
-    session.print(std::format(
-      "box {} {} ins {} outs {} home {} {}", index,
-      VIEWS::named(nodes[index].name), nodes[index].ins.size(),
-      nodes[index].outs.size(), ::homed(nodes[index]), ::sited(seen[index])));
+    session.print(
+      std::format(
+        "box {} {} ins {} outs {} home {} {}", index,
+        VIEWS::named(nodes[index].name), nodes[index].ins.size(),
+        nodes[index].outs.size(), ::homed(nodes[index]), ::sited(seen[index])));
   VIEWS::WIRED::say(session);
 }
 
@@ -56,18 +57,18 @@ void run() {
 }
 
 [[maybe_unused]] const Flag offered = VIEWS::offer(
-  {.name = ::NAME,
+  {.name = VIEWS::WIRED::VIEW,
    .least = VIEWS::WIRED::least,
-   .plate = true,
    .controls = {VIEWS::ZOOM, VIEWS::PAN},
    .run = ::run,
    .state = ::state,
-   .words = VIEWS::WIRED::BROWSE::words()});
+   .words = VIEWS::WIRED::BROWSE::words(),
+   .shed = VIEWS::WIRED::lapse});
 
 }  // namespace
 
 auto SOUND::VIEWS::WIRED::board() -> String {
-  return String(::NAME) + "." + BOARD;
+  return String(VIEW) + "." + BOARD;
 }
 
 auto SOUND::VIEWS::WIRED::socket(

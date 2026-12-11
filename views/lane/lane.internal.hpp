@@ -3,6 +3,7 @@
 #include <deque>
 
 #include "../views.hpp"
+#include "../views.tools.hpp"
 #include "lane.face.hpp"
 
 namespace SOUND::ARRANGEMENT {

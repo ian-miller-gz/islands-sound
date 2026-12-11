@@ -7,7 +7,6 @@ using namespace SOUND;
 
 constexpr STRING::Hot HANDLE = "grip";
 constexpr STRING::Hot PLATE = "panel";
-constexpr STRING::Hot MAST = "pole";
 constexpr STRING::Hot WORDED = "label";
 constexpr STRING::Hot INK = "flagword";
 constexpr Float ABOVE = 2.0f;
@@ -22,7 +21,7 @@ struct Strip {
   Float deep = 0.0f;
 };
 
-auto mast(const String &id) -> String { return id + "." + ::MAST; }
+auto mast(const String &id) -> String { return id + "." + VIEWS::MAST; }
 
 auto measured(const String &strip) -> Strip {
   const GUI::Handle page = VIEWS::document();
@@ -47,9 +46,11 @@ void laid(const String &id, Flag shown, GUI::Position at, GUI::Extent size) {
 }  // namespace
 
 void SOUND::VIEWS::hoist(
-  const String &strip, const String &id, STRING::Hot dress, Flag worded) {
+  const String &strip, const String &id, STRING::Hot dress, Flag worded,
+  const String &key) {
   const GUI::Handle page = document();
   GUI::NODES::create(page, region(strip).c_str(), ::HANDLE, id.c_str());
+  TOOLTIPS::note(page, id, key);
   ::dressed(id, dress);
   GUI::set(page, id.c_str(), GUI::Axis{.across = true});
   GUI::set(page, id.c_str(), GUI::Clipping{true});
@@ -77,10 +78,13 @@ void SOUND::VIEWS::fly(
   const Float lift = HOIST * Float(flight.tier);
   const Float west =
     seat.at.x + flight.place - (flight.closing ? flight.wide : ::ORIGIN);
+  const Float top = seat.at.y + flight.down;
   const Float north =
-    flight.above ? seat.at.y - HOIST - lift : seat.at.y + seat.deep + lift;
+    flight.above ? top - HOIST - lift : top + seat.deep + lift;
   const Float reach = (flight.above ? seat.deep : seat.deep / ::HALVED) + lift;
   ::laid(id, flight.shown, {west, north}, {flight.wide, HOIST});
+  GUI::set(
+    document(), id.c_str(), GUI::Axis{.across = true, .free = flight.free});
   ::laid(
     ::mast(id), flight.shown,
     {flight.closing ? flight.wide - POLE : ::ORIGIN,

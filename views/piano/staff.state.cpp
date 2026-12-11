@@ -16,9 +16,10 @@ constexpr STRING::Hot WAYS[] = {"up", "down"};
 static_assert(SOUND::KIND::named(WAYS));
 
 void stems(SHELL::Session &session) {
-  session.print(std::format(
-    "stems {} beams {}", STAFF::GET::stems().size(),
-    STAFF::joined(STAFF::GET::stems()).size()));
+  session.print(
+    std::format(
+      "stems {} beams {}", STAFF::GET::stems().size(),
+      STAFF::joined(STAFF::GET::stems()).size()));
   session.print(
     std::format("rests {}", STAFF::rested(STAFF::GET::stems()).size()));
   for (const STAFF::Stem &stem : STAFF::GET::stems())
@@ -32,10 +33,11 @@ void stems(SHELL::Session &session) {
 
 static void pitched(SHELL::Session &session) {
   const Key key = TRANSPORT::keyed(0);
-  session.print(std::format(
-    "staff pitched tonic {} scale {} top {} rules {}", key.tonic,
-    key.scale.empty() ? String("none") : key.scale, STAFF::top(),
-    STAFF::GET::rules().size()));
+  session.print(
+    std::format(
+      "staff pitched tonic {} scale {} top {} rules {}", key.tonic,
+      key.scale.empty() ? String("none") : key.scale, STAFF::top(),
+      STAFF::GET::rules().size()));
   for (const STAFF::Line &line : STAFF::GET::lines())
     if (
       line.place >= STAFF::GRAND[0] &&
@@ -55,7 +57,7 @@ void SOUND::VIEWS::ROLL::STAFF::lined(SHELL::Session &session) {
     return;
   }
   session.print(std::format("lines {}", GET::lines().size()));
-  session.print(std::format("heads side {:g}", HEADS::side(ROLL::pips())));
+  session.print(std::format("heads side {:g}", HEADS::side()));
   for (const Line &line : GET::lines())
     session.print(
       std::format("line {} note {} {}", line.place, line.note, line.name));

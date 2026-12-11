@@ -79,7 +79,7 @@ void SOUND::VIEWS::TRACKS::shed(Whole track) {
                TEXT::fill(
                  ::NOTE, TIMELINE::held().tracks[track].name, clips,
                  clips == 1 ? String() : TEXT::get(::PLURAL)),
-               {TEXT::get(::DELETES), TEXT::get(::CANCELS)},
+               {::DELETES, ::CANCELS},
                true});
 }
 

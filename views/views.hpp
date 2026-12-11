@@ -7,6 +7,8 @@
 #include <island/gui/gui.hpp>
 #include <island/gui/nga.hpp>
 #include "views.keys.hpp"
+#include "views.view.hpp"
+#include "views.tooltips.hpp"
 #include "views.windows.hpp"
 
 namespace SOUND::VIEWS {
@@ -19,60 +21,6 @@ constexpr STRING::Hot BOARD = "board";
 constexpr STRING::Hot ROWS = "rows";
 
 auto icon(STRING::Hot view) -> String;
-
-struct Dash {
-  Float at = 0.0f, run = 0.0f, deep = 0.0f;
-};
-
-using Placed = Float (*)(Whole frames);
-
-struct Overview {
-  Vector<Dash> dashes;
-  Whole reach = 0;
-  Placed placed = nullptr;
-};
-
-struct View {
-  STRING::Hot name = "";
-  Flag panel = false;
-  Flag opening = false;
-
-  Flag flat = false;
-
-  Flag split = false;
-
-  GUI::Extent (*least)() = nullptr;
-
-  GUI::Extent (*most)() = nullptr;
-
-  void (*bound)() = nullptr;
-
-  Flag plate = false;
-
-  Vector<STRING::Hot> controls;
-  void (*seat)() = nullptr;
-  void (*run)() = nullptr;
-
-  void (*door)() = nullptr;
-
-  void (*state)(SHELL::Session &) = nullptr;
-
-  Vector<SHELL::Command> words;
-
-  const View *(*faced)() = nullptr;
-
-  Overview (*overview)() = nullptr;
-
-  void (*keep)(FIELDS::Map &face) = nullptr;
-
-  void (*restore)(const FIELDS::Map &face) = nullptr;
-
-  void (*shed)() = nullptr;
-
-  void (*carry)(Whole region, FIELDS::Map &facts) = nullptr;
-
-  void (*carried)(Whole region, const FIELDS::Map &facts) = nullptr;
-};
 
 auto offer(const View &unit) -> Flag;
 
@@ -216,12 +164,11 @@ auto among(const String &plugin) -> String;
 namespace MENU {
 
 void raise(const Vector<String> &rows, Float x, Float y, STRING::Hot whose);
-
 void raise(const Vector<String> &rows, STRING::Hot whose, STRING::Hot door);
-
 void raise(
   const Vector<String> &rows, Float x, Float y, STRING::Hot whose, Whole row);
-
+void tips(const Vector<String> &lines);
+void noted(GUI::Handle page);
 void lower();
 
 void veil(Flag on);

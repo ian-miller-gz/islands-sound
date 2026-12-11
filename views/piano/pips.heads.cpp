@@ -49,7 +49,7 @@ void paint(GUI::Handle page, Whole row, const HEADS::Worn &now, Float aside) {
        {&HEADS::HEAD, &HEADS::MARK, &HEADS::LEDGER, &HEADS::ACCENT,
         &HEADS::GHOST, &HEADS::SIGN})
     GUI::set(page, HEADS::named(row, *child).c_str(), GUI::Style{ink.c_str()});
-  HEADS::sized(page, row, now.side, aside);
+  HEADS::sized(page, row, aside);
 }
 
 }  // namespace

@@ -61,7 +61,7 @@ auto away() -> Flag {
 }  // namespace
 
 void SOUND::VIEWS::SIGNALS::aiming() {
-  const GUI::Handle page = document();
+  const GUI::Handle page = TOOLS::page();
   GUI::set(page, ::BUTTON, GUI::Visibility{true});
   if (GUI::GET::clicked(page, ::BUTTON) || GUI::GET::clicked(page, ::MEANT))
     return ::spread(page, !hung());
@@ -74,12 +74,14 @@ void SOUND::VIEWS::SIGNALS::aiming() {
 
 void SOUND::VIEWS::SIGNALS::aiming(SHELL::Session &session) {
   session.print(std::format("aimed {}", named()));
-  if (!hung()) return;
-  session.print(std::format(
-    "aiming {} rows {} cursor {}", ::node.empty() ? "nodes" : ::node.c_str(),
-    ::rows.size(), GUI::GET::cursor(document(), ::ROWS)));
+  if (!TOOLS::serves() || !hung()) return;
+  session.print(
+    std::format(
+      "aiming {} rows {} cursor {}", ::node.empty() ? "nodes" : ::node.c_str(),
+      ::rows.size(), GUI::GET::cursor(TOOLS::page(), ::ROWS)));
   for (const Offer &offer : ::rows)
-    session.print(std::format(
-      "choice {} params {}", offer.name,
-      offer.words == NONE ? String("none") : std::to_string(offer.words)));
+    session.print(
+      std::format(
+        "choice {} params {}", offer.name,
+        offer.words == NONE ? String("none") : std::to_string(offer.words)));
 }

@@ -9,12 +9,14 @@
 #include "../../text.hpp"
 #include "../views.changes.hpp"
 #include "../views.marks.hpp"
+#include "../views.tools.hpp"
+#include "piano.across.hpp"
 #include "piano.face.hpp"
 #include "piano.modes.hpp"
+#include "systems/systems.hpp"
 
 namespace SOUND::VIEWS::ROLL {
 
-constexpr Whole GRAIN = 24;
 constexpr Whole HIGHEST = 127;
 constexpr Whole SEMITONES = 12;
 constexpr Float STEP = 16.0f;
@@ -22,17 +24,10 @@ constexpr Float TALL = 14.0f;
 constexpr Float LEAST = 12.0f;
 constexpr Float DEEP = Float(HIGHEST + 1) * STEP;
 
-constexpr auto across(Whole pulses) -> Float {
-  return Float(pulses) / Float(GRAIN);
-}
 constexpr auto lane(Whole pitch) -> Float {
   return pitch < HIGHEST ? Float(HIGHEST - pitch) * STEP : 0.0f;
 }
 
-constexpr Float HALF = 0.5f;
-constexpr auto across(Float place) -> Whole {
-  return place <= 0.0f ? 0 : Whole(place + HALF) * GRAIN;
-}
 constexpr auto lane(Float place) -> Whole {
   const Whole row = place <= 0.0f ? 0 : Whole(place / STEP + HALF);
   return row < HIGHEST ? HIGHEST - row : 0;
@@ -50,6 +45,14 @@ auto window() -> GUI::Extent;
 constexpr Whole REACH = Whole(Float(10 * 3600) * TEMPO / 60.0f) * PULSES;
 auto least() -> GUI::Extent;
 
+auto resting() -> Float;
+
+void owe();
+
+void rest();
+
+auto split() -> Flag;
+
 void bound();
 
 void park();
@@ -66,6 +69,10 @@ struct Keyed {
 };
 
 auto keyed(Float reach) -> Vector<Keyed>;
+
+namespace GET {
+auto reach() -> Float;
+}  // namespace GET
 
 auto dressed(Whole pitch, const Key &key) -> String;
 auto named(Whole pitch) -> String;
@@ -250,14 +257,8 @@ auto strip() -> String;
 void ruler();
 void ruler(SHELL::Session &session);
 
-auto marks() -> Vector<GUI::SAC::LADDER::Mark>;
-
 auto sections() -> Vector<TRANSPORT::Section>;
 auto opening() -> TRANSPORT::Section;
-
-void cycle(
-  const GUI::SAC::LADDER::Rung &step,
-  const Vector<GUI::SAC::LADDER::Mark> &dressed);
 
 void cycle(SHELL::Session &session);
 

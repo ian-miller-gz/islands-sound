@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include "../../inventory.hpp"
-#include "signals.internal.hpp"
+#include "signals.panel.hpp"
 
 namespace SOUND::VIEWS::SIGNALS {
 

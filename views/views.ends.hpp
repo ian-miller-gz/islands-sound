@@ -11,12 +11,13 @@ struct Line {
   Whole floor = 0, length = 0;
   Float west = 0.0f, room = 0.0f;
   Whole opens = 0;
+  Float top = 0.0f;
 };
 
 struct Bed {
   String board;
   Float deep = 0.0f, scale = 1.0f;
-  Whole grain = 1;
+  Float grain = 1.0f;
   Whole snap = 0;
   Float under = 0.0f;
 };
@@ -31,6 +32,7 @@ constexpr STRING::Hot GRIP = "grip";
 constexpr STRING::Hot HEAD = "head";
 constexpr STRING::Hot RUN = "run";
 constexpr STRING::Hot LOOP = "bed";
+constexpr STRING::Hot MUTED = "loopbed";
 constexpr Float HEADED = 8.0f;
 constexpr Float LAID = 0.5f;
 

@@ -62,7 +62,7 @@ void SOUND::VIEWS::ROLL::HEADS::seat(
   if (!GET::staffed() && ::worn().empty()) return;
   if (::worn().size() > wanted.size()) ::worn().resize(wanted.size());
   const Vector<Whole> rows = chosen(page);
-  const Float edge = side(wanted);
+  const Float edge = side();
   const Flag again = ::rezoomed(page) && GET::staffed();
   const Vector<Flag> flips = flipped(wanted);
   for (Whole row = 0; row < wanted.size(); ++row) {

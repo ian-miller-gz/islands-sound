@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
 #include <format>
 
 #include "../../graph.hpp"
 #include "graph.internal.hpp"
+#include "graph.panel.hpp"
 
 namespace {
 using namespace SOUND;
@@ -11,8 +11,6 @@ using namespace SOUND;
 constexpr STRING::Hot PALETTE = "graph.palette";
 constexpr STRING::Hot DOOR = "graph.palette.door";
 constexpr STRING::Hot PLUS = "graph.plus";
-constexpr STRING::Hot GRIP = "graph.handle";
-constexpr STRING::Hot REGION = "graph";
 constexpr STRING::Hot WORN = "place";
 constexpr Float LETTER = 14.0f;
 constexpr Float PAD = 8.0f;
@@ -32,8 +30,7 @@ auto wide(const String &word) -> Float {
   return ::PAD * 2.0f + VIEWS::LETTERS::ADVANCE * ::LETTER * Float(word.size());
 }
 
-void build(Whole count) {
-  const GUI::Handle page = VIEWS::document();
+void build(GUI::Handle page, Whole count) {
   for (Whole at = count; at < ::stood[page]; ++at)
     GUI::NODES::remove(page, ::named(at).c_str());
   for (Whole at = ::stood[page]; at < count; ++at) {
@@ -45,10 +42,8 @@ void build(Whole count) {
   ::stood[page] = count;
 }
 
-auto room(GUI::Handle page) -> Float {
-  const Float east = GUI::GET::origin(page, ::GRIP).x +
-                     GUI::GET::extent(page, ::GRIP).w;
-  return east - GUI::GET::origin(page, ::REGION).x - ::WEST;
+auto body(GUI::Handle page) -> Float {
+  return GUI::GET::extent(page, VIEWS::TOOLS::PALETTE).w;
 }
 
 void wrap(GUI::Position &at, Float run, Float room) {
@@ -65,13 +60,14 @@ void pressed(const VIEWS::WIRED::PALETTE::Door &door) {
 }  // namespace
 
 void SOUND::VIEWS::WIRED::doors() {
-  const GUI::Handle page = VIEWS::document();
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   const Vector<PALETTE::Door> rows = PALETTE::doors();
   if (VIEWS::reborn(::born[page])) ::stood[page] = 0;
-  if (rows.size() != ::stood[page]) ::build(rows.size());
-  const Float room = ::room(page);
+  if (rows.size() != ::stood[page]) ::build(page, rows.size());
+  const Float wide = ::body(page);
+  const Float room = wide - ::WEST;
   GUI::Position at{::WEST, ::NORTH};
-  Float widest = 0.0f;
   for (Whole door = 0; door < rows.size(); ++door) {
     const String id = ::named(door);
     const Float run = ::wide(rows[door].word);
@@ -81,10 +77,8 @@ void SOUND::VIEWS::WIRED::doors() {
     GUI::set(page, id.c_str(), GUI::Text{rows[door].word});
     if (GUI::GET::clicked(page, id.c_str())) ::pressed(rows[door]);
     at.x += run + ::APART;
-    widest = std::max(widest, at.x);
   }
   ::wrap(at, ::SQUARE, room);
   GUI::set(page, ::PLUS, at);
-  widest = std::max(widest, at.x + ::SQUARE + ::PAD);
-  GUI::set(page, ::PALETTE, GUI::Extent{widest, at.y - ::NORTH + ::BAND});
+  GUI::set(page, ::PALETTE, GUI::Extent{wide, at.y - ::NORTH + ::BAND});
 }

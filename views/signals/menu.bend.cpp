@@ -18,10 +18,10 @@ constexpr Offer OFFERS[] = {{"menu.bend.straighten", 0.0f}};
 
 Whole about = NONE;
 
-auto worded() -> Vector<String> {
-  Vector<String> said;
-  for (const ::Offer &offer : ::OFFERS) said.push_back(TEXT::get(offer.label));
-  return said;
+auto worded(VIEWS::TOOLTIPS::Reading said) -> Vector<String> {
+  Vector<String> rows;
+  for (const ::Offer &offer : ::OFFERS) rows.push_back(said(offer.label));
+  return rows;
 }
 
 auto asked(const GUI::NGA::Ask &ask) -> Whole {
@@ -46,6 +46,7 @@ auto SOUND::VIEWS::SIGNALS::BEND::menu(const GUI::NGA::Ask &ask) -> Flag {
   const Whole row = ::asked(ask);
   if (row == NONE) return false;
   ::about = row;
-  VIEWS::MENU::raise(::worded(), ask.x, ask.y, ::WHOSE);
+  VIEWS::MENU::raise(::worded(TEXT::get), ask.x, ask.y, ::WHOSE);
+  VIEWS::MENU::tips(::worded(VIEWS::TOOLTIPS::filled));
   return true;
 }

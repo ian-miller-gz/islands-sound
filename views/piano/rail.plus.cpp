@@ -9,8 +9,7 @@ using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 namespace ROWS = SOUND::VIEWS::ROLL::ROWS;
 
-constexpr STRING::Hot STYLE = "plus";
-constexpr STRING::Hot GLYPH = "+";
+constexpr STRING::Hot STYLE = "plus", GLYPH = "+", TIP = "piano.plus";
 constexpr Float MARK = 10.0f;
 constexpr Float SIDE = 12.0f;
 constexpr Float OVER = 1.0f;
@@ -42,6 +41,7 @@ void seat(GUI::Handle page, Whole section, const ROWS::Gap &gap) {
   GUI::set(page, name.c_str(), GUI::Text{::GLYPH});
   GUI::set(page, name.c_str(), GUI::Size{::MARK});
   GUI::set(page, name.c_str(), GUI::Style{::STYLE});
+  VIEWS::TOOLTIPS::note(page, name, ::TIP);
 }
 
 void strike(GUI::Handle page) {

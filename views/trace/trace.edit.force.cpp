@@ -74,8 +74,10 @@ auto SOUND::VIEWS::TRACE::EDIT::forcing(GUI::Handle page) -> Flag {
   Force &force = sheet().force;
   const Whole row = VIEWS::MENU::taken(::FORCE);
   if (row < std::size(::MODES) && row != force.mode) force = {.mode = row};
-  if (GUI::GET::clicked(page, ::FORCE))
+  if (GUI::GET::clicked(page, ::FORCE)) {
     VIEWS::MENU::raise(::rows(), ::FORCE, ::FORCE);
+    VIEWS::MENU::tips(VIEWS::TOOLTIPS::filled(::MODES));
+  }
   if (GUI::GET::dialled(page, ::AMOUNT))
     force.amount =
       static_cast<Whole>(std::lround(GUI::GET::value(page, ::AMOUNT)));

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
 #include <format>
 
 #include <island/gui/nga.hpp>
@@ -35,16 +36,28 @@ void seat(GUI::Handle page, const String &id) {
   ::stood() = true;
 }
 
+auto turned(const VIEWS::ROLL::SYSTEMS::Place &at, Float down) -> Float {
+  namespace SYSTEMS = VIEWS::ROLL::SYSTEMS;
+  if (!SYSTEMS::GET::wrapped() || !VIEWS::chasing()) return down;
+  if (!TRANSPORT::marker().playing) return down;
+  const Vector<SYSTEMS::System> &table = SYSTEMS::GET::systems();
+  const SYSTEMS::System &next =
+    table[std::min(at.system + 1, table.size() - 1)];
+  const Flag below = next.top + next.deep > down + VIEWS::ROLL::window().h;
+  return below ? at.y : down;
+}
+
 }  // namespace
 
 void SOUND::VIEWS::ROLL::chase() {
   const GUI::Handle page = document();
   const String id = board();
   const GUI::NGA::Pan held = GUI::NGA::GET::pan(page, id.c_str());
+  const SYSTEMS::Place at = SYSTEMS::placed(::pulse());
   GUI::NGA::set(
     page, id.c_str(),
     GUI::NGA::Pan{
-      VIEWS::chased(held.x, across(::pulse()), window().w), held.y});
+      VIEWS::chased(held.x, at.x, window().w), ::turned(at, held.y)});
 }
 
 void SOUND::VIEWS::ROLL::SHED::head() {
@@ -60,13 +73,16 @@ void SOUND::VIEWS::ROLL::head() {
   if (VIEWS::reborn(::born())) ::stood() = false;
   if (!::stood()) ::seat(page, id);
   const Float scale = GUI::NGA::GET::zoom(page, board().c_str()).value;
+  const SYSTEMS::Place at = SYSTEMS::placed(::pulse());
   const GUI::SAC::PLAYHEAD::Mark mark =
-    GUI::SAC::PLAYHEAD::blade(across(::pulse()), scale, ::HAIR);
-  GUI::set(page, id.c_str(), GUI::Position{mark.at, ::NORTH});
-  GUI::set(page, id.c_str(), GUI::Extent{mark.wide, VIEWS::ROLL::ROWS::deep()});
+    GUI::SAC::PLAYHEAD::blade(at.x, scale, ::HAIR);
+  GUI::set(page, id.c_str(), GUI::Position{mark.at, at.y + ::NORTH});
+  const Float deep = SYSTEMS::GET::systems()[at.system].deep;
+  GUI::set(page, id.c_str(), GUI::Extent{mark.wide, deep});
 }
 
 void SOUND::VIEWS::ROLL::head(SHELL::Session &session) {
-  session.print(std::format(
-    "head pulse {} frame {}", ::pulse(), TRANSPORT::marker().position));
+  session.print(
+    std::format(
+      "head pulse {} frame {}", ::pulse(), TRANSPORT::marker().position));
 }

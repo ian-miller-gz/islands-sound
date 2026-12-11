@@ -16,7 +16,8 @@ auto pan() -> GUI::NGA::Pan {
 auto SOUND::VIEWS::ROLL::ROWS::anchored() -> Anchor {
   const GUI::NGA::Pan pan = ::pan();
   const GUI::Extent seen = window();
-  const Whole at = across(pan.x + seen.w * HALF);
+  const Whole at =
+    SYSTEMS::timed({pan.x + seen.w * HALF, pan.y + seen.h * HALF});
   const Whole pitch = ROWS::pitch(pan.y + seen.h * HALF, at);
   return {pitch, at, lane(pitch, at) - pan.y};
 }

@@ -24,8 +24,7 @@ constexpr Row<String> WORDS[] = {
 
 constexpr Row<Whole> COUNTS[] = {
   {"number", [](LANE::Face &one) -> Whole & { return one.number; }},
-  {"notation", [](LANE::Face &one) -> Whole & { return one.notation; }},
-  {"presentation", [](LANE::Face &one) -> Whole & { return one.presentation; }},
+  {"drawing", [](LANE::Face &one) -> Whole & { return one.drawing; }},
   {"clip", [](LANE::Face &one) -> Whole & { return one.clip; }},
   {"onsets", [](LANE::Face &one) -> Whole & { return one.onsets; }},
   {"notes", [](LANE::Face &one) -> Whole & { return one.notes; }},
@@ -77,6 +76,7 @@ void SOUND::VIEWS::LANE::restore(const FIELDS::Map &face, Whole n, Face &one) {
   ::read(face, n, one, ::WORDS);
   REALS::restore(face, n, one);
   ::read(face, n, one, ::COUNTS);
+  migrate(face, n, one);
   const String mapped = KEPT::join(::FACES, n, ::MAPPED);
   Whole count = 0;
   KEPT::number(face, mapped, count);

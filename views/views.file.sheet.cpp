@@ -55,10 +55,7 @@ auto kept(GUI::Handle page) -> Flag {
     return ::landed(page, name);
   ::pending = name;
   VIEWS::ASK::raise(
-    ::REPLACE, {TEXT::get(::HEAD),
-                name,
-                {TEXT::get(::DOORS[0]), TEXT::get(::DOORS[1])},
-                true});
+    ::REPLACE, {TEXT::get(::HEAD), name, {::DOORS[0], ::DOORS[1]}, true});
   return false;
 }
 

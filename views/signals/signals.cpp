@@ -15,6 +15,8 @@ constexpr STRING::Hot NAME = "signals";
 constexpr STRING::Hot RULER = "ruler";
 constexpr STRING::Hot RAIL = "rail";
 
+auto split() -> Flag { return true; }
+
 void run() {
   const Flag written = !VIEWS::SIGNALS::orphaned();
   if (written) VIEWS::SIGNALS::hands();
@@ -43,14 +45,17 @@ void run() {
 }
 
 void state(SHELL::Session &session) {
-  session.print(std::format(
-    "signals plates {} page {} kind {}", VIEWS::SIGNALS::shown().size(),
-    VIEWS::SIGNALS::number() == NONE ? String("none")
-                                     : std::to_string(VIEWS::SIGNALS::number()),
-    KIND::spoken(VIEWS::SIGNALS::paged())));
-  session.print(std::format(
-    "scale across {:g} down {:g}", VIEWS::SIGNALS::scaled(),
-    VIEWS::SIGNALS::sunk()));
+  session.print(
+    std::format(
+      "signals plates {} page {} kind {}", VIEWS::SIGNALS::shown().size(),
+      VIEWS::SIGNALS::number() == NONE
+        ? String("none")
+        : std::to_string(VIEWS::SIGNALS::number()),
+      KIND::spoken(VIEWS::SIGNALS::paged())));
+  session.print(
+    std::format(
+      "scale across {:g} down {:g}", VIEWS::SIGNALS::scaled(),
+      VIEWS::SIGNALS::sunk()));
   VIEWS::SIGNALS::pager(session);
   VIEWS::SIGNALS::mapping(session);
   VIEWS::SIGNALS::numbers(session);
@@ -74,7 +79,7 @@ void state(SHELL::Session &session) {
 auto SOUND::VIEWS::SIGNALS::face() -> const VIEWS::View & {
   static const View unit = {
     .name = ::NAME,
-    .split = true,
+    .split = ::split,
     .least = least,
     .controls = {ZOOM, PAN},
     .run = ::run,

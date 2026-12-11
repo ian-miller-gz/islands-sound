@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/nga.hpp>
-
 #include "../../inventory.hpp"
 #include "piano.heads.hpp"
 #include "piano.modes.hpp"
@@ -18,7 +16,7 @@ constexpr Float GHOST = 0.35f, ACCENT = 0.9f;
 
 constexpr STRING::Hot PARENTHESES = "\U0001D156", STRESS = "\U0001D17B";
 constexpr Float MIDDLE = ROLL::HALF * ROLL::SPACE;
-constexpr Float FULL = ROLL::SPACE * ROLL::STAFF::SCALE, STILL = 0.0f;
+constexpr Float FULL = ROLL::SPACE * ROLL::STAFF::SCALE;
 constexpr Float OUTSIDE = MIDDLE + ROLL::SPACE, FLUSH = 0.0f;
 constexpr Float WAYS[] = {1.0f, -1.0f};
 
@@ -73,10 +71,8 @@ void SOUND::VIEWS::ROLL::HEADS::stressed(
   const Flag soft =
     ::worn(page, ghost, ::PARENTHESES, struck && plain && now.loud == SOFT);
   const Flag loud = ::worn(page, accent, ::STRESS, struck && now.loud == LOUD);
-  const GUI::NGA::Zoom zoom = GUI::NGA::GET::zoom(page, board().c_str());
-  if (zoom.value <= ::STILL || zoom.down <= ::STILL) return;
-  const Scale scale = {
-    now.side / ::FULL / zoom.value, now.side / ::FULL / zoom.down, aside};
+  const Float side = now.side / ::FULL;
+  const Scale scale = {side, side, aside};
   if (soft) ::seat(page, ghost, GHOST, scale, ::FLUSH);
   if (loud) ::seat(page, accent, ACCENT, scale, ::lift(now.pitch));
 }

@@ -3,7 +3,6 @@
 #include "trace/trace.face.hpp"
 #include "views.crumbs.hpp"
 #include "views.internal.hpp"
-#include "views.letters.hpp"
 #include "views.split.hpp"
 
 namespace {

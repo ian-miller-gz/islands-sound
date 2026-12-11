@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "../text.hpp"
 #include "views.attention.hpp"
 #include "views.internal.hpp"
 #include "views.split.hpp"
@@ -11,6 +12,7 @@ namespace ATTENTION = SOUND::VIEWS::ATTENTION;
 using VIEWS::SPLIT::BELOW;
 using VIEWS::SPLIT::UPPER;
 
+constexpr STRING::Hot TIP = "menu.attention.hint";
 constexpr Whole FIRST = 1;
 constexpr Float GAP = 4.0f;
 
@@ -37,6 +39,7 @@ void raised(GUI::Handle page, const ::Door &door) {
   VIEWS::MENU::raise(
     ::rows(), at.x, at.y + size.h + ::GAP, door.id,
     ATTENTION::held(door.region));
+  VIEWS::MENU::tips({TEXT::get(::TIP)});
 }
 
 void served(GUI::Handle page, const ::Door &door) {

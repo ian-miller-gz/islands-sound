@@ -30,6 +30,7 @@ auto SOUND::VIEWS::drawn(const GFX::Viewport &viewport) -> GFX::Pass {
     const WINDOWS::Regional regional;
     SPLIT::draw(pass);
   }
+  TOOLTIPS::rows(sheet());
   METRICS::Scope span("sound.flush");
   GUI::flush(sheet(), pass);
   return pass;

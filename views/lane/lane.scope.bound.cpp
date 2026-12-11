@@ -4,6 +4,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../../timeline.hpp"
+#include "../views.controls.hpp"
 #include "lane.internal.hpp"
 
 namespace {
@@ -38,7 +39,7 @@ auto floored(
   if (entered || (moved && zoom.value < floor)) {
     const VIEWS::View *face = LANE::faced();
     const Float down =
-      face->split || face->flat ? zoom.down : GUI::NGA::Zoom::SAME;
+      VIEWS::GET::split(*face) || face->flat ? zoom.down : GUI::NGA::Zoom::SAME;
     GUI::NGA::set(page, id.c_str(), GUI::NGA::Zoom{floor, down});
   }
   ::seen() = {
@@ -55,13 +56,12 @@ void walled(
   const Float opens = read.placed(clip.at);
   const Float closes = read.placed(clip.at + clip.frames);
   const Float wide = GUI::GET::measured(page, id.c_str()).w;
-  const Flag entered = closes > opens && wide > rail &&
-                       ::floored(page, id, one, (wide - rail) / (closes - opens));
-  const Float west =
-    opens - rail / GUI::NGA::GET::zoom(page, id.c_str()).value;
+  const Flag entered =
+    closes > opens && wide > rail &&
+    ::floored(page, id, one, (wide - rail) / (closes - opens));
+  const Float west = opens - rail / GUI::NGA::GET::zoom(page, id.c_str()).value;
   GUI::NGA::set(
-    page, id.c_str(),
-    GUI::NGA::Bounds{west, closes, walls.north, walls.south});
+    page, id.c_str(), GUI::NGA::Bounds{west, closes, walls.north, walls.south});
   if (entered)
     GUI::NGA::set(
       page, id.c_str(),
@@ -74,7 +74,8 @@ void walled(
 void SOUND::VIEWS::LANE::bound() {
   const GUI::Handle page = document();
   const String door = ::door();
-  if (GUI::GET::clicked(page, door.c_str())) scope(NONE);
+  const GUI::Handle tools = TOOLS::serves() ? TOOLS::page() : GUI::NONE;
+  if (GUI::GET::clicked(tools, door.c_str())) scope(NONE);
   Face *one = held();
   if (one != nullptr && scoped(*one) != NONE && GET::scoped() == nullptr)
     scope(NONE);
@@ -82,7 +83,7 @@ void SOUND::VIEWS::LANE::bound() {
   ATTENTION::viewed().clip = one == nullptr ? NONE : scoped(*one);
   const Clip *clip = GET::scoped();
   dress(clip != nullptr);
-  GUI::set(page, door.c_str(), GUI::Visibility{clip != nullptr});
+  GUI::set(tools, door.c_str(), GUI::Visibility{clip != nullptr});
   const Overview read = clip == nullptr ? Overview{} : faced()->overview();
   if (clip == nullptr || read.placed == nullptr) {
     ::seen() = {};

@@ -2,6 +2,7 @@
 #include "../graph.hpp"
 #include "views.internal.hpp"
 #include "views.split.internal.hpp"
+#include "views.tools.hpp"
 
 namespace {
 using namespace SOUND;
@@ -44,7 +45,7 @@ auto headed(const String &id) -> Whole {
 }  // namespace
 
 void SOUND::VIEWS::SPLIT::pressed(GUI::Handle page) {
-  if (!open()) return;
+  if (!open() || TOOLS::over()) return;
   const GUI::Handle twin = second();
   const Flag below = lower() != NONE && GUI::GET::pressed(twin);
   if (below && !landed(twin).empty()) {

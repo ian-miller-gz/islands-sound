@@ -12,20 +12,20 @@ constexpr STRING::Hot TOGGLE = "arrangement.snap";
 constexpr STRING::Hot MARKED = "selected";
 constexpr STRING::Hot PLAIN = "icon";
 
-Flag standing = true;
+VIEWS::WINDOWS::Each<Flag> standing{true};
 
 auto grid() -> Whole {
-  return ::standing ? VIEWS::ARRANGEMENT::rung().span : 0;
+  return ::standing() ? VIEWS::ARRANGEMENT::rung().span : 0;
 }
 
 [[maybe_unused]] const Flag stated = VIEWS::GRID::state(::grid);
 
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGEMENT::snapped() -> Flag { return ::standing; }
+auto SOUND::VIEWS::ARRANGEMENT::snapped() -> Flag { return ::standing(); }
 
 auto SOUND::VIEWS::ARRANGEMENT::snapping() -> Flag {
-  return ::standing && !GUI::GET::chorded(VIEWS::document()).alt;
+  return ::standing() && !GUI::GET::chorded(VIEWS::document()).alt;
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::runged(Whole at) -> Whole {
@@ -43,18 +43,18 @@ auto SOUND::VIEWS::ARRANGEMENT::floored(Whole at) -> Whole {
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::ceiled(Whole at) -> Whole {
-  if (const Whole pulses = step(); pulses != 0)
-    return WARP::ceiled(at, pulses);
+  if (const Whole pulses = step(); pulses != 0) return WARP::ceiled(at, pulses);
   const Whole span = rung().span;
   return span == 0 ? at : (at + span - 1) / span * span;
 }
 
 void SOUND::VIEWS::ARRANGEMENT::snap() {
-  const GUI::Handle page = VIEWS::document();
-  if (GUI::GET::clicked(page, ::TOGGLE)) ::standing = !::standing;
-  GUI::set(page, ::TOGGLE, GUI::Style{::standing ? ::MARKED : ::PLAIN});
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
+  if (GUI::GET::clicked(page, ::TOGGLE)) ::standing() = !::standing();
+  GUI::set(page, ::TOGGLE, GUI::Style{::standing() ? ::MARKED : ::PLAIN});
 }
 
 void SOUND::VIEWS::ARRANGEMENT::snap(SHELL::Session &session) {
-  session.print(std::format("snap {}", ::standing ? "on" : "off"));
+  session.print(std::format("snap {}", ::standing() ? "on" : "off"));
 }

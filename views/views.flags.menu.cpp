@@ -50,10 +50,15 @@ auto flagged(const Vector<VIEWS::Post> &standing, const GUI::NGA::Ask &ask)
 
 void raise(const VIEWS::Post &post, Float x, Float y) {
   Vector<String> rows{TEXT::get(::ERASES)};
-  if (post.kind != VIEWS::Post::BOUND) rows.push_back(TEXT::get(::EDITS));
+  Vector<String> tips{VIEWS::TOOLTIPS::filled(::ERASES)};
+  if (post.kind != VIEWS::Post::BOUND) {
+    rows.push_back(TEXT::get(::EDITS));
+    tips.push_back(VIEWS::TOOLTIPS::filled(::EDITS));
+  }
   ::about = post;
   VIEWS::carried().clear();
   VIEWS::MENU::raise(rows, x, y, ::WHOSE);
+  VIEWS::MENU::tips(tips);
 }
 
 }  // namespace

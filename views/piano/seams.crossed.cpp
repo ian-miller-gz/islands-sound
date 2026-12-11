@@ -9,6 +9,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot GLYPH = "seamcross";
 constexpr STRING::Hot CROSS = "✖";
+constexpr STRING::Hot TIP = "piano.seam";
 constexpr Float LETTER = 26.0f;
 constexpr Float HALF = 0.5f;
 constexpr Float STILL = 0.0f;
@@ -26,11 +27,12 @@ void SOUND::VIEWS::ROLL::SEAMS::crossed(
     const String id = GUI::SAC::SEAT::named(bed.c_str(), seam);
     GUI::set(page, id.c_str(), GUI::Text{String(::CROSS)});
     GUI::set(page, id.c_str(), GUI::Size{::LETTER});
+    VIEWS::TOOLTIPS::note(page, id, ::TIP);
     const Float aside =
       seams[seam].lined ? VIEWS::ENDS::headed({.scale = scale}) : -wide;
+    const SYSTEMS::Place at = SYSTEMS::placed(seams[seam].at);
     GUI::set(
-      page, id.c_str(),
-      GUI::Position{across(seams[seam].at) + aside * ::HALF, top});
+      page, id.c_str(), GUI::Position{at.x + aside * ::HALF, at.y + top});
     GUI::set(page, id.c_str(), GUI::Extent{wide, MARK});
   }
 }

@@ -19,6 +19,11 @@ auto over(Float face, Float zoom) -> Float {
   return zoom <= ::STILL ? face : face / zoom;
 }
 
+auto whole(Float units, Float zoom) -> Float {
+  if (zoom <= ::STILL) return VIEWS::WEIGHTS::whole(units);
+  return VIEWS::WEIGHTS::whole(units * zoom) / zoom;
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Float spaces) -> Float {
@@ -26,15 +31,15 @@ auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Float spaces) -> Float {
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Across weight) -> Float {
-  return ::over(drawn(weight.spaces), ::zoomed().value);
+  return ::whole(weight.spaces * SPACE, ::zoomed().value);
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Down weight) -> Float {
-  return ::over(drawn(weight.spaces), ::zoomed().down);
+  return ::whole(weight.spaces * SPACE, ::zoomed().down);
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Face weight) -> Float {
-  return ::over(VIEWS::WEIGHTS::whole(weight.units), ::zoomed().value);
+  return ::whole(weight.units, ::zoomed().value);
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::hair() -> Float {

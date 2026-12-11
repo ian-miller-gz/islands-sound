@@ -7,17 +7,13 @@
 #include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.attention.hpp"
-#include "signals.internal.hpp"
+#include "signals.panel.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot NONESUCH = "lane.mapping.rows.nonesuch";
 constexpr STRING::Hot FURTHER = "...";
-constexpr STRING::Hot NAME = "name", WORDS = "words";
-constexpr STRING::Hot PLAIN = "ink", GREY = "muted";
-constexpr STRING::Hot BARE = "lane.mapping.rows.bare",
-                      COUNTED = "lane.mapping.rows.counted";
 
 auto publishing(const String &name) -> VIEWS::SIGNALS::Offer {
   return {.name = name, .words = GRAPH::parameters(name)};
@@ -42,12 +38,6 @@ auto landing(const String &root, Whole lane) -> Vector<String> {
   const auto found = std::find(nodes.begin(), nodes.end(), aim);
   if (found != nodes.end()) std::rotate(nodes.begin(), found, found + 1);
   return nodes;
-}
-
-auto spoken(const VIEWS::SIGNALS::Offer &offer) -> String {
-  if (offer.words == NONE) return {};
-  if (offer.words == 0) return TEXT::get(::BARE);
-  return TEXT::fill(::COUNTED, offer.words);
 }
 
 }  // namespace
@@ -77,7 +67,7 @@ auto SOUND::VIEWS::SIGNALS::offered() -> Vector<Offer> {
 }
 
 auto SOUND::VIEWS::SIGNALS::seats(STRING::Hot id, Whole rows) -> Vector<Whole> {
-  const GUI::Handle page = document();
+  const GUI::Handle page = TOOLS::page();
   GUI::set(page, id, GUI::Rows{rows});
   const Whole first = GUI::GET::first(page, id);
   Vector<Whole> shown;
@@ -87,18 +77,4 @@ auto SOUND::VIEWS::SIGNALS::seats(STRING::Hot id, Whole rows) -> Vector<Whole> {
     shown.push_back(first + seat);
   }
   return shown;
-}
-
-void SOUND::VIEWS::SIGNALS::listing(STRING::Hot id, const Vector<Offer> &rows) {
-  const GUI::Handle page = document();
-  const Vector<Whole> shown = seats(id, rows.size());
-  for (Whole seat = 0; seat < shown.size(); ++seat) {
-    const String cell = std::format("{}.{}", id, seat);
-    const Offer &offer = rows[shown[seat]];
-    const String name = cell + "." + ::NAME;
-    GUI::set(page, name.c_str(), GUI::Text{offer.name});
-    GUI::set(
-      page, name.c_str(), GUI::Style{offer.words == 0 ? ::GREY : ::PLAIN});
-    GUI::set(page, (cell + "." + ::WORDS).c_str(), GUI::Text{::spoken(offer)});
-  }
 }

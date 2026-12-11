@@ -17,9 +17,17 @@ auto folded(Float lane, Float deep) -> Float {
 }  // namespace
 
 namespace {
+namespace SYSTEMS = SOUND::VIEWS::ROLL::SYSTEMS;
+
+auto spread(Whole from, Whole to) -> Float {
+  Float wide = ::ORIGIN;
+  for (const SYSTEMS::Piece &piece : SYSTEMS::cut(from, to))
+    wide += piece.to - piece.from;
+  return wide;
+}
 
 auto placed(Whole frames) -> Float {
-  return SOUND::VIEWS::ROLL::across(SOUND::VIEWS::ROLL::opened(frames));
+  return ::spread(0, SOUND::VIEWS::ROLL::opened(frames));
 }
 
 }  // namespace
@@ -34,7 +42,8 @@ auto SOUND::VIEWS::ROLL::overview() -> VIEWS::Overview {
     read.reach = std::max(read.reach, note.at + note.length);
     const Float lane = ladder.lane(note.pitch, note.at);
     read.dashes.push_back(
-      {across(note.at), across(note.length), ::folded(lane, deep)});
+      {::spread(0, note.at), ::spread(note.at, note.at + note.length),
+       ::folded(lane, deep)});
   }
   return read;
 }

@@ -3,7 +3,7 @@
 #include <format>
 
 #include "../../kind.hpp"
-#include "signals.internal.hpp"
+#include "signals.panel.hpp"
 
 namespace {
 using namespace SOUND;
@@ -73,7 +73,8 @@ void took(GUI::Handle page) {
 }  // namespace
 
 void SOUND::VIEWS::SIGNALS::numbers() {
-  const GUI::Handle page = document();
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   if (paged() != KIND::CONTROL) return ::spread(page, false);
   if (GUI::GET::clicked(page, ::DOOR)) return ::spread(page, !::standing(page));
   if (!::standing(page)) return;
@@ -83,14 +84,16 @@ void SOUND::VIEWS::SIGNALS::numbers() {
 }
 
 void SOUND::VIEWS::SIGNALS::numbers(SHELL::Session &session) {
-  const GUI::Handle page = document();
-  if (!::standing(page)) return;
-  session.print(std::format(
-    "numbers rows {} cursor {} map {}", ::run.size(),
-    GUI::GET::cursor(page, ::ROWS),
-    mapped().empty() ? String(::NOTHING) : mapped()));
+  const GUI::Handle page = TOOLS::page();
+  if (!TOOLS::serves() || !::standing(page)) return;
+  session.print(
+    std::format(
+      "numbers rows {} cursor {} map {}", ::run.size(),
+      GUI::GET::cursor(page, ::ROWS),
+      mapped().empty() ? String(::NOTHING) : mapped()));
   for (const Word &word : ::run)
-    session.print(std::format(
-      "word {} {}", word.number,
-      word.name.empty() ? String(::NOTHING) : word.name));
+    session.print(
+      std::format(
+        "word {} {}", word.number,
+        word.name.empty() ? String(::NOTHING) : word.name));
 }

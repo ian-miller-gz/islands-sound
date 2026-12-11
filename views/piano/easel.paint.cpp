@@ -56,8 +56,14 @@ void SOUND::VIEWS::ROLL::EASEL::said(GUI::Handle page, const String &text) {
 
 auto SOUND::VIEWS::ROLL::EASEL::celled(const GUI::SAC::STROKE::Cell &cell)
   -> Cell {
-  const Whole at = cell.across > 0 ? Whole(cell.across) * grained() : 0;
-  return {cell.across, Integer(ROWS::pitch(Float(cell.down) * STEP, at))};
+  const Whole span = grained();
+  const SYSTEMS::Piece piece = SYSTEMS::cut(0, span).front();
+  const GUI::Position point = {
+    Float(cell.across) * (piece.to - piece.from),
+    (Float(cell.down) + HALF) * STEP};
+  const Integer pitch = Integer(SYSTEMS::pitched(point));
+  if (cell.across < 0) return {cell.across, pitch};
+  return {Integer(SYSTEMS::timed(point) / span), pitch};
 }
 
 auto SOUND::VIEWS::ROLL::EASEL::held(

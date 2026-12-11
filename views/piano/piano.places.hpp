@@ -20,6 +20,8 @@ auto stepped(Whole pitch, Integer by) -> Whole;
 
 auto top() -> Integer;
 
+auto foot() -> Integer;
+
 auto lane(Whole pitch, Whole at) -> Float;
 
 auto pitch(Float y, Whole at) -> Whole;

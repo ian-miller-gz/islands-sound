@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 #include "../../commands.hpp"
-#include "../../text.hpp"
 #include "../lane/lane.mark.hpp"
 #include "../views.menu.acts.hpp"
 #include "arrangement.internal.hpp"
@@ -89,12 +88,12 @@ auto shown(Whole row) -> Vector<const Act *> {
 
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGEMENT::BOX::labels(Whole row, Float across)
-  -> Vector<String> {
+auto SOUND::VIEWS::ARRANGEMENT::BOX::labels(
+  Whole row, Float across, TOOLTIPS::Reading said) -> Vector<String> {
   ::asked = ::cut(across);
-  Vector<String> said;
-  for (const Act *act : ::shown(row)) said.push_back(TEXT::get(act->word));
-  return said;
+  Vector<String> rows;
+  for (const Act *act : ::shown(row)) rows.push_back(said(act->word));
+  return rows;
 }
 
 void SOUND::VIEWS::ARRANGEMENT::BOX::take(Whole row, Whole taken) {

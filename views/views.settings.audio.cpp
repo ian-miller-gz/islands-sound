@@ -25,12 +25,28 @@ constexpr STRING::Hot ABSENT = "settings.device.absent";
 constexpr Float MILLI = 1000.0f;
 
 Whole chosen = VOICE::RESTING;
+Whole timed = NONE;
 
 auto button(Whole size) -> String { return std::format(::BUTTON, size); }
 
-auto span(Whole size) -> String {
+auto rate() -> Whole {
+  const ::AUDIO::Report report = ::AUDIO::GET::report();
+  return report.driver.empty() ? RATE : report.rate;
+}
+
+auto span(Whole size, Whole rate) -> String {
   return TEXT::fill(
-    ::SPAN, std::format(::FIGURE, Float(size) * ::MILLI / Float(RATE)));
+    ::SPAN, std::format(::FIGURE, Float(size) * ::MILLI / Float(rate)));
+}
+
+void spans(GUI::Handle page) {
+  const Whole rate = ::rate();
+  if (rate == ::timed) return;
+  ::timed = rate;
+  for (Whole size : VOICE::SIZES) {
+    const String id = std::format(::TIMES, size);
+    GUI::set(page, id.c_str(), GUI::Text{::span(size, rate)});
+  }
 }
 
 void dressed(GUI::Handle page) {
@@ -41,6 +57,7 @@ void dressed(GUI::Handle page) {
 }
 
 void read(GUI::Handle page) {
+  ::spans(page);
   const ::AUDIO::Report report = ::AUDIO::GET::report();
   const String text =
     report.driver.empty()
@@ -69,10 +86,7 @@ void SOUND::VIEWS::AUDIO::settled() {
 
 void SOUND::VIEWS::AUDIO::stood(GUI::Handle page) {
   ::dressed(page);
-  for (Whole size : VOICE::SIZES) {
-    const String id = std::format(::TIMES, size);
-    GUI::set(page, id.c_str(), GUI::Text{::span(size)});
-  }
+  ::timed = NONE;
   ::read(page);
 }
 

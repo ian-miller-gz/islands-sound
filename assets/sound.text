@@ -1,17 +1,22 @@
 told.fresh notice new session
-views.attention.hint name Attention
-views.arranger.hint name Arranger
-views.graph.hint name Graph
-views.params.hint name Parameter
-views.split.hint name Split
-views.pop.hint name Pop out
-views.arranger.door.hint name Editor
+views.attention.hint tooltip Chooses which of four workspaces this view shows, each with its own selected track, lane, clip and device
+views.arranger.hint tooltip Shows the arrangement of tracks and clips in this view
+views.graph.hint tooltip Shows the routing of tracks, buses and devices in this view
+views.params.hint tooltip Shows the parameters of the selected device in this view
+views.split.hint tooltip Opens or closes a second view under this one ({})
+views.pop.hint tooltip Moves this view into a window of its own
+views.arranger.door.hint tooltip Opens the selected lane in its editor, and a second press returns to the arrangement
+views.crumbs.hint tooltip Leaves the clip and shows its whole lane
+views.crumbs.0.hint tooltip Returns this view to the arrangement
+views.crumbs.1.hint tooltip Opens the editor on the whole lane
+views.crumbs.2.hint tooltip Opens the clip in its editor, when this is a clip's name
+views.crumbs.3.hint tooltip Names the device whose parameters this view follows
 deck.tempo.unit name BPM
 deck.behind.hint tooltip Moves the playhead back to the previous marker, or to the start
 deck.play.hint tooltip Plays from the playhead, and records while Record is armed ({})
 deck.stop.hint tooltip Stops playback, or when stopped returns the playhead to where play began
 deck.ahead.hint tooltip Moves the playhead on to the next marker, or to the end
-deck.record.hint tooltip Arms or disarms recording on the chosen track ({})
+deck.record.hint tooltip Arms or disarms recording on the selected track ({})
 deck.loop.hint tooltip Turns looping on or off ({})
 deck.chase.hint tooltip Makes the view follow the playhead, or keeps it still
 deck.position.hint tooltip Shows the playhead's position, and a click switches between bars and seconds
@@ -19,45 +24,72 @@ deck.tempo.hint tooltip Sets the tempo in BPM by a drag, or by a click and typin
 deck.restore.hint tooltip Re-enables automation on the parameters a controller took over
 deck.click.hint tooltip Turns the metronome on or off ({})
 deck.count.hint tooltip Turns a one-bar count-in on or off
-deck.scan.hint tooltip Opens the VST3 plug-in scan
-export.hint name Export
-settings.hint name Settings
+deck.scan.hint tooltip Opens the plug-in manager
+export.hint tooltip Opens the export of tracks and buses to audio files
+settings.hint tooltip Opens or closes the settings for theme, shortcuts and audio ({})
+file.hint tooltip Opens the session menu, with new, open, save, save as, remove unused clips and quit
 trackrow.mute name M
-trackrow.mute.hint name Mute
+trackrow.mute.hint tooltip Mutes the track, or unmutes it
 trackrow.solo name S
-trackrow.solo.hint name Solo
-tracks.make name New track
+trackrow.solo.hint tooltip Solos the track or unsolos it, and a Ctrl click keeps the other soloed tracks
+ribbon.mute name M
+ribbon.mute.hint tooltip Mutes the track, or unmutes it
+ribbon.solo name S
+ribbon.solo.hint tooltip Solos the track or unsolos it, and a Ctrl click keeps the other soloed tracks
+tracks.make name Add track
+tracks.make.hint tooltip Adds a track and opens its name, type and colour for editing
 tracks.edit.head name Track
 tracks.edit.cancel name Cancel
-tracks.edit.accept name Accept
-tracks.edit.named name name
-tracks.edit.moded name category
-tracks.edit.coloured name colour
+tracks.edit.cancel.hint tooltip Closes the track settings without keeping the changes
+tracks.edit.accept name OK
+tracks.edit.accept.hint tooltip Keeps the changes and closes the track settings
+tracks.edit.named name Name
+tracks.edit.name.hint tooltip Sets the track's name by a click and typing, kept when OK is pressed
+tracks.edit.moded name Type
+tracks.edit.mode.hint tooltip Chooses between an ordinary track and a bus, kept when OK is pressed
+tracks.edit.coloured name Colour
 tracks.head name Tracks
-trace.empty name no track chosen
+column.grip.hint tooltip Moves the divider between the track list and the panel under it when dragged
+trace.empty name No track selected
 trace.grow name Add lane
+trace.kind.hint tooltip Chooses the type of lane that Add lane makes
+trace.grow.hint tooltip Adds a lane to the selected track, of the type the button beside it shows
 trace.edit.head name Lane
 trace.edit.cancel name Cancel
-trace.edit.accept name Accept
-trace.edit.named name name
-trace.edit.kinded name kind
-trace.edit.admitted name input
-trace.edit.channelled name channel
-trace.edit.routed name to
-trace.edit.forced name velocity
-trace.face.nodes name Nodes
+trace.edit.cancel.hint tooltip Closes the lane settings without keeping the changes
+trace.edit.accept name OK
+trace.edit.accept.hint tooltip Keeps the changes and closes the lane settings
+trace.edit.named name Name
+trace.edit.name.hint tooltip Sets the lane's name by a click and typing, kept when OK is pressed
+trace.edit.kinded name Type
+trace.edit.kind.hint tooltip Chooses what the lane holds, such as audio, MIDI or automation
+trace.edit.admitted name Input
+trace.edit.admit.hint tooltip Turns live input into the lane on or off
+trace.edit.channelled name Channel
+trace.edit.channel.hint tooltip Chooses which MIDI channel the lane takes notes from
+trace.edit.routed name Output
+trace.edit.forced name Velocity
+trace.edit.force.hint tooltip Chooses whether notes keep their velocity as played, or are scaled or fixed
+trace.edit.amount.hint tooltip Sets the scaling or the fixed velocity by a drag or by typing, and a double click resets it
+trace.face.nodes name Devices
+trace.face.nodes.hint tooltip Lists the devices of the selected track
 trace.face.lanes name Lanes
+trace.face.lanes.hint tooltip Lists the lanes of the selected track
 trace.face.clips name Clips
+trace.face.clips.hint tooltip Lists the clips of the selected track
+tools.handle.hint tooltip Moves the toolbar when dragged
+tools.dock.hint tooltip Docks the toolbar at the right edge of the window, or floats it again
 arranger.session.hint tooltip Returns to the arrangement
-arrangement.snap.hint name Snap
-arrangement.select.hint name Select
+arrangement.snap.hint tooltip Turns snapping of clips to the grid on or off
+arrangement.rename.hint tooltip Renames the clip by typing
+arrangement.draw.hint tooltip Switches to drawing, where a drag along a lane draws a clip ({})
+arrangement.select.hint tooltip Switches to selecting, where a click or a drag selects clips ({})
 lane.return.hint tooltip Leaves the clip and shows its whole lane
 piano.bench.snap.label name Snap
 piano.bench.length.label name Length
-piano.bench.loud.label name Loud
+piano.bench.loud.label name Velocity
 piano.loudness.door name Velocity
-piano.bench.notation.hint tooltip Shows a row for each pitch, or a line for each drum
-piano.bench.presentation.hint tooltip Shows the notes on a grid or on a staff
+piano.bench.notation.hint tooltip Choose how the notes are drawn, as a piano roll, on a staff or as drums
 piano.bench.map.hint tooltip Chooses the drum instruments whose sounds become the lines
 piano.bench.tonic.hint tooltip Sets the root note of the key
 piano.bench.scale.hint tooltip Chooses the scale, and hides the rows of notes outside it
@@ -70,139 +102,188 @@ piano.bench.loud.hint tooltip Sets the velocity of newly drawn notes
 piano.invert.hint tooltip Flips the selected notes upside down within their pitch range ({})
 piano.reverse.hint tooltip Reverses the selected notes in time ({})
 piano.loudness.door.hint tooltip Shows or hides the velocity strip under the roll ({})
-lane.number.label name Number
+piano.loudness.edge.hint tooltip Sets the height of the velocity strip when dragged
+lane.number.label name CC number
 signals.linear name LIN
 signals.exponential name EXP
 signals.logarithmic name LOG
 signals.step name STEP
+signals.step.hint tooltip Switches to drawing steps, each value holding until the next point, by a drag
 signals.bench.snap.label name Snap
-lane.number.hint name Number
-signals.draw.hint name Draw
-signals.pick.hint name Select
-signals.linear.hint name Line
-signals.exponential.hint name Exponential
-signals.logarithmic.hint name Logarithmic
-signals.bench.snap.hint name Snap
-lane.map.hint name Map
-signals.restore.hint name Restore
-lane.number.name.hint name Meaning
-graph.plus.hint name Seat
-graph.browse.head name Catalog
+lane.number.hint tooltip Sets the lane's CC number by a drag, or by a click and typing, and a double click resets it
+signals.draw.hint tooltip Switches to drawing, where a click or a drag adds points ({})
+signals.pick.hint tooltip Switches to selecting, where a click or a drag selects points ({})
+signals.linear.hint tooltip Switches to drawing straight ramps, where a drag lays a line between two points
+signals.exponential.hint tooltip Switches to drawing exponential curves, slow at first and fast at the end, by a drag
+signals.logarithmic.hint tooltip Switches to drawing logarithmic curves, fast at first and slow at the end, by a drag
+signals.bench.snap.hint tooltip Sets the grid that points snap to by a drag, or by a click and typing, and a double click resets it
+signals.events.entry.hint tooltip Writes the typed value into the event at this point
+lane.map.hint tooltip Chooses the device whose parameters the lane's CC numbers drive
+signals.restore.hint tooltip Re-enables automation on the parameter a controller took over
+lane.number.name.hint tooltip Opens a list of the CC numbers by the names of the parameters they drive
+graph.plus.hint tooltip Opens a short list of devices to add ({})
+graph.browse.head name Browser
+graph.browse.up.hint tooltip Goes up to the folder above ({})
 graph.browse.sought name Search
+graph.browse.find.hint tooltip Narrows the list to the names that hold the typed text
 params.head name Parameters
-params.bypass.hint name Bypass
-rig.bypass.hint name Bypass
-rig.restore.hint name Restore
-rig.warn.hint name No input
-rig.arm.hint name Arm
-rig.c1.bypass.hint name Bypass
-rig.c1.restore.hint name Restore
-rig.c1.warn.hint name No input
-rig.c1.arm.hint name Arm
-rig.c2.bypass.hint name Bypass
-rig.c2.restore.hint name Restore
-rig.c2.warn.hint name No input
-rig.c2.arm.hint name Arm
-rig.c3.bypass.hint name Bypass
-rig.c3.restore.hint name Restore
-rig.c3.warn.hint name No input
-rig.c3.arm.hint name Arm
-params.bindings name cc
-params.bindings.hint name Bindings
-params.listen.line name listening
-params.listen.close.hint name Close
+params.bypass.hint tooltip Bypasses the device, or enables it again
+rig.bypass.hint tooltip Bypasses the device, or enables it again
+rig.restore.hint tooltip Re-enables automation on this parameter after a drag or a controller took it over
+rig.warn.hint tooltip No MIDI input reaches this track, so the assigned controller is not heard
+rig.arm.hint tooltip Assigns the next knob turned on a MIDI controller to this parameter, and a second press cancels
+params.bindings name MIDI
+params.bindings.hint tooltip Shows or hides the list of MIDI mappings on this device's parameters
+params.listen.line name Awaiting MIDI
+params.listen.close.hint tooltip Stops waiting for a controller to move, and maps nothing
 params.listen.cancel name Cancel
+params.listen.cancel.hint tooltip Stops waiting for a controller to move, and maps nothing
 bindrow.pickup name Jump
-bindrow.drop.hint name Disarm
-split.attention.hint name Attention
-split.pop.hint name Pop out
-export.ask.head name Export tracks, buses
-export.foldered name folder
+bindrow.drop.hint tooltip Removes the MIDI controller knob assigned to this parameter
+split.attention.hint tooltip Chooses which of four workspaces this view shows, each with its own selected track, lane, clip and device
+split.pop.hint tooltip Moves this view into a window of its own
+split.hint tooltip Sets the height of the lower view by a drag, or with the arrow keys after ({})
+split.crumbs.hint tooltip Leaves the clip and shows its whole lane
+split.crumbs.0.hint tooltip Returns this view to the arrangement
+split.crumbs.1.hint tooltip Opens the editor on the whole lane
+split.crumbs.2.hint tooltip Opens the clip in its editor, when this is a clip's name
+split.crumbs.3.hint tooltip Names the device whose parameters this view follows
+export.ask.head name Export
+export.foldered name Folder
+export.folder.hint tooltip Sets the folder the files go to, by a click and typing
 export.take name Export
+export.take.hint tooltip Renders the ticked tracks and buses to audio files in the folder
 export.cancel name Cancel
+export.cancel.hint tooltip Stops a running export, or closes the export
 settings.ask.head name Settings
 settings.theme.tab name Theme
-settings.keys.tab name Hotkeys
+settings.theme.tab.hint tooltip Shows the light or dark theme and whether it follows the launcher
+settings.keys.tab name Shortcuts
+settings.keys.tab.hint tooltip Shows the keyboard shortcuts
 settings.audio.tab name Audio
-settings.themed name theme follows
-settings.shaded name shade
-settings.own.hint name Switch owner
-settings.shade.hint name Flip shade
-settings.buffered name buffer size
+settings.audio.tab.hint tooltip Shows the audio device and its buffer size
+settings.themed name Theme
+settings.shaded name Appearance
+settings.own.hint tooltip Makes the theme follow the launcher's, or lets it be set here
+settings.shade.hint tooltip Switches between the light and the dark theme
+settings.buffered name Buffer size
+settings.buffer.64.hint tooltip Sets the shortest buffer, the lowest latency and the most risk of dropouts
+settings.buffer.128.hint tooltip Sets a short buffer, low latency and some risk of dropouts
+settings.buffer.256.hint tooltip Sets the default buffer, a balance between latency and dropouts
+settings.buffer.512.hint tooltip Sets a long buffer, higher latency and less risk of dropouts
+settings.buffer.1024.hint tooltip Sets the longest buffer, the highest latency and the least risk of dropouts
 settings.close name Close
-scan.ask.head name VST3 plugins
+settings.close.hint tooltip Closes the settings, every change already in effect
+scan.ask.head name Plug-in manager
 scan.note name No scan yet
-scan.roots.head name Roots
-scan.add name Add
+scan.roots.head name Folders
+scan.path.hint tooltip Takes the path of a folder to add, by a click and typing
+scan.add name Add folder
+scan.add.hint tooltip Adds the typed folder to the folders scanned for plug-ins
 scan.found.head name Found
 scan.take name Scan
+scan.take.hint tooltip Scans the folders for VST3 plug-ins
 scan.close name Close
+scan.close.hint tooltip Closes the plug-in manager
 file.ask.head name Save as
-file.named name name
+file.named name Name
+file.name.hint tooltip Sets the session's name by a click and typing
 file.keep name Save
+file.keep.hint tooltip Saves the session under the typed name
 file.cancel name Cancel
+file.cancel.hint tooltip Closes without saving the session
 shelf.ask.head name Open session
+shelf.name.hint tooltip Sets the session's new name by typing
 shelf.rename name Rename
+shelf.rename.hint tooltip Renames the session to the typed name
 shelf.take name Open
+shelf.take.hint tooltip Opens the selected session
 shelf.cancel name Cancel
+shelf.cancel.hint tooltip Closes without opening a session
 preset.ask.head name Presets
 preset.take name Load
+preset.take.hint tooltip Loads the selected preset into the device
 preset.shed name Delete
-preset.named name name
+preset.shed.hint tooltip Deletes the selected preset
+preset.named name Name
+preset.name.hint tooltip Sets a preset's name by a click and typing
 preset.keep name Save
+preset.keep.hint tooltip Saves the device's settings as a preset under the typed name
 preset.close name Close
+preset.close.hint tooltip Closes the presets and leaves the device as it is
 recovery.ask.head name Recovery
 recovery.note name The last run left unsaved work. Recover it?
 recovery.take name Recover
+recovery.take.hint tooltip Recovers the unsaved work the last run left
 recovery.drop name Discard
+recovery.drop.hint tooltip Discards the unsaved work the last run left
 
 told.stretching notice Stretching audio…
 told.lent notice An export is running
 
 menu.file.new row New
+menu.file.new.hint tooltip Starts an empty session, and asks first when changes are unsaved ({})
 menu.file.open row Open
+menu.file.open.hint tooltip Lists the saved sessions to open one ({})
 menu.file.save row Save
+menu.file.save.hint tooltip Saves the session ({})
 menu.file.save-as row Save as
-menu.file.clean-up row Clean up
+menu.file.save-as.hint tooltip Saves the session under a new name ({})
+menu.file.clean-up row Remove unused clips
+menu.file.clean-up.hint tooltip Removes the clips that no lane uses, after asking
 menu.file.quit row Quit
+menu.file.quit.hint tooltip Closes the program, and asks first when changes are unsaved
 ask.prune.head question Remove unused clips
 ask.prune.note question {} unused, undo history cleared
 ask.prune.remove question Remove
+ask.prune.remove.hint tooltip Removes the clips no lane uses, and clears the undo history
 ask.prune.cancel question Cancel
+ask.prune.cancel.hint tooltip Keeps every clip as it is
 
 ask.guard.head question Save changes
 ask.guard.unnamed question unnamed
 ask.guard.save question Save
+ask.guard.save.hint tooltip Saves the session, then goes on
 ask.guard.discard question Discard
+ask.guard.discard.hint tooltip Goes on without saving the changes
 ask.guard.cancel question Cancel
+ask.guard.cancel.hint tooltip Returns to the session as it stands
 
-menu.arrangement.track row Make track
-menu.arrangement.bus row Make bus
+menu.arrangement.track row Type: track
+menu.arrangement.track.hint tooltip Makes this an ordinary track
+menu.arrangement.bus row Type: bus
+menu.arrangement.bus.hint tooltip Makes this a bus
+menu.attention.hint tooltip Shows this workspace, with its own selected track, lane, clip and device
 
 menu.box.edit row Edit
-menu.box.append row Append
+menu.box.edit.hint tooltip Opens the clip in its editor ({})
+menu.box.append row Join
+menu.box.append.hint tooltip Joins the selected clips of this lane into one clip
 menu.box.delete row Delete
+menu.box.delete.hint tooltip Deletes the clip, or every selected clip when it is selected ({})
 menu.box.split row Split
+menu.box.split.hint tooltip Cuts the clip in two where the menu opened, and the key cuts at the playhead ({})
 menu.box.rename row Rename
+menu.box.rename.hint tooltip Renames the clip by typing ({})
 
-kind.audio name audio
-kind.notes name notes
-kind.control name control
-kind.program name program
-kind.logic name logic
-kind.data name data
-kind.unknown name unknown
+kind.audio name Audio
+kind.notes name MIDI
+kind.control name Automation
+kind.program name Program change
+kind.logic name Logic
+kind.data name Data
+kind.unknown name Unknown
 
-settings.keys.roll name roll
-settings.keys.wave name wave
-settings.keys.curve name curve
+settings.keys.roll name piano roll
+settings.keys.wave name audio
+settings.keys.curve name automation
 settings.keys.arrangement name arrangement
-settings.keys.graph name graph
-settings.keys.split name split
+settings.keys.graph name routing
+settings.keys.split name split view
 settings.keys.session name session
 settings.keys.transport name transport
 
-settings.keys.roll.all name all
+settings.keys.roll.all name select all
 settings.keys.roll.cancel name cancel
 settings.keys.roll.copy name copy
 settings.keys.roll.delete name delete
@@ -211,7 +292,7 @@ settings.keys.roll.duplicate name duplicate
 settings.keys.roll.invert name invert
 settings.keys.roll.nudge name nudge
 settings.keys.roll.paste name paste
-settings.keys.roll.place name place
+settings.keys.roll.place name drop notes
 settings.keys.roll.quantize name quantize
 settings.keys.roll.quantize-ends name quantize ends
 settings.keys.roll.reverse name reverse
@@ -221,38 +302,41 @@ settings.keys.roll.velocity name velocity
 settings.keys.wave.quantize name quantize
 
 settings.keys.curve.delete name delete
+settings.keys.curve.draw name draw
 settings.keys.curve.nudge name nudge
+settings.keys.curve.select name select
 
-settings.keys.arrangement.all name all
+settings.keys.arrangement.all name select all
 settings.keys.arrangement.cancel name cancel
 settings.keys.arrangement.copy name copy
 settings.keys.arrangement.cut name cut
 settings.keys.arrangement.delete name delete
+settings.keys.arrangement.draw name draw
 settings.keys.arrangement.duplicate name duplicate
 settings.keys.arrangement.edit name edit
 settings.keys.arrangement.nudge name nudge
 settings.keys.arrangement.paste name paste
 settings.keys.arrangement.rename name rename
+settings.keys.arrangement.select name select
 settings.keys.arrangement.split name split
 
-settings.keys.graph.add name add
+settings.keys.graph.add name add device
 settings.keys.graph.browse name browse
-settings.keys.graph.close name close
 settings.keys.graph.delete name delete
 settings.keys.graph.open name open
-settings.keys.graph.up name up
+settings.keys.graph.up name up one level
 
 settings.keys.split.cancel name cancel
-settings.keys.split.fill name fill
-settings.keys.split.focus name focus
-settings.keys.split.fold name fold
-settings.keys.split.grip name grip
-settings.keys.split.grow name grow
-settings.keys.split.leave name leave
-settings.keys.split.shrink name shrink
+settings.keys.split.fill name maximise pane
+settings.keys.split.focus name next pane
+settings.keys.split.fold name minimise pane
+settings.keys.split.grip name grab divider
+settings.keys.split.grow name taller
+settings.keys.split.leave name release divider
+settings.keys.split.shrink name shorter
 settings.keys.split.split name split
-settings.keys.split.view name view
-settings.keys.split.widen name widen
+settings.keys.split.view name show view
+settings.keys.split.widen name full width
 
 settings.keys.session.new-session name new session
 settings.keys.session.open-session name open session
@@ -266,13 +350,14 @@ settings.keys.transport.loop name loop
 settings.keys.transport.metronome name metronome
 settings.keys.transport.play name play
 settings.keys.transport.record name record
-settings.keys.transport.start name start
+settings.keys.transport.start name rewind
 
 told.changes.refused notice {} refused: a {} change stands there
 told.changes.held notice tempo {} is outside {} to {} BPM: {} set
 told.changes.unread notice {} {} refused: type {}
 
 menu.timing.delete row Delete
+menu.timing.delete.hint tooltip Deletes this tempo, time signature or key change
 
 told.changes.metre notice beats over a note, as 6/8
 
@@ -286,34 +371,49 @@ export.note.running notice an export is running
 ask.export.replace.head question Replace files
 ask.export.replace.note question Existing files: {}
 ask.export.replace.replace question Replace
+ask.export.replace.replace.hint tooltip Writes the export over the existing files
 ask.export.replace.cancel question Cancel
+ask.export.replace.cancel.hint tooltip Keeps the existing files and exports nothing
 
 export.rows.bussed name (bus)
 
 file.note.stale notice changed elsewhere
 ask.file.replace.head question Replace session
 ask.file.replace.replace question Replace
+ask.file.replace.replace.hint tooltip Saves over the session of that name
 ask.file.replace.cancel question Cancel
+ask.file.replace.cancel.hint tooltip Keeps the saved session and saves nothing
 
 ask.drop.head question Delete session
 ask.drop.note question {} with recordings
 ask.drop.delete question Delete
+ask.drop.delete.hint tooltip Deletes the saved session with its recordings
 ask.drop.cancel question Cancel
+ask.drop.cancel.hint tooltip Keeps the saved session
 
 recovery.note.found notice Unsaved work found: {}
 
 told.marks.tagged notice a tag stands at this bar already
 told.marks.looped notice a loop opens at this bar already
-menu.marks.tag-here row tag here
-menu.marks.loop-here row loop here
-menu.marks.start-here row start here
-menu.marks.end-here row end here
-menu.marks.key-here row key here
-menu.marks.tempo-here row tempo here
-menu.marks.metre-here row metre here
+menu.marks.tag-here row Add marker
+menu.marks.tag-here.hint tooltip Adds a marker at this bar
+menu.marks.loop-here row Set loop
+menu.marks.loop-here.hint tooltip Puts the loop over this bar
+menu.marks.start-here row Set song start
+menu.marks.start-here.hint tooltip Makes this bar the start of the song
+menu.marks.end-here row Set song end
+menu.marks.end-here.hint tooltip Makes this bar the end of the song
+menu.marks.key-here row Set key signature
+menu.marks.key-here.hint tooltip Adds a key change at this bar
+menu.marks.tempo-here row Set tempo
+menu.marks.tempo-here.hint tooltip Adds a tempo change at this bar
+menu.marks.metre-here row Set time signature
+menu.marks.metre-here.hint tooltip Adds a time signature change at this bar
 
 menu.signposts.delete row Delete
+menu.signposts.delete.hint tooltip Deletes this marker, loop or song end
 menu.signposts.edit row Edit
+menu.signposts.edit.hint tooltip Renames this marker or loop by typing
 
 told.flags.taken notice tag refused: a tag stands there
 told.flags.opened notice loop refused: a loop opens there
@@ -321,7 +421,7 @@ told.flags.looped notice loop refused
 told.flags.opens notice start stops a beat before the end
 told.flags.closes notice end stops a beat after the start
 
-preset.ask.head.title name Presets of {}
+preset.ask.head.title name {} presets
 
 preset.note.empty notice No preset saved for this plug yet
 preset.note.saved notice Saved {}
@@ -331,14 +431,14 @@ preset.note.deleted notice Deleted {}
 scan.note.unscanned notice No scan yet
 scan.note.summed notice {} roots, {} vst3 found
 
-settings.own.follows name Launcher
-settings.own.owns name Own choice
+settings.own.follows name Follow launcher
+settings.own.owns name Set here
 settings.shade.light name Light
 settings.shade.dark name Dark
 
 settings.buffer.span name {} ms
 settings.device.reading name {} {} Hz {} samples
-settings.device.absent name no device
+settings.device.absent name No device
 
 routes.channel name ch {}
 
@@ -346,16 +446,20 @@ windows.away.title name Sound
 
 deck.position.seconds name {} s
 
-views.lacking.needs name needs {} in
+views.lacking.needs name No {} input
 
 shelf.note.empty notice No saved sessions
 
 told.drop.kind notice Drop refused: other lane kind
 
-arrangement.hint.said name Drag along lanes: draw clips
+arrangement.hint.said name Press D: drag draws clips
 
 lane.mute name M
 lane.solo name S
+lane.mute.hint tooltip Mutes the lane, or unmutes it
+lane.solo.hint tooltip Solos the lane or unsolos it, and a Ctrl click keeps the other soloed lanes
+lane.arm.hint tooltip Arms the lane for recording, or disarms it
+lane.fold.hint tooltip Collapses the lane to its type and buttons, or expands it
 
 told.paste.refused notice paste refused: mark matching lane
 
@@ -363,67 +467,95 @@ told.outtakes.how notice Drag onto lane: restore
 told.outtakes.taken notice restore refused: clip standing
 
 menu.mode.track row Track
+menu.mode.track.hint tooltip Makes this an ordinary track when OK is pressed
 menu.mode.bus row Bus
+menu.mode.bus.hint tooltip Makes this a bus when OK is pressed
+menu.kinds.hint tooltip Sets this type for the lane
 
 ask.shed.head question Delete track
 ask.shed.note question {} holds {} clip{}
 ask.shed.plural question s
 ask.shed.delete question Delete
+ask.shed.delete.hint tooltip Deletes the track with its clips
 ask.shed.cancel question Cancel
+ask.shed.cancel.hint tooltip Keeps the track
 
 menu.trace.edit row Edit
+menu.trace.edit.hint tooltip Opens the lane in its editor
 menu.trace.velocity row Velocity
+menu.trace.velocity.hint tooltip Opens the lane in its editor with each note's velocity shown
 
-trace.edit.admit.admits name input on
-trace.edit.admit.shut name input off
+trace.edit.admit.admits name Input on
+trace.edit.admit.shut name Input off
 
 trace.edit.note.laden notice lane holds clips
 
-menu.channel.none row none
+menu.channel.none row Any
+menu.channel.none.hint tooltip Takes notes from every MIDI channel
+menu.channel.hint tooltip Takes notes from this MIDI channel only
 
-menu.force.as-written row as written
-menu.force.scaled row scaled
-menu.force.fixed row fixed
+menu.force.as-written row As played
+menu.force.as-written.hint tooltip Plays each note at the velocity it was played or drawn with
+menu.force.scaled row Scaled
+menu.force.scaled.hint tooltip Scales each note's velocity by the amount set beside
+menu.force.fixed row Fixed
+menu.force.fixed.hint tooltip Plays every note at the one velocity set beside
 
 trace.edit.to.channel name ch {}
 
-trace.empty.unchosen notice no track chosen
-trace.empty.unclipped notice no clips
+trace.empty.unchosen notice No track selected
+trace.empty.unclipped notice No clips
 
 ask.trace.shed.head question Delete lane
 ask.trace.shed.note question {} holds {} clip{}
 ask.trace.shed.plural question s
 ask.trace.shed.delete question Delete
+ask.trace.shed.delete.hint tooltip Deletes the lane with its clips
 ask.trace.shed.cancel question Cancel
+ask.trace.shed.cancel.hint tooltip Keeps the lane
 
 menu.params.reset row Reset
-menu.params.type row Type
-menu.params.arm row Arm
-menu.params.disarm row Disarm
-menu.params.number row Number
-menu.params.restore row Restore
-menu.params.release row Release
+menu.params.reset.hint tooltip Returns the parameter to its default value
+menu.params.type row Enter value
+menu.params.type.hint tooltip Opens the value for typing
+menu.params.arm row MIDI learn
+menu.params.arm.hint tooltip Assigns the next knob turned on a MIDI controller to this parameter
+menu.params.disarm row Unassign
+menu.params.disarm.hint tooltip Removes the MIDI controller knob assigned to this parameter
+menu.params.number row Enter CC number
+menu.params.number.hint tooltip Assigns a CC number to this parameter by typing it
+menu.params.restore row Re-enable automation
+menu.params.restore.hint tooltip Lets the automation drive this parameter again
+menu.params.release row Release script hold
+menu.params.release.hint tooltip Frees the parameter from the script that holds it
 
 menu.head.presets row Presets…
+menu.head.presets.hint tooltip Opens the presets of this device
 menu.head.copy-settings row Copy settings
+menu.head.copy-settings.hint tooltip Copies every parameter of this device
 menu.head.paste-settings row Paste settings
+menu.head.paste-settings.hint tooltip Sets this device's parameters to the ones copied
 menu.head.reset-settings row Reset settings
+menu.head.reset-settings.hint tooltip Returns every parameter of this device to its default
 menu.head.bypass row Bypass
-menu.head.engage row Engage
+menu.head.bypass.hint tooltip Passes the sound through this device unchanged
+menu.head.engage row Enable
+menu.head.engage.hint tooltip Switches this device back on after a bypass
 
-params.listen.held.heard name cc {} ch {}
+params.listen.held.heard name CC {} ch {}
 params.notice.deaf notice no midi input signal for this track
-params.listen.line.listening name listening
+params.listen.line.listening name Awaiting MIDI
 
-params.rows.bound.cc name cc
+params.rows.bound.cc name CC
 
 params.map.rows.channel name ch {}
 
 params.map.rows.jump name Jump
 params.map.rows.pickup name Pickup
 
-params.rows.group.lead name ch
-menu.group.none row none
+params.rows.group.lead name Ch
+menu.group.none row Any
+menu.group.none.hint tooltip Lets the device hear every MIDI channel
 
 told.typed.unread notice cannot read "{}"
 told.typed.held notice past the range, set to {}
@@ -438,84 +570,127 @@ piano.notice.adrift notice track lacks notes lane
 piano.notice.lacks notice track lacks instrument
 piano.bench.map.unmapped name none
 menu.scale.off row off
-menu.notation.tonal row tonal
-menu.notation.percussion row percussion
-menu.presentation.grid row grid
-menu.presentation.staff row staff
+menu.scale.off.hint tooltip Removes the scale, so the roll shows a row for every note
+menu.scale.hint tooltip Hides the rows of notes outside this scale
+menu.tonic.hint tooltip Sets this note as the root of the key
+menu.notation.grid row Piano roll
+menu.notation.grid.hint tooltip Draw the notes as bars, a row for each pitch
+menu.notation.staff row Staff
+menu.notation.staff.hint tooltip Draw the notes on a grand staff
+menu.notation.percussion row Drums
+menu.notation.percussion.hint tooltip Shows a line for each drum of the mapped devices
+menu.map.hint tooltip Adds or removes this device's drums as the lines of the roll
+menu.plus.hint tooltip Shows the row of this note, hidden outside the scale
 piano.drums.china name China
 piano.drums.splash name Splash
 piano.drums.crash name Crash
-piano.drums.hat name Hat
-piano.drums.open name Open
+piano.drums.hat name Closed hat
+piano.drums.open name Open hat
 piano.drums.ride name Ride
-piano.drums.bell name Bell
-piano.drums.high name High
-piano.drums.tom name Tom
+piano.drums.bell name Ride bell
+piano.drums.high name High tom
+piano.drums.tom name Mid tom
 piano.drums.snare name Snare
-piano.drums.stick name Stick
-piano.drums.floor name Floor
+piano.drums.stick name Side stick
+piano.drums.floor name Floor tom
 piano.drums.kick name Kick
-piano.drums.pedal name Pedal
+piano.drums.pedal name Hat pedal
 
 menu.signals.step row Step
-menu.signals.line row Line
+menu.signals.step.hint tooltip Holds the value until the next point, then jumps
+menu.signals.line row Linear
+menu.signals.line.hint tooltip Runs from this point to the next in a straight line
 menu.signals.rise row Rise
+menu.signals.rise.hint tooltip Curves to the next point, fast at first then easing
 menu.signals.fall row Fall
-menu.signals.ease row Ease
+menu.signals.fall.hint tooltip Curves to the next point, slow at first then fast
+menu.signals.ease row S-curve
+menu.signals.ease.hint tooltip Curves to the next point in an S shape, slow at both ends
 menu.signals.delete row Delete
+menu.signals.delete.hint tooltip Deletes the point, or every selected point when it is selected ({})
 menu.bend.straighten row Straighten
+menu.bend.straighten.hint tooltip Takes the bend out of this segment
 lane.number.name.nothing name none
 lane.number.name.missing name {} missing
 lane.mapping.rows.nonesuch name none
-lane.mapping.rows.bare name no params
-lane.mapping.rows.counted name {} params
+lane.mapping.rows.bare name No parameters
+lane.mapping.rows.counted name {} parameters
 
 wave.rows.stretch name Stretch
 wave.rows.pitch name Pitch
 wave.rows.cents name Cents
-wave.rows.onsets name Onsets
-wave.rows.sense name Sense
+wave.rows.onsets name Transients
+wave.rows.sense name Sensitivity
 wave.rows.notes name Notes
-wave.rows.tune name Tune
-wave.rows.in name In
-wave.rows.out name Out
+wave.rows.tune name Pitch correction
+wave.rows.in name Fade in
+wave.rows.out name Fade out
 wave.rows.level name Level
 wave.rows.show name Show
 wave.rows.window name Window
 wave.rows.scale name Scale
 wave.rows.gain name Gain
 wave.rows.range name Range
-wave.rows.map name Map
+wave.rows.map name Colours
 menu.level.linear row Linear
+menu.level.linear.hint tooltip Draws the waveform by amplitude
 menu.level.db row dB
-menu.show.wave row Wave
+menu.level.db.hint tooltip Draws the waveform in decibels
+menu.show.wave row Waveform
+menu.show.wave.hint tooltip Shows the waveform
 menu.show.spectrum row Spectrum
+menu.show.spectrum.hint tooltip Shows the spectrum over time
 menu.show.both row Both
+menu.show.both.hint tooltip Shows the waveform and the spectrum together
 menu.scale.linear row Linear
+menu.scale.linear.hint tooltip Spaces the spectrum's frequencies evenly
 menu.scale.log row Log
+menu.scale.log.hint tooltip Spaces the spectrum's frequencies by octave
 menu.scale.mel row Mel
+menu.scale.mel.hint tooltip Spaces the spectrum's frequencies as the ear hears pitch
 menu.map.warm row Warm
+menu.map.warm.hint tooltip Colours the spectrum in warm tones
 menu.map.grey row Grey
-menu.fade.line row line
+menu.map.grey.hint tooltip Colours the spectrum in shades of grey
+menu.detail.hint tooltip Sets how many samples each column of the spectrum reads
+menu.fade.line row linear
+menu.fade.line.hint tooltip Fades in a straight line
 menu.fade.fast row fast
+menu.fade.fast.hint tooltip Fades fast at first, then slowly
 menu.fade.slow row slow
-menu.fade.power row power
-menu.fade.even row even
+menu.fade.slow.hint tooltip Fades slowly at first, then fast
+menu.fade.power row equal power
+menu.fade.power.hint tooltip Fades at equal power, so a crossfade keeps its loudness
+menu.fade.even row s-curve
+menu.fade.even.hint tooltip Fades in an S-curve, slow at both ends
 menu.fade.off row off
+menu.fade.off.hint tooltip Removes the fade
 wavelegend.unit name dB
 wavehz.kilo name {}k
 
 menu.graph.replace row Replace
+menu.graph.replace.hint tooltip Opens the browser to swap this device for another
 menu.graph.presets row Presets…
+menu.graph.presets.hint tooltip Opens the presets of this device
 menu.graph.copy-settings row Copy settings
+menu.graph.copy-settings.hint tooltip Copies every parameter of this device
 menu.graph.paste-settings row Paste settings
+menu.graph.paste-settings.hint tooltip Sets this device's parameters to the ones copied
 menu.graph.reset-settings row Reset settings
+menu.graph.reset-settings.hint tooltip Returns every parameter of this device to its default
 menu.graph.delete row Delete
-menu.graph.make-track row Make track
-menu.graph.make-bus row Make bus
-menu.graph.add row Add
+menu.graph.delete.hint tooltip Removes this device from the routing ({})
+menu.graph.make-track row Type: track
+menu.graph.make-track.hint tooltip Makes this an ordinary track
+menu.graph.make-bus row Type: bus
+menu.graph.make-bus.hint tooltip Makes this a bus
+menu.graph.add row Add device
+menu.graph.add.hint tooltip Adds this instrument beside the one the track plays
+menu.replace.hint tooltip Puts this instrument in place of the one the track plays
 menu.browse.favourite row Favourite
+menu.browse.favourite.hint tooltip Adds this plug-in to the favourites folder
 menu.browse.unfavourite row Unfavourite
+menu.browse.unfavourite.hint tooltip Removes this plug-in from the favourites folder
 graph.browse.head.replacing name Replace {}
 graph.notice.refused notice plugin not made
 graph.notice.unopened notice device not opened
@@ -531,54 +706,94 @@ graph.notice.taking notice recorder follows track
 graph.notice.only notice script only
 graph.knob.hint name Bypass
 graph.cable.channel name ch {}
-graph.node.missing name missing
+graph.node.missing name Missing
 graph.node.channel name ch {}
-graph.palette.door.plugged name plugins
-graph.palette.door.bussed name bus
-graph.palette.door.tracked name track
-graph.palette.door.sourced name in
-graph.palette.door.sunk name out
-graph.palette.door.noted name midi
-graph.palette.door.recorded name record
+graph.palette.door.plugged name Plug-ins
+graph.palette.door.bussed name Buses
+graph.palette.door.tracked name Tracks
+graph.palette.door.sourced name Inputs
+graph.palette.door.sunk name Outputs
+graph.palette.door.noted name MIDI
+graph.palette.door.recorded name Recorders
 graph.catalog.browse name Browse…
-graph.catalog.sort.instrument name instrument
-graph.catalog.sort.effect name effect
-graph.catalog.sort.note-effect name note effect
-graph.catalog.sort.controller name controller
-graph.catalog.sort.plug name plug
+graph.catalog.sort.instrument name Instrument
+graph.catalog.sort.effect name Effect
+graph.catalog.sort.note-effect name MIDI effect
+graph.catalog.sort.controller name Controller
+graph.catalog.sort.plug name Plug-in
 graph.browse.reading.in name {} in @ {}
 graph.browse.reading.ins name in {} and {}
 graph.browse.reading.out name {} out @ {}
 graph.browse.reading.outs name out {} and {}
 graph.browse.reading.lane name lane {} of {}
-graph.browse.reading.hears name midi in
-graph.browse.reading.speaks name midi out
+graph.browse.reading.hears name MIDI in
+graph.browse.reading.speaks name MIDI out
 graph.browse.reading.wave name {} @ {} {} s
 graph.browse.starter.stop name stop
-graph.browse.starter.loop name loop
-graph.browse.starter.unloop name unloop
-graph.browse.starter.dark name dark
-graph.browse.starter.light name light
-graph.browse.folder.native name native
-graph.browse.folder.vst3 name vst3
+graph.browse.starter.loop name loop on
+graph.browse.starter.unloop name loop off
+graph.browse.starter.dark name dark theme
+graph.browse.starter.light name light theme
+graph.browse.folder.native name built-in
+graph.browse.folder.vst3 name VST3
 graph.browse.folder.favourites name favourites
 graph.browse.folder.files name files
-graph.browse.folder.starters name starters
+graph.browse.folder.starters name scripts
 graph.browse.folder.buses name buses
 graph.browse.folder.tracks name tracks
-graph.browse.folder.in name in
-graph.browse.folder.out name out
-graph.browse.folder.midi name midi
+graph.browse.folder.in name inputs
+graph.browse.folder.out name outputs
+graph.browse.folder.midi name MIDI devices
 graph.browse.folder.inputs name inputs
 graph.browse.folder.instruments name instruments
 graph.browse.folder.effects name effects
-graph.browse.folder.note-effects name note effects
+graph.browse.folder.note-effects name MIDI effects
 graph.browse.folder.controllers name controllers
-graph.browse.folder.plugins name plugins
+graph.browse.folder.plugins name plug-ins
 graph.browse.folder.emulators name emulators
-graph.browse.folder.notes name notes
-graph.browse.folder.control name control
+graph.browse.folder.notes name MIDI
+graph.browse.folder.control name automation
 graph.browse.folder.devices name devices
 graph.browse.folder.modular name modular
 graph.browse.folder.percussion name percussion
 graph.browse.folder.logic name logic
+
+tracks.rows.hint tooltip Selects the track, a double click opens it for editing, and a drag moves it up or down
+trackrow.edit.hint tooltip Opens the track's name, type and colour for editing
+trackrow.shed.hint tooltip Deletes the track, asking first when it holds clips
+trace.rows.hint tooltip Selects the device, and the Parameters view shows its parameters
+trace.lanes.hint tooltip Selects the lane, a double click opens it in its editor, and a right click opens its menu
+lanerow.edit.hint tooltip Opens the lane's name, type and output for editing
+lanerow.shed.hint tooltip Deletes the lane, asking first when it holds clips
+trace.clips.hint tooltip Opens the clip in its lane's editor, and a second click shows the whole lane again
+trace.edit.to.hint tooltip Sends the lane's output to this channel or device, and a second click disconnects it
+lane.mapping.rows.hint tooltip Makes this the device the lane's CC numbers drive, on a double click
+lane.numbers.rows.hint tooltip Shows the curve of this CC number on a double click
+graph.catalog.rows.hint tooltip Adds this device to the selected track, and the last row opens the full browser
+graph.browse.rows.hint tooltip Opens the folder or adds the item, and a right click adds a plug-in to the favourites or removes it
+params.rows.hint tooltip Opens the menu of this parameter or device on a right click
+rig.dial.hint tooltip Changes the value by a drag, or by a click and typing, and a double click resets it
+rig.group.hint tooltip Chooses the MIDI channel this device hears, where Any means every channel
+rig.steps.hint tooltip Opens the list of choices for this setting
+params.map.rows.hint tooltip Shows this parameter in the Parameters view and selects its device
+bindrow.number.hint tooltip Changes the CC number by a click and typing
+bindrow.pickup.hint tooltip Switches between jumping to the knob's value and waiting until the knob passes the current one
+params.choices.rows.hint tooltip Sets the parameter to this choice and closes the list
+export.rows.hint tooltip Ticks the track for export, or unticks it
+scanroot.shed.hint tooltip Removes this folder from the scan
+shelf.rows.hint tooltip Opens the session on a double click, asking first about unsaved changes
+shelfrow.edit.hint tooltip Renames the session by typing
+shelfrow.shed.hint tooltip Deletes the session, asking first
+preset.rows.hint tooltip Selects the preset, and a double click loads it
+ruler.hint tooltip Moves the playhead to this bar
+ruler.tag.hint tooltip Moves the marker by a drag, and a right click opens its menu
+ruler.cycle.from.hint tooltip Moves the loop start by a drag, and a right click opens its menu
+ruler.cycle.to.hint tooltip Moves the loop end by a drag, and a right click opens its menu
+ruler.ends.from.hint tooltip Moves the song start by a drag, and a right click opens its menu
+ruler.ends.to.hint tooltip Moves the song end by a drag, and a right click opens its menu
+piano.rail.hint tooltip Adds this note at the playhead, at the set length and velocity
+piano.plus.hint tooltip Lists the note rows hidden outside the scale, so one can be shown
+piano.seam.hint tooltip Joins the two clips that meet here into one
+graph.quiet.hint tooltip Bypasses the device, or enables it again
+graph.face.hint tooltip Opens this device's parameters
+tracks.edit.swatches.hint tooltip Chooses this colour for the track, kept when OK is pressed

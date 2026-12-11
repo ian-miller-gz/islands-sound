@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+#include <utility>
 
 #include "../../transport.hpp"
 #include "piano.internal.hpp"
@@ -12,9 +13,6 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 
 VIEWS::Sided<Vector<STAFF::Line>> kept;
-Key keyed;
-Vector<STAFF::Line> spelt;
-Vector<Whole> signs;
 
 auto pitches() -> Vector<Whole> {
   Vector<Whole> found;
@@ -37,6 +35,32 @@ auto same(const STAFF::Line &one, const STAFF::Line &two) -> Flag {
   return one.place == two.place && one.note == two.note && one.name == two.name;
 }
 
+struct Fence {
+  Integer top = STAFF::TOP, foot = STAFF::FOOT;
+  auto operator==(const Fence &) const -> Bool = default;
+};
+
+VIEWS::Sided<Fence> fences;
+
+auto drums() -> Fence {
+  Integer foot = STAFF::FOOT;
+  for (const STAFF::Line &line : ::kept()) foot = std::max(foot, line.place);
+  return {STAFF::TOP, foot};
+}
+
+auto grand() -> Fence {
+  Integer high = STAFF::GRAND[0], low = std::rbegin(STAFF::GRAND)[0];
+  for (const Whole pitch : ::pitches()) {
+    const Integer place = STAFF::placed(pitch);
+    if (place == STAFF::NOWHERE) continue;
+    high = std::min(high, place);
+    low = std::max(low, place);
+  }
+  return {high - (high % 2 + 2) % 2 - STAFF::HEADROOM, low + STAFF::HEADROOM};
+}
+
+constexpr auto (*FENCES[])() -> Fence = {::drums, ::grand};
+
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::STAFF::GET::lines() -> const Vector<Line> & {
@@ -51,35 +75,12 @@ auto SOUND::VIEWS::ROLL::STAFF::placed(Whole pitch) -> Integer {
 
 auto SOUND::VIEWS::ROLL::STAFF::relined() -> Flag {
   Vector<Line> lines = ::composed();
-  if (std::ranges::equal(lines, ::kept(), ::same)) return false;
-  ::kept() = std::move(lines);
-  return true;
+  const Flag same = std::ranges::equal(lines, ::kept(), ::same);
+  if (!same) ::kept() = std::move(lines);
+  const ::Fence fence = ::FENCES[ROLL::GET::pitched()]();
+  return !(std::exchange(::fences(), fence) == fence) || !same;
 }
 
-auto SOUND::VIEWS::ROLL::STAFF::pitched(const Key &key) -> Vector<Line> {
-  const Flag same = key.tonic == ::keyed.tonic && key.scale == ::keyed.scale;
-  if (same && !::spelt.empty()) return ::spelt;
-  ::keyed = key;
-  ::spelt.clear();
-  ::signs.assign(HIGHEST + 1, NONE);
-  for (Whole pitch = 0; pitch <= HIGHEST; ++pitch) {
-    const Spelt note = spelled(key, pitch);
-    ::spelt.push_back({note.place, pitch, note.name});
-    ::signs[pitch] = note.sign;
-  }
-  std::ranges::stable_sort(::spelt, [](const Line &one, const Line &two) {
-    if (one.place != two.place) return one.place < two.place;
-    return (::signs[one.note] == NONE) > (::signs[two.note] == NONE);
-  });
-  return ::spelt;
-}
+auto SOUND::VIEWS::ROLL::STAFF::top() -> Integer { return ::fences().top; }
 
-auto SOUND::VIEWS::ROLL::STAFF::accidental(Whole pitch) -> Whole {
-  return pitch < ::signs.size() ? ::signs[pitch] : NONE;
-}
-
-auto SOUND::VIEWS::ROLL::STAFF::top() -> Integer {
-  if (!ROLL::GET::pitched() || ::kept().empty()) return TOP;
-  const Integer highest = ::kept().front().place;
-  return highest - (highest % 2 + 2) % 2 - HEADROOM;
-}
+auto SOUND::VIEWS::ROLL::STAFF::foot() -> Integer { return ::fences().foot; }

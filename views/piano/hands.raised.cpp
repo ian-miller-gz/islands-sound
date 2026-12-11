@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "piano.hands.hpp"
+#include <algorithm>
 #include <cmath>
 
 #include "piano.acts.hpp"
@@ -46,7 +47,7 @@ auto SOUND::VIEWS::ROLL::HANDS::settled(Whole pulses) -> Whole {
 }
 
 auto SOUND::VIEWS::ROLL::HANDS::travelled(Float units) -> Integer {
-  const Integer pulses = Integer(std::lround(units * Float(GRAIN)));
+  const Integer pulses = Integer(std::lround(units * grain()));
   const Integer snap = Integer(snapping());
   if (snap == 0) return pulses;
   const Integer steps = (std::abs(pulses) + snap / 2) / snap;
@@ -55,10 +56,18 @@ auto SOUND::VIEWS::ROLL::HANDS::travelled(Float units) -> Integer {
 
 auto SOUND::VIEWS::ROLL::HANDS::shifted(
   const Pip &pip, const GUI::SAC::CARRY::Drop &landing) -> Shift {
-  const Float seat = landing.at.y - ::LIFTS[GET::notation()];
-  return {
-    travelled(landing.at.x - across(pip.at)),
-    ::row(seat) - ::row(ROWS::lane(pip.pitch, pip.at))};
+  const Stroke &hand = GET::stroke();
+  const Float lane = ROWS::lane(pip.pitch, pip.at);
+  if (hand.standing || !crossed()) {
+    const SYSTEMS::Place from = SYSTEMS::placed(pip.at);
+    const Float seat = landing.at.y - from.y - ::LIFTS[ROLL::GET::notation()];
+    return {travelled(landing.at.x - from.x), ::row(seat) - ::row(lane)};
+  }
+  const GUI::Position from = SYSTEMS::unwrapped(hand.from);
+  const GUI::Position to = SYSTEMS::unwrapped(hand.to);
+  const Float south = ROWS::deep() - STEP - ::LIFTS[ROLL::GET::notation()];
+  const Float seat = std::clamp(lane + to.y - from.y, ::NORTH, south);
+  return {travelled(to.x - from.x), ::row(seat) - ::row(lane)};
 }
 
 auto SOUND::VIEWS::ROLL::HANDS::moved(Whole at, Integer by) -> Whole {
@@ -68,11 +77,12 @@ auto SOUND::VIEWS::ROLL::HANDS::moved(Whole at, Integer by) -> Whole {
 
 auto SOUND::VIEWS::ROLL::HANDS::raised(const Pip &pip, Integer by, Whole at)
   -> Whole {
-  return ::STEPS[GET::notation()](pip, by, at);
+  return ::STEPS[ROLL::GET::notation()](pip, by, at);
 }
 
 auto SOUND::VIEWS::ROLL::watched() -> GUI::SAC::CARRY::Watch {
-  GUI::Walls walls = {::WEST, GUI::Walls::NONE, ::NORTH, ROWS::deep() - STEP};
+  GUI::Walls walls = {
+    ::WEST, GUI::Walls::NONE, ::NORTH, SYSTEMS::GET::deep() - STEP};
   const Pip pip = HANDS::held();
   if (pip.stock != NONE && pip.index != NONE)
     HANDS::fenced(pip, seated(document()), walls);

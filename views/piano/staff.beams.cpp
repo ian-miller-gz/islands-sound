@@ -60,8 +60,7 @@ void light(const Vector<STAFF::Beam> &beams) {
 auto weighed() -> Flag {
   const Vector<Float> now = {
     WEIGHTS::drawn(WEIGHTS::Across{WEIGHTS::STEM}),
-    WEIGHTS::drawn(WEIGHTS::Down{WEIGHTS::BEAM}),
-    ROLL::HEADS::side(ROLL::plates())};
+    WEIGHTS::drawn(WEIGHTS::Down{WEIGHTS::BEAM}), ROLL::HEADS::side()};
   return now != std::exchange(::weights(), now);
 }
 

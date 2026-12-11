@@ -5,6 +5,7 @@
 #include "graph.browse.crop.hpp"
 #include "graph.browse.favourites.hpp"
 #include "graph.keys.hpp"
+#include "graph.panel.hpp"
 
 namespace {
 using namespace SOUND;
@@ -26,35 +27,44 @@ auto said(const BROWSE::Offer &row) -> String {
 }  // namespace
 
 void SOUND::VIEWS::WIRED::BROWSE::enter(const String &path) {
-  GUI::set(VIEWS::document(), ROWS, GUI::Cursor{0});
+  GUI::set(VIEWS::TOOLS::page(), ROWS, GUI::Cursor{0});
   VIEWS::WIRED::raise(path);
 }
 
 void SOUND::VIEWS::WIRED::raise(Flag on) {
-  BROWSE::seat(document(), on);
-  ::filing[document()].clear();
+  const GUI::Handle page = TOOLS::page();
+  BROWSE::seat(page, on);
+  ::filing[page].clear();
   BROWSE::forget();
-  GUI::set(document(), BROWSE::PANEL, GUI::Visibility{on});
+  GUI::set(page, BROWSE::PANEL, GUI::Visibility{on});
 }
 
 void SOUND::VIEWS::WIRED::raise(const String &filing) {
-  BROWSE::seat(document(), true);
-  ::filing[document()] = filing;
+  const GUI::Handle page = TOOLS::page();
+  BROWSE::seat(page, true);
+  ::filing[page] = filing;
   BROWSE::forget();
-  GUI::set(document(), BROWSE::PANEL, GUI::Visibility{true});
+  GUI::set(page, BROWSE::PANEL, GUI::Visibility{true});
 }
 
 auto SOUND::VIEWS::WIRED::browsing() -> Flag {
-  return GUI::GET::visibility(document(), BROWSE::PANEL);
+  return GUI::GET::visibility(TOOLS::page(), BROWSE::PANEL);
 }
 
 auto SOUND::VIEWS::WIRED::filed() -> String {
-  return browsing() ? ::filing[document()] : String();
+  return browsing() ? ::filing[TOOLS::page()] : String();
+}
+
+void SOUND::VIEWS::WIRED::lapse() {
+  if (String(TOOLS::set()) == VIEW) return;
+  if (browsing()) raise(false);
+  if (BROWSE::quicked()) BROWSE::quick(false);
 }
 
 void SOUND::VIEWS::WIRED::browse() {
   keys();
-  const GUI::Handle page = document();
+  if (!TOOLS::serves()) return lapse();
+  const GUI::Handle page = TOOLS::page();
   const String filing = ::filing[page];
   const Vector<BROWSE::Offer> rows = BROWSE::shown(filing);
   listing(page, rows);
@@ -71,15 +81,17 @@ void SOUND::VIEWS::WIRED::browse() {
 }
 
 void SOUND::VIEWS::WIRED::say(SHELL::Session &session) {
-  if (!browsing()) return;
-  const String filing = ::filing[document()];
-  const String run = GUI::GET::text(document(), BROWSE::FIND);
+  if (!TOOLS::serves() || !browsing()) return;
+  const GUI::Handle page = TOOLS::page();
+  const String filing = ::filing[page];
+  const String run = GUI::GET::text(page, BROWSE::FIND);
   const Vector<BROWSE::Offer> rows = BROWSE::shown(filing);
-  session.print(std::format(
-    "browse rows {} cursor {}{}{}", rows.size(),
-    GUI::GET::cursor(document(), BROWSE::ROWS),
-    filing.empty() ? String() : " filed " + filing,
-    run.empty() ? String() : " sought " + run));
+  session.print(
+    std::format(
+      "browse rows {} cursor {}{}{}", rows.size(),
+      GUI::GET::cursor(page, BROWSE::ROWS),
+      filing.empty() ? String() : " filed " + filing,
+      run.empty() ? String() : " sought " + run));
   for (const BROWSE::Offer &row : rows) session.print(::said(row));
-  BROWSE::tell(session, document());
+  BROWSE::tell(session, page);
 }

@@ -23,8 +23,16 @@ auto yielded(GUI::Handle page, const GUI::SAC::STROKE::Gesture &gesture)
 
 auto fielded(GUI::Handle page, Float x) -> Flag;
 
+auto asked(GUI::Handle page, const String &board) -> GUI::NGA::Ask;
+
+auto penned(const GUI::NGA::Ask &at) -> Pip;
+
 void ghost(GUI::Handle page, Flag drawing);
 void ghost(SHELL::Session &session);
+
+void stand(GUI::Handle page);
+
+void doors();
 
 }  // namespace SOUND::VIEWS::ROLL::EASEL
 

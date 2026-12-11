@@ -6,6 +6,7 @@
 #include "../lane/lane.mark.hpp"
 #include "arrangement.internal.hpp"
 #include "grips.internal.hpp"
+#include "lanes.internal.hpp"
 #include "tracks.internal.hpp"
 
 namespace {
@@ -14,6 +15,7 @@ namespace ARRANGEMENT = SOUND::VIEWS::ARRANGEMENT;
 
 auto chose(const GUI::SAC::STROKE::Gesture &gesture) -> Whole {
   if (!gesture.closed || gesture.dragged) return NONE;
+  if (ARRANGEMENT::doored(GUI::GET::hover(VIEWS::document()))) return NONE;
   const Whole track = ARRANGEMENT::ribboned(gesture.from.at.y);
   return track < TIMELINE::held().tracks.size() ? track : NONE;
 }

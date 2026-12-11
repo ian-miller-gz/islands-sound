@@ -31,6 +31,8 @@ struct Row {
 
 auto listed() -> Vector<Row>;
 
+auto clashes() -> Vector<Row>;
+
 auto spelled(const Chord &chord) -> String;
 
 auto take(const Row &row) -> Flag;

@@ -11,7 +11,6 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 
 constexpr Integer GAP = STAFF::LINES[1] - STAFF::LINES[0];
-constexpr Whole COUNT = std::size(ROLL::PRESENTATIONS);
 
 auto places(const Vector<STAFF::Line> &lines) -> Vector<Integer> {
   Vector<Integer> found;
@@ -34,11 +33,6 @@ auto grand() -> Vector<Integer> {
 constexpr auto (*RULES[])() -> Vector<Integer> = {::gridded, ::staffed};
 
 }  // namespace
-
-auto SOUND::VIEWS::ROLL::GET::presentation() -> Whole {
-  const Whole presentation = faced().presentation;
-  return presentation < ::COUNT ? presentation : PRESENTATION::GRID;
-}
 
 auto SOUND::VIEWS::ROLL::STAFF::GET::rules() -> Vector<Integer> {
   if (ROLL::GET::pitched()) return ::grand();

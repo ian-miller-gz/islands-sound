@@ -52,6 +52,12 @@ auto SOUND::VIEWS::WAVE::worded() -> Vector<String> {
   return said;
 }
 
+auto SOUND::VIEWS::WAVE::hinted() -> Vector<String> {
+  Vector<String> said = VIEWS::TOOLTIPS::filled(::ROWS);
+  said.push_back(VIEWS::TOOLTIPS::filled(::OFF));
+  return said;
+}
+
 auto SOUND::VIEWS::WAVE::shapes(const Asked &asked) -> Whole {
   const Vector<Clip> seated = placed();
   if (asked.row >= seated.size() || asked.end >= ::ENDS) return ::SHAPES;
@@ -84,4 +90,5 @@ void SOUND::VIEWS::WAVE::menu() {
   if (asked.row == NONE) return;
   ::about = asked;
   VIEWS::MENU::raise(worded(), ask.x, ask.y, GRIP, shapes(asked));
+  VIEWS::MENU::tips(hinted());
 }

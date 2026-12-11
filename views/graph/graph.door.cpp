@@ -4,6 +4,7 @@
 #include "graph.door.quick.hpp"
 #include "graph.keys.hpp"
 #include "graph.replace.hpp"
+#include "graph.panel.hpp"
 
 namespace {
 using namespace SOUND;
@@ -51,8 +52,8 @@ void took(GUI::Handle page, const Vector<String> &rows) {
 }  // namespace
 
 void SOUND::VIEWS::WIRED::door() {
-  if (browsing()) return;
-  const GUI::Handle page = document();
+  if (!TOOLS::serves() || browsing()) return;
+  const GUI::Handle page = TOOLS::page();
   const VIEWS::WIRED::QUICK::Rows rows = VIEWS::WIRED::QUICK::rows();
   ::offered(page, rows);
   if (GUI::GET::clicked(page, ::PLUS)) return BROWSE::quick(!BROWSE::quicked());
@@ -62,9 +63,9 @@ void SOUND::VIEWS::WIRED::door() {
 }
 
 void SOUND::VIEWS::WIRED::BROWSE::quick(Flag on) {
-  GUI::set(VIEWS::document(), ::CATALOG, GUI::Visibility{on});
+  GUI::set(VIEWS::TOOLS::page(), ::CATALOG, GUI::Visibility{on});
 }
 
 auto SOUND::VIEWS::WIRED::BROWSE::quicked() -> Flag {
-  return GUI::GET::visibility(VIEWS::document(), ::CATALOG);
+  return GUI::GET::visibility(VIEWS::TOOLS::page(), ::CATALOG);
 }

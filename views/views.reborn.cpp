@@ -40,14 +40,7 @@ auto listed(const VIEWS::View &unit) -> String {
   return String(unit.name) + "." + VIEWS::ROWS;
 }
 
-auto grips() -> Vector<String> {
-  Vector<String> worn;
-  worn.reserve(VIEWS::roster().size() + 1);
-  for (const VIEWS::View &unit : VIEWS::roster())
-    worn.push_back(String(unit.name) + "." + VIEWS::HANDLED);
-  worn.emplace_back(VIEWS::BAR);
-  return worn;
-}
+auto grips() -> Vector<String> { return {VIEWS::BAR}; }
 
 auto authored(const String &id) -> Flag {
   return GUI::GET::extent(VIEWS::sheet(), id.c_str()).h > 0.0f;

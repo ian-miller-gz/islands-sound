@@ -43,4 +43,6 @@ void earlier(GUI::Handle page);
 void after(GUI::Handle page);
 void before(GUI::Handle page);
 
+auto acted(GUI::Handle page, const INPUT::KEYS::Event &key) -> Flag;
+
 }  // namespace SOUND::VIEWS::ARRANGEMENT

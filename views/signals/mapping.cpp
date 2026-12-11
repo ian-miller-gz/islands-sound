@@ -44,8 +44,9 @@ void took(GUI::Handle page) {
 }  // namespace
 
 void SOUND::VIEWS::SIGNALS::mapping() {
+  if (!TOOLS::serves()) return;
   if (paged() == KIND::LOGIC) return aiming();
-  const GUI::Handle page = document();
+  const GUI::Handle page = TOOLS::page();
   const Flag numbered = paged() == KIND::CONTROL;
   GUI::set(page, ::BUTTON, GUI::Visibility{numbered});
   if (!numbered) return ::spread(page, false);
@@ -58,17 +59,19 @@ void SOUND::VIEWS::SIGNALS::mapping() {
 
 void SOUND::VIEWS::SIGNALS::mapping(SHELL::Session &session) {
   if (paged() == KIND::LOGIC) return aiming(session);
-  const GUI::Handle page = document();
-  if (!hung()) return;
+  const GUI::Handle page = TOOLS::page();
+  if (!TOOLS::serves() || !hung()) return;
   const ARRANGEMENT::TRACK::Lane *lane = edited();
   const Flag bare = lane == nullptr || lane->map.empty();
-  session.print(std::format(
-    "mapping {} rows {} cursor {} map {}", ::choosing ? "catalog" : "wired",
-    ::rows.size(), GUI::GET::cursor(page, ::ROWS),
-    bare ? String(::NOTHING) : lane->map));
+  session.print(
+    std::format(
+      "mapping {} rows {} cursor {} map {}", ::choosing ? "catalog" : "wired",
+      ::rows.size(), GUI::GET::cursor(page, ::ROWS),
+      bare ? String(::NOTHING) : lane->map));
   for (const Offer &offer : ::rows)
-    session.print(std::format(
-      "choice {} params {} {}", offer.name,
-      offer.words == NONE ? String(::NOTHING) : std::to_string(offer.words),
-      offer.words == 0 ? "greyed" : "open"));
+    session.print(
+      std::format(
+        "choice {} params {} {}", offer.name,
+        offer.words == NONE ? String(::NOTHING) : std::to_string(offer.words),
+        offer.words == 0 ? "greyed" : "open"));
 }

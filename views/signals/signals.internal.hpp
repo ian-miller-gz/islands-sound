@@ -146,6 +146,7 @@ auto settled(Whole frames) -> Whole;
 
 void easel();
 void easel(SHELL::Session &session);
+void drawn(Flag pencil);
 
 void begun();
 void drawn(const Vector<GUI::SAC::STROKE::Cell> &cells);

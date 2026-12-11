@@ -13,6 +13,7 @@ using namespace SOUND;
 constexpr STRING::Hot TONICS = "piano.tonic";
 constexpr STRING::Hot SCALES = "piano.scale";
 constexpr STRING::Hot RESTING = "menu.scale.off";
+constexpr STRING::Hot TONE = "menu.tonic.hint", GAMUT = "menu.scale.hint";
 constexpr STRING::Hot FIRST = "major";
 
 auto standing(const Key &key) -> Flag {
@@ -21,8 +22,11 @@ auto standing(const Key &key) -> Flag {
 
 auto section() -> Key { return TRANSPORT::keyed(VIEWS::ROLL::marked()); }
 
-void raise(STRING::Hot door, STRING::Hot whose, const Vector<String> &rows) {
+void raise(
+  STRING::Hot door, STRING::Hot whose, const Vector<String> &rows,
+  const Vector<String> &lines) {
   VIEWS::MENU::raise(rows, whose, door);
+  VIEWS::MENU::tips(lines);
 }
 
 void tonics(GUI::Handle page) {
@@ -36,7 +40,7 @@ void tonics(GUI::Handle page) {
   Vector<String> rows;
   for (Whole tonic = 0; tonic < CLASSES; ++tonic)
     rows.push_back(String(SCORE::classed(tonic)));
-  ::raise(VIEWS::ROLL::TONIC, ::TONICS, rows);
+  ::raise(VIEWS::ROLL::TONIC, ::TONICS, rows, {TEXT::get(::TONE)});
 }
 
 void scales(GUI::Handle page) {
@@ -51,14 +55,17 @@ void scales(GUI::Handle page) {
   Vector<String> rows;
   for (STRING::Hot name : names) rows.push_back(String(name));
   rows.push_back(TEXT::get(::RESTING));
-  ::raise(VIEWS::ROLL::SCALE, ::SCALES, rows);
+  Vector<String> lines(names.size(), TEXT::get(::GAMUT));
+  lines.push_back(VIEWS::TOOLTIPS::filled(::RESTING));
+  ::raise(VIEWS::ROLL::SCALE, ::SCALES, rows, lines);
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ROLL::doors() {
-  const GUI::Handle page = document();
   notate();
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   ::tonics(page);
   ::scales(page);
   const Key held = ::section();
@@ -70,7 +77,7 @@ void SOUND::VIEWS::ROLL::doors() {
 }
 
 void SOUND::VIEWS::ROLL::doors(SHELL::Session &session) {
-  const GUI::Handle page = document();
+  const GUI::Handle page = TOOLS::page();
   notate(session);
   if (GET::notation() != TONAL) return;
   session.print(

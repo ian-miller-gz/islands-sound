@@ -11,6 +11,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot CELL = "entry";
 constexpr Float OVER = 1.0f;
+constexpr Flag FIXED = false;
 
 VIEWS::Sided<VIEWS::Pool> pool;
 
@@ -25,16 +26,16 @@ auto down() -> Float {
          VIEWS::BAND;
 }
 
-auto placed(Float frames, Float west, Float scale) -> Float {
-  return (frames / Float(VIEWS::ARRANGEMENT::GRAIN) - west) * scale;
+auto placed(Float frames, Float west, Float scale) -> GUI::Position {
+  return {(frames / Float(VIEWS::ARRANGEMENT::GRAIN) - west) * scale};
 }
 
-auto unplaced(Float place, Float west, Float scale) -> Whole {
-  const Float across = place / scale + west;
+auto unplaced(GUI::Position place, Float west, Float scale) -> Whole {
+  const Float across = place.x / scale + west;
   const Whole frame =
     across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ARRANGEMENT::GRAIN));
-  const Flag free = !VIEWS::ARRANGEMENT::snapped() ||
-                    GUI::GET::chorded(VIEWS::document()).alt;
+  const Flag free =
+    !VIEWS::ARRANGEMENT::snapped() || GUI::GET::chorded(VIEWS::document()).alt;
   return VIEWS::pulsed(free ? frame : VIEWS::ARRANGEMENT::runged(frame));
 }
 
@@ -60,7 +61,7 @@ void cells(
   for (Whole at = 0; at < dressed.size(); ++at) {
     const String id = ::cell(at);
     const Whole span = VIEWS::spanned(dressed, at, step.span);
-    const Float place = ::placed(Float(dressed[at].at), west, scale);
+    const Float place = ::placed(Float(dressed[at].at), west, scale).x;
     GUI::set(page, id.c_str(), GUI::Position{place, band});
     GUI::set(
       page, id.c_str(),
@@ -84,7 +85,7 @@ void SOUND::VIEWS::ARRANGEMENT::cycle(
   const Float west = GUI::NGA::GET::pan(page, board().c_str()).x;
   ::cells(step, dressed, west, scale);
   VIEWS::handled(strip(), west, scale, ::unplaced);
-  VIEWS::flagged(strip(), west, scale, ::down(), ::placed);
+  VIEWS::flagged(strip(), west, scale, ::down(), ::placed, ::FIXED);
   VIEWS::asked(
     strip(), dressed, step.span, VIEWS::pulsed, VIEWS::OFFER::ARRANGEMENT);
   VIEWS::CHANGES::lay(tape());

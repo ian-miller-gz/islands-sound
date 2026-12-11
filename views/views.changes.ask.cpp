@@ -27,6 +27,7 @@ void SOUND::VIEWS::CHANGES::asked(const Vector<Mark> &marks) {
   for (const Mark &mark : marks) {
     if (ask.target != mark.id) continue;
     ::asking = mark;
-    return MENU::raise({TEXT::get(::ERASES)}, ask.x, ask.y, ::WHOSE);
+    MENU::raise({TEXT::get(::ERASES)}, ask.x, ask.y, ::WHOSE);
+    return MENU::tips({TOOLTIPS::filled(::ERASES)});
   }
 }

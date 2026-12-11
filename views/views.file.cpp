@@ -49,7 +49,7 @@ void mained(Whole row) {
   VIEWS::ASK::raise(
     ::PRUNE, {TEXT::get(::HEAD),
               TEXT::fill(::NOTE, COMMANDS::unused()),
-              {TEXT::get(::REMOVES), TEXT::get(::CANCELS)},
+              {::REMOVES, ::CANCELS},
               true});
 }
 
@@ -86,5 +86,6 @@ void SOUND::VIEWS::file() {
   VIEWS::MENU::raise(
     TEXT::GET::strings(::ROWS),
     ::FILED, ::DOOR);
+  VIEWS::MENU::tips(VIEWS::TOOLTIPS::filled(::ROWS));
   ::raised = true;
 }

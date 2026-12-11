@@ -4,7 +4,6 @@
 #include <island/gui/nga.hpp>
 
 #include "../views.internal.hpp"
-#include "../views.lit.hpp"
 #include "piano.acts.hpp"
 #include "piano.loudness.hpp"
 #include "piano.notation.hpp"
@@ -14,25 +13,20 @@ using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 namespace LOUDNESS = SOUND::VIEWS::ROLL::LOUDNESS;
 
-constexpr STRING::Hot DOOR = "piano.loudness.door";
 constexpr STRING::Hot OPEN = "open";
 constexpr STRING::Hot SHUT = "shut";
-constexpr STRING::Hot PLACE = "place";
 constexpr STRING::Hot LINE = "loudness {} stems {}";
 constexpr STRING::Hot STEM = "stem {} note {} loud {}";
 constexpr Whole SHOWN = 1, HIDDEN = 0;
 constexpr Float FLAT = 1.0f;
 constexpr Float ORIGIN = 0.0f;
 
-auto opened() -> Flag { return ROLL::faced().loudness == ::SHOWN; }
-
 auto shown(GUI::Handle page) -> Flag {
-  if (GUI::GET::clicked(page, ::DOOR)) LOUDNESS::toggle();
-  const Flag open = ::opened();
+  LOUDNESS::door();
+  const Flag open = LOUDNESS::GET::opened();
   LOUDNESS::inset(page, open);
   if (GUI::GET::visibility(page, LOUDNESS::STRIP) == open) return open;
   GUI::set(page, LOUDNESS::STRIP, GUI::Visibility{open});
-  VIEWS::light(page, ::DOOR, open ? VIEWS::MARK : ::PLACE);
   return open;
 }
 
@@ -75,19 +69,26 @@ void SOUND::VIEWS::ROLL::loudness() {
 
 void SOUND::VIEWS::ROLL::loudness(SHELL::Session &session) {
   const Vector<LOUDNESS::Stem> &stems = LOUDNESS::stems();
-  session.print(std::format(
-    ::LINE, ::opened() ? ::OPEN : ::SHUT, ::opened() ? stems.size() : 0));
-  if (!::opened()) return;
+  session.print(
+    std::format(
+      ::LINE, LOUDNESS::GET::opened() ? ::OPEN : ::SHUT,
+      LOUDNESS::GET::opened() ? stems.size() : 0));
+  if (!LOUDNESS::GET::opened()) return;
   for (Whole at = 0; at < stems.size(); ++at)
-    session.print(std::format(
-      ::STEM, at, stems[at].index,
-      LOUDNESS::loud(LOUDNESS::velocity(stems[at]))));
+    session.print(
+      std::format(
+        ::STEM, at, stems[at].index,
+        LOUDNESS::loud(LOUDNESS::velocity(stems[at]))));
   LOUDNESS::edited(session);
   LOUDNESS::value(session);
 }
 
+auto SOUND::VIEWS::ROLL::LOUDNESS::GET::opened() -> Flag {
+  return ROLL::faced().loudness == ::SHOWN;
+}
+
 void SOUND::VIEWS::ROLL::LOUDNESS::toggle() {
-  ROLL::faced().loudness = ::opened() ? ::HIDDEN : ::SHOWN;
+  ROLL::faced().loudness = LOUDNESS::GET::opened() ? ::HIDDEN : ::SHOWN;
 }
 
 void SOUND::VIEWS::ROLL::loud(GUI::Handle) { LOUDNESS::toggle(); }

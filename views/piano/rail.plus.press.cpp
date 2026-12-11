@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../../text.hpp"
 #include "../views.menu.marked.hpp"
 #include "piano.internal.hpp"
 
@@ -7,7 +8,7 @@ using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 namespace ROWS = SOUND::VIEWS::ROLL::ROWS;
 
-constexpr STRING::Hot WHOSE = "piano.plus";
+constexpr STRING::Hot WHOSE = "piano.plus", TIP = "menu.plus.hint";
 
 Key raised;
 ROWS::Gap opened;
@@ -24,6 +25,7 @@ void raise(const String &name, const Key &key, const ROWS::Gap &gap) {
   ::opened = gap;
   ::door = name;
   VIEWS::MENU::raise(rows, ::WHOSE, ::door.c_str(), ticks);
+  VIEWS::MENU::tips({TEXT::get(::TIP)});
 }
 
 void press(const String &name, const Key &key, const ROWS::Gap &gap) {

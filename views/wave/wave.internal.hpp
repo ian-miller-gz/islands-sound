@@ -56,12 +56,12 @@ auto shown(const Clip &clip) -> Flag;
 void grips();
 auto fade(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;
 void menu();
-
 struct Asked {
   Whole row = NONE, end = NONE;
 };
 
 auto worded() -> Vector<String>;
+auto hinted() -> Vector<String>;
 auto shapes(const Asked &asked) -> Whole;
 void shaped(const Asked &asked, Whole taken);
 void lines();

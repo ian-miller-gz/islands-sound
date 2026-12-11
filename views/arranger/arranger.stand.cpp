@@ -6,10 +6,7 @@
 
 namespace {
 using namespace SOUND;
-using VIEWS::SPLIT::BELOW;
-using VIEWS::SPLIT::UPPER;
 
-constexpr STRING::Hot TOOLS = "tools";
 constexpr Float WHOLE = 0.0f;
 
 auto standers() -> Vector<const VIEWS::View *> {
@@ -29,20 +26,13 @@ auto SOUND::VIEWS::ARRANGER::facing(Whole region) -> const View & {
   return paged(region) == NONE ? ARRANGEMENT::face() : LANE::face();
 }
 
-auto SOUND::VIEWS::ARRANGER::doubled() -> Flag {
-  return faced(UPPER) != nullptr && faced(BELOW) != nullptr;
-}
-
 void SOUND::VIEWS::ARRANGER::stand(GUI::Handle page) {
   using namespace SOUND::VIEWS;
   const Whole region = ARRANGER::region();
   const View &face = facing(region);
-  const Flag lit = !ARRANGER::doubled() || SPLIT::focused() == region;
   for (const View *unit : ::standers()) {
     show(*unit, unit == &face);
-    GUI::set(
-      page, (String(unit->name) + "." + ::TOOLS).c_str(),
-      GUI::Visibility{unit == &face && lit});
+    if (TOOLS::serves()) TOOLS::show(unit->name, unit == &face);
   }
   ::placed(page, face.name);
   if (paged(region) != NONE) LANE::paged(paged(region));

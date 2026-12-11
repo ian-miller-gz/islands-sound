@@ -10,9 +10,8 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot MARKED = "mark";
-constexpr STRING::Hot LABEL = "label";
-constexpr STRING::Hot CELL = "entry";
+constexpr STRING::Hot MARKED = "mark", LABEL = "label";
+constexpr STRING::Hot CELL = "entry", TIP = "ruler";
 constexpr STRING::Hot INK = "rulerink";
 constexpr STRING::Hot BUTTON = "button";
 constexpr STRING::Hot PANEL = "panel";
@@ -41,6 +40,7 @@ void build(Whole count) {
     const String id = ::tick(at);
     ::place(page, strip, ::BUTTON, id, {}, {});
     GUI::set(page, id.c_str(), GUI::Style{::CELL});
+    VIEWS::TOOLTIPS::note(page, id, ::TIP);
     const String hair = id + "." + ::MARKED;
     ::place(page, id, ::PANEL, hair, {}, {});
     GUI::set(page, hair.c_str(), GUI::Style{::INK});

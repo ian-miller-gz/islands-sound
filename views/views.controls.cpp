@@ -35,7 +35,7 @@ auto settled(const VIEWS::View &unit, Float across, Float down)
   const VIEWS::View &face = VIEWS::GET::face(unit);
   const GUI::Extent floor = ::floors(face), ceiling = ::ceilings(face);
   if (face.flat) return {::clamped(across, floor.w, ceiling.w), ::FLAT};
-  if (face.split)
+  if (VIEWS::GET::split(face))
     return {
       ::clamped(across, floor.w, ceiling.w),
       ::clamped(down, floor.h, ceiling.h)};
@@ -50,6 +50,11 @@ auto SOUND::VIEWS::GET::face(const View &unit) -> const View & {
 
 auto SOUND::VIEWS::GET::board(const View &unit) -> String {
   return String(face(unit).name) + "." + BOARD;
+}
+
+auto SOUND::VIEWS::GET::split(const View &unit) -> Flag {
+  const View &one = face(unit);
+  return one.split != nullptr && one.split();
 }
 
 auto SOUND::VIEWS::zoom(Float factor) -> Flag { return zoom(factor, factor); }

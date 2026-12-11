@@ -61,6 +61,7 @@ void SOUND::VIEWS::WAVE::LEVEL::door(GUI::Handle page, Whole row) {
   if (!GUI::GET::visibility(page, cell.c_str())) return;
   const String door = cell + "." + RIG::STEPPED;
   GUI::set(page, door.c_str(), GUI::Visibility{true});
-  if (RIG::asked(page, cell))
-    VIEWS::MENU::raise(::labels(), cell.c_str(), door.c_str());
+  if (!RIG::asked(page, cell)) return;
+  VIEWS::MENU::raise(::labels(), cell.c_str(), door.c_str());
+  VIEWS::MENU::tips(VIEWS::TOOLTIPS::filled(::LABELS));
 }

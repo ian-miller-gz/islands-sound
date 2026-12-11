@@ -34,7 +34,7 @@ auto SOUND::VIEWS::ROLL::STAFF::tipped(Integer place, Flag foot) -> Float {
 
 auto SOUND::VIEWS::ROLL::STAFF::boxed(const Stem &stem) -> Box {
   const Float head = centred(stem.from);
-  const Float top = std::min(head, stem.tip);
+  const Float top = std::min(head, stem.tip) + topped(stem);
   return {{anchored(stem), top}, {::upright(), std::abs(stem.tip - head)}};
 }
 
@@ -49,6 +49,7 @@ auto SOUND::VIEWS::ROLL::STAFF::ended(
   const Float west = anchored(stem);
   const Float east =
     beam.to == NONE ? west + ::FLAG : anchored(far) + ::upright();
-  const Ends line = {{west, stem.tip + lean}, {east, far.tip + lean}};
+  const Float rise = lean + topped(stem);
+  const Ends line = {{west, stem.tip + rise}, {east, far.tip + rise}};
   return {::along(line, west + inset), ::along(line, east - inset)};
 }

@@ -18,18 +18,25 @@ constexpr STRING::Hot DOOR = "piano.bench.notation";
 constexpr STRING::Hot WHOSE = "piano.notation";
 constexpr STRING::Hot LINE = "bench notation {} map {}";
 constexpr STRING::Hot APART = " ";
-constexpr Whole COUNT = std::size(ROLL::NOTATIONS);
+constexpr Whole COUNT = std::size(ROLL::SHOWN::DRAWINGS);
 
 VIEWS::Sided<Whole> pinned = {{NONE, NONE}};
+
+auto row() -> Whole {
+  const Whole drawing = ROLL::GET::drawing();
+  if (drawing < ::COUNT) return drawing;
+  return ROLL::find(ROLL::GET::notation(), ROLL::PRESENTATION::GRID);
+}
 
 void raise() {
   Vector<String> rows;
   Vector<Flag> ticks;
   for (Whole row = 0; row < ::COUNT; ++row) {
-    rows.push_back(TEXT::get(ROLL::SHOWN::NOTATIONS[row]));
-    ticks.push_back(row == ROLL::GET::notation());
+    rows.push_back(TEXT::get(ROLL::SHOWN::DRAWINGS[row]));
+    ticks.push_back(row == ::row());
   }
   VIEWS::MENU::raise(rows, ::WHOSE, ::DOOR, ticks);
+  VIEWS::MENU::tips(VIEWS::TOOLTIPS::filled(ROLL::SHOWN::DRAWINGS));
 }
 
 void shown(GUI::Handle page, Whole notation) {
@@ -51,12 +58,14 @@ auto hosted() -> const VIEWS::View * {
   return nullptr;
 }
 
-void settle(Whole notation) {
+void settle(Whole drawing, Flag taken) {
   const VIEWS::View *unit = ::hosted();
-  if (notation == ::pinned() || unit == nullptr) return;
   const GUI::NGA::Zoom zoom =
     GUI::NGA::GET::zoom(VIEWS::document(), ROLL::board().c_str());
-  if (VIEWS::zoom(*unit, zoom.value, zoom.down)) ::pinned() = notation;
+  const Flag even = !ROLL::GET::staffed() || zoom.value == zoom.down;
+  if (taken && ROLL::GET::staffed() && ROLL::GET::pitched()) ROLL::owe();
+  if ((drawing == ::pinned() && even) || unit == nullptr) return;
+  if (VIEWS::zoom(*unit, zoom.value, zoom.down)) ::pinned() = drawing;
 }
 
 }  // namespace
@@ -65,22 +74,17 @@ auto SOUND::VIEWS::ROLL::faced() -> LANE::Face & {
   return LANE::faced(LANE::edited(KIND::NOTES));
 }
 
-auto SOUND::VIEWS::ROLL::GET::notation() -> Whole {
-  const Whole notation = faced().notation;
-  return notation < ::COUNT ? notation : TONAL;
-}
-
 void SOUND::VIEWS::ROLL::notate() {
-  const GUI::Handle page = document();
   const Whole row = MENU::taken(::WHOSE);
-  if (row < ::COUNT) faced().notation = row;
-  if (GUI::GET::clicked(page, ::DOOR)) ::raise();
+  if (row < ::COUNT) faced().drawing = row;
   const Whole notation = GET::notation();
-  GUI::set(page, ::DOOR, GUI::Text{TEXT::get(SHOWN::NOTATIONS[notation])});
-  ::shown(page, notation);
-  ::settle(notation);
+  ::settle(GET::drawing(), row < ::COUNT);
   map();
-  present();
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
+  if (GUI::GET::clicked(page, ::DOOR)) ::raise();
+  GUI::set(page, ::DOOR, GUI::Text{TEXT::get(SHOWN::DRAWINGS[::row()])});
+  ::shown(page, notation);
 }
 
 void SOUND::VIEWS::ROLL::notate(SHELL::Session &session) {

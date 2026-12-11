@@ -54,5 +54,6 @@ void SOUND::VIEWS::SPLIT::draw(GFX::Pass &pass) {
     REBORN::kept(page);
     ::keep();
   }
+  TOOLTIPS::rows(page);
   GUI::flush(page, pass);
 }

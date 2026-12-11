@@ -71,6 +71,7 @@ void raised(GUI::Handle page, Whole end, const String &cell) {
   VIEWS::MENU::raise(
     WAVE::worded(), at.x, at.y + size.h + ::GAP, cell.c_str(),
     WAVE::shapes(::about));
+  VIEWS::MENU::tips(WAVE::hinted());
 }
 
 }  // namespace

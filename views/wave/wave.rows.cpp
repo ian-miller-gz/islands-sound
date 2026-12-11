@@ -4,6 +4,7 @@
 #include "../lane/lane.face.hpp"
 #include "../../kind.hpp"
 #include "wave.placed.hpp"
+#include "../views.tools.hpp"
 #include "wave.rows.hpp"
 
 namespace {
@@ -11,9 +12,6 @@ using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
 namespace RIG = SOUND::VIEWS::RIG;
 
-constexpr STRING::Hot LINE = "stretch {} {}";
-constexpr STRING::Hot SHIFTED = "shift {} pitch={} cents={}";
-constexpr Whole ROW = 0, PITCH = 1, CENTS = 2;
 constexpr STRING::Hot HIDDEN[] = {
   "head",        RIG::STEPPED,  RIG::BOUND,    RIG::BYPASSED,
   "mark",        RIG::RESTORED, RIG::WARNED,   RIG::ARMED,
@@ -42,11 +40,6 @@ auto sources() -> Vector<RIG::Source> {
 
 auto cell(Whole row) -> String { return std::format("{}.{}", WAVE::ROWS, row); }
 
-auto text(GUI::Handle page, Whole row) -> String {
-  const String dial = std::format("{}.{}", ::cell(row), RIG::DIALLED);
-  return GUI::GET::text(page, dial.c_str());
-}
-
 void turned(
   GUI::Handle page, Whole row, const RIG::Source &source, Float column) {
   const String cell = ::cell(row);
@@ -68,7 +61,8 @@ void turned(GUI::Handle page, const Vector<RIG::Source> &sources) {
 }  // namespace
 
 void SOUND::VIEWS::WAVE::rows() {
-  const GUI::Handle page = document();
+  if (!TOOLS::serves()) return;
+  const GUI::Handle page = TOOLS::page();
   const Flag shown = chosen() != NONE;
   const Vector<RIG::Source> sources = ::sources();
   const Whole count = Whole(shown) * sources.size();
@@ -87,14 +81,4 @@ void SOUND::VIEWS::WAVE::rows() {
   STRETCH::commit();
   SHIFT::commit();
   TUNE::commit();
-}
-
-void SOUND::VIEWS::WAVE::rows(SHELL::Session &session) {
-  level(session);
-  const Whole row = chosen();
-  if (row == NONE) return;
-  const GUI::Handle page = document();
-  session.print(std::format(::LINE, row, ::text(page, ::ROW)));
-  session.print(
-    std::format(::SHIFTED, row, ::text(page, ::PITCH), ::text(page, ::CENTS)));
 }

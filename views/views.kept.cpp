@@ -2,6 +2,7 @@
 #include "views.attention.hpp"
 #include "views.internal.hpp"
 #include "views.split.hpp"
+#include "views.tools.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,13 +17,7 @@ auto boarded(const VIEWS::View &unit) -> Flag {
          VIEWS::owns(String(unit.name), VIEWS::PAN);
 }
 
-auto grips() -> Vector<String> {
-  Vector<String> worn;
-  for (const VIEWS::View &unit : VIEWS::roster())
-    worn.push_back(String(unit.name) + "." + VIEWS::HANDLED);
-  worn.emplace_back(VIEWS::BAR);
-  return worn;
-}
+auto grips() -> Vector<String> { return {VIEWS::BAR}; }
 
 void seated(const FIELDS::Map &face, const String &grip) {
   const GUI::Handle page = VIEWS::sheet();
@@ -47,6 +42,7 @@ auto SOUND::VIEWS::kept() -> FIELDS::Map {
   face[::VIEWED] = String(standing());
   SPLIT::keep(face);
   ATTENTION::keep(face);
+  TOOLS::keep(face);
   for (const View &unit : roster()) {
     if (::boarded(unit)) VIEWS::KEPT::board(face, unit);
     const String rows = String(unit.name) + "." + ROWS;
@@ -74,5 +70,6 @@ void SOUND::VIEWS::keep(const FIELDS::Map &face) {
     if (unit.restore != nullptr) unit.restore(face);
   }
   ATTENTION::restore(face);
+  TOOLS::restore(face);
   for (const String &grip : ::grips()) ::seated(face, grip);
 }

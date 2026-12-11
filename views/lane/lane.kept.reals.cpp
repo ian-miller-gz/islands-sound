@@ -23,6 +23,7 @@ constexpr Row REALS[] = {
   {"gain", [](LANE::Face &one) -> Float & { return one.gain; }},
   {"range", [](LANE::Face &one) -> Float & { return one.range; }},
   {"deep", [](LANE::Face &one) -> Float & { return one.deep; }},
+  {"density", [](LANE::Face &one) -> Float & { return one.density; }},
   {"entry.x", [](LANE::Face &one) -> Float & { return one.entry.pan.x; }},
   {"entry.y", [](LANE::Face &one) -> Float & { return one.entry.pan.y; }},
   {"entry.across",

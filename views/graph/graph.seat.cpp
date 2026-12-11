@@ -12,6 +12,8 @@ using namespace SOUND::VIEWS::WIRED::SEAT;
 using VIEWS::WIRED::CELL;
 using VIEWS::WIRED::WIDE;
 
+constexpr STRING::Hot QUIETED = "graph.quiet", OPENED = "graph.face";
+
 void knob(const String &box, Whole out, Whole shift) {
   const GUI::Handle page = VIEWS::document();
   const String id = VIEWS::WIRED::knob(box, out);
@@ -35,6 +37,7 @@ void dot(const String &box) {
     {CELL, CELL});
   GUI::set(page, id.c_str(), GUI::Style{BOARDS::PLATE});
   GUI::set(page, id.c_str(), GUI::Size{LETTER});
+  VIEWS::TOOLTIPS::note(page, id, ::QUIETED);
 }
 
 void face(const String &box) {
@@ -46,6 +49,7 @@ void face(const String &box) {
   GUI::set(page, id.c_str(), GUI::Style{BOARDS::PLATE});
   GUI::set(page, id.c_str(), GUI::Size{LETTER});
   GUI::set(page, id.c_str(), GUI::Text{OPENS});
+  VIEWS::TOOLTIPS::note(page, id, ::OPENED);
 }
 
 void ports(const String &id, const Node &node, Whole shift) {

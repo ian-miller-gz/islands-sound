@@ -8,7 +8,6 @@ using VIEWS::ENDS::Bed;
 using VIEWS::ENDS::Line;
 
 constexpr STRING::Hot PANEL = "panel";
-constexpr STRING::Hot MUTED = "loopbed";
 constexpr Float NORTH = 0.0f;
 constexpr Float HALF = 0.5f;
 
@@ -21,7 +20,7 @@ auto bedded(const Bed &bed, Whole row) -> String {
 void SOUND::VIEWS::ENDS::spread(GUI::Handle page, const Bed &bed, Whole row) {
   const String id = ::bedded(bed, row);
   BOARDS::place(page, named(bed, row).c_str(), ::PANEL, id, {}, {});
-  GUI::set(page, id.c_str(), GUI::Style{::MUTED});
+  GUI::set(page, id.c_str(), GUI::Style{VIEWS::ENDS::MUTED});
   GUI::set(page, id.c_str(), GUI::Depth{bed.under - LAID});
 }
 

@@ -7,6 +7,7 @@
 #include "../views.changes.hpp"
 #include "../views.hpp"
 #include "../views.marks.hpp"
+#include "../views.tools.hpp"
 
 namespace SOUND::VIEWS::ARRANGEMENT {
 
@@ -20,10 +21,10 @@ constexpr Float INSET = 6.0f;
 constexpr Float PAD = 2.0f;
 constexpr Float NAMED = GUTTER - INSET * 2.0f;
 
-constexpr Float TITLE = 20.0f;
+constexpr Float TITLE = 28.0f;
 
-constexpr Float CABLE = 10.0f;
-constexpr Float SHUT = 44.0f;
+constexpr Float CABLE = 22.0f;
+constexpr Float SHUT = 56.0f;
 constexpr Float OPEN = 96.0f;
 constexpr Float GAP = 6.0f;
 constexpr Float CURB = 3.0f;
@@ -128,6 +129,7 @@ void bands(SHELL::Session &session);
 struct Ribbon {
   Float top = 0.0f, bottom = 0.0f;
   String name;
+  Whole track = 0;
 };
 
 auto ribbons() -> Vector<Ribbon>;
@@ -165,6 +167,9 @@ auto lift(Whole track, Whole lane, Whole placement) -> Flag;
 auto lifted(const Vector<Whole> &rows) -> Flag;
 
 auto drawing(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;
+
+void drawn(Flag pencil);
+auto drawn() -> Flag;
 
 auto carrying() -> Whole;
 

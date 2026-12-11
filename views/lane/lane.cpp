@@ -14,7 +14,6 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot NAME = "lane";
-constexpr STRING::Hot TOOLS = "tools";
 constexpr Whole EDITABLE[] = {
   KIND::NOTES, KIND::AUDIO, KIND::CONTROL, KIND::PROGRAM, KIND::LOGIC};
 
@@ -32,13 +31,12 @@ auto faces() -> Vector<const VIEWS::View *> {
   return {&VIEWS::ROLL::face(), &VIEWS::SIGNALS::face(), &VIEWS::WAVE::face()};
 }
 
-void gated(GUI::Handle page) {
+void gated() {
   const VIEWS::View *stands = VIEWS::LANE::faced();
+  const Flag serves = VIEWS::TOOLS::serves();
   for (const VIEWS::View *unit : ::faces()) {
-    const Flag on = unit == stands;
-    VIEWS::show(*unit, on);
-    GUI::set(
-      page, (String(unit->name) + "." + ::TOOLS).c_str(), GUI::Visibility{on});
+    VIEWS::show(*unit, unit == stands);
+    if (serves) VIEWS::TOOLS::show(unit->name, unit == stands);
   }
 }
 
@@ -48,7 +46,7 @@ void shed() {
 }
 
 void run() {
-  ::gated(VIEWS::document());
+  ::gated();
   VIEWS::LANE::swap(::paged());
   VIEWS::LANE::settle();
   if (VIEWS::LANE::faced() == &VIEWS::SIGNALS::face())

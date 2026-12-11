@@ -25,7 +25,7 @@ void doom(const String &name) {
   VIEWS::ASK::raise(
     ::DROP, {TEXT::get(::HEAD),
              TEXT::fill(::NOTE, name),
-             {TEXT::get(::DOORS[0]), TEXT::get(::DOORS[1])},
+             {::DOORS[0], ::DOORS[1]},
              true});
 }
 

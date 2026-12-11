@@ -25,7 +25,7 @@ style call color=#d9822bff edge=#2a1f18ff border=0 hover=#e8963fff press=#f0a35a
 style selected color=#66411dff hover=#66411dff press=#a1652aff
 style dimmed color=#51371fff hover=#51371fff press=#a1652aff
 style focus color=#00000000 edge=#fa934eff border=2
-style lanemark style=selected border=0
+style lanemark edge=#f3e9d8ff border=2
 style paper color=#1f1712ff edge=#c9b59aff border=0.5 hover=#66411dff
 style chrome color=#00000000 edge=#f3e9d8ff border=0 hover=#00000000 press=#00000000 glow=#fa934eff
 
@@ -41,8 +41,7 @@ style tabfoot color=#3a2c22ff border=0
 style rule color=#5a4636ff border=0
 style accent style=icon edge=#fa934eff
 style armlit style=icon edge=#fa934eff
-style arm style=icon edge=#777068ff
-style arming style=icon edge=#fd7464ff
+style arm style=icon edge=#f3e9d8ff
 style exportchosen color=#fa934eff
 style ring color=#ffaf7e33 edge=#00000000 border=0
 style board style=box border=2
@@ -84,8 +83,9 @@ style slide style=clear border=2
 style outtake color=#5a4e44bb hover=#6a5e54cc press=#7a6e64dd wash=#ffffff33 border=0
 style cover color=#ff968733 border=0
 style armed color=#ff9687ff hover=#ffb0a4ff press=#f1897bff border=0 edge=#3b2a1eff
-style mutelit color=#95c9ffff edge=#3b2a1eff border=0 hover=#add5ffff press=#bfdeffff
-style sololit color=#d6c665ff edge=#3b2a1eff border=0 hover=#e3d372ff press=#eddd7cff
+style arming style=armed edge=#f3e9d8ff border=2
+style mutelit color=#95c9ffff edge=#3b2a1eff border=2 hover=#add5ffff press=#bfdeffff
+style sololit color=#d6c665ff edge=#3b2a1eff border=2 hover=#e3d372ff press=#eddd7cff
 style range color=#3f664399 border=0
 style rangename color=#a9e4b8ff
 style rangecontrol color=#255b9c99 border=0
@@ -124,12 +124,18 @@ style dimdata edge=#6be1f666
 style heardnotes edge=#a7deacb3
 style heardcontrol edge=#8bbeffb3
 style heardprogram edge=#ad98d5b3
-style washaudio color=#6c352e4d border=0
-style washnotes color=#3f66434d border=0
-style washlogic color=#6d540a4d border=0
-style washcontrol color=#255b9c4d border=0
-style washprogram color=#5537814d border=0
-style washdata color=#00515d4d border=0
+style washaudio color=#6c352e59 border=0
+style washnotes color=#3f664359 border=0
+style washlogic color=#6d540a59 border=0
+style washcontrol color=#255b9c59 border=0
+style washprogram color=#55378159 border=0
+style washdata color=#00515d59 border=0
+style headaudio color=#6c352ee6 border=0
+style headnotes color=#3f6643e6 border=0
+style headlogic color=#6d540ae6 border=0
+style headcontrol color=#255b9ce6 border=0
+style headprogram color=#553781e6 border=0
+style headdata color=#00515de6 border=0
 style curvecontrol color=#8bbeffff border=0.75
 style curveprogram color=#ad98d5ff border=0.75
 style curvelogic color=#e7bf57ff border=0.75

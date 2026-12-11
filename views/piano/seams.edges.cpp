@@ -22,12 +22,14 @@ auto flushed(const Vector<Whole> &flush, Whole at) -> Flag {
   return std::find(flush.begin(), flush.end(), at) != flush.end();
 }
 
-void haired(Vector<::Hair> &hairs, Float x, Flag parted, Float scale) {
-  if (!parted) return hairs.push_back({x, ::NORTH, VIEWS::ROLL::ROWS::deep()});
+void haired(Vector<::Hair> &hairs, Whole pulses, Flag parted, Float scale) {
+  const VIEWS::ROLL::SYSTEMS::Place at = VIEWS::ROLL::SYSTEMS::placed(pulses);
+  const Float deep = VIEWS::ROLL::ROWS::deep();
+  if (!parted) return hairs.push_back({at.x, at.y + ::NORTH, deep});
   const Float mark = VIEWS::ROLL::SEAMS::MARK / scale;
-  const Float top = VIEWS::ROLL::ROWS::deep() * ::HALF - mark * ::HALF;
-  hairs.push_back({x, ::NORTH, top});
-  hairs.push_back({x, top + mark, VIEWS::ROLL::ROWS::deep() - top - mark});
+  const Float top = deep * ::HALF - mark * ::HALF;
+  hairs.push_back({at.x, at.y + ::NORTH, top});
+  hairs.push_back({at.x, at.y + top + mark, deep - top - mark});
 }
 
 auto haired(const Vector<Whole> &flush) -> Vector<::Hair> {
@@ -36,12 +38,8 @@ auto haired(const Vector<Whole> &flush) -> Vector<::Hair> {
     VIEWS::ROLL::scaled() > ::STILL ? VIEWS::ROLL::scaled() : 1.0f;
   Vector<::Hair> hairs;
   for (const VIEWS::ROLL::Span &span : lit) {
-    ::haired(
-      hairs, VIEWS::ROLL::across(span.opens), ::flushed(flush, span.opens),
-      scale);
-    ::haired(
-      hairs, VIEWS::ROLL::across(span.closes), ::flushed(flush, span.closes),
-      scale);
+    ::haired(hairs, span.opens, ::flushed(flush, span.opens), scale);
+    ::haired(hairs, span.closes, ::flushed(flush, span.closes), scale);
   }
   return hairs;
 }

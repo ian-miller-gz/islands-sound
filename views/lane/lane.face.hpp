@@ -32,8 +32,7 @@ struct Face {
   GUI::NGA::Pan pan;
   GUI::NGA::Zoom zoom = {UNSEEN};
   Whole number = NONE;
-  Whole notation = 0;
-  Whole presentation = 0;
+  Whole drawing = 0;
   Vector<String> mapped;
   Vector<Added> added;
   Whole clip = NONE;
@@ -48,6 +47,7 @@ struct Face {
   Float gain = UNSET;
   Float range = UNSET;
   Float deep = UNSET;
+  Float density = UNSET;
   Whole map = 0;
   Sight entry;
   String root;
@@ -67,6 +67,8 @@ void faces(SHELL::Session &session);
 void keep(FIELDS::Map &face);
 
 void restore(const FIELDS::Map &face);
+
+void migrate(const FIELDS::Map &face, Whole n, Face &one);
 
 auto words() -> Vector<SHELL::Command>;
 

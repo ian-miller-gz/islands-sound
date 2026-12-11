@@ -75,8 +75,8 @@ void door(GUI::Handle page, Whole row);
 namespace DETAIL {
 
 auto sources() -> Vector<RIG::Source>;
-
 void doors(GUI::Handle page, Whole first);
+auto hinted(Whole at) -> Vector<String>;
 
 }  // namespace DETAIL
 

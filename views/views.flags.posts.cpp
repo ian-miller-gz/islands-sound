@@ -43,3 +43,9 @@ auto SOUND::VIEWS::posts(const String &strip) -> Vector<Post> {
       standing, Post::BOUND, 0, setting.ends, strip + "." + String(ENDS));
   return standing;
 }
+
+void SOUND::VIEWS::furled(const String &strip) {
+  const GUI::Handle page = document();
+  for (const Post &post : posts(strip))
+    GUI::set(page, post.id.c_str(), GUI::Visibility{false});
+}

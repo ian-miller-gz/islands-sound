@@ -14,6 +14,7 @@ constexpr STRING::Hot DOOR = "trace.edit.channel";
 constexpr STRING::Hot LABEL = "trace.edit.channelled";
 constexpr STRING::Hot UNSET = "none";
 constexpr STRING::Hot UNSHOWN = "menu.channel.none";
+constexpr STRING::Hot TIP = "menu.channel.hint";
 constexpr Whole BASE = 1;
 
 auto rows() -> const Vector<String>& {
@@ -36,6 +37,12 @@ auto shown() -> Vector<String> {
   return shown;
 }
 
+auto tips() -> Vector<String> {
+  Vector<String> lines(::rows().size(), TEXT::get(::TIP));
+  lines.front() = VIEWS::TOOLTIPS::filled(::UNSHOWN);
+  return lines;
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::TRACE::EDIT::spoken(Whole channel) -> String {
@@ -49,8 +56,10 @@ auto SOUND::VIEWS::TRACE::EDIT::channelling(GUI::Handle page) -> Flag {
   const Whole row = VIEWS::MENU::taken(::DOOR);
   if (row < ::rows().size())
     COMMANDS::channel(sheet().track, sheet().lane, ::rows()[row]);
-  if (shown && GUI::GET::clicked(page, ::DOOR))
+  if (shown && GUI::GET::clicked(page, ::DOOR)) {
     VIEWS::MENU::raise(::shown(), ::DOOR, ::DOOR);
+    VIEWS::MENU::tips(::tips());
+  }
   GUI::set(page, ::DOOR, GUI::Text{shown ? ::said(held()->channel) : String()});
   return row != NONE;
 }

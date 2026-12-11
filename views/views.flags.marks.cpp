@@ -11,10 +11,8 @@
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot WHOSE = "marks";
-constexpr STRING::Hot FIGURES = "0123456789";
-constexpr STRING::Hot TAGGED = "told.marks.tagged";
-constexpr STRING::Hot LOOPED = "told.marks.looped";
+constexpr STRING::Hot WHOSE = "marks", TAGGED = "told.marks.tagged";
+constexpr STRING::Hot FIGURES = "0123456789", LOOPED = "told.marks.looped";
 
 Span bar;
 Whole offered = 0;
@@ -82,10 +80,10 @@ auto marked(const String &strip, const GUI::NGA::Ask &ask) -> Whole {
   return std::strtoul(word.c_str(), nullptr, 10);
 }
 
-auto worded(Whole rows) -> Vector<String> {
+auto worded(Whole rows, VIEWS::TOOLTIPS::Reading said) -> Vector<String> {
   Vector<String> labels;
   for (Whole row = 0; row < rows && row < std::size(::ROWS); ++row)
-    labels.push_back(TEXT::get(::ROWS[row].label));
+    labels.push_back(said(::ROWS[row].label));
   return labels;
 }
 
@@ -108,5 +106,6 @@ void SOUND::VIEWS::asked(
   ::bar = {pulsed(at < 0 ? 0 : Whole(at)), pulsed(Whole(end))};
   if (::bar.to <= ::bar.from) return void(::bar = {});
   ::offered = rows;
-  MENU::raise(::worded(rows), ask.x, ask.y, ::WHOSE);
+  MENU::raise(::worded(rows, TEXT::get), ask.x, ask.y, ::WHOSE);
+  MENU::tips(::worded(rows, TOOLTIPS::filled));
 }

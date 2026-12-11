@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "graph.browse.internal.hpp"
 #include "graph.keys.hpp"
+#include "graph.panel.hpp"
 #include "../views.hotkeys.hpp"
 
 namespace {
@@ -53,8 +54,7 @@ constexpr Stroke STROKES[] = {
    .control = true,
    .shift = true,
    .browsing = true,
-   .act = ::dropped,
-   .name = "close"},
+   .act = ::dropped},
   {.action = KEYS::LEFT, .browsing = true, .act = ::climbed, .name = ::UP},
   {.action = KEYS::ERASE, .browsing = true, .act = ::climbed, .name = ::UP},
   {.action = KEYS::RIGHT, .browsing = true, .act = ::opened, .name = "open"},
@@ -72,6 +72,10 @@ auto matched(const ::Stroke &stroke, const KEYS::Event &key) -> Flag {
          key.control == stroke.control && key.shift == stroke.shift;
 }
 
+auto aimed(const ::Stroke &stroke) -> GUI::Handle {
+  return stroke.browsing ? VIEWS::TOOLS::page() : VIEWS::document();
+}
+
 }  // namespace
 
 void SOUND::VIEWS::WIRED::keys() {
@@ -79,5 +83,5 @@ void SOUND::VIEWS::WIRED::keys() {
   const KEYS::Event key = VIEWS::struck();
   if (VIEWS::journaled(key)) return;
   for (const ::Stroke &stroke : ::STROKES)
-    if (::matched(stroke, key)) return stroke.act(VIEWS::document(), key);
+    if (::matched(stroke, key)) return stroke.act(::aimed(stroke), key);
 }

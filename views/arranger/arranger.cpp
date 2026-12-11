@@ -22,7 +22,9 @@ auto stander() -> const VIEWS::View & { return facing(region()); }
 
 auto lowered() -> Flag { return faced(BELOW) != nullptr; }
 
-void band(GUI::Handle page) {
+void band() {
+  if (!VIEWS::TOOLS::serves()) return;
+  const GUI::Handle page = VIEWS::TOOLS::page();
   const String id = String(NAME) + "." + ::SESSION;
   if (GUI::GET::clicked(page, id.c_str())) VIEWS::ARRANGER::turned(NONE);
   GUI::set(page, id.c_str(), GUI::Style{::page() == NONE ? ::MARKED : ::PLAIN});
@@ -33,21 +35,21 @@ void run() {
   if (region() == BELOW && !seen(BELOW))
     turned(BELOW, paged(UPPER) == NONE ? offered().kind : NONE);
   VIEWS::ARRANGER::follow();
-  ::band(page);
-  VIEWS::ARRANGER::label(page);
-  VIEWS::ARRANGER::TOOLS::seat(page);
+  ::band();
+  VIEWS::ARRANGER::label();
   VIEWS::ARRANGER::stand(page);
 }
 
 void state(SHELL::Session &session) {
   const VIEWS::View &stands = ::stander();
-  session.print(std::format(
-    "arranger page {} face {}", VIEWS::ARRANGER::spoken(), stands.name));
+  session.print(
+    std::format(
+      "arranger page {} face {}", VIEWS::ARRANGER::spoken(), stands.name));
   if (::lowered())
-    session.print(std::format(
-      "arranger lower {} focus {}", spoken(BELOW),
-      facing(VIEWS::SPLIT::focused()).name));
-  VIEWS::ARRANGER::TOOLS::state(session);
+    session.print(
+      std::format(
+        "arranger lower {} focus {}", spoken(BELOW),
+        facing(VIEWS::SPLIT::focused()).name));
   VIEWS::LANE::marked(session);
   VIEWS::LANE::faces(session);
   if (stands.state != nullptr) stands.state(session);
@@ -56,7 +58,6 @@ void state(SHELL::Session &session) {
 [[maybe_unused]] const Flag offered = VIEWS::offer(
   {.name = NAME,
    .opening = true,
-   .plate = true,
    .controls = {VIEWS::ZOOM, VIEWS::PAN},
    .run = ::run,
    .door = VIEWS::ARRANGER::door,

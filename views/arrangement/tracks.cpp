@@ -3,6 +3,7 @@
 
 #include "../../commands.hpp"
 #include "../../timeline.hpp"
+#include "../views.letters.hpp"
 #include "../views.swatch.hpp"
 #include "tracks.internal.hpp"
 
@@ -19,7 +20,7 @@ Whole counted = 0;
 Whole born = 0;
 
 void named(GUI::Handle page, const String &cell, Whole track) {
-  GUI::set(page, cell.c_str(), GUI::Text{TIMELINE::held().tracks[track].name});
+  VIEWS::LETTERS::fit(page, cell.c_str(), TIMELINE::held().tracks[track].name);
 }
 
 void chipped(GUI::Handle page, const String &cell, Whole row, Whole track) {
