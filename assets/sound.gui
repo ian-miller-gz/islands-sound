@@ -523,9 +523,6 @@ panel root style=clear anchor=stretch
     panel settings.audio.tab.plate style=tab x=162 y=32 w=72 h=29
       button settings.audio.tab style=tabword size=13 x=0 y=0 w=72 h=29
       label settings.audio.tab.hint visible=false
-    panel settings.developer.tab.plate style=tab x=238 y=32 w=88 h=29
-      button settings.developer.tab style=tabword size=13 x=0 y=0 w=88 h=29
-      label settings.developer.tab.hint visible=false
     label settings.themed style=muted size=12 x=10 y=68 w=142 h=16
     button settings.own style=place size=14 x=10 y=86 w=142 h=26
     label settings.shaded style=muted size=12 x=159 y=68 w=142 h=16
@@ -643,9 +640,6 @@ panel root style=clear anchor=stretch
     label settings.cache.16.hint visible=false
     button settings.cache.clear style=place size=14 x=362 y=416 w=80 h=26 visible=false
     label settings.cache.clear.hint visible=false
-    label settings.developed style=muted size=12 x=10 y=72 w=440 h=16 visible=false
-    button settings.developer style=place size=14 x=10 y=90 w=440 h=26 visible=false
-    label settings.developer.hint visible=false
     button settings.close style=place size=14 anchor=southeast x=-10 y=-8 w=80 h=24
     label settings.close.hint visible=false
     panel keyrow style=clear visible=false

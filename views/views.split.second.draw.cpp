@@ -6,9 +6,9 @@
 #include "../graph.hpp"
 #include "../text.hpp"
 
-#include "developer/developer.hpp"
 #include "views.controls.hpp"
 #include "views.internal.hpp"
+#include "views.overlay.hpp"
 #include "views.reborn.hpp"
 #include "views.tooltips.hpp"
 #include "views.split.internal.hpp"
@@ -57,5 +57,5 @@ void SOUND::VIEWS::SPLIT::draw(GFX::Pass &pass) {
     ::keep();
   }
   TOOLTIPS::rows(page);
-  DEVELOPER::flush(page, pass);
+  OVERLAY::get().flush(page, pass);
 }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/graphics/windows.hpp>
 
-#include "developer/developer.hpp"
 #include "views.internal.hpp"
+#include "views.overlay.hpp"
 #include "views.raised.hpp"
 #include "views.split.regions.hpp"
 #include "views.windows.hpp"
@@ -56,7 +56,7 @@ auto SOUND::VIEWS::WINDOWS::claimant() -> GUI::Handle {
 }
 
 auto SOUND::VIEWS::WINDOWS::unclaimed() -> INPUT::KEYS::Event {
-  if (DEVELOPER::handed()) return DEVELOPER::unclaimed();
+  if (OVERLAY::get().handed()) return OVERLAY::get().unclaimed();
   const Stand stand(fronted());
   const GUI::Handle twin = SPLIT::second();
   const INPUT::KEYS::Event above = GUI::GET::keyed(sheet());
@@ -68,7 +68,8 @@ auto SOUND::VIEWS::WINDOWS::unclaimed() -> INPUT::KEYS::Event {
 
 void SOUND::VIEWS::WINDOWS::keyed() {
   const Stand stand(fronted());
-  GUI::focus(DEVELOPER::handed() ? DEVELOPER::panel() : claimant(), true);
+  const OVERLAY::Overlay &over = OVERLAY::get();
+  GUI::focus(over.handed() ? over.panel() : claimant(), true);
   RAISED::hold();
 }
 

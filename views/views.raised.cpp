@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include "developer/developer.hpp"
+#include "views.overlay.hpp"
 #include "views.raised.hpp"
 #include "views.settings.hpp"
 #include "views.split.regions.hpp"
@@ -76,7 +76,7 @@ auto SOUND::VIEWS::RAISED::owned(const INPUT::KEYS::Event &key) -> Flag {
 }
 
 void SOUND::VIEWS::RAISED::hold() {
-  if (DEVELOPER::hold()) {
+  if (OVERLAY::get().hold()) {
     ::held = GUI::NONE;
     return;
   }
