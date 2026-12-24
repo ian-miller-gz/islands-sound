@@ -16,6 +16,8 @@ constexpr Whole STEPS = 1;
 
 auto faced() -> LANE::Face& { return LANE::faced(WAVE::laned()); }
 
+auto seen() -> const LANE::Face& { return LANE::seen(WAVE::laned()); }
+
 namespace FLAG {
 
 constexpr STRING::Hot NAME = "wave.rows.onsets";
@@ -24,7 +26,7 @@ auto published() -> AUDIO::PLUGIN::Control {
   return {.steps = ::STEPS, .least = ::OFF, .most = ::ON};
 }
 
-auto read() -> Float { return ::faced().onsets != 0 ? ::ON : ::OFF; }
+auto read() -> Float { return ::seen().onsets != 0 ? ::ON : ::OFF; }
 
 void write(Float value) { ::faced().onsets = Whole(std::lround(value)); }
 
@@ -38,7 +40,7 @@ auto published() -> AUDIO::PLUGIN::Control {
   return {.resting = ONSET::RESTING, .least = ::OFF, .most = ::ON};
 }
 
-auto read() -> Float { return ::faced().sense; }
+auto read() -> Float { return ::seen().sense; }
 
 void write(Float value) { ::faced().sense = std::clamp(value, ::OFF, ::ON); }
 
@@ -50,7 +52,7 @@ constexpr STRING::Hot NAME = "wave.rows.notes";
 
 auto published() -> AUDIO::PLUGIN::Control { return ::FLAG::published(); }
 
-auto read() -> Float { return ::faced().notes != 0 ? ::ON : ::OFF; }
+auto read() -> Float { return ::seen().notes != 0 ? ::ON : ::OFF; }
 
 void write(Float value) { ::faced().notes = Whole(std::lround(value)); }
 

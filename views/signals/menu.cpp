@@ -14,7 +14,6 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot ERASES = "menu.signals.delete";
-constexpr STRING::Hot SHAPED = "shape";
 constexpr STRING::Hot WHOSE = "signals";
 
 struct Offer {
@@ -52,23 +51,11 @@ auto standing(Whole row) -> Whole {
   return NONE;
 }
 
-void shaped(const Vector<Whole> &rows, Whole shape) {
-  const Vector<VIEWS::SIGNALS::Point> &drawn = VIEWS::SIGNALS::shown();
-  HISTORY::begin();
-  for (const Whole row : rows) {
-    const Whole stock = drawn[row].stock;
-    HISTORY::take(stock, INVENTORY::held().stocks[stock]);
-    INVENTORY::shape(stock, drawn[row].index, shape);
-    HISTORY::wrote(::SHAPED, stock, INVENTORY::held().stocks[stock]);
-  }
-  HISTORY::end();
-}
-
 void took(GUI::Handle page, Whole taken, Whole asked) {
   const Vector<Whole> rows = ::mates(asked);
   if (taken >= std::size(::OFFERS))
     return (void)VIEWS::SIGNALS::erase(page, rows);
-  ::shaped(rows, ::OFFERS[taken].shape);
+  VIEWS::SIGNALS::reshape(VIEWS::SIGNALS::joined(rows), ::OFFERS[taken].shape);
 }
 
 }  // namespace

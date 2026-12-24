@@ -25,8 +25,9 @@ auto gain(Whole at, Whole end, Whole place) -> Float {
 }
 
 void join(Take &made, const Take &piece, Whole from, Whole at, Whole end) {
-  for (Whole lane = 0; lane < made.lanes.size(); ++lane) {
-    Vector<Float> &target = made.lanes[lane];
+  Samples::Held &lanes = made.lanes.own();
+  for (Whole lane = 0; lane < lanes.size(); ++lane) {
+    Vector<Float> &target = lanes[lane];
     const Vector<Float> &shifted = piece.lanes[lane];
     const Whole to = std::min(from + shifted.size(), target.size());
     for (Whole place = from; place < to; ++place)

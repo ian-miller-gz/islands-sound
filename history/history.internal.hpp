@@ -9,6 +9,8 @@ void stir();
 
 void folded(Edit &tail, const Edit &fresh);
 
+auto strung(Whole arc) -> Vector<Strung>;
+
 auto standing() -> Whole;
 
 auto arced() -> Edit *;

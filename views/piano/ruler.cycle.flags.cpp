@@ -2,9 +2,13 @@
 #include <island/gui/nga.hpp>
 
 #include "../../transport.hpp"
-#include "../views.internal.hpp"
-#include "piano.hands.hpp"
+#include "../views.cycle.hpp"
+#include "../views.flags.internal.hpp"
+#include "piano.bench.hpp"
 #include "piano.ruler.hpp"
+#include "piano.spans.hpp"
+#include "piano.tape.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,15 +18,15 @@ namespace SYSTEMS = SOUND::VIEWS::ROLL::SYSTEMS;
 struct Folds {
   VIEWS::Fold fold = nullptr;
   VIEWS::Unfold unfold = nullptr;
-  Flag free = false;
+  VIEWS::Fold shut = nullptr;
   void (*washed)(const RULER::Band &front) = nullptr;
 };
 
 void still(const RULER::Band &) {}
 
 constexpr Folds FOLDS[] = {
-  {RULER::folded, RULER::unfolded, false, ::still},
-  {RULER::banded, RULER::unbanded, true, RULER::washed}};
+  {RULER::folded, RULER::unfolded, nullptr, ::still},
+  {RULER::banded, RULER::unbanded, RULER::shut, RULER::washed}};
 
 auto folds() -> const Folds & {
   return ::FOLDS[Whole(SYSTEMS::GET::wrapped())];
@@ -65,11 +69,22 @@ auto SOUND::VIEWS::ROLL::RULER::unfolded(
 void SOUND::VIEWS::ROLL::RULER::cycle(
   const Vector<Band> &bands, const GUI::SAC::LADDER::Rung &step) {
   const Band &front = bands.front();
+  lit(bands, papered() && MODE::editing());
+  if (papered() && !MODE::editing()) return bared(bands);
   const ::Folds &laid = ::folds();
   VIEWS::handled(front.id, ::west(), scaled(), laid.unfold);
-  VIEWS::flagged(front.id, ::west(), scaled(), ::down(), laid.fold, laid.free);
+  VIEWS::flagged(
+    front.id, ::west(), scaled(), ::down(), laid.fold, laid.shut,
+    !MODE::editing());
   laid.washed(front);
   for (const Band &band : bands) asked(band, step);
+}
+
+void SOUND::VIEWS::ROLL::RULER::bared(const Vector<Band> &bands) {
+  VIEWS::FLAGS::Seat &seat = VIEWS::FLAGS::seated(bands.front().id);
+  VIEWS::FLAGS::loops(seat, 0);
+  VIEWS::FLAGS::tags(seat, 0);
+  for (const Band &band : bands) VIEWS::CHANGES::shed(tape(band));
 }
 
 void SOUND::VIEWS::ROLL::cycle(SHELL::Session &session) {

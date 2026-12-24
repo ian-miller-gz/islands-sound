@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/input.hpp>
 
-#include "arrangement.internal.hpp"
+#include "acts.internal.hpp"
 #include "arrangement.opened.hpp"
 #include "keys.internal.hpp"
+#include "stroke.internal.hpp"
 
 void SOUND::VIEWS::ARRANGEMENT::keys() {
   const GUI::Handle page = VIEWS::document();

@@ -4,6 +4,8 @@
 #include <island/gui/nga.hpp>
 
 #include "piano.acts.hpp"
+#include "piano.internal.hpp"
+#include "piano.loose.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,6 +18,10 @@ struct Window {
 };
 
 auto window(GUI::Handle page) -> Window {
+  if (VIEWS::ROLL::papered()) {
+    const VIEWS::ROLL::SYSTEMS::Seen seen = VIEWS::ROLL::SYSTEMS::GET::seen();
+    return {Integer(seen.from), Integer(seen.to)};
+  }
   const Float grain = VIEWS::ROLL::grain();
   const Float west = GUI::NGA::GET::pan(page, VIEWS::ROLL::board().c_str()).x;
   const Float from = west > ::STILL ? west : ::STILL;

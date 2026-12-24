@@ -29,7 +29,7 @@ void tie(GUI::Handle page, const String &bar);
 void tie(GUI::Handle page, const String &bar, Float run, Float rise);
 
 auto notes(const Clip &clip) -> Vector<CONTOUR::Found>;
-auto spelled(Whole pitch) -> String;
+auto spelled(const Bar &bar) -> String;
 void notes();
 void notes(SHELL::Session &session);
 

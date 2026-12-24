@@ -5,7 +5,6 @@
 #include <utility>
 
 #include "../commands.hpp"
-#include "../session.hpp"
 #include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.ask.hpp"
@@ -17,7 +16,8 @@ namespace fs = std::filesystem;
 
 constexpr STRING::Hot REPLACE = "export.replace";
 constexpr STRING::Hot SUFFIX = ".wav";
-constexpr STRING::Hot NEEDED = "export.note.needed";
+constexpr STRING::Hot LOOPLESS = "export.note.loopless";
+constexpr STRING::Hot CLIPLESS = "export.note.clipless";
 constexpr STRING::Hot UNCHOSEN = "export.note.unchosen";
 constexpr STRING::Hot RUNNING = "export.note.running";
 constexpr STRING::Hot HEAD = "ask.export.replace.head";
@@ -25,12 +25,6 @@ constexpr STRING::Hot STANDING = "ask.export.replace.note";
 constexpr STRING::Hot DOORS[] = {
   "ask.export.replace.replace", "ask.export.replace.cancel"};
 Flag agreed = false, ran = false;
-
-auto plain(String name) -> String {
-  for (char &letter : name)
-    if (letter == '/' || static_cast<unsigned char>(letter) < ' ') letter = '_';
-  return name.empty() ? String("track") : name;
-}
 
 auto targets(const Vector<Flag> &chosen, const String &folder)
   -> Vector<String> {
@@ -40,14 +34,18 @@ auto targets(const Vector<Flag> &chosen, const String &folder)
   for (Whole track = 0; track < tracks.size() && track < chosen.size();
        ++track) {
     if (!chosen[track]) continue;
-    const String base = ::plain(tracks[track].name);
-    String name = base;
-    for (Whole twin = 2; std::ranges::find(taken, name) != taken.end(); ++twin)
-      name = std::format("{} ({})", base, twin);
+    const String name = VIEWS::EXPORT::named(taken, tracks[track].name);
     taken.push_back(name);
     paths[track] = (fs::path(folder) / (name + ::SUFFIX)).string();
   }
   return paths;
+}
+
+auto bare(const COMMANDS::EXPORTS::Form &form) -> String {
+  const Span span = COMMANDS::EXPORTS::spanned(form);
+  if (span.to > span.from || form.range == COMMANDS::EXPORTS::SONG) return {};
+  return TEXT::get(
+    form.range == COMMANDS::EXPORTS::LOOP ? ::LOOPLESS : ::CLIPLESS);
 }
 
 auto standing(const Vector<String> &paths) -> Whole {
@@ -63,10 +61,10 @@ auto SOUND::VIEWS::EXPORT::asked() -> Flag {
   return ::agreed = ASK::taken(::REPLACE) == 0;
 }
 
-auto SOUND::VIEWS::EXPORT::take(
-  const Vector<Flag> &chosen, const String &folder) -> String {
-  if (folder.empty()) return TEXT::get(::NEEDED);
-  const Vector<String> paths = ::targets(chosen, folder);
+auto SOUND::VIEWS::EXPORT::take(const Vector<Flag> &chosen) -> String {
+  const COMMANDS::EXPORTS::Form form = FORM::get();
+  if (const String why = ::bare(form); !why.empty()) return why;
+  const Vector<String> paths = ::targets(chosen, folder());
   if (std::ranges::all_of(paths, &String::empty)) return TEXT::get(::UNCHOSEN);
   const Whole stood = ::standing(paths);
   if (stood != 0 && !std::exchange(::agreed, false)) {
@@ -77,8 +75,7 @@ auto SOUND::VIEWS::EXPORT::take(
                   true});
     return "";
   }
-  keep(folder);
-  if (!COMMANDS::EXPORTS::begin(paths)) return TEXT::get(::RUNNING);
+  if (!COMMANDS::EXPORTS::begin(paths, form)) return TEXT::get(::RUNNING);
   return COMMANDS::EXPORTS::running() ? COMMANDS::EXPORTS::progress()
                                       : COMMANDS::EXPORTS::told();
 }

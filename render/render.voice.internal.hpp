@@ -3,6 +3,7 @@
 #include <island/audio.hpp>
 #include <threads.hpp>
 
+#include "../pace.hpp"
 #include "../score.hpp"
 
 namespace SOUND::RENDER::VOICE {
@@ -20,9 +21,16 @@ struct Call {
   Whole head = 0;
   Whole previous = 0;
   Whole made = 0;
+  Whole ended = 0;
 };
 
 inline Call call;
+
+inline Whole ahead = 0;
+
+inline PACE::Line line;
+
+void paced(Whole frames);
 
 auto pulled(AUDIO::Sample *into, Whole frames, void *) -> Whole;
 

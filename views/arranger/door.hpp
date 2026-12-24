@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include "../arrangement/arrangement.face.hpp"
+#include "../lane/lane.face.hpp"
 #include "arranger.internal.hpp"
 
 namespace SOUND::VIEWS::ARRANGER {

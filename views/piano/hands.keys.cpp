@@ -3,11 +3,14 @@
 #include <island/gui/seat.hpp>
 #include <island/input.hpp>
 
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "piano.acts.hpp"
 #include "piano.hands.hpp"
-#include "piano.internal.hpp"
+#include "piano.ledger.hpp"
+#include "piano.loose.hpp"
 #include "piano.loudness.hpp"
+#include "piano.touch.hpp"
 
 #include <algorithm>
 
@@ -16,9 +19,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot ERASED = "erase";
 
-void taken(Whole stock) {
-  VIEWS::ROLL::took(stock);
-}
+void taken(Whole stock) { VIEWS::ROLL::took(stock); }
 
 void wrote(Whole stock) {
   HISTORY::wrote(::ERASED, stock, INVENTORY::held().stocks[stock]);
@@ -69,7 +70,7 @@ void SOUND::VIEWS::ROLL::plucked(GUI::Handle page) {
     return a.stock != b.stock ? a.stock < b.stock : a.index > b.index;
   });
   HISTORY::begin();
-  for (const Pip &pip : chosen) {
+  for (const Pip &pip : once(chosen)) {
     if (pip.stock >= INVENTORY::held().stocks.size()) continue;
     Score score = INVENTORY::held().stocks[pip.stock].score;
     if (!SCORE::erase(score, pip.index)) continue;
@@ -84,6 +85,7 @@ void SOUND::VIEWS::ROLL::keyed() {
   const GUI::Handle page = VIEWS::document();
   const INPUT::KEYS::Event key = VIEWS::struck();
   if (key.action != INPUT::KEYS::TEXT || key.codepoint != 0) LOUDNESS::rested();
+  if (!loose().empty() && VIEWS::undoing(key)) return dropped(page);
   if (VIEWS::journaled(key)) return;
   VIEWS::ROLL::acted(page, key);
 }

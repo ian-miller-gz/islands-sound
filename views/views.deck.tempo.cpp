@@ -10,7 +10,6 @@
 #include "../transport.hpp"
 #include "views.changes.hpp"
 #include "views.deck.tempo.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;

@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "graph.instance.hpp"
+#include "graph.intake.hpp"
 #include "graph.internal.hpp"
 
 namespace {
@@ -49,9 +51,10 @@ auto SOUND::GRAPH::PLAN::dialled(Whole node)
 }
 
 auto SOUND::GRAPH::remembered(const String &node, Whole parameter) -> Float {
-  const PLUGIN::Offer *offer = offered(node);
-  if (offer == nullptr || offer->surface->held == nullptr) return 0.0f;
-  return offer->surface->held(instance(node), parameter);
+  if (const Handed *turn = INTAKE::awaited(handed(node), parameter);
+      turn != nullptr)
+    return turn->edge.value;
+  return INSTANCE::held(node, parameter);
 }
 
 auto SOUND::GRAPH::hand(const String &node, Whole parameter, Float value)

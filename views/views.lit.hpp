@@ -11,6 +11,8 @@ struct Row {
 
 void clear();
 
+void mark(const String &id, STRING::Hot style);
+
 }  // namespace SOUND::VIEWS::LIT
 
 namespace SOUND::VIEWS {

@@ -36,6 +36,7 @@ struct Seat {
   Float gap = 0.0f;
   Float west = 0.0f;
   Flag listed = false;
+  Flag broad = false;
 };
 
 auto dressed(GUI::Handle page, const AUDIO::PLUGIN::Control &published)
@@ -47,8 +48,8 @@ void stand(
   Float value);
 auto worded(const AUDIO::PLUGIN::Control &published, Float value) -> String;
 auto worded(
-  const AUDIO::PLUGIN::Control &published, Float value,
-  const String &reading) -> String;
+  const AUDIO::PLUGIN::Control &published, Float value, const String &reading)
+  -> String;
 auto places(const String &reading) -> Whole;
 auto stepped(const AUDIO::PLUGIN::Control &published, Float value) -> Whole;
 auto valued(const AUDIO::PLUGIN::Control &published, Whole step) -> Float;
@@ -62,13 +63,27 @@ auto cut(GUI::Handle page, const String &cell, const String &whole) -> String;
 void wear(
   GUI::Handle page, const String &cell, const AUDIO::PLUGIN::Control &published,
   Float value);
-auto chosen(
-  GUI::Handle page, const String &cell, const AUDIO::PLUGIN::Control &published,
-  Float value) -> Flag;
 auto asked(GUI::Handle page, const String &cell) -> Flag;
 
 auto fitted(GUI::Handle page, const String &dial, const String &whole)
   -> String;
+
+auto rested(GUI::Handle page, const String &dial) -> Flag;
+
+auto typing(GUI::Handle page, const String &dial) -> Flag;
+void fill(GUI::Handle page, const String &dial, const String &run);
+void open(
+  GUI::Handle page, const String &dial, const String &whole, const String &cut);
+
+void title(GUI::Handle page, const String &cell, const String &whole);
+
+struct Shown {
+  const AUDIO::PLUGIN::Control &published;
+  Float value = 0.0f;
+  Flag choice = false;
+  String said;
+};
+void draw(GUI::Handle page, const String &cell, const Shown &shown);
 
 void turn(
   GUI::Handle page, const String &cell, const Source &source, Float column);

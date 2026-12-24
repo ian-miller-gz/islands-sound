@@ -5,14 +5,14 @@
 #include <island/gui/window.hpp>
 
 #include "views.controls.hpp"
-#include "views.internal.hpp"
 #include "views.seen.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr Float STILL = 0.0f, UNTURNED = 0.0f, SAME = 1.0f;
-constexpr Float NOTCH = 48.0f;
+const CONSTANTS::Constant NOTCH{
+  "wheel.scroll", "Scroll per wheel notch", 48.0f, 8.0f, 240.0f};
 
 using Act = void (*)(const VIEWS::View &unit, const GUI::NGA::Wheel &turn);
 
@@ -74,6 +74,8 @@ void SOUND::VIEWS::wheeled(const View &unit, const GUI::NGA::Wheel &turn) {
   if (!owns(unit.name, ZOOM) || turn.turns == ::UNTURNED) return;
   const GUI::NGA::Zoom scale = GET::seen(unit).zoom;
   if (scale.value <= ::STILL || scale.down <= ::STILL) return;
+  if (const View &face = GET::face(unit); face.aimed != nullptr)
+    face.aimed(turn);
   for (const ::Law &law : ::LAWS)
     if (law.control == turn.control && law.shift == turn.shift)
       return law.act(unit, turn);

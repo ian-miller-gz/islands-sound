@@ -3,6 +3,7 @@
 
 #include "../graph.hpp"
 #include "../kind.hpp"
+#include "commands.change.hpp"
 #include "commands.internal.hpp"
 
 using namespace SOUND;
@@ -32,10 +33,14 @@ auto SOUND::COMMANDS::recast(Whole track, Whole lane, Whole kind) -> Flag {
     .word = HISTORY::WORD::KIND, .at = at, .now = KIND::spoken(kind)};
   channel.stood = stated(channel);
   kinded.stood = stated(kinded);
+  const Vector<Wire> wires = GRAPH::held().wires;
   if (!state(kinded, kinded.now)) return false;
   channel.now = stated(channel);
   HISTORY::record(
-    {.act = kinded.word, .verb = Edit::CHANGED, .changes = {channel, kinded}});
+    {.act = kinded.word,
+     .verb = Edit::CHANGED,
+     .parted = severed(wires),
+     .changes = {channel, kinded}});
   return true;
 }
 

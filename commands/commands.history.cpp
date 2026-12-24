@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../history.hpp"
+#include "commands.history.hpp"
 #include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto ledger() -> String {
   return std::format(
@@ -55,8 +51,9 @@ auto SOUND::COMMANDS::redo() -> String {
 
 void SOUND::COMMANDS::trim(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print("trim <keep>");
+  if (!numbered(session, 1)) return;
   const Whole standing = HISTORY::held().edits.size();
-  HISTORY::trim(::counted(session.arguments[1]));
+  HISTORY::trim(counted(session.arguments[1]));
   session.print(
     std::format("trimmed {}", standing - HISTORY::held().edits.size()));
   session.print(::ledger());

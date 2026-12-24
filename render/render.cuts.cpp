@@ -14,13 +14,9 @@ struct Slot {
 Slot slots[RENDER::CUTS::ROOM];
 Whole count = 0;
 Whole stamp = NONE;
-Whole lost = 0;
 
 void staged(Whole node, const GRAPH::Cut &cut) {
-  if (::count >= RENDER::CUTS::ROOM) {
-    ++::lost;
-    return;
-  }
+  if (::count >= RENDER::CUTS::ROOM) return;
   Slot &slot = ::slots[::count++];
   slot.node = node;
   slot.channel = cut.channel;
@@ -57,5 +53,3 @@ void SOUND::RENDER::CUTS::ended(Wave &wave, Whole node) {
   for (Whole slot = 0; slot < ::count; ++slot)
     if (::slots[slot].node == node) ::ended(::slots[slot], sink, wave.events);
 }
-
-auto SOUND::RENDER::CUTS::GET::dropped() -> Whole { return ::lost; }

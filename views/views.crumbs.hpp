@@ -6,9 +6,13 @@ namespace SOUND::VIEWS::CRUMBS {
 
 constexpr STRING::Hot APART = " › ";
 
+auto parts(Whole region) -> Vector<String>;
+
 auto read(Whole region) -> String;
 
-void doors(GUI::Handle page, STRING::Hot strip, Whole region);
+void doors(
+  GUI::Handle page, STRING::Hot strip, const Vector<String> &parts,
+  Whole region);
 
 void frame();
 

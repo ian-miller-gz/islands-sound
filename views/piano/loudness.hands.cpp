@@ -4,6 +4,7 @@
 #include <island/gui/nga.hpp>
 
 #include "piano.loudness.hpp"
+#include "piano.notes.hpp"
 
 namespace {
 using namespace SOUND;
@@ -58,6 +59,8 @@ void moved(
 
 void SOUND::VIEWS::ROLL::LOUDNESS::stroke(
   GUI::Handle page, const Vector<Stem> &stems) {
+  if (MODE::editing()) ::hold = {};
+  if (MODE::editing()) return;
   const GUI::NGA::Ask press = GUI::NGA::GET::pressed(page, STRIP);
   if (!press.board.empty()) ::opened(page, stems, press);
   const GUI::NGA::Ask held = GUI::NGA::GET::stroked(page, STRIP);
@@ -85,6 +88,10 @@ auto SOUND::VIEWS::ROLL::LOUDNESS::velocity(const Stem &stem) -> Float {
   for (const Touch &one : ::hold.touched)
     if (one.stock == stem.stock && one.index == stem.index) return one.velocity;
   return scored(stem.stock, stem.index);
+}
+
+auto SOUND::VIEWS::ROLL::LOUDNESS::GET::held() -> Flag {
+  return ::hold.standing;
 }
 
 auto SOUND::VIEWS::ROLL::LOUDNESS::GET::grasp() -> Whole {

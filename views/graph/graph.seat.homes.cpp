@@ -13,7 +13,8 @@ using VIEWS::WIRED::Seen;
 using VIEWS::WIRED::WIDE;
 
 using VIEWS::WIRED::SPAN;
-constexpr Float DROP = 90.0f;
+const CONSTANTS::Constant DROP{
+  "graph.row", "Device row height", 90.0f, 40.0f, 240.0f};
 constexpr Whole ACROSS = 3;
 constexpr Float ORIGIN = 0.0f;
 constexpr Float HALVED = 2.0f;

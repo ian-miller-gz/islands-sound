@@ -5,6 +5,7 @@
 #include <store.hpp>
 
 #include "session.doors.hpp"
+#include "session.recover.doors.hpp"
 #include "session.store.internal.hpp"
 
 namespace {
@@ -46,7 +47,8 @@ auto SOUND::SESSION::erase(const String &name) -> Flag {
   if (!exists(name)) return false;
   STORE::erase(store(), ::TABLE, name.c_str());
   STORE::erase(store(), ::FACES, name.c_str());
-  forget(name);
+  part(name);
+  for (const String &key : waiting(name)) forgotten(key);
   return !exists(name);
 }
 

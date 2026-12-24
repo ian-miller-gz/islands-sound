@@ -7,7 +7,7 @@
 #include "../score.hpp"
 #include "../transport.hpp"
 #include "../views.hpp"
-#include "commands.internal.hpp"
+#include "commands.transport.hpp"
 
 namespace {
 using namespace SOUND;
@@ -60,7 +60,8 @@ void SOUND::COMMANDS::stop(SHELL::Session &session) {
 
 void SOUND::COMMANDS::locate(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print("locate <frame>");
-  TRANSPORT::locate(std::strtoul(session.arguments[1].c_str(), nullptr, 10));
+  if (!numbered(session, 1)) return;
+  TRANSPORT::locate(counted(session.arguments[1]));
   session.print(::stated());
 }
 
@@ -74,6 +75,7 @@ void SOUND::COMMANDS::chase(SHELL::Session &session) {
 
 void SOUND::COMMANDS::tempo(SHELL::Session &session) {
   const Asked ask = asked(session);
+  if (ask.placed && !numbered(session, ask.words + 1)) return;
   if (ask.off && !paced(ask.at))
     return session.print(std::format("tempo refused: no row at {}", ask.at));
   if (ask.words > 1 && !ask.off)

@@ -45,9 +45,10 @@ void lay(
   GUI::Handle page, const String &cell, const Plan &plan, const Band &band);
 
 auto column(GUI::Handle page, const Vector<Row> &wanted, Float wide) -> Float;
-void seat(GUI::Handle page, const String &cell, const Row &row, const Lay &lay);
-void title(GUI::Handle page, const String &cell, const Row &row, Float column);
-void show(GUI::Handle page, const String &cell, const Row &row, const Lay &lay);
+void crown(GUI::Handle page, const String &cell, const Row &row);
+void show(
+  GUI::Handle page, const String &cell, const Row &row,
+  const Standing &standing, const Lay &lay);
 
 void follow(GUI::Handle page, const Plan &plan);
 void closed(GUI::Handle page);

@@ -9,6 +9,10 @@ namespace SOUND::VIEWS::RAISED {
 
 auto up() -> Flag;
 
+auto listed() -> Flag;
+
+auto listed(GUI::Handle page) -> Flag;
+
 auto owned(const Chord &chord) -> Flag;
 
 auto owned(const INPUT::KEYS::Event &key) -> Flag;

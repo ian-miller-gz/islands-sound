@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <store.hpp>
 
+#include "../journal.hpp"
 #include "session.doors.hpp"
 #include "session.store.internal.hpp"
 
@@ -41,21 +42,13 @@ auto SOUND::SESSION::save(
   if (name.empty()) return false;
   const STORE::Handle opened = store();
   if (opened.id == 0) return false;
-  Session document = {
-    .name = name,
-    .arrangement = tracks,
-    .graph = wiring,
-    .history = history,
-    .inventory = pool,
-    .setting = setting,
-    .values = values,
-    .recents = held().recents};
-  FIELDS::Map row = written(document);
+  FIELDS::Map row = written(
+    Parts{tracks, wiring, history, pool, setting, values, held().recents});
   const String minted = mint();
   row[FIELD::STAMP] = minted;
   if (STORE::put(opened, TABLE, {{name, row}}) != 0) return false;
   ::stamped = minted;
-  adopt(document);
+  retitle(name);
   return true;
 }
 
@@ -86,4 +79,5 @@ auto SOUND::SESSION::stale(const String &name) -> Flag {
 void SOUND::SESSION::close() {
   STORE::close(database);
   database = {};
+  JOURNAL::RUN::shut();
 }

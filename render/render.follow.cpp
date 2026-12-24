@@ -55,6 +55,7 @@ void SOUND::RENDER::follow() {
   GRAPH::ROUTES::publish();
   if (shifted()) threaded() = NONE;
   const TRANSPORT::Marker marker = TRANSPORT::marker();
+  released();
   if (marker.locates != ::located) {
     ::located = marker.locates;
     rest();

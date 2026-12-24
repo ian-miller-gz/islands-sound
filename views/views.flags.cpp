@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../transport.hpp"
+#include "views.cycle.hpp"
 #include "views.flags.internal.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -10,11 +10,13 @@ using VIEWS::Cloth;
 using VIEWS::Flight;
 
 constexpr Flag OVER = true;
-constexpr Flag WORDED = true;
+constexpr Flag WORDED = true, CLOSING = true;
 
-auto flight(const FLAGS::Laid &laid, Whole frames) -> Flight {
-  const GUI::Position at = FLAGS::placed(laid, frames);
-  return {.place = at.x, .above = ::OVER, .down = at.y, .free = laid.free};
+auto flight(const FLAGS::Laid &laid, Whole frames, Flag closing = false)
+  -> Flight {
+  const GUI::Position at = FLAGS::placed(laid, frames, closing);
+  return {
+    .place = at.x, .above = ::OVER, .down = at.y, .free = laid.shut != nullptr};
 }
 
 void posts(
@@ -31,7 +33,7 @@ void posts(
 void bounds(const FLAGS::Laid &laid, Vector<Cloth> &row) {
   const Span &ends = TRANSPORT::held().ends;
   Flight from = ::flight(laid, VIEWS::framed(ends.from));
-  Flight to = ::flight(laid, VIEWS::framed(ends.to));
+  Flight to = ::flight(laid, VIEWS::framed(ends.to), ::CLOSING);
   from.shown = to.shown = ends.to > ends.from;
   from.wide = to.wide = VIEWS::ENDED;
   to.closing = true;
@@ -41,19 +43,21 @@ void bounds(const FLAGS::Laid &laid, Vector<Cloth> &row) {
 
 }  // namespace
 
-auto SOUND::VIEWS::FLAGS::placed(const Laid &laid, Whole frames)
+auto SOUND::VIEWS::FLAGS::placed(const Laid &laid, Whole frames, Flag closing)
   -> GUI::Position {
-  return laid.fold(Float(frames), laid.west, laid.scale);
+  const Fold fold = closing && laid.shut != nullptr ? laid.shut : laid.fold;
+  return fold(Float(frames), laid.west, laid.scale);
 }
 
 void SOUND::VIEWS::flagged(
   const String &strip, Float west, Float scale, Float down, Fold fold,
-  Flag free) {
+  Fold shut, Flag still) {
   FLAGS::Seat &seat = FLAGS::seated(strip);
+  FLAGS::stilled(seat, still);
   const Setting &setting = TRANSPORT::held();
   FLAGS::loops(seat, setting.loops.size());
   FLAGS::tags(seat, setting.tags.size());
-  const FLAGS::Laid laid{strip, west, scale, fold, free};
+  const FLAGS::Laid laid{strip, west, scale, fold, shut};
   Vector<Cloth> above, under;
   ::bounds(laid, above);
   ::posts(seat, laid, above);

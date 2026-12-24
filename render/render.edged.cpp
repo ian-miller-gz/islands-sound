@@ -24,10 +24,6 @@ auto beats(Whole frame) -> Float {
 
 }  // namespace
 
-auto SOUND::RENDER::walk(Whole start, Whole frames) -> Walk {
-  return walk(start, frames, true);
-}
-
 auto SOUND::RENDER::walk(Whole start, Whole frames, Flag cycling) -> Walk {
   const Flag cycled = cycling && TRANSPORT::held().looping;
   Walk shaped = walk(start, frames, cycled ? TRANSPORT::cycled(start) : Span{});

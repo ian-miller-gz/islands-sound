@@ -2,7 +2,8 @@
 #include <format>
 
 #include "../transport.hpp"
-#include "views.internal.hpp"
+#include "views.cycle.hpp"
+#include "views.flags.hpp"
 
 namespace {
 using namespace SOUND;

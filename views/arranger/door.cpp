@@ -60,8 +60,12 @@ auto SOUND::VIEWS::ARRANGER::paired(Whole region) -> const Pair & {
 void SOUND::VIEWS::ARRANGER::light(GUI::Handle page, const Pair &pair) {
   const STRING::Hot mark = SPLIT::mark(pair.region);
   const View *face = faced(pair.region);
-  for (const Half &half : HALVES)
-    VIEWS::light(page, pair.*half.id, face == &half.face() ? mark : PLAIN);
+  const Flag hidden = pair.region == SPLIT::BELOW && !SPLIT::open();
+  for (const Half &half : HALVES) {
+    const STRING::Hot style = face == &half.face() ? mark : PLAIN;
+    hidden ? LIT::mark(pair.*half.id, style)
+           : VIEWS::light(page, pair.*half.id, style);
+  }
 }
 
 void SOUND::VIEWS::ARRANGER::door() {

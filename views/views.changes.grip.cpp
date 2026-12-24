@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include "views.changes.hpp"
-#include "views.internal.hpp"
+#include "views.changes.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -33,17 +32,17 @@ auto standing(const String &strip) -> Held & {
   return ::held().back();
 }
 
-void create(GUI::Handle page, const String &strip, const String &id) {
-  GUI::NODES::create(page, strip.c_str(), ::GRIP, id.c_str());
+void create(GUI::Handle page, const CHANGES::Tape &tape, const String &id) {
+  GUI::NODES::create(page, tape.strip.c_str(), ::GRIP, id.c_str());
   GUI::set(page, id.c_str(), GUI::Style{::DRESS});
   GUI::set(page, id.c_str(), GUI::Depth{::OVER});
   GUI::set(page, id.c_str(), GUI::Axis{.across = true});
   GUI::set(
-    page, id.c_str(), GUI::Extent{CHANGES::HANDLE, VIEWS::BAND + CHANGES::INSET});
+    page, id.c_str(), GUI::Extent{CHANGES::HANDLE, CHANGES::cut(tape).deep});
 }
 
 void rebuilt(
-  GUI::Handle page, const String &strip, Held &held,
+  GUI::Handle page, const CHANGES::Tape &tape, Held &held,
   const Vector<CHANGES::Mark> &marks) {
   if (VIEWS::reborn(held.born)) held.grips.clear();
   Vector<String> wanted;
@@ -53,7 +52,7 @@ void rebuilt(
       GUI::NODES::remove(page, id.c_str());
   for (const String &id : wanted)
     if (std::ranges::find(held.grips, id) == held.grips.end())
-      ::create(page, strip, id);
+      ::create(page, tape, id);
   held.grips = wanted;
 }
 
@@ -71,8 +70,8 @@ void landed(const CHANGES::Tape &tape, const CHANGES::Mark &mark) {
   const String id = ::grip(mark);
   if (!GUI::GET::moved(page, id.c_str())) return;
   ::carrying().clear();
-  const Float place =
-    GUI::GET::position(page, id.c_str()).x + CHANGES::HANDLE + ::AIR - mark.east;
+  const Float place = GUI::GET::position(page, id.c_str()).x + CHANGES::HANDLE +
+                      ::AIR - mark.east;
   Whole pulses = tape.pulsed(place);
   if (tape.frames && mark.lifted != nullptr)
     pulses = mark.lifted(mark.at, VIEWS::framed(pulses));
@@ -87,7 +86,7 @@ void SOUND::VIEWS::CHANGES::handled(
   const Tape &tape, const Vector<Mark> &marks) {
   const GUI::Handle page = document();
   Held &held = ::standing(tape.strip);
-  ::rebuilt(page, tape.strip, held, marks);
+  ::rebuilt(page, tape, held, marks);
   ::pressing(page, held);
   for (const Mark &mark : marks) {
     const String id = ::grip(mark);

@@ -6,7 +6,6 @@
 #include "../../kind.hpp"
 #include "../../render.hpp"
 #include "../../timeline.hpp"
-#include "../../transport.hpp"
 #include "signals.overridden.hpp"
 #include "signals.panel.hpp"
 #include "signals.plotted.hpp"
@@ -20,11 +19,6 @@ constexpr STRING::Hot LIVE = "live";
 constexpr STRING::Hot SHOWN = "shown";
 constexpr STRING::Hot HIDDEN = "hidden";
 constexpr STRING::Hot NOTHING = "none";
-
-auto instant() -> Whole {
-  const TRANSPORT::Marker marker = TRANSPORT::marker();
-  return marker.playing ? marker.position : TRANSPORT::mark();
-}
 
 auto said(Flag on) -> String {
   return on ? VIEWS::SIGNALS::reading(VIEWS::SIGNALS::sounded())
@@ -50,7 +44,8 @@ auto SOUND::VIEWS::SIGNALS::worn(STRING::Hot stem) -> String {
 
 auto SOUND::VIEWS::SIGNALS::sounded() -> Float {
   const Address address = target();
-  const TIMELINE::Governed governed = RENDER::governed(address, ::instant());
+  const TIMELINE::Governed governed =
+    RENDER::governed(address, VIEWS::instant());
   return CONTROL::sounding(
            address,
            {.governed = governed.stated,

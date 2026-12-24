@@ -13,7 +13,8 @@ constexpr STRING::Hot PANEL = "piano";
 constexpr STRING::Hot EDGE = "piano.loudness.edge";
 constexpr STRING::Hot HANDLE = "piano.loudness.edge.handle";
 constexpr STRING::Hot DRESS[] = {"handle", "handlelit"};
-constexpr Float ROOM = 96.0f;
+const CONSTANTS::Constant ROOM{
+  "piano.velocity.room", "Room over velocities", 96.0f, 24.0f, 400.0f};
 constexpr Float UNREAD = 0.0f;
 
 struct Seat {
@@ -71,7 +72,7 @@ auto SOUND::VIEWS::ROLL::LOUDNESS::tall(GUI::Handle page) -> Float {
   Seat &seat = ::seats();
   if (VIEWS::reborn(::born())) seat = {};
   if (seat.resting == ::UNREAD) seat.resting = GUI::GET::extent(page, STRIP).h;
-  const Float kept = ROLL::faced().deep;
+  const Float kept = ROLL::seen().deep;
   if (kept < seat.resting) return seat.resting;
   return std::min(kept, ::most(page, seat.resting));
 }

@@ -8,38 +8,36 @@
 namespace {
 using namespace SOUND;
 using VIEWS::RACK::Row;
+using VIEWS::RACK::Standing;
 
 struct Open {
   Row whose;
   String seat;
 };
-VIEWS::Sided<Open> open;
-
-auto typing(GUI::Handle page, const String &dial) -> Flag {
-  return String(GUI::GET::editing(page)) == dial && GUI::GET::seated(page);
-}
+VIEWS::Sided<Open> begun;
 
 void opened(
-  GUI::Handle page, const String &cell, const String &dial, const Row &row) {
-  if (!::typing(page, dial)) return;
-  if (::open().seat != dial) ::open().whose = row;
-  ::open().seat = dial;
-  const String whole = VIEWS::RACK::shown(row);
-  const String run = GUI::GET::text(page, dial.c_str());
-  if (run == whole || run != VIEWS::RACK::fitted(page, cell, row)) return;
-  GUI::set(page, dial.c_str(), GUI::Text{whole});
-  GUI::set(page, dial.c_str(), GUI::Caret{.at = whole.size(), .from = 0});
+  GUI::Handle page, const String &cell, const Row &row,
+  const Standing &standing) {
+  const String dial = cell + "." + VIEWS::RACK::DIALLED;
+  if (!VIEWS::RIG::typing(page, dial)) return;
+  if (::begun().seat != dial) ::begun().whose = row;
+  ::begun().seat = dial;
+  const String cut = VIEWS::RACK::fitted(page, cell, standing);
+  VIEWS::RIG::open(page, dial, standing.said, cut);
 }
 
 auto untouched(
   GUI::Handle page, const String &cell, const String &run,
-  const Row &row) -> Flag {
-  return run == VIEWS::RACK::shown(row) ||
-         run == VIEWS::RACK::fitted(page, cell, row);
+  const Standing &standing) -> Flag {
+  return run == standing.said ||
+         run == VIEWS::RACK::fitted(page, cell, standing);
 }
 
 auto seated(GUI::Handle page, const VIEWS::RACK::Plan &plan) -> String {
-  const auto found = std::ranges::find(plan.rows, ::open().whose);
+  const auto found = std::ranges::find_if(plan.rows, [](const Row &row) {
+    return CONTROL::same(row, ::begun().whose);
+  });
   if (found == plan.rows.end()) return {};
   const String cell =
     VIEWS::RACK::celled(page, plan, Whole(found - plan.rows.begin()));
@@ -49,40 +47,42 @@ auto seated(GUI::Handle page, const VIEWS::RACK::Plan &plan) -> String {
 }  // namespace
 
 void SOUND::VIEWS::RACK::follow(GUI::Handle page, const Plan &plan) {
-  if (::open().seat.empty() || !::typing(page, ::open().seat)) return;
+  if (::begun().seat.empty() || !RIG::typing(page, ::begun().seat)) return;
   const String dial = ::seated(page, plan);
-  if (dial == ::open().seat) return;
-  const String run = GUI::GET::text(page, ::open().seat.c_str());
-  const GUI::Caret caret = GUI::GET::caret(page, ::open().seat.c_str());
+  if (dial == ::begun().seat) return;
+  const String run = GUI::GET::text(page, ::begun().seat.c_str());
+  const GUI::Caret caret = GUI::GET::caret(page, ::begun().seat.c_str());
   GUI::edit(page, dial.c_str());
-  ::open().seat = dial;
+  ::begun().seat = dial;
   if (dial.empty()) return;
   GUI::set(page, dial.c_str(), GUI::Text{run});
   GUI::set(page, dial.c_str(), caret);
 }
 
 void SOUND::VIEWS::RACK::closed(GUI::Handle page) {
-  if (!::open().seat.empty() && !::typing(page, ::open().seat))
-    ::open().seat.clear();
+  if (!::begun().seat.empty() && !RIG::typing(page, ::begun().seat))
+    ::begun().seat.clear();
 }
 
-void SOUND::VIEWS::RACK::typed(
-  GUI::Handle page, const String &cell, const Row &row) {
+auto SOUND::VIEWS::RACK::typed(
+  GUI::Handle page, const String &cell, const Row &row,
+  const Standing &standing) -> Flag {
   const String dial = cell + "." + DIALLED;
-  ::opened(page, cell, dial, row);
-  if (!GUI::GET::committed(page, dial.c_str())) return;
+  ::opened(page, cell, row, standing);
+  if (!GUI::GET::committed(page, dial.c_str())) return false;
   const String run = GUI::GET::text(page, dial.c_str());
-  if (::open().seat == dial && ::open().whose != row) return;
-  if (::untouched(page, cell, run, row)) return;
-  const AUDIO::PLUGIN::Control published = described(row);
-  const RIG::Reading reading = RIG::reading(published, run);
-  const String said = RIG::refused(published, run, reading);
+  if (::begun().seat == dial && !CONTROL::same(::begun().whose, row))
+    return false;
+  if (::untouched(page, cell, run, standing)) return false;
+  const RIG::Reading reading = RIG::reading(standing.published, run);
+  const String said = RIG::refused(standing.published, run, reading);
   if (!said.empty()) note(titled(row) + ": " + said);
   if (reading.read) moved(row, reading.value);
+  return reading.read;
 }
 
 void SOUND::VIEWS::RACK::escape() {
   if (choosing() || !VIEWS::escaped()) return;
-  if (::open().seat.empty()) return ATTENTION::aim({});
-  ::open().seat.clear();
+  if (::begun().seat.empty()) return ATTENTION::aim({});
+  ::begun().seat.clear();
 }

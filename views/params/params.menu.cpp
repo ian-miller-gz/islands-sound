@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../control.hpp"
+#include "../views.automate.hpp"
 #include "../views.menu.acts.hpp"
 #include "params.internal.hpp"
 #include "params.menu.hpp"
 #include "params.map.hpp"
 #include "params.overruled.hpp"
+#include "params.paced.hpp"
 #include "params.panels.hpp"
 
 namespace {
@@ -25,7 +25,7 @@ constexpr STRING::Hot RELEASES = "menu.params.release";
 auto stands(Whole) -> Flag {
   const Vector<RACK::Row> rows = RACK::rows();
   const Whole row = RACK::asked();
-  return row < rows.size() && !RACK::head(rows[row]);
+  return row < rows.size() && !RACK::head(rows[row]) && !RACK::paced(rows[row]);
 }
 
 template <auto ACT>
@@ -43,7 +43,7 @@ void type(Whole n) {
   const GUI::Handle page = VIEWS::document();
   const String seat = RACK::celled(page, RACK::planned(page), RACK::asked());
   if (!::stands(n) || seat.empty()) return;
-  if (RACK::listed(::row()))
+  if (VIEWS::RIG::listed(RACK::described(::row())))
     return RACK::raise(page, seat + "." + RACK::STEPPED, ::row());
   const String cell = seat + "." + RACK::DIALLED;
   if (GUI::edit(page, cell.c_str()) != 0) return;
@@ -53,21 +53,21 @@ void type(Whole n) {
 
 auto idle(Whole n) -> Flag {
   return ::stands(n) && !RACK::listening(::row()) &&
-         CONTROL::MAP::bound(RACK::addressed(::row())).number == NONE;
+         CONTROL::MAP::bound(::row()).number == NONE;
 }
 
 auto engaged(Whole n) -> Flag { return ::stands(n) && !::idle(n); }
 
 void arm(Whole n) {
-  if (::stands(n)) CONTROL::MAP::arm(RACK::addressed(::row()));
+  if (::stands(n)) CONTROL::MAP::arm(::row());
 }
 
 void assign(Whole n) {
-  if (::idle(n)) RACK::type(RACK::addressed(::row()));
+  if (::idle(n)) RACK::type(::row());
 }
 
 void disarm(Whole n) {
-  if (::stands(n)) CONTROL::MAP::disarm(RACK::addressed(::row()));
+  if (::stands(n)) CONTROL::MAP::disarm(::row());
 }
 
 const Vector<VIEWS::MENU::Act> DIALS = {
@@ -81,7 +81,13 @@ const Vector<VIEWS::MENU::Act> DIALS = {
    .shown = ::held<RACK::HELD::overridden>},
   {.word = ::RELEASES,
    .act = ::held<RACK::HELD::release>,
-   .shown = ::held<RACK::HELD::scripted>}};
+   .shown = ::held<RACK::HELD::scripted>},
+  {.word = VIEWS::AUTOMATE::MAKES,
+   .act = ::held<RACK::AUTOMATED::open>,
+   .shown = ::held<RACK::AUTOMATED::offered>},
+  {.word = VIEWS::AUTOMATE::SHOWS,
+   .act = ::held<RACK::AUTOMATED::open>,
+   .shown = ::held<RACK::AUTOMATED::standing>}};
 
 }  // namespace
 

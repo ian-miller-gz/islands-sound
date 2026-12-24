@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
 #include "../../score.hpp"
+#include "../../transport.hpp"
+#include "../lane/lane.face.hpp"
 #include "wave.notes.hpp"
 
 namespace {
@@ -15,8 +15,6 @@ constexpr STRING::Hot LINE = "wave notes {}";
 constexpr STRING::Hot INK = "found";
 constexpr STRING::Hot LETTER = "muted";
 constexpr STRING::Hot LEAF = "name";
-constexpr STRING::Hot SPELLING = "{}{}";
-constexpr Integer OCTAVE = 1;
 constexpr Float RAISED = 2.0f;
 constexpr Float AIR = 0.2f, FULL = 1.0f;
 constexpr Float WIDE = 40.0f, INSET = 4.0f;
@@ -59,7 +57,7 @@ void written(
   GUI::set(page, name.c_str(), GUI::Position{WAVE::ORIGIN, foot});
   GUI::set(page, name.c_str(), GUI::Extent{::WIDE / look.scale, look.size});
   GUI::set(page, name.c_str(), GUI::Size{look.size / look.scale});
-  GUI::set(page, name.c_str(), GUI::Text{WAVE::spelled(bar.pitch)});
+  GUI::set(page, name.c_str(), GUI::Text{WAVE::spelled(bar)});
 }
 
 }  // namespace
@@ -73,7 +71,7 @@ void SOUND::VIEWS::WAVE::notes() {
   const GUI::Handle page = document();
   const Float scale = scaled();
   if (scale <= ORIGIN) return;
-  const Float west = GUI::NGA::GET::pan(page, board().c_str()).x;
+  const Float west = AXIS::west(axis());
   const Vector<Bar> laid = bars(west, west + window());
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), laid.size(), window());
@@ -88,12 +86,12 @@ void SOUND::VIEWS::WAVE::notes() {
 }
 
 void SOUND::VIEWS::WAVE::notes(SHELL::Session &session) {
-  if (LANE::faced(laned()).notes == 0) return;
+  if (LANE::seen(laned()).notes == 0) return;
   session.print(std::format(::LINE, ::pool().lit));
 }
 
-auto SOUND::VIEWS::WAVE::spelled(Whole pitch) -> String {
-  return std::format(
-    ::SPELLING, SCORE::classed(pitch % CLASSES),
-    Integer(pitch / CLASSES) - ::OCTAVE);
+auto SOUND::VIEWS::WAVE::spelled(const Bar &bar) -> String {
+  const Setting &song = TRANSPORT::held();
+  return SCORE::named(
+    TRANSPORT::keyed(SCORE::pulsed(bar.at, song.tempos)), bar.pitch);
 }

@@ -2,7 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../views.weights.hpp"
-#include "piano.pips.hpp"
+#include "piano.spaces.hpp"
 #include "piano.weights.hpp"
 
 namespace {
@@ -26,10 +26,6 @@ auto whole(Float units, Float zoom) -> Float {
 
 }  // namespace
 
-auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Float spaces) -> Float {
-  return VIEWS::WEIGHTS::whole(spaces * SPACE);
-}
-
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Across weight) -> Float {
   return ::whole(weight.spaces * SPACE, ::zoomed().value);
 }
@@ -39,7 +35,7 @@ auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Down weight) -> Float {
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::drawn(Face weight) -> Float {
-  return ::whole(weight.units, ::zoomed().value);
+  return ::over(VIEWS::WEIGHTS::whole(weight.units), ::zoomed().value);
 }
 
 auto SOUND::VIEWS::ROLL::WEIGHTS::hair() -> Float {

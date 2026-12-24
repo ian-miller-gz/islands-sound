@@ -15,6 +15,10 @@ auto held(Float percent) -> Float;
 
 auto covered(const Clip &clip) -> Whole;
 
+auto lasting(const Clip &clip, Whole frames) -> Whole;
+
+auto advanced(const Clip &clip, Whole carried, Integer by) -> Whole;
+
 auto stretched(const Clip &clip, Float percent) -> Clip;
 
 auto drawn(const Clip &clip, Whole frames) -> Clip;

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../timeline.hpp"
 #include "../views.warp.hpp"
+#include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 #include "grips.internal.hpp"
+#include "notches.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -54,10 +58,8 @@ auto shaped(Box box, Flag east, Whole landed) -> Box {
     return box;
   }
   if (landed >= box.at + box.frames) return box;
-  const Whole moved = VIEWS::ARRANGEMENT::stocked(
-    box, landed < box.at ? box.at - landed : landed - box.at);
-  box.from = landed < box.at ? VIEWS::ARRANGEMENT::earlier(box, moved)
-                             : box.from + moved;
+  box.from =
+    VIEWS::ARRANGEMENT::trimmed(box, Integer(landed) - Integer(box.at));
   box.frames = box.at + box.frames - landed;
   box.at = landed;
   return box;
@@ -76,8 +78,8 @@ auto seated(const Box &box, Float down) -> VIEWS::ARRANGEMENT::Row {
 }
 
 auto moved(
-  const Box &box, const GUI::SAC::STROKE::Gesture &gesture,
-  Flag settle) -> Box {
+  const Box &box, const GUI::SAC::STROKE::Gesture &gesture, Flag settle)
+  -> Box {
   const VIEWS::ARRANGEMENT::Row seat = ::seated(box, gesture.to.at.y);
   if (seat.track == NONE) return box;
   Box cut = ::carried(
@@ -91,10 +93,6 @@ auto moved(
 
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGEMENT::framed(Float across) -> Whole {
-  return across <= 0.0f ? 0 : Whole(across * Float(GRAIN));
-}
-
 auto SOUND::VIEWS::ARRANGEMENT::claimed(
   const GUI::SAC::STROKE::Gesture &gesture) -> Claim {
   const Whole row = boxed(gesture.from.at.x, gesture.from.at.y);
@@ -104,8 +102,8 @@ auto SOUND::VIEWS::ARRANGEMENT::claimed(
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::landing(
-  const Claim &claim, const GUI::SAC::STROKE::Gesture &gesture,
-  Flag settle) -> Box {
+  const Claim &claim, const GUI::SAC::STROKE::Gesture &gesture, Flag settle)
+  -> Box {
   const Box box = boxes()[claim.row];
   if (claim.end == NONE) return ::moved(box, gesture, settle);
   const Whole to = framed(gesture.to.at.x);

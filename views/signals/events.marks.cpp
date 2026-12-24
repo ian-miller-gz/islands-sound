@@ -22,9 +22,9 @@ constexpr Float LETTER = 13.0f, LEAST = 20.0f;
 struct Drawn {
   Vector<EVENTS::Mark> marks;
   Float scale = 0.0f;
-  Whole stood = 0, born = 0;
+  Whole stood = 0;
 };
-VIEWS::Sided<Drawn> drawn;
+VIEWS::Lasting<Drawn> drawn;
 
 auto seat(Whole n) -> String { return GUI::SAC::SEAT::named(EVENTS::MARK, n); }
 
@@ -66,7 +66,7 @@ void laid(GUI::Handle page, Whole n, const EVENTS::Mark &mark, Float scale) {
 }  // namespace
 
 void SOUND::VIEWS::SIGNALS::EVENTS::compose(GUI::Handle page) {
-  if (VIEWS::reborn(::drawn().born)) ::drawn() = {.born = ::drawn().born};
+  ::drawn.renewed();
   const Vector<Mark> wanted = gathered();
   const Float scale = scaled();
   if (scale <= 0.0f) return;
@@ -80,7 +80,7 @@ void SOUND::VIEWS::SIGNALS::EVENTS::compose(GUI::Handle page) {
 void SOUND::VIEWS::SIGNALS::EVENTS::forget() { ::drawn().marks.clear(); }
 
 void SOUND::VIEWS::SIGNALS::EVENTS::shed() {
-  if (VIEWS::reborn(::drawn().born)) ::drawn().stood = 0;
+  ::drawn.renewed();
   ::build(document(), 0);
   ::drawn().marks.clear();
 }

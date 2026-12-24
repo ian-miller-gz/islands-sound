@@ -4,6 +4,8 @@
 #include "../../boards.hpp"
 #include "../../kind.hpp"
 #include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -12,18 +14,15 @@ constexpr STRING::Hot STEM = "arrangement.board.draft";
 constexpr STRING::Hot PLATED = "plate";
 constexpr Float HELD = 2.0f;
 
-VIEWS::Sided<Flag> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 }  // namespace
 
 void SOUND::VIEWS::ARRANGEMENT::ghost() {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::reborn(::born())) ::stood() = false;
-  if (!::stood()) {
+  if (VIEWS::absent(::pool())) {
     BOARDS::place(page, board().c_str(), "panel", String(::STEM), {}, {});
     GUI::set(page, ::STEM, GUI::Depth{::HELD});
-    ::stood() = true;
   }
   const Draft drawing = drafting();
   const Flag showing = drawing.track != NONE && drawing.frames > 0;

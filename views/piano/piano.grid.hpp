@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <island/gui/ladder.hpp>
+
 #include "piano.internal.hpp"
+
+namespace SOUND::VIEWS::ROLL {
+
+void grid();
+void grid(SHELL::Session &session);
+
+namespace SHED {
+void grid();
+}  // namespace SHED
+
+}  // namespace SOUND::VIEWS::ROLL
 
 namespace SOUND::VIEWS::ROLL::GRID {
 

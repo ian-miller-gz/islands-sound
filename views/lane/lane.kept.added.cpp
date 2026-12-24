@@ -11,7 +11,8 @@ constexpr STRING::Hot TONIC = "tonic";
 constexpr STRING::Hot SCALE = "scale";
 constexpr STRING::Hot PITCH = "pitch";
 
-auto read(const FIELDS::Map &face, const String &stem, Whole m) -> LANE::Added {
+auto fetched(const FIELDS::Map &face, const String &stem, Whole m)
+  -> LANE::Added {
   LANE::Added one;
   KEPT::number(face, KEPT::join(stem, m, ::TONIC), one.tonic);
   KEPT::text(face, KEPT::join(stem, m, ::SCALE), one.scale);
@@ -35,5 +36,5 @@ void SOUND::VIEWS::LANE::restore(
   const FIELDS::Map &face, const String &stem, Vector<Added> &added) {
   Whole count = 0;
   KEPT::number(face, stem, count);
-  for (Whole m = 0; m < count; ++m) added.push_back(::read(face, stem, m));
+  for (Whole m = 0; m < count; ++m) added.push_back(::fetched(face, stem, m));
 }

@@ -36,9 +36,7 @@ auto sizes() -> Vector<String> {
   return labels;
 }
 
-auto scales() -> Vector<String> {
-  return TEXT::GET::strings(::SCALES);
-}
+auto scales() -> Vector<String> { return TEXT::GET::strings(::SCALES); }
 
 auto sized() -> Whole {
   return std::ranges::find(SPECTRUM::SIZES, WAVE::settings().size) -
@@ -63,12 +61,12 @@ auto published() -> AUDIO::PLUGIN::Control {
 }
 
 template <Whole At>
-auto read() -> Float {
+auto fetched() -> Float {
   return Float(::ROWS[At].chosen());
 }
 
 template <Whole At>
-void write(Float value) {
+void stated(Float value) {
   ::ROWS[At].field(LANE::faced(WAVE::laned())) =
     RIG::stepped(::published<At>(), value);
 }
@@ -78,8 +76,8 @@ auto source() -> RIG::Source {
   return {
     .name = ::ROWS[At].name,
     .published = ::published<At>,
-    .read = ::read<At>,
-    .write = ::write<At>};
+    .read = ::fetched<At>,
+    .write = ::stated<At>};
 }
 
 }  // namespace

@@ -37,7 +37,9 @@ auto apart(Float one, Float other) -> Float {
   return one > other ? one - other : other - one;
 }
 
-auto meant(const String &text) -> Float {
+}  // namespace
+
+auto spanned(const String &text) -> Float {
   const Whole lead = text.starts_with(LEAD) ? 2 : 0;
   char *rest = nullptr;
   const Whole count = std::strtoul(text.c_str() + lead, &rest, 10);
@@ -47,14 +49,12 @@ auto meant(const String &text) -> Float {
   return *rest == '.' ? span * DOTTED : span;
 }
 
-}  // namespace
-
 auto rung(Whole index) -> const Rung & {
   return RUNGS[std::min(index, CLIMBED)];
 }
 
 auto climbed(const String &text, Float held) -> Float {
-  const Float pulses = meant(text);
+  const Float pulses = spanned(text);
   if (pulses <= 0.0f) return held;
   Whole nearest = 0;
   for (Whole index = 1; index <= CLIMBED; ++index)

@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
-#include "../views.internal.hpp"
+#include "../views.cycle.hpp"
+#include "../views.flags.hpp"
 #include "arrangement.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot CELL = "entry";
 constexpr Float OVER = 1.0f;
-constexpr Flag FIXED = false;
+constexpr VIEWS::Fold FIXED = nullptr;
 
 VIEWS::Sided<VIEWS::Pool> pool;
 
@@ -31,12 +31,9 @@ auto placed(Float frames, Float west, Float scale) -> GUI::Position {
 }
 
 auto unplaced(GUI::Position place, Float west, Float scale) -> Whole {
-  const Float across = place.x / scale + west;
-  const Whole frame =
-    across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ARRANGEMENT::GRAIN));
-  const Flag free =
-    !VIEWS::ARRANGEMENT::snapped() || GUI::GET::chorded(VIEWS::document()).alt;
-  return VIEWS::pulsed(free ? frame : VIEWS::ARRANGEMENT::runged(frame));
+  const Whole frame = VIEWS::ARRANGEMENT::framed(place.x / scale + west);
+  return VIEWS::pulsed(
+    VIEWS::ARRANGEMENT::snapping() ? VIEWS::ARRANGEMENT::runged(frame) : frame);
 }
 
 void build(Whole count) {
@@ -76,13 +73,11 @@ void cells(
 void SOUND::VIEWS::ARRANGEMENT::cycle(
   const GUI::SAC::LADDER::Rung &step,
   const Vector<GUI::SAC::LADDER::Mark> &dressed) {
-  const GUI::Handle page = document();
   VIEWS::reborn(::pool());
-  const Whole seats = VIEWS::sized(::pool(), dressed.size(), window());
+  const Whole seats = VIEWS::sized(::pool(), dressed.size(), spread());
   if (seats != ::pool().stood) ::build(seats);
   VIEWS::light(::pool(), ::cell, dressed.size());
-  const Float scale = GUI::NGA::GET::zoom(page, board().c_str()).value;
-  const Float west = GUI::NGA::GET::pan(page, board().c_str()).x;
+  const Float scale = scaled(), west = AXIS::west(axis());
   ::cells(step, dressed, west, scale);
   VIEWS::handled(strip(), west, scale, ::unplaced);
   VIEWS::flagged(strip(), west, scale, ::down(), ::placed, ::FIXED);
@@ -92,9 +87,7 @@ void SOUND::VIEWS::ARRANGEMENT::cycle(
 }
 
 void SOUND::VIEWS::ARRANGEMENT::cycle(SHELL::Session &session) {
-  const GUI::Handle page = document();
-  const Float scale = GUI::NGA::GET::zoom(page, board().c_str()).value;
-  const Float west = GUI::NGA::GET::pan(page, board().c_str()).x;
-  VIEWS::flagged(session, ::pool().lit, west, scale, ::placed);
+  const Float scale = scaled(), west = AXIS::west(axis());
+  VIEWS::flagged(session, marks().size(), west, scale, ::placed);
   VIEWS::CHANGES::state(session, tape());
 }

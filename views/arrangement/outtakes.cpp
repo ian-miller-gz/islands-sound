@@ -1,137 +1,124 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
-#include <island/gui/stroke.hpp>
 
 #include "../../boards.hpp"
-#include "../../commands.hpp"
-#include "../../text.hpp"
+#include "../../inventory.hpp"
 #include "../../timeline.hpp"
-#include "../views.ask.hpp"
-#include "arrangement.internal.hpp"
+#include "../views.letters.hpp"
+#include "../views.tooltips.hpp"
+#include "bands.internal.hpp"
+#include "outtakes.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
+namespace BOARD = SOUND::VIEWS::ARRANGEMENT;
+namespace OUTTAKES = SOUND::VIEWS::ARRANGEMENT::OUTTAKES;
+using GUI::SAC::STROKE::Gesture;
+using OUTTAKES::Plate;
 
 constexpr STRING::Hot BED = "kept";
 constexpr STRING::Hot DRESSED = "outtake";
-constexpr Float ORIGIN = 0.0f;
-constexpr STRING::Hot HOW = "told.outtakes.how";
-constexpr STRING::Hot TAKEN = "told.outtakes.taken";
-
-struct Plate {
-  Whole track = 0, lane = 0, band = 0, out = 0;
-  Whole at = 0, frames = 0;
-};
+constexpr STRING::Hot CHOSEN = "outtakechosen";
+constexpr STRING::Hot LABELED = "label";
+constexpr STRING::Hot INKED = "boxlabel";
+constexpr STRING::Hot HINTED = "outtake";
+constexpr Float LETTER = 13.0f;
+constexpr Float WIDE = 160.0f;
 
 VIEWS::Sided<Vector<Plate>> shown;
-VIEWS::Sided<Whole> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Whole> stood;
 
-auto bed() -> String { return VIEWS::ARRANGEMENT::board() + "." + ::BED; }
-
-auto framed(Float across) -> Whole {
-  return across <= 0.0f ? 0 : Whole(across * Float(VIEWS::ARRANGEMENT::GRAIN));
+auto seat(Whole row) -> String {
+  return GUI::SAC::SEAT::named((BOARD::board() + "." + ::BED).c_str(), row);
 }
 
-auto plates() -> Vector<::Plate> {
-  Vector<::Plate> wanted;
+auto kept() -> Vector<Plate> {
+  Vector<Plate> wanted;
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   Whole band = 0;
   for (Whole track = 0; track < tracks.size(); ++track)
     for (Whole lane = 0; lane < tracks[track].lanes.size(); ++lane, ++band) {
-      const Vector<ARRANGEMENT::TRACK::LANE::Clip> &kept =
-        tracks[track].lanes[lane].outtakes;
-      for (Whole out = 0; out < kept.size(); ++out)
+      const auto &clips = tracks[track].lanes[lane].outtakes;
+      for (Whole out = 0; out < clips.size(); ++out)
         wanted.push_back(
-          {track, lane, band, out, kept[out].at, kept[out].frames});
+          {track, lane, band, out, clips[out].at, clips[out].frames,
+           clips[out].stock});
     }
   return wanted;
 }
 
+void plated(GUI::Handle page, const String &ground, const String &id) {
+  BOARDS::place(page, ground.c_str(), "node", id, {}, {});
+  GUI::set(page, id.c_str(), GUI::Clipping{true});
+  GUI::set(page, id.c_str(), GUI::Depth{BOARD::RAISED});
+  VIEWS::TOOLTIPS::note(page, id, ::HINTED);
+  const String label = id + "." + ::LABELED;
+  BOARDS::place(
+    page, id.c_str(), "label", label, {BOARD::INSET, BOARD::INSET},
+    {::WIDE, ::LETTER});
+  GUI::set(page, label.c_str(), GUI::Style{::INKED});
+  GUI::set(page, label.c_str(), GUI::Size{::LETTER});
+  GUI::set(page, label.c_str(), GUI::Depth{BOARD::RAISED});
+  GUI::NGA::set(
+    page, label.c_str(), GUI::NGA::Pinned{GUI::NGA::Pinned::ACROSS});
+}
+
 void build(GUI::Handle page, Whole count) {
-  const String ground = ::bed();
+  const String ground = BOARD::board() + "." + ::BED;
   if (::stood() == 0 && count != 0)
-    BOARDS::place(
-      page, VIEWS::ARRANGEMENT::board().c_str(), "panel", ground, {}, {});
+    BOARDS::place(page, BOARD::board().c_str(), "panel", ground, {}, {});
   BOARDS::sweep(page, ground.c_str(), count, ::stood());
-  for (Whole plate = ::stood(); plate < count; ++plate) {
-    const String id = GUI::SAC::SEAT::named(ground.c_str(), plate);
-    BOARDS::place(page, ground.c_str(), "node", id, {}, {});
-    GUI::set(page, id.c_str(), GUI::Style{::DRESSED});
-    GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
-  }
+  for (Whole row = ::stood(); row < count; ++row)
+    ::plated(page, ground, ::seat(row));
   ::stood() = count;
 }
 
-auto pressed(Float across, Float down) -> Whole {
-  if (!VIEWS::ARRANGEMENT::shelved(down)) return NONE;
-  const Whole at = ::framed(across);
-  for (Whole plate = 0; plate < ::shown().size(); ++plate) {
-    const ::Plate &held = ::shown()[plate];
-    const Float top = VIEWS::ARRANGEMENT::rail(held.band) +
-                      VIEWS::ARRANGEMENT::depth(held.band) -
-                      VIEWS::ARRANGEMENT::shelf(held.band);
-    if (down < top) continue;
-    if (down >= top + VIEWS::ARRANGEMENT::SHELF) continue;
-    if (at >= held.at && at <= held.at + held.frames) return plate;
-  }
-  return NONE;
+void lettered(GUI::Handle page, const String &id, const Plate &plate) {
+  const auto &clips =
+    TIMELINE::held().tracks[plate.track].lanes[plate.lane].outtakes;
+  const Float room = BOARD::across(plate.frames) * BOARD::scaled();
+  GUI::set(
+    page, (id + "." + ::LABELED).c_str(),
+    GUI::Text{VIEWS::LETTERS::cropped(
+      TIMELINE::called(INVENTORY::held(), clips[plate.out]),
+      room - BOARD::INSET, ::LETTER)});
 }
 
-auto landed(const ::Plate &plate, const GUI::SAC::STROKE::Gesture &gesture)
-  -> Whole {
-  const Whole press = ::framed(gesture.from.at.x);
-  const Whole to = ::framed(gesture.to.at.x);
-  return to >= press             ? plate.at + (to - press)
-         : plate.at > press - to ? plate.at - (press - to)
-                                 : 0;
-}
-
-void lifted(const GUI::SAC::STROKE::Gesture &gesture) {
-  const Whole plate = ::pressed(gesture.from.at.x, gesture.from.at.y);
-  if (plate == NONE) return;
-  if (!gesture.dragged) return VIEWS::TOLD::say(TEXT::get(::HOW));
-  const ::Plate &held = ::shown()[plate];
-  const Whole aimed = ::landed(held, gesture);
-  const Whole at =
-    VIEWS::ARRANGEMENT::snapping() ? VIEWS::ARRANGEMENT::runged(aimed) : aimed;
-  if (!COMMANDS::restored(held.track, held.lane, held.out, at))
-    VIEWS::TOLD::say(TEXT::get(::TAKEN));
+void worn(GUI::Handle page, Whole row, const Gesture &by) {
+  const String id = ::seat(row);
+  const Plate &plate = ::shown()[row];
+  const Flag drawn =
+    by.standing && OUTTAKES::pressed(by.from.at.x, by.from.at.y) == row;
+  const Whole at = drawn ? OUTTAKES::landed(plate, by) : plate.at;
+  const Float top = BOARD::rail(plate.band) + BOARD::depth(plate.band) -
+                    BOARD::shelf(plate.band);
+  GUI::set(
+    page, id.c_str(), GUI::Position{BOARD::across(at), top + BOARD::INLAY});
+  GUI::set(
+    page, id.c_str(),
+    GUI::Extent{
+      BOARD::across(plate.frames),
+      BOARD::SHELF - BOARD::INLAY * 2.0f - BOARD::CURB});
+  GUI::set(
+    page, id.c_str(),
+    GUI::Style{OUTTAKES::chosen() == row ? ::CHOSEN : ::DRESSED});
+  ::lettered(page, id, plate);
 }
 
 }  // namespace
 
-void SOUND::VIEWS::ARRANGEMENT::outtakes() {
-  const GUI::Handle page = VIEWS::document();
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
-  if (gesture.closed) ::lifted(gesture);
-  if (VIEWS::reborn(::born())) ::stood() = 0;
-  const Vector<::Plate> wanted = ::plates();
-  if (wanted.size() != ::stood()) ::build(page, wanted.size());
-  ::shown() = wanted;
-  for (Whole plate = 0; plate < ::shown().size(); ++plate) {
-    const String id = GUI::SAC::SEAT::named(::bed().c_str(), plate);
-    const ::Plate &held = ::shown()[plate];
-    Float across = ARRANGEMENT::across(held.at);
-    if (
-      gesture.standing &&
-      ::pressed(gesture.from.at.x, gesture.from.at.y) == plate)
-      across = ARRANGEMENT::across(::landed(held, gesture));
-    const Float top = rail(held.band) + depth(held.band) - shelf(held.band);
-    GUI::set(page, id.c_str(), GUI::Position{across, top + INLAY});
-    GUI::set(
-      page, id.c_str(),
-      GUI::Extent{
-        ARRANGEMENT::across(held.frames), SHELF - INLAY * 2.0f - CURB});
-  }
+auto SOUND::VIEWS::ARRANGEMENT::OUTTAKES::plates() -> const Vector<Plate> & {
+  return ::shown();
 }
 
-void SOUND::VIEWS::ARRANGEMENT::outtakes(SHELL::Session &session) {
-  session.print(std::format("kept {}", ::shown().size()));
-  for (Whole plate = 0; plate < ::shown().size(); ++plate)
-    session.print(
-      std::format(
-        "kept {} track {} lane {} at {} for {}", plate, ::shown()[plate].track,
-        ::shown()[plate].lane, ::shown()[plate].at, ::shown()[plate].frames));
+void SOUND::VIEWS::ARRANGEMENT::outtakes() {
+  const GUI::Handle page = VIEWS::document();
+  const Gesture gesture = stroke();
+  OUTTAKES::menu();
+  OUTTAKES::press(gesture);
+  ::stood.renewed();
+  ::shown() = ::kept();
+  if (::shown().size() != ::stood()) ::build(page, ::shown().size());
+  for (Whole row = 0; row < ::shown().size(); ++row) ::worn(page, row, gesture);
 }

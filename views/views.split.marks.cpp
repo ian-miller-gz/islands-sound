@@ -72,7 +72,8 @@ void SOUND::VIEWS::SPLIT::chose() {
     if (units[at].panel || units[at].door != nullptr) continue;
     const String id = ::icon(units[at]);
     if (GUI::GET::clicked(page, id.c_str())) choose(units[at].name);
-    light(page, id, at == lower() ? mark(BELOW) : PLAIN);
+    const STRING::Hot style = at == lower() ? mark(BELOW) : PLAIN;
+    open() ? light(page, id, style) : LIT::mark(id, style);
   }
   const Flag fresh = reborn(::marked().born);
   ::worded(page, fresh);

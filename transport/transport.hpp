@@ -31,6 +31,7 @@ struct Marker {
   Whole wraps = 0;
   Flag counting = false;
   Whole origin = 0;
+  Whole made = 0;
 };
 
 struct Click {
@@ -57,10 +58,8 @@ void play(Flag counted);
 void stop();
 void locate(Whole frame);
 
-void pace(Float tempo);
 void pace(Whole at, Float tempo);
 void metre(Whole at, Whole numerator, Whole denominator);
-void key(Whole tonic, const String &scale);
 void key(Whole at, Whole tonic, const String &scale);
 
 auto unpace(Whole at) -> Flag;
@@ -95,12 +94,9 @@ auto held() -> const Setting &;
 
 auto paced() -> Float;
 auto paced(Whole at) -> Float;
-auto metred() -> Metre;
 auto metred(Whole at) -> Metre;
 auto keyed() -> Key;
 auto keyed(Whole at) -> Key;
-auto bar() -> Whole;
-auto bar(Whole at) -> Whole;
 
 struct Section {
   Whole at = 0, span = 0, bar = 0, bars = 0;
@@ -116,6 +112,8 @@ auto marker() -> Marker;
 
 auto seconds(Whole frames) -> Float;
 
+auto clocked(Whole seconds) -> String;
+
 void adopt(const Setting &setting);
 
 void detach();
@@ -124,6 +122,8 @@ void advance(Whole frames);
 
 auto block() -> const Statement &;
 auto started() -> Whole;
+
+auto made() -> Whole;
 
 auto counting() -> Whole;
 auto pending() -> Whole;

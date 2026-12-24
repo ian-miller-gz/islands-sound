@@ -4,12 +4,17 @@
 #include <island/graphics/windows.hpp>
 
 #include "views.attention.hpp"
+#include "views.automate.hpp"
+#include "views.choose.hpp"
 #include "views.controls.hpp"
 #include "views.draw.hpp"
+#include "views.frame.hpp"
 #include "views.internal.hpp"
 #include "views.kept.hpp"
 #include "views.menu.acts.hpp"
+#include "views.reborn.hpp"
 #include "views.split.hpp"
+#include "views.tools.hpp"
 #include "views.windows.internal.hpp"
 
 namespace {
@@ -59,10 +64,13 @@ void SOUND::VIEWS::WINDOWS::frame(Vector<GFX::Pass> &passes) {
   SPLIT::frame();
   wheeled();
   MENU::frame();
+  CHOOSE::frame();
   MENU::keys();
+  AUTOMATE::picking();
   VIEWS::doors();
   ::run();
   REBORN::kept(sheet());
   show();
+  TOOLS::settle();
   passes.push_back(drawn(viewport));
 }

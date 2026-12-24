@@ -64,8 +64,8 @@ auto SOUND::GRAPH::PLAN::developed(Whole node, Whole out)
 }
 
 auto SOUND::GRAPH::PLAN::laid(Whole node, Whole out)
-  -> const Vector<Vector<Float>> & {
-  static const Vector<Vector<Float>> nothing;
+  -> const Vector<Excerpt> & {
+  static const Vector<Excerpt> nothing;
   const Run *held = ::run(node, out);
   return held == nullptr ? nothing : held->laid;
 }

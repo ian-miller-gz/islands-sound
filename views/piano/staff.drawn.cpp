@@ -22,7 +22,8 @@ void SOUND::VIEWS::ROLL::STAFF::drawn() {
   const Whole staffed = ROLL::GET::staffed() ? 1 : 0;
   if (std::exchange(::worn(), staffed) != staffed)
     GUI::set(page, board().c_str(), GUI::Style{::GROUNDS[staffed]});
-  ruled(staffed ? GET::rules() : Vector<Integer>{});
+  const Flag lined = staffed != 0 && !papered();
+  ruled(lined ? GET::rules() : Vector<Integer>{});
 }
 
 void SOUND::VIEWS::ROLL::STAFF::SHED::drawn() { ruled({}); }

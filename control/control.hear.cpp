@@ -1,12 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include <threads/shared.hpp>
+
+#include "../journal.hpp"
 #include "control.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr Whole ROOM = 1024;
+struct Intake {
+  Whole lanes = CHANNELS, picked = 0;
+  THREADS::Shared<Flag> muted{false};
+};
+
+Intake intake;
+PACE::Line line;
 
 auto wide(const String &device) -> Whole {
   for (const AUDIO::INPUT::Device &row : CONTROL::inputs())
@@ -15,53 +24,59 @@ auto wide(const String &device) -> Whole {
   return CHANNELS;
 }
 
-void append(CONTROL::Live &live, const AUDIO::Sample *from, Whole frames) {
-  live.take.heard.resize(CHANNELS);
-  for (Whole frame = 0; frame < frames; ++frame)
-    for (Whole channel = 0; channel < CHANNELS; ++channel) {
-      const Whole lane = std::min(live.picked + channel, live.lanes - 1);
-      live.take.heard[channel].push_back(
-        Float(from[frame * live.lanes + lane]) / SCALE);
-    }
+auto laid(const AUDIO::Sample *from, Whole frames) -> Whole {
+  return JOURNAL::push(frames, [from](Whole channel, Whole frame) {
+    const Whole lane = std::min(::intake.picked + channel, ::intake.lanes - 1);
+    return Float(from[frame * ::intake.lanes + lane]) / SCALE;
+  });
+}
+
+void pushed(const AUDIO::Sample *from, Whole frames, void *) {
+  if (::intake.muted.load()) return;
+  const Whole at = ::laid(from, frames);
+  PACE::told(::line, PACE::instant(), at + frames);
+  CONTROL::PROBE::taken(from, frames, ::intake.lanes, at);
+}
+
+void shut(CONTROL::Live &live) {
+  AUDIO::INPUT::remove(live.stream);
+  live.stream = AUDIO::INPUT::NONE;
+  ::intake.lanes = CHANNELS;
+  ::intake.picked = 0;
 }
 
 }  // namespace
 
-void SOUND::CONTROL::listening(Flag on) {
+auto SOUND::CONTROL::intake() -> const PACE::Line & { return ::line; }
+
+void SOUND::CONTROL::listen(Flag on) {
   Live &live = standing();
-  if (on == (live.stream != AUDIO::INPUT::NONE)) return;
-  if (!on) {
-    AUDIO::INPUT::remove(live.stream);
-    live.stream = AUDIO::INPUT::NONE;
-    live.lanes = CHANNELS;
-    live.picked = 0;
-    return;
-  }
+  if (on == live.listening) return;
+  live.listening = on;
+  if (!on) return live.stream == AUDIO::INPUT::NONE ? void() : ::shut(live);
+  JOURNAL::stand();
+  PACE::clear(::line);
   const String device =
     offered(live.input.device) ? live.input.device : String();
-  const Whole lanes = ::wide(device);
-  live.stream = AUDIO::INPUT::create(RATE, lanes, device);
-  if (live.stream == AUDIO::INPUT::NONE) return;
-  live.lanes = lanes;
-  live.picked = std::min(live.input.channel, lanes - 1);
-  live.scratch.assign(::ROOM * lanes, 0);
-}
-
-auto SOUND::CONTROL::hear() -> Whole {
-  Live &live = standing();
-  if (live.stream == AUDIO::INPUT::NONE) return 0;
-  Whole taken = 0;
-  for (Whole frames = 1; frames != 0;) {
-    frames = AUDIO::INPUT::read(live.stream, live.scratch);
-    taken += hear(live.scratch.data(), frames);
-    if (frames * live.lanes < live.scratch.size()) return taken;
-  }
-  return taken;
+  ::intake.muted.store(false);
+  ::intake.lanes = ::wide(device);
+  ::intake.picked = std::min(live.input.channel, ::intake.lanes - 1);
+  live.stream =
+    AUDIO::INPUT::create(RATE, ::intake.lanes, device, ::pushed, nullptr);
+  if (live.stream != AUDIO::INPUT::NONE) return;
+  ::intake.lanes = CHANNELS;
+  ::intake.picked = 0;
 }
 
 auto SOUND::CONTROL::hear(const AUDIO::Sample *from, Whole frames) -> Whole {
   Live &live = standing();
   if (!live.taking || frames == 0) return 0;
-  ::append(live, from, frames);
+  if (live.stream != AUDIO::INPUT::NONE) {
+    ::shut(live);
+    ::intake.muted.store(true);
+    note({.kind = Entry::SHIFTED});
+  }
+  for (Whole at = 0; at < frames; at += GRAIN)
+    ::laid(from + at * CHANNELS, std::min(GRAIN, frames - at));
   return frames;
 }

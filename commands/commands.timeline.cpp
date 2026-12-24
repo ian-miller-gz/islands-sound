@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../history.hpp"
@@ -12,10 +11,6 @@
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto placed(Whole index, const ARRANGEMENT::TRACK::LANE::Clip &span) -> String {
   return std::format(
@@ -66,13 +61,14 @@ void SOUND::COMMANDS::tracks(SHELL::Session &session) {
 void SOUND::COMMANDS::place(SHELL::Session &session) {
   if (session.arguments.size() < 6)
     return session.print("clip <track> <lane> <stock> <at> <frames> [from]");
+  if (!numbered(session, 1, 6)) return;
   const ARRANGEMENT::TRACK::LANE::Clip span = {
-    .stock = ::counted(session.arguments[3]),
-    .at = ::counted(session.arguments[4]),
-    .from = session.arguments.size() > 6 ? ::counted(session.arguments[6]) : 0,
-    .frames = ::counted(session.arguments[5])};
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
+    .stock = counted(session.arguments[3]),
+    .at = counted(session.arguments[4]),
+    .from = session.arguments.size() > 6 ? counted(session.arguments[6]) : 0,
+    .frames = counted(session.arguments[5])};
+  const Whole track = counted(session.arguments[1]);
+  const Whole lane = counted(session.arguments[2]);
   const Whole index = TIMELINE::place(INVENTORY::held(), track, lane, span);
   if (index == NONE)
     return session.print("clip refused: lane, stock, kind, span");
@@ -87,19 +83,19 @@ void SOUND::COMMANDS::span(SHELL::Session &session) {
   if (session.arguments.size() < 4)
     return session.print(
       "span <track> <lane> <placement> [<at> <frames> [from]]");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
-  const Whole placement = ::counted(session.arguments[3]);
+  if (!numbered(session, 1, 6)) return;
+  const Whole track = counted(session.arguments[1]);
+  const Whole lane = counted(session.arguments[2]);
+  const Whole placement = counted(session.arguments[3]);
   const Placement standing = ::standing(track, lane, placement);
   if (standing.placement == NONE)
     return session.print("span refused: no such placement");
   if (session.arguments.size() < 6)
     return session.print(::placed(placement, standing.span));
   ARRANGEMENT::TRACK::LANE::Clip shaped = standing.span;
-  shaped.at = ::counted(session.arguments[4]);
-  shaped.frames = ::counted(session.arguments[5]);
-  if (session.arguments.size() > 6)
-    shaped.from = ::counted(session.arguments[6]);
+  shaped.at = counted(session.arguments[4]);
+  shaped.frames = counted(session.arguments[5]);
+  if (session.arguments.size() > 6) shaped.from = counted(session.arguments[6]);
   if (!COMMANDS::retouch(track, lane, placement, shaped, "span"))
     return session.print("span refused: no span, neighbour crossed");
   session.print(::placed(placement, shaped));
@@ -108,11 +104,12 @@ void SOUND::COMMANDS::span(SHELL::Session &session) {
 void SOUND::COMMANDS::restore(SHELL::Session &session) {
   if (session.arguments.size() < 5)
     return session.print("restore <track> <lane> <outtake> <at>");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
+  if (!numbered(session, 1, 4)) return;
+  const Whole track = counted(session.arguments[1]);
+  const Whole lane = counted(session.arguments[2]);
   if (!restored(
-        track, lane, ::counted(session.arguments[3]),
-        ::counted(session.arguments[4])))
+        track, lane, counted(session.arguments[3]),
+        counted(session.arguments[4])))
     return session.print("restore refused: no outtake, neighbour crossed");
   const Vector<ARRANGEMENT::TRACK::LANE::Clip> clips =
     TIMELINE::spans(track, lane);
@@ -123,8 +120,8 @@ void SOUND::COMMANDS::lift(SHELL::Session &session) {
   if (session.arguments.size() < 4)
     return session.print("lift <track> <lane> <placement>");
   const Placement covered = ::standing(
-    ::counted(session.arguments[1]), ::counted(session.arguments[2]),
-    ::counted(session.arguments[3]));
+    counted(session.arguments[1]), counted(session.arguments[2]),
+    counted(session.arguments[3]));
   if (
     covered.track == NONE ||
     !TIMELINE::lift(covered.track, covered.lane, covered.placement))

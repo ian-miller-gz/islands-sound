@@ -4,9 +4,12 @@
 #include <cmath>
 
 #include "piano.acts.hpp"
+#include "piano.bench.hpp"
+#include "piano.keys.hpp"
 #include "piano.modes.hpp"
-#include "piano.pips.hpp"
+#include "piano.spaces.hpp"
 #include "piano.places.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;
@@ -21,6 +24,7 @@ auto row(Float y) -> Integer {
 }
 
 auto laddered(const ROLL::Pip &pip, Integer by, Whole at) -> Whole {
+  if (by == 0 && ROLL::papered()) return ROLL::degreed(pip.pitch, at);
   const Float y = ROLL::ROWS::lane(pip.pitch, pip.at) + Float(by) * ROLL::STEP;
   const Whole pitch = ROLL::ROWS::pitch(y, at);
   return pitch == NONE ? pip.pitch : ROLL::degreed(pitch, at);
@@ -41,13 +45,11 @@ auto SOUND::VIEWS::ROLL::HANDS::snapping() -> Whole {
   return held.free || bypassed ? 0 : held.snap;
 }
 
-auto SOUND::VIEWS::ROLL::HANDS::settled(Whole pulses) -> Whole {
-  const Whole snap = bench().snap;
-  return (pulses + snap / 2) / snap * snap;
+auto SOUND::VIEWS::ROLL::HANDS::travelled(Float units) -> Integer {
+  return stepped(Integer(std::lround(units * grain())));
 }
 
-auto SOUND::VIEWS::ROLL::HANDS::travelled(Float units) -> Integer {
-  const Integer pulses = Integer(std::lround(units * grain()));
+auto SOUND::VIEWS::ROLL::HANDS::stepped(Integer pulses) -> Integer {
   const Integer snap = Integer(snapping());
   if (snap == 0) return pulses;
   const Integer steps = (std::abs(pulses) + snap / 2) / snap;
@@ -55,19 +57,12 @@ auto SOUND::VIEWS::ROLL::HANDS::travelled(Float units) -> Integer {
 }
 
 auto SOUND::VIEWS::ROLL::HANDS::shifted(
-  const Pip &pip, const GUI::SAC::CARRY::Drop &landing) -> Shift {
-  const Stroke &hand = GET::stroke();
+  Whole row, const Pip &pip, const GUI::SAC::CARRY::Drop &landing) -> Shift {
+  if (papered()) return paged(row, pip, landing);
   const Float lane = ROWS::lane(pip.pitch, pip.at);
-  if (hand.standing || !crossed()) {
-    const SYSTEMS::Place from = SYSTEMS::placed(pip.at);
-    const Float seat = landing.at.y - from.y - ::LIFTS[ROLL::GET::notation()];
-    return {travelled(landing.at.x - from.x), ::row(seat) - ::row(lane)};
-  }
-  const GUI::Position from = SYSTEMS::unwrapped(hand.from);
-  const GUI::Position to = SYSTEMS::unwrapped(hand.to);
-  const Float south = ROWS::deep() - STEP - ::LIFTS[ROLL::GET::notation()];
-  const Float seat = std::clamp(lane + to.y - from.y, ::NORTH, south);
-  return {travelled(to.x - from.x), ::row(seat) - ::row(lane)};
+  const SYSTEMS::Place from = SYSTEMS::placed(pip.at);
+  const Float seat = landing.at.y - from.y - ::LIFTS[ROLL::GET::notation()];
+  return {travelled(landing.at.x - from.x), ::row(seat) - ::row(lane)};
 }
 
 auto SOUND::VIEWS::ROLL::HANDS::moved(Whole at, Integer by) -> Whole {

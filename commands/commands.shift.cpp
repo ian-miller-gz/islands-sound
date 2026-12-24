@@ -3,6 +3,7 @@
 #include <format>
 
 #include "../timeline.hpp"
+#include "commands.counted.hpp"
 #include "commands.offer.hpp"
 #include "commands.retouch.hpp"
 
@@ -16,10 +17,6 @@ constexpr STRING::Hot USAGE =
 constexpr STRING::Hot LINE = "shifted {} {}";
 constexpr Whole WORDS = 5;
 constexpr Integer BASE = 10;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, BASE);
-}
 
 auto parsed(const String &token, Integer &value) -> Flag {
   char *end = nullptr;
@@ -35,8 +32,9 @@ auto interval(const Vector<String> &words, SHIFT::Interval &value) -> Flag {
 void shift(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
   if (words.size() < ::WORDS) return session.print(::USAGE);
-  const Whole track = ::counted(words[1]), lane = ::counted(words[2]),
-              placement = ::counted(words[3]);
+  const Whole track = COMMANDS::counted(words[1]),
+              lane = COMMANDS::counted(words[2]),
+              placement = COMMANDS::counted(words[3]);
   const Vector<SHIFT::Clip> spans = TIMELINE::spans(track, lane);
   if (placement >= spans.size())
     return session.print("shift refused: no placement");

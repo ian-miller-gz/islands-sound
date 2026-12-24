@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 #include <sstream>
 
+#include "../commands.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
+#include "commands.change.hpp"
 
 namespace {
 using namespace SOUND;
 
 auto standing(const Change &change) -> Span {
-  const Whole at = Whole(std::strtoul(change.at.c_str(), nullptr, 10));
+  const Whole at = COMMANDS::counted(change.at);
   for (const Span &row : TRANSPORT::held().loops)
     if (row.from == at) return row;
   return {};

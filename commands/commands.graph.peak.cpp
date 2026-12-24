@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <charconv>
 #include <cmath>
 #include <format>
 
@@ -22,12 +21,8 @@ auto loudest(const Lane &lane) -> Float {
 
 void lone(SHELL::Session &session, const String &node, const String &word) {
   const Vector<Lane> &lanes = RENDER::sounded(node);
-  Whole lane = NONE;
-  const auto [end, fault] =
-    std::from_chars(word.data(), word.data() + word.size(), lane);
-  if (
-    fault != std::errc{} || end != word.data() + word.size() ||
-    lane >= lanes.size())
+  const Whole lane = COMMANDS::counted(word);
+  if (lane >= lanes.size())
     return session.print(std::format("peak refused: no lane {}", word));
   session.print(
     std::format("peak {} lane {} {:.4f}", node, lane, loudest(lanes[lane])));

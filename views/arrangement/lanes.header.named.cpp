@@ -3,8 +3,7 @@
 
 #include "../../boards.hpp"
 #include "../../kind.hpp"
-#include "../../text.hpp"
-#include "../views.letters.hpp"
+#include "../views.automate.hpp"
 #include "../views.routes.hpp"
 #include "lanes.internal.hpp"
 
@@ -16,7 +15,7 @@ constexpr STRING::Hot LABELED = "label";
 constexpr STRING::Hot INK = "ink";
 constexpr STRING::Hot RESTED = "rested";
 constexpr Float GAP = 2.0f;
-constexpr Float STRIPED = (BOARD::CABLE - BOARD::LINE) / 2.0f;
+constexpr Float HALF = 0.5f;
 
 struct Spot {
   GUI::Position at;
@@ -31,7 +30,7 @@ auto striped(const BOARD::Stand &stand, Whole row) -> Spot {
   const Flag lost = VIEWS::routed(stand.track, stand.lane).lost;
   const Float west = BOARD::INSET + (lost ? BOARD::FLOOR + ::GAP : 0.0f);
   return {
-    {west, BOARD::rail(row) + ::STRIPED},
+    {west, BOARD::rail(row) + BOARD::level()},
     {BOARD::HEAD::EAST - BOARD::CABLE - west, BOARD::LINE}};
 }
 
@@ -42,6 +41,10 @@ auto headed(Whole row) -> Spot {
 }
 
 }  // namespace
+
+auto SOUND::VIEWS::ARRANGEMENT::level() -> Float {
+  return (CABLE - LINE) * ::HALF;
+}
 
 auto SOUND::VIEWS::ARRANGEMENT::cell(const String &id) -> String {
   return id + "." + ::LABELED;
@@ -62,12 +65,9 @@ void SOUND::VIEWS::ARRANGEMENT::named(const Stand &stand, Whole row) {
   const GUI::Handle page = VIEWS::document();
   const String label = cell(stand.id);
   const Flag roomy = stand.laden || depth(row) >= SHUT;
-  const Flag said = roomy || stand.bare;
   const ::Spot spot = roomy ? ::headed(row) : ::striped(stand, row);
   GUI::set(page, label.c_str(), spot.at);
   GUI::set(page, label.c_str(), spot.extent);
   GUI::set(page, label.c_str(), GUI::Style{::worn(stand.kind)});
-  LETTERS::fit(
-    page, label.c_str(),
-    said ? TEXT::get(KIND::shown(KIND::meant(stand.kind))) : String());
+  LETTERS::fit(page, label.c_str(), AUTOMATE::titled(stand.track, stand.lane));
 }

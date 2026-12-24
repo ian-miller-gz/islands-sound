@@ -15,8 +15,7 @@ struct Derived {
 auto derived(Whole stock, const ARRANGEMENT::TRACK::LANE::Clip &clip)
   -> Derived;
 
-auto derive(Whole stock, const ARRANGEMENT::TRACK::LANE::Clip &clip)
-  -> Derived;
+auto derive(Whole stock, const ARRANGEMENT::TRACK::LANE::Clip &clip) -> Derived;
 
 namespace DERIVE {
 
@@ -37,19 +36,19 @@ struct Waited {
   Whole depth = 0;
 };
 
-void tend();
+void tend(Whole edits, Whole head);
+
+void first(const Vector<ARRANGEMENT::TRACK::LANE::Clip> &clips);
 
 auto pending() -> Whole;
 auto made() -> Whole;
-
-auto pending(Whole stock) -> Flag;
 
 void close();
 
 }  // namespace DERIVE
 
 auto placed(
-  const ARRANGEMENT::TRACK::LANE::Clip &clip,
-  const Vector<Whole> &frames) -> Vector<Whole>;
+  const ARRANGEMENT::TRACK::LANE::Clip &clip, const Vector<Whole> &frames)
+  -> Vector<Whole>;
 
 }  // namespace SOUND::TIMELINE

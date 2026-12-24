@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/nga.hpp>
-
+#include "../views.pull.hpp"
+#include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 #include "grips.internal.hpp"
+#include "ruler.internal.hpp"
+#include "sketch.fades.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
 using VIEWS::ARRANGEMENT::Box;
 using VIEWS::ARRANGEMENT::Carry;
 
-constexpr Float CROWDED = VIEWS::ARRANGEMENT::GRIP * 4.0f;
+constexpr Float ROOM = 4.0f;
 
 auto grip() -> Whole {
   return VIEWS::ARRANGEMENT::framed(
@@ -18,12 +22,11 @@ auto grip() -> Whole {
 }  // namespace
 
 auto SOUND::VIEWS::ARRANGEMENT::gripped(Whole frames) -> Flag {
-  return across(frames) * scaled() >= ::CROWDED;
+  return across(frames) * scaled() >= GRIP * ::ROOM;
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::gutter(Float across) -> Flag {
-  const Float pan = GUI::NGA::GET::pan(VIEWS::document(), board().c_str()).x;
-  return (across - pan) * scaled() < GUTTER;
+  return (across - AXIS::west(axis())) * scaled() < GUTTER;
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::boxed(Float across, Float down) -> Whole {
@@ -51,18 +54,38 @@ auto SOUND::VIEWS::ARRANGEMENT::gripped(
   return claimed(gesture).row != NONE;
 }
 
-auto SOUND::VIEWS::ARRANGEMENT::drawn(Whole row) -> Box {
-  const Vector<Box> &laid = boxes();
-  if (row >= laid.size()) return {};
+auto SOUND::VIEWS::ARRANGEMENT::handed(const Box &box)
+  -> const SOUND::ARRANGEMENT::TRACK::LANE::Clip * {
+  return PULL::lent({box.track, box.lane}, box.placement);
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::heard(const Box &box)
+  -> SOUND::ARRANGEMENT::TRACK::LANE::Clip {
+  const auto *held = handed(box);
+  if (held == nullptr) return clip(box, box);
+  SOUND::ARRANGEMENT::TRACK::LANE::Clip now = *held;
+  now.from = box.from;
+  now.frames = box.frames;
+  return now;
+}
+
+auto SOUND::VIEWS::ARRANGEMENT::drawn() -> Vector<Box> {
+  Vector<Box> stand = boxes();
+  for (Box &box : stand)
+    if (const auto *held = handed(box); held != nullptr) {
+      box.from = held->from;
+      box.frames = held->frames;
+    }
   const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
-  if (!gesture.standing) return laid[row];
+  if (!gesture.standing || !gesture.dragged) return stand;
   const Claim claim = claimed(gesture);
-  if (claim.row == NONE) return laid[row];
+  if (claim.row >= stand.size()) return stand;
   if (claim.end != NONE)
-    return claim.row == row ? landing(claim, gesture, snapping()) : laid[row];
-  for (const Carry &carry : travelled(claim, gesture, snapping()))
-    if (carry.row == row) return carry.cut;
-  return laid[row];
+    stand[claim.row] = landing(claim, gesture, snapping());
+  else
+    for (const Carry &carry : travelled(claim, gesture, snapping()))
+      stand[carry.row] = carry.cut;
+  return stand;
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::carrying() -> Whole {

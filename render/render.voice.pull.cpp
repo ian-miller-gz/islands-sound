@@ -8,6 +8,7 @@
 #include "render.click.hpp"
 #include "render.hpp"
 #include "render.live.hpp"
+#include "render.probe.hpp"
 #include "render.voice.hpp"
 #include "render.voice.internal.hpp"
 #include "../transport.hpp"
@@ -71,6 +72,7 @@ auto counted(AUDIO::Sample *into, Whole made, Whole run) -> Flag {
 auto pulled(AUDIO::Sample *into, Whole frames, void *) -> Whole {
   call.previous = std::exchange(call.head, now());
   Whole made = 0;
+  paced(frames);
   while (made < frames) {
     const Whole hold = TRANSPORT::pending();
     const Whole run = std::min<Whole>(
@@ -80,11 +82,13 @@ auto pulled(AUDIO::Sample *into, Whole frames, void *) -> Whole {
     const Flag walk = counted(into, made, run);
     LIVE::spend();
     if (!walk) break;
+    PROBE::clicked(into, made, run);
     ONSET::heard(into, made, run);
     made += run;
   }
   if (made < frames) underruns.fetch_add(1);
-  LOAD::count(now() - call.head, frames);
+  call.ended = now();
+  LOAD::count(call.ended - call.head, frames);
   return made;
 }
 

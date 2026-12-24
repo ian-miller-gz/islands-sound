@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <sstream>
 
-#include "views.internal.hpp"
+#include "views.reborn.hpp"
 #include "views.split.internal.hpp"
 
 namespace {
@@ -11,7 +11,7 @@ constexpr STRING::Hot PANEL = "panel";
 constexpr STRING::Hot FIELD = "field";
 constexpr STRING::Hot HIDDEN = "visible=false";
 constexpr STRING::Hot RAISED[] = {"style=sheet", "style=menu"};
-constexpr STRING::Hot DROPPED[] = {"tip", "menu", "params.choices"};
+constexpr STRING::Hot DROPPED[] = {"tip", "menu", "params.choices", "choose"};
 
 struct Kept {
   String id;

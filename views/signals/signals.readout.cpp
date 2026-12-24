@@ -5,7 +5,7 @@
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 
-#include "signals.internal.hpp"
+#include "signals.bend.hpp"
 
 namespace {
 using namespace SOUND;
@@ -56,7 +56,7 @@ void SOUND::VIEWS::SIGNALS::readout() {
   const GUI::Handle page = document();
   const String held = GUI::SAC::CARRY::GET::carried(page);
   const Whole row = GUI::SAC::SEAT::row(held, board().c_str());
-  if (held.empty() || row >= shown().size()) return ::hidden(page);
+  if (!carrying(page) || row >= shown().size()) return ::hidden(page);
   const GUI::Position at = GUI::GET::position(page, held.c_str());
   ::said() = spoken(up(at.y)) + unit();
   GUI::set(page, ::VALUE, GUI::Text{::said()});

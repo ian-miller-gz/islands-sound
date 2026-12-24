@@ -2,11 +2,10 @@
 #include <format>
 
 #include <island/gui/ladder.hpp>
-#include <island/gui/nga.hpp>
-
 #include "../../transport.hpp"
 #include "../views.ruler.hpp"
 #include "arrangement.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -87,17 +86,15 @@ void dress(
   const GUI::SAC::LADDER::Rung &step,
   const Vector<GUI::SAC::LADDER::Mark> &dressed) {
   const GUI::Handle page = VIEWS::document();
-  const String board = VIEWS::ARRANGEMENT::board();
-  const Float scale = GUI::NGA::GET::zoom(page, board.c_str()).value;
-  const Float west = GUI::NGA::GET::pan(page, board.c_str()).x;
+  const VIEWS::Axis axis = VIEWS::ARRANGEMENT::axis();
+  const Float scale = VIEWS::AXIS::scaled(axis);
   const Float deep = ::depth(page);
   for (Whole at = 0; at < dressed.size(); ++at) {
     const String id = ::tick(at);
     const Whole frames = Whole(dressed[at].at);
     GUI::set(
       page, id.c_str(),
-      GUI::Position{
-        (VIEWS::ARRANGEMENT::across(frames) - west) * scale, ::NORTH});
+      GUI::Position{VIEWS::AXIS::placed(axis, frames), ::NORTH});
     GUI::set(
       page, id.c_str(),
       GUI::Extent{
@@ -120,9 +117,9 @@ void located(const Vector<GUI::SAC::LADDER::Mark> &dressed) {
 
 void SOUND::VIEWS::ARRANGEMENT::ruler() {
   const GUI::SAC::LADDER::Rung step = rung();
-  const Vector<GUI::SAC::LADDER::Mark> dressed = marks();
+  const Vector<GUI::SAC::LADDER::Mark> dressed = seated();
   if (VIEWS::reborn(::pool())) ::capping() = false;
-  const Whole seats = VIEWS::sized(::pool(), dressed.size(), window());
+  const Whole seats = VIEWS::sized(::pool(), dressed.size(), spread());
   if (seats != ::pool().stood) ::build(seats);
   VIEWS::light(::pool(), ::tick, dressed.size());
   ::dress(step, dressed);
@@ -134,9 +131,11 @@ void SOUND::VIEWS::ARRANGEMENT::ruler() {
 
 void SOUND::VIEWS::ARRANGEMENT::ruler(SHELL::Session &session) {
   const GUI::SAC::LADDER::Rung step = rung();
-  session.print(std::format(
-    "ruler marks {} rung {} span {} first {} beat {} bar {} at {:g}",
-    ::pool().lit, String(step.name), step.span, ::first(marks(), step.span),
-    beat(), opening().numerator,
-    GUI::GET::position(document(), ::tick(0).c_str()).y));
+  const Vector<GUI::SAC::LADDER::Mark> shown = marks();
+  session.print(
+    std::format(
+      "ruler marks {} rung {} span {} first {} beat {} bar {} at {:g}",
+      shown.size(), String(step.name), step.span, ::first(shown, step.span),
+      beat(), opening().numerator,
+      GUI::GET::position(document(), ::tick(0).c_str()).y));
 }

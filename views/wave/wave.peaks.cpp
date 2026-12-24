@@ -2,8 +2,6 @@
 #include <algorithm>
 #include <format>
 
-#include <island/gui/nga.hpp>
-
 #include "wave.overs.hpp"
 #include "wave.peaks.hpp"
 #include "wave.spectrum.hpp"
@@ -74,10 +72,9 @@ void SOUND::VIEWS::WAVE::peaks() {
   const GUI::Handle page = document();
   const Float scale = scaled();
   if (scale <= ORIGIN) return;
-  const Float step = COLUMN / scale,
-              west = GUI::NGA::GET::pan(page, board().c_str()).x;
+  const Float step = COLUMN / scale, west = AXIS::west(axis());
   const Whole count = Whole(window() / step) + 1;
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   Vector<Column> columns;
   for (Whole at = 0; at < count; ++at) {
     const Column one = ::column(seated, west + Float(at) * step, step);

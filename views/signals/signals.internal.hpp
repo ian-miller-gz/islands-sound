@@ -4,7 +4,7 @@
 #include <island/gui/ladder.hpp>
 #include <island/gui/stroke.hpp>
 
-#include "../views.warp.hpp"
+#include "../views.axis.hpp"
 #include "../../history.hpp"
 #include "../../score.hpp"
 #include "../../shape.hpp"
@@ -31,7 +31,11 @@ constexpr Float HALF = 0.5f;
 constexpr Whole COARSER = 2;
 
 constexpr auto across(Whole frames) -> Float {
-  return Float(frames) / Float(GRAIN);
+  return AXIS::across(frames, GRAIN);
+}
+
+constexpr auto framed(Float across) -> Whole {
+  return AXIS::framed(across, GRAIN);
 }
 
 constexpr auto down(Float value) -> Float {
@@ -40,13 +44,13 @@ constexpr auto down(Float value) -> Float {
 
 auto up(Float y) -> Float;
 
-constexpr auto valued(Integer row) -> Float {
-  const Integer top = Integer(FULL);
-  if (row <= 0) return Float(top);
-  return row < top ? Float(top - row) : 0.0f;
-}
+auto level(Float y) -> Float;
+
+auto figured(Float value) -> Float;
 
 auto board() -> String;
+
+auto axis() -> VIEWS::Axis;
 
 auto scaled() -> Float;
 auto tape() -> VIEWS::CHANGES::Tape;
@@ -86,10 +90,13 @@ struct Row {
   Whole at = NONE;
   Float value = 0.0f;
   Whole shape = SHAPE::HOLD;
+  Float bend = 0.0f;
 };
 auto row(Whole stock, Whole index) -> Row;
 
 auto covered(Whole stock, Whole at) -> Whole;
+
+auto between(Whole stock, Whole opens, Whole closes) -> Vector<Whole>;
 
 auto clear(Whole stock, Whole opens, Whole closes) -> Whole;
 
@@ -100,8 +107,6 @@ void plates(SHELL::Session &session);
 
 void readout();
 void readout(SHELL::Session &session);
-
-auto plated() -> Whole;
 
 auto wide() -> Float;
 
@@ -142,6 +147,8 @@ void bench(SHELL::Session &session);
 
 auto grain() -> Whole;
 
+auto division() -> Whole;
+
 auto settled(Whole frames) -> Whole;
 
 void easel();
@@ -149,7 +156,6 @@ void easel(SHELL::Session &session);
 void drawn(Flag pencil);
 
 void begun();
-void drawn(const Vector<GUI::SAC::STROKE::Cell> &cells);
 auto landed() -> Whole;
 
 auto stamped(Integer across) -> Whole;
@@ -163,12 +169,6 @@ struct Shape {
 };
 
 auto shapes() -> const Vector<Shape> &;
-
-void spanned(
-  const GUI::SAC::STROKE::Cell &from, const GUI::SAC::STROKE::Cell &to,
-  Whole shape);
-
-void thinned(Vector<Point> &drawn);
 
 void drafted(Vector<Point> &wanted);
 
@@ -199,6 +199,8 @@ auto named() -> String;
 auto governs() -> String;
 
 auto unit() -> String;
+
+auto choices() -> Vector<String>;
 
 auto spoken(Float value) -> String;
 
@@ -251,7 +253,6 @@ auto mapped() -> String;
 auto beat() -> Whole;
 auto bar() -> Whole;
 
-auto axis(Float crowd) -> WARP::Axis;
 auto opening() -> TRANSPORT::Section;
 
 void grid();

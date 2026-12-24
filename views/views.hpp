@@ -6,6 +6,7 @@
 #include <common/fields.hpp>
 #include <island/gui/gui.hpp>
 #include <island/gui/nga.hpp>
+#include "../constants.hpp"
 #include "views.keys.hpp"
 #include "views.view.hpp"
 #include "views.tooltips.hpp"
@@ -70,13 +71,10 @@ auto split() -> Float;
 void room(Float upper, Float lower);
 void unroom();
 
-auto zoom(Float factor) -> Flag;
 auto zoom(Float across, Float down) -> Flag;
 auto pan(Float x, Float y) -> Flag;
 
 auto panned() -> Whole;
-
-void wheeled(const GUI::NGA::Wheel &turn);
 
 auto reborn(Whole &born) -> Flag;
 
@@ -99,6 +97,8 @@ void light(Pool &pool, Named named, Whole count);
 
 auto reborn(Pool &pool) -> Flag;
 
+auto absent(Pool &pool) -> Flag;
+
 constexpr Whole PAGES = 2;
 constexpr Whole SIDES = PAGES * WINDOWS::COUNT;
 
@@ -116,19 +116,38 @@ struct Sided {
   }
 };
 
-constexpr Float EASE = 0.34f;
-constexpr Float SETTLE = 0.5f;
-auto eased(Float held, Float wanted) -> Float;
+template <typename Held>
+struct Lasting {
+  Sided<Held> held;
+  Sided<Whole> born;
+  auto operator()() -> Held & { return held(); }
+  auto operator()() const -> const Held & { return held(); }
+  auto renewed() -> Flag {
+    if (!reborn(born())) return false;
+    held() = {};
+    return true;
+  }
+};
 
-constexpr Float TRIM = 0.07f;
+inline const CONSTANTS::Constant EASE{
+  "views.ease", "Glide per frame", 0.34f, 0.05f, 1.0f};
+inline const CONSTANTS::Constant SETTLE{
+  "views.settle", "Glide stops within", 0.5f, 0.1f, 4.0f};
+auto eased(Float held, Float wanted) -> Float;
 
 void glide();
 auto clock() -> Whole;
+
+auto instant() -> Whole;
+
+auto gripped() -> Flag;
 
 auto chasing() -> Flag;
 void chasing(Flag on);
 
 void wandered();
+
+void resumed();
 
 auto chased(Float pan, Float at, Float seen) -> Float;
 
@@ -156,6 +175,10 @@ void settings(SHELL::Session &session);
 namespace WIRED {
 
 auto steering() -> String;
+
+void pick(GUI::Handle page, const String &node);
+
+void open(const String &node);
 
 auto among(const String &plugin) -> String;
 

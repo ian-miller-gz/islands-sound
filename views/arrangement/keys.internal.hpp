@@ -2,7 +2,7 @@
 #pragma once
 #include "../../timeline.hpp"
 #include "../views.hpp"
-#include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 
 namespace SOUND::VIEWS::ARRANGEMENT {
 

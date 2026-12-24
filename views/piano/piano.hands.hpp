@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <cartridge/interface.hpp>
 #include <island/gui/carry.hpp>
 
-#include "piano.internal.hpp"
+#include "piano.notes.hpp"
+
+namespace SOUND::VIEWS::ROLL {
+struct Step;
+}
 
 namespace SOUND::VIEWS::ROLL::HANDS {
 
@@ -51,11 +56,9 @@ void spanned(GUI::Handle page);
 
 void span(SHELL::Session &session);
 
-auto settled(Whole pulses) -> Whole;
-
-auto snapping() -> Whole;
-
 auto travelled(Float units) -> Integer;
+
+auto stepped(Integer pulses) -> Integer;
 
 auto walled(const Vector<Pip> &pips, Integer by) -> Integer;
 
@@ -65,15 +68,26 @@ void fenced(const Pip &leader, const Vector<Pip> &mates, GUI::Walls &walls);
 
 auto held() -> Pip;
 
-auto shifted(const Pip &pip, const GUI::SAC::CARRY::Drop &landing) -> Shift;
+auto shifted(Whole row, const Pip &pip, const GUI::SAC::CARRY::Drop &landing)
+  -> Shift;
+auto paged(Whole row, const Pip &pip, const GUI::SAC::CARRY::Drop &landing)
+  -> Shift;
 
 auto moved(Whole at, Integer by) -> Whole;
+
+auto semitoned(const Pip &pip, const Step &step) -> Whole;
 
 auto raised(const Pip &pip, Integer by, Whole at) -> Whole;
 
 auto handle(Whole row) -> String;
 
-auto resting(const Pip &pip) -> GUI::Position;
+struct Grip {
+  GUI::Position at;
+  Float wide = 0.0f, deep = 0.0f;
+  auto operator==(const Grip &) const -> Bool = default;
+};
+
+auto resting(const Pip &pip) -> Grip;
 
 void grip(GUI::Handle page, const Vector<Pip> &drawn);
 

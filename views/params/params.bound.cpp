@@ -18,16 +18,15 @@ constexpr STRING::Hot CC = "params.rows.bound.cc";
 constexpr STRING::Hot DEVICE = "device";
 constexpr STRING::Hot MUTED = "muted";
 constexpr STRING::Hot LISTENING = "listening";
-constexpr STRING::Hot WAITING = "waiting";
-constexpr auto WORN = std::to_array<STRING::Hot>({MUTED, WAITING});
+constexpr STRING::Hot CAUGHT = "ink";
+constexpr auto WORN = std::to_array<STRING::Hot>({CAUGHT, MUTED});
 constexpr auto MODES =
   std::to_array<STRING::Hot>({"pickup caught", "pickup waiting"});
 
-auto waiting(const VIEWS::RACK::Row &row) -> Flag {
-  const Float present = VIEWS::RACK::held(row);
-  const Float step =
-    CONTROL::MAP::stepped(VIEWS::RACK::described(row), present);
-  return CONTROL::MAP::waiting(VIEWS::RACK::addressed(row), present, step);
+auto waiting(const VIEWS::RACK::Row &row, const VIEWS::RACK::Standing &standing)
+  -> Flag {
+  const Float step = CONTROL::MAP::stepped(standing.published, standing.value);
+  return CONTROL::MAP::waiting(row, standing.value, step);
 }
 
 auto heard(const CONTROL::MAP::Binding &binding) -> String {
@@ -42,31 +41,27 @@ auto mode(const CONTROL::MAP::Binding &binding) -> String {
   if (!binding.pickup) return {};
   const Address &address = binding.address;
   return std::format(
-    " {}", ::MODES[::waiting({address.node, address.parameter})]);
+    " {}", ::MODES[::waiting(address, VIEWS::RACK::read(address))]);
 }
 
 }  // namespace
 
-auto SOUND::VIEWS::RACK::addressed(const Row &row) -> Address {
-  return {.node = row.node, .parameter = row.parameter};
-}
-
 auto SOUND::VIEWS::RACK::listening(const Row &row) -> Flag {
   const Address listen = CONTROL::MAP::listening();
-  return !listen.node.empty() && listen.node == row.node &&
-         listen.parameter == row.parameter;
+  return !listen.node.empty() && CONTROL::same(listen, row);
 }
 
 void SOUND::VIEWS::RACK::bound(
-  GUI::Handle page, const String &cell, const Row &row) {
+  GUI::Handle page, const String &cell, const Row &row,
+  const Standing &standing) {
   const String id = cell + "." + BOUND;
-  const Whole number = CONTROL::MAP::bound(addressed(row)).number;
+  const Whole number = standing.binding.number;
   const Flag listened = listening(row);
   GUI::set(page, id.c_str(), GUI::Visibility{listened || number != NONE});
   if (!listened && number == NONE) return;
   GUI::set(
     page, id.c_str(),
-    GUI::Style{listened ? ::LISTENING : ::WORN[::waiting(row)]});
+    GUI::Style{listened ? ::LISTENING : ::WORN[::waiting(row, standing)]});
   GUI::set(
     page, id.c_str(),
     GUI::Text{
@@ -76,11 +71,10 @@ void SOUND::VIEWS::RACK::bound(
 
 void SOUND::VIEWS::RACK::bound(SHELL::Session &session) {
   for (const CONTROL::MAP::Binding &binding : CONTROL::MAP::held())
-    session.print(
-      std::format(
-        "bound {} {} cc {} channel {}{}", binding.address.node,
-        binding.address.parameter, binding.number, ::heard(binding),
-        ::mode(binding)));
+    session.print(std::format(
+      "bound {} {} cc {} channel {}{}", binding.address.node,
+      binding.address.parameter, binding.number, ::heard(binding),
+      ::mode(binding)));
   unheard(session);
   skipped(session);
   const Address listen = CONTROL::MAP::listening();

@@ -8,8 +8,10 @@
 #include "../lane/lane.mark.hpp"
 #include "../views.ask.hpp"
 #include "../views.warp.hpp"
+#include "arrangement.internal.hpp"
 #include "grips.internal.hpp"
 #include "keys.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -54,13 +56,13 @@ auto origin(const Vector<Copied> &clips) -> Vector<Row> {
 
 auto landing(Whole frames) -> Whole {
   const Whole at = TRANSPORT::marker().position;
-  const VIEWS::ARRANGEMENT::Seen view = VIEWS::ARRANGEMENT::seen();
-  if (view.closes <= view.opens) return at;
-  if (at >= view.opens && at < view.closes) return at;
-  const Whole centre = (view.opens + view.closes) / ::HALVED;
+  const Span view = VIEWS::ARRANGEMENT::seen();
+  if (view.to <= view.from) return at;
+  if (at >= view.from && at < view.to) return at;
+  const Whole centre = (view.from + view.to) / ::HALVED;
   const Whole half = frames / ::HALVED;
   const Whole west = centre > half ? centre - half : 0;
-  return VIEWS::ARRANGEMENT::snapped() ? VIEWS::ARRANGEMENT::runged(west)
+  return VIEWS::ARRANGEMENT::gridded() ? VIEWS::ARRANGEMENT::runged(west)
                                        : west;
 }
 

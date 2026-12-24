@@ -3,7 +3,8 @@ set -eu
 
 home="$(cd "$(dirname "$0")" && pwd)"
 plugins="$home/plugins"
+release=0.2.5
 
 [ -d "$plugins" ] && exit 0
-git clone --quiet --branch stable \
+git -c advice.detachedHead=false clone --quiet --branch "$release" \
   https://github.com/ian-miller-gz/islands-sound-plugins "$plugins"

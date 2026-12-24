@@ -7,6 +7,8 @@
 namespace {
 using namespace SOUND;
 
+constexpr Float COLUMN = 4.0f;
+
 auto column(const VIEWS::SIGNALS::Point &point, Float wide) -> Float {
   return std::floor(VIEWS::SIGNALS::across(point.at) / wide);
 }
@@ -31,7 +33,7 @@ void joined(VIEWS::SIGNALS::Point &row, const VIEWS::SIGNALS::Point &next) {
 
 auto SOUND::VIEWS::SIGNALS::folded(const Vector<Point> &points, Float scale)
   -> Vector<Point> {
-  const Float wide = scale > 0.0f ? PLATE / scale : PLATE;
+  const Float wide = scale > 0.0f ? ::COLUMN / scale : ::COLUMN;
   Vector<Point> rows;
   for (const Point &point : points)
     if (!rows.empty() && ::shared(rows.back(), point, wide))

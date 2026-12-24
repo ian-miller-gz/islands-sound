@@ -13,6 +13,7 @@ constexpr STRING::Hot CATEGORY = "~/sound/text";
 struct Entry {
   Whole kind = NONE;
   String string;
+  String authored;
 };
 
 struct Catalogue {

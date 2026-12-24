@@ -7,30 +7,18 @@ namespace SOUND::VIEWS::ROLL::SYSTEMS {
 
 struct System {
   Whole first = 0, last = NONE;
-  Float top = 0.0f, deep = 0.0f, wide = 0.0f;
+  Float top = 0.0f, deep = 0.0f, wide = 0.0f, north = 0.0f;
+  Float size = 1.0f;
 };
 
 struct Place {
   Whole system = 0;
-  Float x = 0.0f, y = 0.0f;
+  Float x = 0.0f, y = 0.0f, size = 1.0f;
 };
 
 struct Piece {
   Whole system = 0;
-  Float from = 0.0f, to = 0.0f, top = 0.0f;
-};
-
-struct Bar {
-  Whole at = 0, length = 0;
-  auto operator==(const Bar &) const -> Bool = default;
-};
-
-struct Page {
-  Float deep = 0.0f, density = 0.0f, zoom = 0.0f, wide = 0.0f, tall = 0.0f;
-  Flag staffed = false, pitched = false;
-  Whole reach = 0;
-  Vector<Bar> bars;
-  auto operator==(const Page &) const -> Bool = default;
+  Float from = 0.0f, to = 0.0f, top = 0.0f, deep = 0.0f;
 };
 
 struct Seen {
@@ -39,14 +27,12 @@ struct Seen {
 
 struct Run {
   STRING::Hot style = "";
-  Float deep = 0.0f, depth = 0.0f;
+  Float depth = 0.0f;
 };
 
-auto paged() -> Page;
-
-auto broken(const Page &page) -> Vector<System>;
-
-auto fit(Float tall) -> Float;
+struct Travel {
+  Integer pulses = 0, rows = 0;
+};
 
 void hung(
   GUI::Handle page, const String &id, const Vector<Piece> &pieces,
@@ -58,11 +44,26 @@ auto timed(GUI::Position point) -> Whole;
 
 auto cut(Whole from, Whole to) -> Vector<Piece>;
 
-auto unwrapped(GUI::Position point) -> GUI::Position;
-
 auto pitched(GUI::Position point) -> Whole;
 
+auto travelled(GUI::Position from, GUI::Position to) -> Travel;
+
+auto edged(Whole system, Whole pulses) -> Float;
+auto bounded(GUI::Position point) -> Whole;
+
 void laid();
+
+struct Rest {
+  Whole at = 0;
+  Float share = 0.0f;
+};
+auto rested(const Vector<System> &table, Flag papered) -> Rest;
+
+void rested(const Vector<System> &table, const Rest &rest);
+
+void aimed(const GUI::NGA::Wheel &turn);
+
+auto regained() -> Flag;
 
 void systems(SHELL::Session &session);
 

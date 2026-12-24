@@ -4,6 +4,7 @@
 #include <format>
 
 #include "piano.loudness.hpp"
+#include "piano.notes.hpp"
 
 namespace {
 using namespace SOUND;

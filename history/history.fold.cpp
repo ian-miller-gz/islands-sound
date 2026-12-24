@@ -35,7 +35,8 @@ void refreshed(Vector<Fact> &into, const Vector<Fact> &from) {
 }
 
 void graphed(Edit &tail, const Edit &fresh) {
-  const Flag parting = tail.verb == Edit::ADDED && fresh.verb == Edit::REMOVED;
+  const Flag parting =
+    tail.verb != Edit::REMOVED && fresh.verb == Edit::REMOVED;
   Graph &into = parting ? tail.parted : tail.graph;
   ::joined(into.nodes, fresh.graph.nodes);
   ::joined(into.wires, fresh.graph.wires);
@@ -62,6 +63,7 @@ void SOUND::HISTORY::folded(Edit &tail, const Edit &fresh) {
   ::joined(tail.shelved, fresh.shelved);
   ::joined(tail.swept, fresh.swept);
   ::graphed(tail, fresh);
+  tail.strung = fresh.strung;
   ::joined(tail.rows, fresh.rows);
   ::joined(tail.lanes, fresh.lanes);
   ::joined(tail.maps, fresh.maps);
@@ -70,6 +72,7 @@ void SOUND::HISTORY::folded(Edit &tail, const Edit &fresh) {
   ::refreshed(tail.plots, fresh.plots);
   ::joined(tail.kept.values, fresh.kept.values);
   ::joined(tail.kept.bindings, fresh.kept.bindings);
+  placed(tail.kept.places, fresh.kept.places);
 }
 
 void SOUND::HISTORY::act(const String &name) {

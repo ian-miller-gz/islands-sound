@@ -14,10 +14,6 @@
 namespace {
 using namespace SOUND;
 
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
-
 auto valued(const String &token) -> Float {
   return std::strtof(token.c_str(), nullptr);
 }
@@ -107,7 +103,7 @@ void SOUND::COMMANDS::offers(SHELL::Session &session) {
 void SOUND::COMMANDS::root(SHELL::Session &session) {
   if (session.arguments.size() < 2)
     return session.print(seated(GRAPH::root({})));
-  const Whole track = ::counted(session.arguments[1]);
+  const Whole track = counted(session.arguments[1]);
   if (track >= TIMELINE::held().tracks.size())
     return session.print("root refused: no such track");
   String node = TIMELINE::held().tracks[track].root;

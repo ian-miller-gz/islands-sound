@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "piano.internal.hpp"
+#include "piano.park.hpp"
 
 namespace {
 using namespace SOUND;

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
 #include "../../transport.hpp"
 #include "../views.ruler.hpp"
 #include "signals.internal.hpp"
@@ -56,9 +54,8 @@ void build(Whole count) {
 
 void written(Whole step, const Vector<GUI::SAC::LADDER::Mark> &dressed) {
   const GUI::Handle page = VIEWS::document();
-  const Float scale = VIEWS::SIGNALS::scaled();
-  const Float west =
-    GUI::NGA::GET::pan(page, VIEWS::SIGNALS::board().c_str()).x;
+  const VIEWS::Axis axis = VIEWS::SIGNALS::axis();
+  const Float scale = VIEWS::AXIS::scaled(axis);
   const Float deep =
     GUI::GET::measured(page, VIEWS::SIGNALS::strip().c_str()).h;
   for (Whole at = 0; at < dressed.size(); ++at) {
@@ -66,9 +63,7 @@ void written(Whole step, const Vector<GUI::SAC::LADDER::Mark> &dressed) {
     const Whole frames = Whole(dressed[at].at);
     GUI::set(
       page, id.c_str(),
-      GUI::Position{
-        (VIEWS::SIGNALS::across(frames) - west) * scale,
-        VIEWS::SIGNALS::NORTH});
+      GUI::Position{VIEWS::AXIS::placed(axis, frames), VIEWS::SIGNALS::NORTH});
     GUI::set(
       page, id.c_str(),
       GUI::Extent{

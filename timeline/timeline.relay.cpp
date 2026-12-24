@@ -28,8 +28,7 @@ void relaid(
     const Whole closes =
       TIMELINE::crossed(clip.at + clip.frames, maps.stood, maps.stands);
     if (rules != nullptr)
-      clip.from =
-        TIMELINE::carried(*rules, clip.from, maps.stood, maps.stands);
+      clip.from = TIMELINE::carried(*rules, clip.from, maps.stood, maps.stands);
     clip.at = TIMELINE::crossed(clip.at, maps.stood, maps.stands);
     clip.frames = std::max(std::max(closes, clip.at) - clip.at, ::LEAST);
   }
@@ -50,15 +49,15 @@ void SOUND::TIMELINE::relay(
 }
 
 auto SOUND::TIMELINE::restate(
-  Whole track, Whole lane, Whole placement,
-  const ARRANGEMENT::TRACK::LANE::Clip &clip, Flag shelved) -> Flag {
+  Whole track, Whole lane, Whole placement, const Clip &from, const Clip &to,
+  Flag shelved) -> Flag {
   Vector<ARRANGEMENT::Track> &tracks = standing().tracks;
   if (track >= tracks.size() || lane >= tracks[track].lanes.size())
     return false;
   ARRANGEMENT::TRACK::Lane &held = tracks[track].lanes[lane];
   Vector<Clip> &clips = shelved ? held.outtakes : held.clips;
-  if (placement >= clips.size() || clips[placement].stock != clip.stock)
+  if (placement >= clips.size() || clips[placement].stock != from.stock)
     return false;
-  clips[placement] = clip;
+  clips[placement] = to;
   return true;
 }

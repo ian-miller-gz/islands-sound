@@ -55,6 +55,7 @@ void SOUND::HISTORY::said(const String &phrase) {
 
 void SOUND::HISTORY::record(Edit edit) {
   edit.arc = ::standing;
+  edit.strung = strung(edit.arc);
   if (!::phrase.empty()) edit.said = ::phrase;
   if (::standing == NONE) ::phrase.clear();
   Vector<Edit> &edits = ::ledger.edits;

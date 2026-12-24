@@ -46,26 +46,14 @@ auto SOUND::GRAPH::develop(
   return true;
 }
 
-auto SOUND::GRAPH::develop(const String &node, const AUDIO::PLUGIN::Event &edge)
-  -> Flag {
-  if (!rooted(node)) return false;
-  return develop(node, worn(node, KIND::NOTES), edge);
-}
-
 auto SOUND::GRAPH::develop(
-  const String &node, Whole out, Whole at, const Vector<Vector<Float>> &lanes)
+  const String &node, Whole out, Whole at, const Vector<Excerpt> &excerpts)
   -> Flag {
-  Run *held = ::reached(node, out);
-  if (held == nullptr) return false;
-  Vector<Vector<Float>> &run = held->laid;
-  run.resize(CHANNELS);
-  for (Whole channel = 0; channel < CHANNELS && channel < lanes.size();
-       ++channel) {
-    const Vector<Float> &given = lanes[channel];
-    if (run[channel].size() < at + given.size())
-      run[channel].resize(at + given.size(), 0.0f);
-    for (Whole frame = 0; frame < given.size(); ++frame)
-      run[channel][at + frame] += given[frame];
+  Run *run = ::reached(node, out);
+  if (run == nullptr) return false;
+  for (const Excerpt &excerpt : excerpts) {
+    run->laid.push_back(excerpt);
+    run->laid.back().at += at;
   }
   return true;
 }

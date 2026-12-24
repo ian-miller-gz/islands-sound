@@ -5,6 +5,7 @@
 #include <island/gui/nga.hpp>
 
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../views.controls.hpp"
 #include "../views.menu.marked.hpp"
 #include "piano.internal.hpp"
@@ -16,6 +17,7 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 
 constexpr STRING::Hot DOOR = "piano.bench.notation";
 constexpr STRING::Hot WHOSE = "piano.notation";
+constexpr STRING::Hot FORCE = "piano.bench.key";
 constexpr STRING::Hot LINE = "bench notation {} map {}";
 constexpr STRING::Hot APART = " ";
 constexpr Whole COUNT = std::size(ROLL::SHOWN::DRAWINGS);
@@ -41,8 +43,7 @@ void raise() {
 
 void shown(GUI::Handle page, Whole notation) {
   const Flag tonal = notation == ROLL::TONAL;
-  GUI::set(page, ROLL::TONIC, GUI::Visibility{tonal});
-  GUI::set(page, ROLL::SCALE, GUI::Visibility{tonal});
+  GUI::set(page, ::FORCE, GUI::Visibility{tonal && !ROLL::MODE::editing()});
   GUI::set(page, ROLL::MAP, GUI::Visibility{!tonal});
 }
 
@@ -58,12 +59,11 @@ auto hosted() -> const VIEWS::View * {
   return nullptr;
 }
 
-void settle(Whole drawing, Flag taken) {
+void settle(Whole drawing) {
   const VIEWS::View *unit = ::hosted();
   const GUI::NGA::Zoom zoom =
     GUI::NGA::GET::zoom(VIEWS::document(), ROLL::board().c_str());
   const Flag even = !ROLL::GET::staffed() || zoom.value == zoom.down;
-  if (taken && ROLL::GET::staffed() && ROLL::GET::pitched()) ROLL::owe();
   if ((drawing == ::pinned() && even) || unit == nullptr) return;
   if (VIEWS::zoom(*unit, zoom.value, zoom.down)) ::pinned() = drawing;
 }
@@ -74,11 +74,15 @@ auto SOUND::VIEWS::ROLL::faced() -> LANE::Face & {
   return LANE::faced(LANE::edited(KIND::NOTES));
 }
 
+auto SOUND::VIEWS::ROLL::seen() -> const LANE::Face & {
+  return LANE::seen(LANE::edited(KIND::NOTES));
+}
+
 void SOUND::VIEWS::ROLL::notate() {
   const Whole row = MENU::taken(::WHOSE);
-  if (row < ::COUNT) faced().drawing = row;
+  if (row < ::COUNT) swapped(row);
   const Whole notation = GET::notation();
-  ::settle(GET::drawing(), row < ::COUNT);
+  ::settle(GET::drawing());
   map();
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();

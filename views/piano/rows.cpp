@@ -4,14 +4,16 @@
 #include <utility>
 
 #include "../../score.hpp"
-#include "piano.internal.hpp"
+#include "piano.keys.hpp"
 #include "piano.rows.get.hpp"
 #include "piano.staff.hpp"
+#include "sheet/sheet.hpp"
 
 namespace {
 using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
 namespace ROWS = SOUND::VIEWS::ROLL::ROWS;
+namespace SHEET = SOUND::VIEWS::ROLL::SHEET;
 namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 
 constexpr Float ORIGIN = 0.0f;
@@ -45,6 +47,8 @@ auto deep() -> Float { return Float(::kept.longest) * ROLL::STEP; }
 
 constexpr ROWS::Ladder LADDERS[] = {
   {::lane, ::pitch, ::deep}, {STAFF::lane, STAFF::pitch, STAFF::deep}};
+constexpr ROWS::Ladder PAGED = {
+  SHEET::LADDER::lane, SHEET::LADDER::pitch, SHEET::LADDER::deep};
 
 void build() {
   ::kept.shown.clear();
@@ -60,7 +64,7 @@ void build() {
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::ROWS::GET::ladder() -> const Ladder & {
-  return ::LADDERS[ROLL::GET::staffed()];
+  return ROLL::papered() ? ::PAGED : ::LADDERS[ROLL::GET::staffed()];
 }
 
 auto SOUND::VIEWS::ROLL::ROWS::folded() -> Flag { return ::kept.folded; }
@@ -88,5 +92,5 @@ void SOUND::VIEWS::ROLL::ROWS::rows() {
   ::kept.notation = ROLL::GET::notation();
   ::kept.folded = folding;
   ::build();
-  if (!reborn) anchor(held);
+  if (!reborn && !ROLL::papered()) anchor(held);
 }

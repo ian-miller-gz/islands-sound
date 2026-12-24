@@ -21,8 +21,7 @@ constexpr Float TALL = 24.0f;
 constexpr Float BAND = 30.0f;
 constexpr Float SQUARE = 24.0f;
 
-Map<GUI::Handle, Whole> stood;
-Map<GUI::Handle, Whole> born;
+Map<GUI::Handle, VIEWS::Pool> pools;
 
 auto named(Whole at) -> String { return std::format("{}.{}", ::DOOR, at); }
 
@@ -31,15 +30,15 @@ auto wide(const String &word) -> Float {
 }
 
 void build(GUI::Handle page, Whole count) {
-  for (Whole at = count; at < ::stood[page]; ++at)
+  for (Whole at = count; at < ::pools[page].stood; ++at)
     GUI::NODES::remove(page, ::named(at).c_str());
-  for (Whole at = ::stood[page]; at < count; ++at) {
+  for (Whole at = ::pools[page].stood; at < count; ++at) {
     const String id = ::named(at);
     GUI::NODES::create(page, ::PALETTE, "button", id.c_str());
     GUI::set(page, id.c_str(), GUI::Style{::WORN});
     GUI::set(page, id.c_str(), GUI::Size{::LETTER});
   }
-  ::stood[page] = count;
+  VIEWS::built(::pools[page], count);
 }
 
 auto body(GUI::Handle page) -> Float {
@@ -63,8 +62,8 @@ void SOUND::VIEWS::WIRED::doors() {
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();
   const Vector<PALETTE::Door> rows = PALETTE::doors();
-  if (VIEWS::reborn(::born[page])) ::stood[page] = 0;
-  if (rows.size() != ::stood[page]) ::build(page, rows.size());
+  VIEWS::reborn(::pools[page]);
+  if (rows.size() != ::pools[page].stood) ::build(page, rows.size());
   const Float wide = ::body(page);
   const Float room = wide - ::WEST;
   GUI::Position at{::WEST, ::NORTH};

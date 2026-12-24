@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../../stage.hpp"
 #include "wave.overs.hpp"
 #include "wave.peaks.hpp"
 #include "wave.spectrum.hpp"
@@ -12,12 +13,10 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 
 using Shape = auto (*)(Float value) -> Float;
 
-constexpr Float DECADE = 20.0f;
-
 auto linear(Float value) -> Float { return value; }
 
 auto decibels(Float value) -> Float {
-  const Float level = ::DECADE * std::log10(std::abs(value));
+  const Float level = STAGE::loud(std::abs(value));
   const Float lifted =
     std::max(level - WAVE::FLOOR, WAVE::ORIGIN) / -WAVE::FLOOR;
   return std::copysign(std::min(lifted, WAVE::FULL), value);

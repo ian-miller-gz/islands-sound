@@ -63,6 +63,8 @@ void SOUND::VIEWS::WIRED::door() {
 }
 
 void SOUND::VIEWS::WIRED::BROWSE::quick(Flag on) {
+  if (on) VIEWS::TOOLS::fold(false);
+  if (on) GUI::set(VIEWS::TOOLS::page(), ::ROWS, GUI::Cursor{0});
   GUI::set(VIEWS::TOOLS::page(), ::CATALOG, GUI::Visibility{on});
 }
 

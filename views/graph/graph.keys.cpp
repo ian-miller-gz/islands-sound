@@ -59,7 +59,8 @@ constexpr Stroke STROKES[] = {
   {.action = KEYS::ERASE, .browsing = true, .act = ::climbed, .name = ::UP},
   {.action = KEYS::RIGHT, .browsing = true, .act = ::opened, .name = "open"},
   {.browsing = true, .act = BROWSE::typed},
-  {.action = KEYS::DELETE, .act = VIEWS::WIRED::deleted, .name = "delete"}};
+  {.action = KEYS::DELETE, .act = VIEWS::WIRED::deleted, .name = "delete"},
+  {.action = KEYS::ERASE, .act = VIEWS::WIRED::deleted}};
 
 [[maybe_unused]] const Flag listed =
   HOTKEYS::offer(HOTKEYS::FAMILY::GRAPH, ::STROKES);

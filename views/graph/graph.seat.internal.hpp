@@ -3,12 +3,17 @@
 #include <island/gui/nga.hpp>
 
 #include "../views.attention.hpp"
+#include "../views.glyphs.hpp"
 #include "graph.internal.hpp"
 #include "graph.seat.dress.hpp"
 
 namespace SOUND::VIEWS::WIRED {
 
 void laned(Whole index, const String &box);
+
+void ranged(
+  const Node &node, const String &box, const Vector<String> &names,
+  Float letter);
 
 auto marked() -> ATTENTION::Mark;
 
@@ -32,7 +37,7 @@ constexpr STRING::Hot MARKED = "selected";
 constexpr STRING::Hot DORMANT = "dormant";
 constexpr Float DOTTED = 2.0f;
 constexpr Float FACED = 3.0f;
-constexpr STRING::Hot OPENS = "▤";
+constexpr STRING::Hot OPENS = GLYPH::SLIDERS;
 constexpr Float RAISED = 1.0f;
 constexpr Whole DEVISED = 1;
 constexpr Float SMALL = 12.0f;

@@ -5,6 +5,7 @@
 #include <island/gui/seat.hpp>
 
 #include "arrangement.internal.hpp"
+#include "choice.internal.hpp"
 
 auto SOUND::VIEWS::ARRANGEMENT::chosen() -> Vector<Whole> {
   const String board = VIEWS::ARRANGEMENT::board();

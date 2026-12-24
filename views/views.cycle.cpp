@@ -2,7 +2,7 @@
 #include "../commands.hpp"
 #include "../history.hpp"
 #include "../transport.hpp"
-#include "views.internal.hpp"
+#include "views.cycle.hpp"
 
 namespace {
 using namespace SOUND;
@@ -53,11 +53,11 @@ void stretched(Whole near, Whole head, Whole tail) {
 }  // namespace
 
 auto SOUND::VIEWS::framed(Whole pulses) -> Whole {
-  return SCORE::framed(pulses, TRANSPORT::held().tempos);
+  return TRANSPORT::framed(pulses);
 }
 
 auto SOUND::VIEWS::pulsed(Whole frames) -> Whole {
-  return SCORE::pulsed(frames, TRANSPORT::held().tempos);
+  return TRANSPORT::pulsed(frames);
 }
 
 void SOUND::VIEWS::cycled(Integer at, Whole span) {

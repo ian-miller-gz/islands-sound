@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <format>
 
+#include "views.letters.hpp"
 #include "views.menu.internal.hpp"
 
 namespace {
@@ -10,14 +11,26 @@ using VIEWS::MENU::PANEL;
 using VIEWS::MENU::ROWS;
 
 constexpr STRING::Hot ROOT = "root";
-constexpr Float WIDE = 176.0f;
+const CONSTANTS::Constant WIDE{
+  "menu.width", "Menu width", 176.0f, 96.0f, 400.0f};
+constexpr Float LETTER = 14.0f, AIR = 16.0f;
 constexpr Float FRAME = 12.0f, FOOT = 4.0f;
 
 auto raised() -> VIEWS::MENU::Raised& { return VIEWS::MENU::raised(); }
 
 auto depth(GUI::Handle page) -> Float {
   const Float step = GUI::GET::pitch(page, ROWS) + GUI::GET::pad(page, ROWS);
-  return ::FRAME + Float(::raised().said.size()) * step;
+  const Float whole = ::FRAME + Float(::raised().said.size()) * step;
+  const Float field = GUI::GET::measured(page, ::ROOT).h;
+  return field > 0.0f ? std::min(whole, field) : whole;
+}
+
+auto breadth() -> Float {
+  Whole columns = 0;
+  for (const String& label : ::raised().said)
+    columns = std::max<Whole>(columns, UNICODE::columns(label));
+  const Float letters = Float(columns) * VIEWS::LETTERS::ADVANCE;
+  return std::max<Float>(::WIDE, letters * ::LETTER + ::AIR);
 }
 
 }  // namespace
@@ -25,7 +38,7 @@ auto depth(GUI::Handle page) -> Float {
 namespace SOUND::VIEWS::MENU::SEAT {
 
 void rows(GUI::Handle page) {
-  GUI::set(page, PANEL, GUI::Extent{::WIDE, ::depth(page)});
+  GUI::set(page, PANEL, GUI::Extent{::breadth(), ::depth(page)});
   GUI::set(page, ROWS, GUI::Rows{::raised().said.size()});
   const Whole first = GUI::GET::first(page, ROWS);
   for (Whole row = 0; first + row < ::raised().said.size(); ++row) {
@@ -41,7 +54,7 @@ void point(GUI::Handle page) {
   const GUI::Extent field = GUI::GET::measured(page, ::ROOT);
   Float east = ::raised().ask.x - home.x, south = ::raised().ask.y - home.y;
   const Float over = ::raised().ask.y - ::raised().rise - home.y;
-  if (field.w > 0.0f) east = std::min(east, field.w - ::WIDE);
+  if (field.w > 0.0f) east = std::min(east, field.w - ::breadth());
   if (::raised().rise > 0.0f && south + ::depth(page) > field.h)
     south = over - ::FOOT - ::depth(page);
   if (field.h > 0.0f) south = std::min(south, field.h - ::depth(page));

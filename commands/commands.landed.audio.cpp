@@ -2,46 +2,33 @@
 #include <algorithm>
 #include <format>
 
-#include "../control.hpp"
+#include "../commands.hpp"
 #include "../inventory.hpp"
 #include "../kind.hpp"
 #include "../timeline.hpp"
-#include "commands.internal.hpp"
 #include "commands.landed.hpp"
+#include "commands.landed.landing.hpp"
 
 namespace {
 using namespace SOUND;
 
-struct Landing {
-  Whole lane = 0, at = 0;
-  Vector<Vector<Float>> lanes;
-};
+using COMMANDS::LANDED::Landing;
+using COMMANDS::LANDED::Lanes;
+using CONTROL::Arm;
 
-auto laned(Whole track, Whole lane) -> Whole {
-  const Vector<ARRANGEMENT::TRACK::Lane> &lanes =
-    TIMELINE::held().tracks[track].lanes;
-  if (lane < lanes.size() && lanes[lane].kind == KIND::AUDIO) return lane;
-  return COMMANDS::landing(track, KIND::AUDIO);
-}
-
-auto onto(Vector<Landing> &landings, Whole lane, Whole at) -> Landing & {
-  for (Landing &held : landings)
-    if (held.lane == lane && held.at == at) return held;
-  landings.push_back({.lane = lane, .at = at});
-  return landings.back();
-}
-
-auto heard(const CONTROL::Take &take, Whole pass) -> Vector<Vector<Float>> {
-  const Whole size = take.heard[0].size();
-  const Whole opens = std::max(take.passes[pass].elapsed, take.lead);
-  const Whole closes = std::max(CONTROL::ended(take, pass), take.lead);
-  const Whole from = std::min(opens - take.lead, size);
+auto heard(const CONTROL::Take &take, Whole pass) -> Lanes {
+  const Whole size = take.sound.heard[0].size();
+  const auto seat = [&](Whole elapsed) {
+    return std::min(CONTROL::moved(elapsed, -take.shift), size);
+  };
+  const Whole from = pass == 0 ? 0 : seat(take.passes[pass].elapsed);
   const Whole to = pass + 1 < take.passes.size()
-                     ? std::min(closes - take.lead, size)
+                     ? seat(CONTROL::ended(take, pass))
                      : size;
-  Vector<Vector<Float>> lanes;
-  for (const Vector<Float> &channel : take.heard) {
-    lanes.emplace_back(pass == 0 ? take.lead : 0, 0.0f);
+  const Whole late = pass == 0 && take.shift < 0 ? Whole(-take.shift) : 0;
+  Lanes lanes;
+  for (const Vector<Float> &channel : take.sound.heard) {
+    lanes.emplace_back(late, 0.0f);
     lanes.back().insert(
       lanes.back().end(), channel.begin() + Integer(from),
       channel.begin() + Integer(std::max(from, to)));
@@ -49,50 +36,63 @@ auto heard(const CONTROL::Take &take, Whole pass) -> Vector<Vector<Float>> {
   return lanes;
 }
 
-void summed(Vector<Vector<Float>> &into, const Vector<Vector<Float>> &from) {
-  if (into.size() < from.size()) into.resize(from.size());
-  for (Whole channel = 0; channel < from.size(); ++channel) {
-    if (into[channel].size() < from[channel].size())
-      into[channel].resize(from[channel].size(), 0.0f);
-    for (Whole frame = 0; frame < from[channel].size(); ++frame)
-      into[channel][frame] += from[channel][frame];
-  }
+void brought(
+  Vector<Landing> &landings, const CONTROL::Take &take, const Arm &on) {
+  const Whole before = take.shift > 0 ? Whole(take.shift) : 0;
+  for (Whole pass = 0; pass < take.passes.size(); ++pass)
+    COMMANDS::LANDED::summed(
+      COMMANDS::LANDED::onto(landings, on, take.passes[pass].at),
+      ::heard(take, pass), pass == 0 ? before : 0);
 }
 
-auto mixed(const CONTROL::Take &take, Whole track) -> Vector<Landing> {
+void crossed(
+  Vector<Landing> &landings, const CONTROL::Take &take, Whole source,
+  const Arm &on) {
+  for (const JOURNAL::Run &run : take.sound.mixed)
+    if (run.source == source)
+      COMMANDS::LANDED::summed(
+        COMMANDS::LANDED::onto(landings, on, run.at), run.lanes, 0);
+}
+
+auto fed(const CONTROL::Take &take, const CONTROL::Seat &seat) -> Flag {
+  if (seat.kind != KIND::AUDIO) return false;
+  if (seat.source == NONE) return COMMANDS::LANDED::signalled(take.sound.heard);
+  return std::ranges::any_of(take.sound.mixed, [&](const JOURNAL::Run &run) {
+    return run.source == seat.source && COMMANDS::LANDED::signalled(run.lanes);
+  });
+}
+
+auto mixed(CONTROL::Take &take) -> Vector<Landing> {
   Vector<Landing> landings;
-  if (!take.heard.empty() && !take.heard[0].empty()) {
-    const Whole lane = COMMANDS::landing(track, KIND::AUDIO);
-    for (Whole pass = 0; pass < take.passes.size(); ++pass)
-      ::summed(
-        ::onto(landings, lane, take.passes[pass].at).lanes,
-        ::heard(take, pass));
+  for (Whole row = 0; row < take.seats.size(); ++row) {
+    const CONTROL::Seat seat = take.seats[row];
+    if (!::fed(take, seat)) continue;
+    const Arm on = COMMANDS::LANDED::seated(take, row);
+    if (on.lane == NONE) continue;
+    if (seat.source == NONE)
+      ::brought(landings, take, on);
+    else
+      ::crossed(landings, take, seat.source, on);
   }
-  for (const CONTROL::Crossed &crossed : take.tapped)
-    ::summed(
-      ::onto(landings, ::laned(track, crossed.lane), crossed.at).lanes,
-      crossed.lanes);
   return landings;
 }
 
-void land(Whole track, const Landing &fall) {
-  if (fall.lanes.empty() || fall.lanes[0].empty()) return;
+void land(const Landing &fall) {
+  if (fall.lanes.empty() || fall.lanes[0].size() <= fall.from) return;
   const Whole stock = INVENTORY::add(
     std::format(COMMANDS::LANDED::NAMED, INVENTORY::held().stocks.size()),
     KIND::AUDIO);
   if (stock == NONE) return;
   INVENTORY::take(stock, fall.lanes);
-  const Whole frames = fall.lanes[0].size();
-  COMMANDS::covered(track, fall.lane, fall.at, fall.at + frames);
+  const Whole frames = fall.lanes[0].size() - fall.from;
+  COMMANDS::covered(fall.on.track, fall.on.lane, fall.at, fall.at + frames);
   TIMELINE::place(
-    INVENTORY::held(), track, fall.lane,
-    {.stock = stock, .at = fall.at, .from = 0, .frames = frames});
+    INVENTORY::held(), fall.on.track, fall.on.lane,
+    {.stock = stock, .at = fall.at, .from = fall.from, .frames = frames});
 }
 
 }  // namespace
 
-void SOUND::COMMANDS::landed(const CONTROL::Take &take) {
-  const Whole track = CONTROL::driven();
-  if (track >= TIMELINE::held().tracks.size()) return;
-  for (const Landing &fall : ::mixed(take, track)) ::land(track, fall);
+void SOUND::COMMANDS::LANDED::sounded(CONTROL::Take &take) {
+  for (const Landing &fall : ::mixed(take)) ::land(fall);
 }

@@ -19,19 +19,6 @@ auto save(
 
 auto open(const String &name) -> STRING::Hot;
 
-auto recovered(const String &name) -> Flag;
-
-auto recover(
-  const String &name, const Setting &setting, const Arrangement &tracks,
-  const Inventory &pool, const Graph &wiring, const Vector<Value> &values,
-  const History &history) -> Flag;
-
-auto restore(const String &name) -> STRING::Hot;
-
-void primed();
-
-void forget(const String &name);
-
 auto rewritten() -> Whole;
 
 auto husks() -> Vector<Husk>;
@@ -39,6 +26,8 @@ auto husks() -> Vector<Husk>;
 void unhusked();
 
 auto names() -> Vector<String>;
+
+auto latest() -> String;
 
 auto exists(const String &name) -> Flag;
 
@@ -51,8 +40,6 @@ auto erase(const String &name) -> Flag;
 auto rename(const String &from, const String &to) -> Flag;
 
 void retitle(const String &name);
-
-void moved(const String &from, const String &to);
 
 void keep(const String &name, const FIELDS::Map &face);
 

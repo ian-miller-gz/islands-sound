@@ -15,11 +15,13 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 constexpr Whole ENDS = std::size(FADE::ENDS);
 constexpr Whole SHAPES = std::size(FADE::SHAPES);
 constexpr Float TENTH = 0.1f;
-constexpr STRING::Hot ROWS[] = {
-  "menu.fade.line", "menu.fade.fast", "menu.fade.slow", "menu.fade.power",
-  "menu.fade.even"};
+constexpr STRING::Hot ROWS[][::SHAPES] = {
+  {"menu.fade.line", "menu.fade.fast", "menu.fade.slow", "menu.fade.power",
+   "menu.fade.even"},
+  {"menu.fade.line", "menu.fade.slow", "menu.fade.fast", "menu.fade.power",
+   "menu.fade.even"}};
 constexpr STRING::Hot OFF = "menu.fade.off";
-static_assert(std::size(ROWS) == ::SHAPES);
+static_assert(std::size(ROWS) == ::ENDS);
 
 WAVE::Asked about;
 
@@ -46,14 +48,14 @@ void laid(WAVE::Clip &clip, const FADE::End &end, Whole taken) {
 
 }  // namespace
 
-auto SOUND::VIEWS::WAVE::worded() -> Vector<String> {
-  Vector<String> said = TEXT::GET::strings(::ROWS);
+auto SOUND::VIEWS::WAVE::worded(Whole end) -> Vector<String> {
+  Vector<String> said = TEXT::GET::strings(::ROWS[end]);
   said.push_back(TEXT::get(::OFF));
   return said;
 }
 
-auto SOUND::VIEWS::WAVE::hinted() -> Vector<String> {
-  Vector<String> said = VIEWS::TOOLTIPS::filled(::ROWS);
+auto SOUND::VIEWS::WAVE::hinted(Whole end) -> Vector<String> {
+  Vector<String> said = VIEWS::TOOLTIPS::filled(::ROWS[end]);
   said.push_back(VIEWS::TOOLTIPS::filled(::OFF));
   return said;
 }
@@ -89,6 +91,6 @@ void SOUND::VIEWS::WAVE::menu() {
   const Asked asked = ::aimed(String(ask.target));
   if (asked.row == NONE) return;
   ::about = asked;
-  VIEWS::MENU::raise(worded(), ask.x, ask.y, GRIP, shapes(asked));
-  VIEWS::MENU::tips(hinted());
+  VIEWS::MENU::raise(worded(asked.end), ask.x, ask.y, GRIP, shapes(asked));
+  VIEWS::MENU::tips(hinted(asked.end));
 }

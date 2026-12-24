@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../inventory.hpp"
+#include "commands.counted.hpp"
 #include "commands.events.hpp"
 #include "commands.fire.hpp"
+#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -12,10 +13,6 @@ using namespace SOUND;
 constexpr Whole PLACE = 2;
 constexpr Whole TEXT = 3;
 constexpr STRING::Hot GAP = " ";
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto shown(Whole stock, const Event &event) -> String {
   return std::format(
@@ -34,8 +31,9 @@ void event(SHELL::Session &session) {
   const Vector<String> &arguments = session.arguments;
   if (arguments.size() < ::TEXT)
     return session.print("event <stock> <at> <text ...>");
-  const Whole stock = ::counted(arguments[1]);
-  const Whole at = ::counted(arguments[::PLACE]);
+  if (!COMMANDS::numbered(session, 1, 2)) return;
+  const Whole stock = COMMANDS::counted(arguments[1]);
+  const Whole at = COMMANDS::counted(arguments[::PLACE]);
   String text;
   for (Whole part = ::TEXT; part < arguments.size(); ++part)
     text += (text.empty() ? String() : ::GAP) + arguments[part];
@@ -47,8 +45,8 @@ void event(SHELL::Session &session) {
 void unevent(SHELL::Session &session) {
   const Vector<String> &arguments = session.arguments;
   if (arguments.size() <= ::PLACE) return session.print("unevent <stock> <at>");
-  const Whole stock = ::counted(arguments[1]);
-  const Whole at = ::counted(arguments[::PLACE]);
+  const Whole stock = COMMANDS::counted(arguments[1]);
+  const Whole at = COMMANDS::counted(arguments[::PLACE]);
   const STRING::Hot refusal = ::refused(stock);
   if (refusal[0] != '\0')
     return session.print(std::format("unevent refused: {}", refusal));
@@ -60,7 +58,7 @@ void unevent(SHELL::Session &session) {
 void events(SHELL::Session &session) {
   if (session.arguments.size() < ::PLACE)
     return session.print("events <stock>");
-  const Whole stock = ::counted(session.arguments[1]);
+  const Whole stock = COMMANDS::counted(session.arguments[1]);
   if (stock >= INVENTORY::held().stocks.size())
     return session.print("events refused: no such stock");
   const Vector<Event> &held = INVENTORY::held().stocks[stock].events;

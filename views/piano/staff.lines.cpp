@@ -2,9 +2,8 @@
 #include <algorithm>
 #include <utility>
 
-#include "../../transport.hpp"
-#include "piano.internal.hpp"
 #include "piano.notation.hpp"
+#include "piano.notes.hpp"
 #include "piano.staff.hpp"
 
 namespace {
@@ -14,8 +13,18 @@ namespace STAFF = SOUND::VIEWS::ROLL::STAFF;
 
 VIEWS::Sided<Vector<STAFF::Line>> kept;
 
-auto pitches() -> Vector<Whole> {
-  Vector<Whole> found;
+struct Played {
+  Whole gathered = NONE;
+  Vector<Whole> pitches;
+};
+
+VIEWS::Sided<Played> played;
+
+auto pitches() -> const Vector<Whole> & {
+  auto &[gathered, found] = ::played();
+  const Whole now = ROLL::GET::gathering();
+  if (std::exchange(gathered, now) == now) return found;
+  found.clear();
   for (const ROLL::Pip &pip : ROLL::pips()) found.push_back(pip.pitch);
   std::ranges::sort(found);
   found.erase(std::ranges::unique(found).begin(), found.end());
@@ -23,11 +32,11 @@ auto pitches() -> Vector<Whole> {
 }
 
 auto composed() -> Vector<STAFF::Line> {
-  if (ROLL::GET::pitched()) return STAFF::pitched(TRANSPORT::keyed(0));
   if (ROLL::GET::notation() != ROLL::PERCUSSION) return {};
   const Vector<STAFF::Line> lines =
     STAFF::placed(ROLL::GET::voices(), ::pitches());
-  if (ROLL::GET::presentation() != ROLL::PRESENTATION::GRID) return lines;
+  if (ROLL::GET::presentation() != ROLL::PRESENTATION::GRID)
+    return STAFF::strayed(lines);
   return STAFF::gridded(lines);
 }
 
@@ -41,6 +50,7 @@ struct Fence {
 };
 
 VIEWS::Sided<Fence> fences;
+VIEWS::Sided<Whole> linings, seen;
 
 auto drums() -> Fence {
   Integer foot = STAFF::FOOT;
@@ -48,23 +58,20 @@ auto drums() -> Fence {
   return {STAFF::TOP, foot};
 }
 
-auto grand() -> Fence {
-  Integer high = STAFF::GRAND[0], low = std::rbegin(STAFF::GRAND)[0];
-  for (const Whole pitch : ::pitches()) {
-    const Integer place = STAFF::placed(pitch);
-    if (place == STAFF::NOWHERE) continue;
-    high = std::min(high, place);
-    low = std::max(low, place);
-  }
-  return {high - (high % 2 + 2) % 2 - STAFF::HEADROOM, low + STAFF::HEADROOM};
-}
-
-constexpr auto (*FENCES[])() -> Fence = {::drums, ::grand};
-
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::STAFF::GET::lines() -> const Vector<Line> & {
   return ::kept();
+}
+
+auto SOUND::VIEWS::ROLL::STAFF::GET::lining() -> Whole {
+  Vector<Line> lines = ::composed();
+  const Flag same = std::ranges::equal(lines, ::kept(), ::same);
+  if (!same) ::kept() = std::move(lines);
+  const ::Fence fence = ::drums();
+  const Flag fenced = std::exchange(::fences(), fence) == fence;
+  if (!same || !fenced) ++::linings();
+  return ::linings();
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::placed(Whole pitch) -> Integer {
@@ -74,11 +81,8 @@ auto SOUND::VIEWS::ROLL::STAFF::placed(Whole pitch) -> Integer {
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::relined() -> Flag {
-  Vector<Line> lines = ::composed();
-  const Flag same = std::ranges::equal(lines, ::kept(), ::same);
-  if (!same) ::kept() = std::move(lines);
-  const ::Fence fence = ::FENCES[ROLL::GET::pitched()]();
-  return !(std::exchange(::fences(), fence) == fence) || !same;
+  const Whole now = GET::lining();
+  return std::exchange(::seen(), now) != now;
 }
 
 auto SOUND::VIEWS::ROLL::STAFF::top() -> Integer { return ::fences().top; }

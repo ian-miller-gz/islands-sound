@@ -64,6 +64,7 @@ void SOUND::COMMANDS::fresh() {
   VIEWS::ATTENTION::clear();
   CONTROL::adopt(SESSION::held().values);
   RENDER::VOICE::claim();
+  HISTORY::strung();
   settled();
 }
 

@@ -2,7 +2,6 @@
 #include <island/gui/nga.hpp>
 
 #include "../../timeline.hpp"
-#include "../views.internal.hpp"
 #include "arrangement.internal.hpp"
 #include "minimap.hpp"
 #include "minimap.laid.hpp"

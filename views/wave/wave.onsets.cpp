@@ -60,12 +60,23 @@ auto made(const WAVE::Clip &clip, Float sense, Whole stirred)
 
 }  // namespace
 
-auto SOUND::VIEWS::WAVE::onsets(const Clip &clip, Float sense)
-  -> Vector<Whole> {
+namespace {
+
+auto standing(const WAVE::Clip &clip, Float sense) -> Vector<Whole> {
   const Whole stirred = INVENTORY::stirred(clip.stock);
   for (const ::Entry &entry : ::entries)
     if (
       ::keyed(entry, clip) && entry.sense == sense && entry.stirred == stirred)
       return TIMELINE::placed(clip, entry.frames);
   return TIMELINE::placed(clip, ::made(clip, sense, stirred));
+}
+
+}  // namespace
+
+auto SOUND::VIEWS::WAVE::onsets(const Clip &clip, Float sense)
+  -> Vector<Whole> {
+  const Source read = source(clip);
+  Vector<Whole> frames = ::standing(read.clip, sense);
+  for (Whole &at : frames) at = clip.at + spread(read, at - clip.at);
+  return frames;
 }

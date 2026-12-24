@@ -3,7 +3,7 @@
 #include <island/gui/ladder.hpp>
 #include <island/gui/stroke.hpp>
 
-#include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 
 namespace SOUND::VIEWS::ARRANGEMENT::DRAFT {
 

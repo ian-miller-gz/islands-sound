@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include "piano.internal.hpp"
+#include "piano.face.hpp"
+#include "piano.keys.hpp"
 
 namespace {
 using namespace SOUND;

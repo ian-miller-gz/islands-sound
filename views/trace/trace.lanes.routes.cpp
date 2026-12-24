@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
+#include "../views.automate.hpp"
 #include "../views.letters.hpp"
 #include "../views.routes.hpp"
 #include "trace.internal.hpp"
@@ -30,6 +32,11 @@ void warned(GUI::Handle page, const String &cell, Flag lost) {
   GUI::set(page, ::part(cell, ::WARN).c_str(), GUI::Visibility{lost});
 }
 
+auto kinded(Whole track, Whole lane, Whole kind) -> String {
+  const String shown = TEXT::get(KIND::shown(kind));
+  return VIEWS::AUTOMATE::titled(track, lane) == shown ? String() : shown;
+}
+
 }  // namespace
 
 void SOUND::VIEWS::TRACE::routes(
@@ -39,7 +46,11 @@ void SOUND::VIEWS::TRACE::routes(
   GUI::set(page, ::part(cell, ::TINT).c_str(), GUI::Style{tint.c_str()});
   const Route route = routed(track, lane);
   ::warned(page, cell, route.lost);
-  if (!KIND::channelled(kind)) return;
   const String id = ::part(cell, ::KIND);
-  LETTERS::fit(page, id.c_str(), said(route, page, id.c_str()));
+  if (GRAPH::at(TIMELINE::held().tracks[track].lanes[lane].map) != NONE)
+    LETTERS::fit(page, id.c_str(), String());
+  else if (KIND::channelled(kind))
+    LETTERS::fit(page, id.c_str(), said(route, page, id.c_str()));
+  else
+    GUI::set(page, id.c_str(), GUI::Text{::kinded(track, lane, kind)});
 }

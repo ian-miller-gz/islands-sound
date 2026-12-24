@@ -5,9 +5,10 @@
 
 #include "../../arrangement.hpp"
 #include "../../peaks.hpp"
+#include "../views.axis.hpp"
 #include "../views.changes.hpp"
-#include "../lane/lane.face.hpp"
 #include "wave.face.hpp"
+#include "wave.held.hpp"
 #include "wave.placed.hpp"
 
 namespace SOUND::VIEWS::WAVE {
@@ -34,6 +35,8 @@ constexpr Float COLUMN = 2.0f;
 auto board() -> String;
 auto strip() -> String;
 
+auto axis() -> VIEWS::Axis;
+
 auto scaled() -> Float;
 auto tape() -> VIEWS::CHANGES::Tape;
 auto window() -> Float;
@@ -54,14 +57,15 @@ auto gripped() -> GUI::Extent;
 auto west(const Clip &clip, Whole end) -> Float;
 auto shown(const Clip &clip) -> Flag;
 void grips();
-auto fade(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;
+auto fade(const Vector<Clip> &seated, const GUI::SAC::STROKE::Gesture &gesture)
+  -> Held;
 void menu();
 struct Asked {
   Whole row = NONE, end = NONE;
 };
 
-auto worded() -> Vector<String>;
-auto hinted() -> Vector<String>;
+auto worded(Whole end) -> Vector<String>;
+auto hinted(Whole end) -> Vector<String>;
 auto shapes(const Asked &asked) -> Whole;
 void shaped(const Asked &asked, Whole taken);
 void lines();
@@ -71,12 +75,12 @@ void onsets(SHELL::Session &session);
 
 auto handle(Whole row) -> String;
 auto handled() -> GUI::Extent;
-auto held() -> Whole;
-auto landed(Whole row, const Clip &clip) -> Clip;
-auto stretch(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;
+auto stretch(
+  const Vector<Clip> &seated, const GUI::SAC::STROKE::Gesture &gesture) -> Held;
 void handles();
 void say();
 void shifts();
+auto under(const Vector<Clip> &seated, Float at) -> Whole;
 void choose(const GUI::SAC::STROKE::Gesture &gesture);
 void keyed();
 

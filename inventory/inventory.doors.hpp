@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <cstdint>
+
 #include "inventory.hpp"
 
 namespace SOUND::INVENTORY {
@@ -10,11 +12,15 @@ auto counted() -> Whole;
 
 auto stirred(Whole stock) -> Whole;
 
+auto part(const String &path) -> String;
+
 auto touched() -> const Touched &;
 
 void settled();
 
 void derived(Whole stock);
+
+auto landed() -> Whole;
 
 auto length(const Stock &stock) -> Whole;
 
@@ -28,13 +34,13 @@ auto refuses(Whole kind) -> STRING::Hot;
 
 auto add(const String &name, Whole kind) -> Whole;
 
-auto name(Whole stock, const String &name) -> Flag;
-
 auto score(Whole stock, const Score &content) -> Flag;
 
 auto content(Whole stock, const Stock &clip) -> Flag;
 
 auto take(Whole stock, const String &path) -> STRING::Hot;
+
+auto bring(const String &name, const String &path, Whole &stock) -> STRING::Hot;
 
 struct Heard {
   Whole channels = 0, rate = 0, frames = 0;
@@ -58,14 +64,39 @@ auto shape(Whole stock, Whole row) -> Whole;
 
 auto bend(Whole stock, Whole row, Float bend) -> Flag;
 
-auto take(Whole stock, const Vector<Vector<Float>> &lanes) -> STRING::Hot;
+auto take(Whole stock, Samples lanes) -> STRING::Hot;
+
+auto missing(Whole stock) -> Flag;
+
+auto found(Whole stock, const String &path) -> STRING::Hot;
+
+enum class Refusal { NONE, LONG, FULL, BARRED };
 
 struct Housed {
   Whole lost = 0;
-  Vector<String> left;
+  Vector<String> left, missed;
+  Refusal why = Refusal::NONE;
 };
 
 auto house(const String &session, Flag follow = false) -> Housed;
+
+void swept();
+
+void swept(const String &folder);
+
+auto loose() -> Whole;
+
+namespace HOUSING {
+
+void tend();
+
+auto owed(const String &session) -> Flag;
+
+void wait();
+
+void close();
+
+}  // namespace HOUSING
 
 auto owned(const String &path) -> Flag;
 
@@ -73,9 +104,15 @@ auto housed(const String &path) -> Flag;
 
 namespace RIFF {
 
+constexpr Whole SHALLOW = 16, DEEP = 24, EXACT = 32;
+
+constexpr std::uint64_t LARGEST = std::uint64_t(1) << 34;
+
 auto write(
   const String &path, Whole rate, const Vector<Vector<Float>> &lanes,
-  Flag exact = false) -> Flag;
+  Whole depth = SHALLOW, Flag (*halted)() = nullptr) -> Flag;
+
+void rated(Vector<Vector<Float>> &lanes, Whole rate);
 
 auto clipped(const Vector<Vector<Float>> &lanes) -> Whole;
 

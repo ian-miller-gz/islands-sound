@@ -6,9 +6,18 @@
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../score.hpp"
+#include "../../text.hpp"
 #include "piano.acts.hpp"
+#include "piano.aim.hpp"
+#include "piano.internal.hpp"
+#include "piano.keys.hpp"
+#include "piano.ledger.hpp"
+#include "piano.loose.hpp"
+#include "piano.notice.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,7 +25,8 @@ using namespace SOUND;
 Vector<VIEWS::ROLL::Loose> held;
 VIEWS::Sided<Vector<VIEWS::ROLL::Loose>> afloat;
 
-constexpr STRING::Hot ADRIFT = "piano.notice.adrift", PASTED = "paste";
+constexpr STRING::Hot ADRIFT = "piano.notice.outside", PASTED = "paste";
+constexpr STRING::Hot FLOATING = "piano.notice.floating";
 
 auto pipped(Whole slot) -> VIEWS::ROLL::Pip {
   const VIEWS::ROLL::Loose &one = ::afloat()[slot];
@@ -94,6 +104,7 @@ void SOUND::VIEWS::ROLL::paste(GUI::Handle page) {
   for (Whole slot = 0; slot < ::afloat().size(); ++slot)
     marks.push_back(::pipped(slot));
   follow(marks);
+  GUI::set(page, NOTICE, GUI::Text{TEXT::get(::FLOATING)});
 }
 
 void SOUND::VIEWS::ROLL::grasped(GUI::Handle page) {

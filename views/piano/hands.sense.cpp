@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -41,11 +42,10 @@ auto SOUND::VIEWS::ROLL::HANDS::crossed() -> Flag {
 
 auto SOUND::VIEWS::ROLL::HANDS::grown(
   GUI::Handle page, Whole row, const Pip &pip) -> Integer {
-  if (crossed()) {
-    const SYSTEMS::Place end = SYSTEMS::placed(pip.at + pip.length);
-    const Float x = SYSTEMS::unwrapped({end.x, end.y}).x;
-    return travelled(SYSTEMS::unwrapped(::strokes().to).x - x);
-  }
+  if (papered())
+    return stepped(
+      Integer(SYSTEMS::bounded(::strokes().to)) -
+      Integer(SYSTEMS::bounded(::strokes().from)));
   const Float x = GUI::GET::position(page, handle(row).c_str()).x;
-  return travelled(x - resting(pip).x);
+  return travelled(x - resting(pip).at.x);
 }

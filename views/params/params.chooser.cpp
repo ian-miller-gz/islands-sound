@@ -49,8 +49,10 @@ auto SOUND::VIEWS::RACK::choosing() -> Flag {
 
 void SOUND::VIEWS::RACK::raise(
   GUI::Handle page, const String &cell, const Row &row) {
-  const AUDIO::PLUGIN::Control published = described(row);
-  offer(page, cell, row, published.labels, RIG::stepped(published, held(row)));
+  const Standing standing = read(row);
+  const AUDIO::PLUGIN::Control &published = standing.published;
+  const Whole step = RIG::stepped(published, standing.value);
+  offer(page, cell, row, published.labels, step);
 }
 
 void SOUND::VIEWS::RACK::offer(
@@ -67,7 +69,7 @@ void SOUND::VIEWS::RACK::offer(
 
 void SOUND::VIEWS::RACK::seated(
   GUI::Handle page, const String &cell, const Row &row) {
-  if (!choosing() || row != ::whose) return;
+  if (!choosing() || !CONTROL::same(row, ::whose)) return;
   ::claim = cell;
   ::drawn = true;
   GUI::set(page, PLATE, hung(page, cell));

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
+#include "../commands.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
+#include "commands.transport.hpp"
 
 namespace {
 using namespace SOUND;
@@ -13,10 +13,6 @@ constexpr STRING::Hot TAGGING = "tag <at> [text ...]";
 constexpr STRING::Hot UNTAGGING = "untag <n>";
 constexpr STRING::Hot UNLOOPING = "unloop <n>";
 constexpr STRING::Hot ENDING = "ends <from> <to>";
-
-auto counted(const String &word) -> Whole {
-  return std::strtoul(word.c_str(), nullptr, 10);
-}
 
 auto tail(const SHELL::Session &session, Whole first) -> String {
   String text;
@@ -44,15 +40,16 @@ auto spelled() -> String {
 
 void SOUND::COMMANDS::tag(SHELL::Session &session) {
   if (session.arguments.size() == 2) return session.print(::TAGGING);
+  if (!numbered(session, 1)) return;
   if (session.arguments.size() > 2)
-    flagged(::counted(session.arguments[1]), ::tail(session, 2));
+    flagged(counted(session.arguments[1]), ::tail(session, 2));
   ::listed(session);
 }
 
 void SOUND::COMMANDS::untag(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print(::UNTAGGING);
   const Vector<Tag> &tags = TRANSPORT::held().tags;
-  const Whole index = ::counted(session.arguments[1]);
+  const Whole index = counted(session.arguments[1]);
   if (index >= tags.size() || !flagged(tags[index].at))
     return session.print(::UNTAGGING);
   ::listed(session);
@@ -70,7 +67,7 @@ void SOUND::COMMANDS::loops(SHELL::Session &session) {
 void SOUND::COMMANDS::unloop(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print(::UNLOOPING);
   const Vector<Span> &standing = TRANSPORT::held().loops;
-  const Whole index = ::counted(session.arguments[1]);
+  const Whole index = counted(session.arguments[1]);
   if (index >= standing.size() || !looped(standing[index].from))
     return session.print(::UNLOOPING);
   loops(session);
@@ -79,8 +76,9 @@ void SOUND::COMMANDS::unloop(SHELL::Session &session) {
 
 void SOUND::COMMANDS::ends(SHELL::Session &session) {
   if (session.arguments.size() == 2) return session.print(::ENDING);
+  if (!numbered(session, 1, 2)) return;
   if (session.arguments.size() > 2)
-    ended(::counted(session.arguments[1]), ::counted(session.arguments[2]));
+    ended(counted(session.arguments[1]), counted(session.arguments[2]));
   session.print(::spelled());
 }
 

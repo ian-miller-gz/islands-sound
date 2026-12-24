@@ -51,8 +51,6 @@ auto SOUND::GRAPH::ACTED::unwire(
   return true;
 }
 
-auto SOUND::GRAPH::ACTED::held() -> Whole { return ::changes.size(); }
-
 void SOUND::GRAPH::ACTED::restore() {
   for (const Change &change : ::changes | std::views::reverse) {
     (change.added ? ::cut : ::laid)(change.wire);

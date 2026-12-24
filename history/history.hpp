@@ -44,6 +44,12 @@ struct Plotted {
   Point point{.at = NONE}, was{.at = NONE};
 };
 
+struct Strung {
+  Wire wire;
+  Whole place = NONE;
+  Flag loose = false;
+};
+
 struct Edit {
   enum Verb : Whole { REMOVED, ADDED, CHANGED };
   String act, said;
@@ -56,6 +62,7 @@ struct Edit {
   Vector<Placement> relaid;
   Vector<Placement> shelved;
   Graph parted;
+  Vector<Strung> strung;
   Vector<Mapping> maps;
   Vector<Change> changes;
   Vector<Row> rows;
@@ -98,6 +105,10 @@ void act(const String &name);
 void take(Whole stock, const Stock &clip);
 
 void wrote(STRING::Hot act, Whole stock, const Stock &clip);
+
+void placed(Vector<Placed> &into, const Vector<Placed> &from);
+
+void strung();
 
 void restored(const Edit &edit, Flag back, Whole stock, Stock &clip);
 

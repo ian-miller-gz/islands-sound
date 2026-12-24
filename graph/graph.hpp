@@ -3,6 +3,7 @@
 #include "../kind.hpp"
 #include "../plugin.hpp"
 #include "../score.hpp"
+#include "../stock.hpp"
 #include "graph.model.hpp"
 
 namespace SOUND::GRAPH {
@@ -13,6 +14,7 @@ auto counted() -> Whole;
 
 auto at(const String &name) -> Whole;
 void shift(const String &name, Whole place);
+void shift(const Wire &wire, Whole place);
 
 auto clock() -> String;
 
@@ -139,10 +141,8 @@ auto develop(
 auto develop(const String &node, Whole out, const AUDIO::PLUGIN::Event &edge)
   -> Flag;
 
-auto develop(const String &node, const AUDIO::PLUGIN::Event &edge) -> Flag;
-
 auto develop(
-  const String &node, Whole out, Whole at, const Vector<Vector<Float>> &lanes)
+  const String &node, Whole out, Whole at, const Vector<Excerpt> &excerpts)
   -> Flag;
 
 auto dial(
@@ -201,6 +201,8 @@ void hush(const String &node);
 auto handed(const String &node) -> const Intake &;
 
 void flush();
+
+void discard();
 
 void take();
 

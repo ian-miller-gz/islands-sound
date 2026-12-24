@@ -49,14 +49,15 @@ void cell(
   }
   if (!held) return;
   const RACK::Row &row = plan.rows[band.cells[place]];
-  const Flag top = RACK::head(row);
+  if (RACK::head(row)) return RACK::crown(page, id, row);
+  RACK::Standing standing = RACK::read(row);
   RACK::show(
-    page, id, row,
+    page, id, row, standing,
     {.column = plan.column,
-     .west = place > 0 || top ? 0.0f : west,
-     .wide = top ? GUI::GET::measured(page, seat.c_str()).w : plan.wide});
-  RACK::turn(page, id, row);
-  RACK::door(page, id, row);
+     .west = place > 0 ? 0.0f : west,
+     .wide = plan.wide});
+  RACK::turn(page, id, row, standing);
+  RACK::door(page, id, row, standing);
 }
 
 }  // namespace

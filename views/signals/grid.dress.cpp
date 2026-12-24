@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/nga.hpp>
-
 #include "../lane/lane.mark.hpp"
 #include "signals.grid.hpp"
 
@@ -14,7 +12,7 @@ constexpr STRING::Hot DRESSES[][TIERS] = {
 }  // namespace
 
 auto SOUND::VIEWS::SIGNALS::GRID::dressed() -> Vector<GUI::SAC::LADDER::Mark> {
-  return WARP::ruled(nullptr, axis(CROWD));
+  return WARP::ruled(nullptr, AXIS::warped(axis(), CROWD));
 }
 
 auto SOUND::VIEWS::SIGNALS::GRID::dress(Flag opens) -> STRING::Hot {

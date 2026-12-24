@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include "../lane/lane.face.hpp"
 #include "../../kind.hpp"
 #include "wave.placed.hpp"
 #include "../views.tools.hpp"

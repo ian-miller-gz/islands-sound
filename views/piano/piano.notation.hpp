@@ -56,7 +56,8 @@ constexpr auto find(Whole notation, Whole presentation) -> Whole {
 namespace SHOWN {
 
 constexpr STRING::Hot DRAWINGS[] = {
-  "menu.notation.grid", "menu.notation.staff", "menu.notation.percussion"};
+  "menu.notation.grid", "menu.notation.staff", "menu.notation.percussion",
+  "menu.notation.kit"};
 static_assert(std::size(DRAWINGS) <= std::size(ROLL::DRAWINGS));
 
 }  // namespace SHOWN
@@ -78,6 +79,7 @@ auto railed() -> Vector<Whole>;
 }  // namespace GET
 
 auto faced() -> LANE::Face &;
+auto seen() -> const LANE::Face &;
 
 auto most() -> GUI::Extent;
 

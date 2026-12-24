@@ -3,13 +3,14 @@
 
 #include "../../control.hpp"
 #include "../../inventory.hpp"
-#include "../../peaks.hpp"
 #include "../../shape.hpp"
 #include "../../timeline.hpp"
-#include "arrangement.internal.hpp"
+#include "../views.ends.hpp"
+#include "sketch.internal.hpp"
 
 namespace {
 using namespace SOUND;
+namespace SKETCH = SOUND::VIEWS::ARRANGEMENT::SKETCH;
 using VIEWS::ARRANGEMENT::Box;
 using VIEWS::ARRANGEMENT::Pip;
 
@@ -19,14 +20,9 @@ struct Mark {
 };
 
 constexpr Whole MOST = 96;
-constexpr Float FULL = 1.0f;
 constexpr Float THIN = 0.10f;
-constexpr Float AIR = 0.20f;
+constexpr Float FINE = 0.03f;
 constexpr Float MID = 0.5f;
-constexpr Float TICK = 0.006f;
-constexpr Float LINE = 0.02f;
-constexpr Float HALF = 0.5f;
-constexpr Whole PASSES = 8;
 constexpr Whole ALONG = 8;
 constexpr Float WHOLE = 1.0f;
 
@@ -34,9 +30,14 @@ auto strode(Whole count) -> Whole {
   return count > ::MOST ? (count + ::MOST - 1) / ::MOST : 1;
 }
 
-auto banded(Float value) -> Mark {
-  const Float run = ::FULL - ::AIR * 2.0f - ::THIN;
-  return {0, 0, ::AIR + run * (1.0f - std::clamp(value, 0.0f, 1.0f)), ::THIN};
+auto banded(Float value, Float deep = ::THIN) -> Mark {
+  const Float down =
+    (SKETCH::ROOM - deep) * (1.0f - std::clamp(value, 0.0f, 1.0f));
+  return {0, 0, SKETCH::HEAD + down, deep};
+}
+
+auto thinned(Whole steps) -> Float {
+  return std::clamp(SKETCH::ROOM / Float(steps + 1), ::FINE, ::THIN);
 }
 
 auto marked(const Score &score) -> Vector<Mark> {
@@ -49,34 +50,14 @@ auto marked(const Score &score) -> Vector<Mark> {
   }
   Vector<Mark> marks;
   const Float run = Float(high > low ? high - low : 1);
+  const Float deep = ::thinned(high - low);
   const Whole stride = ::strode(score.notes.size());
   for (Whole one = 0; one < score.notes.size(); one += stride) {
     const Note &note = score.notes[one];
-    Mark mark = ::banded(high > low ? Float(note.pitch - low) / run : ::MID);
+    Mark mark =
+      ::banded(high > low ? Float(note.pitch - low) / run : ::MID, deep);
     mark.at = note.at;
     mark.run = note.length;
-    marks.push_back(mark);
-  }
-  return marks;
-}
-
-auto waved(Float peak) -> Mark {
-  const Float run = ::FULL - ::AIR * 2.0f;
-  const Float deep = std::max(::LINE, run * std::clamp(peak, 0.0f, 1.0f));
-  return {0, 0, ::MID - deep * ::HALF, deep};
-}
-
-auto marked(Whole stock, const Take &take) -> Vector<Mark> {
-  Vector<Mark> marks;
-  if (take.lanes.empty() || take.lanes[0].empty()) return marks;
-  const Whole frames = take.lanes[0].size();
-  const Whole window = frames / ::MOST + 1;
-  const PEAKS::Level &level = PEAKS::GET::level(stock);
-  for (Whole at = 0; at < frames; at += window) {
-    const PEAKS::Peak peak = PEAKS::peak(take, level, at, window);
-    Mark mark = ::waved(std::max(-peak.least, peak.most));
-    mark.at = at;
-    mark.run = window;
     marks.push_back(mark);
   }
   return marks;
@@ -131,9 +112,9 @@ auto wrapped(const Vector<Mark> &marks, Whole from, Whole carried, Whole held)
          at += carried) {
       pips.push_back(
         {Float(at) / Float(held),
-         std::max(::TICK, Float(mark.run) / Float(held)), mark.down,
+         std::max(SKETCH::TICK, Float(mark.run) / Float(held)), mark.down,
          mark.deep});
-      if (pips.size() >= ::MOST * ::PASSES) return pips;
+      if (pips.size() >= ::MOST * SKETCH::PASSES) return pips;
     }
   return pips;
 }
@@ -144,12 +125,11 @@ auto SOUND::VIEWS::ARRANGEMENT::pips(const Box &box) -> Vector<Pip> {
   const Inventory &pool = INVENTORY::held();
   if (box.stock >= pool.stocks.size()) return {};
   const Stock &stock = pool.stocks[box.stock];
+  if (stock.kind == KIND::AUDIO) return SKETCH::waves(box, stock.take);
   const Whole held = stocked(box, box.frames);
-  const Whole carried = INVENTORY::length(stock);
+  const Whole carried = VIEWS::ENDS::length(box.stock);
   Vector<Mark> marks;
-  if (stock.kind == KIND::AUDIO)
-    marks = ::marked(box.stock, stock.take);
-  else if (stock.kind == KIND::LOGIC)
+  if (stock.kind == KIND::LOGIC)
     marks = ::shaped(stock.curve.points, ::WHOLE);
   else if (stock.kind == KIND::CONTROL)
     marks = ::shaped(stock.turns, Float(CONTROL::LOUDEST));

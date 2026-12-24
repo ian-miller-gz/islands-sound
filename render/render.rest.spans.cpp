@@ -67,3 +67,20 @@ auto SOUND::RENDER::REST::covered(
            at < one.closes;
   });
 }
+
+auto SOUND::RENDER::REST::addressed(const Vector<Spanned> &spans)
+  -> Vector<Address> {
+  Vector<Address> addresses;
+  for (const Spanned &one : spans)
+    if (std::none_of(
+          addresses.begin(), addresses.end(), [&](const Address &held) {
+            return CONTROL::same(held, one.address);
+          }))
+      addresses.push_back(one.address);
+  return addresses;
+}
+
+auto SOUND::RENDER::REST::resting(const Address &address) -> Float {
+  return CONTROL::resting(
+    address, GRAPH::remembered(address.node, address.parameter));
+}

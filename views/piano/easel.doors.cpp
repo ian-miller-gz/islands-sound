@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "piano.acts.hpp"
+#include "piano.internal.hpp"
 
 namespace {
 using namespace SOUND::VIEWS::ROLL;

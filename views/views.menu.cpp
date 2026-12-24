@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "views.internal.hpp"
 #include "views.menu.internal.hpp"
 #include "views.split.hpp"
 #include "views.tools.hpp"

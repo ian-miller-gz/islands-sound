@@ -5,10 +5,16 @@
 #include "../../boards.hpp"
 #include "piano.acts.hpp"
 #include "piano.hands.hpp"
+#include "piano.loose.hpp"
 #include "piano.loudness.hpp"
 #include "piano.notation.hpp"
+#include "piano.overview.hpp"
 #include "piano.paper.hpp"
-#include "piano.staff.hpp"
+#include "piano.park.hpp"
+#include "piano.playhead.hpp"
+#include "piano.stems.hpp"
+#include "piano.touch.hpp"
+#include "sheet/sheet.page.hpp"
 
 namespace {
 using namespace SOUND;
@@ -20,6 +26,7 @@ VIEWS::Sided<Flag> parked;
 VIEWS::Sided<Whole> born;
 
 void plates(GUI::Handle page) {
+  VIEWS::ROLL::SYSTEMS::laid();
   Vector<VIEWS::ROLL::Pip> wanted = VIEWS::ROLL::pips();
   VIEWS::ROLL::loosed(wanted);
   const String board = VIEWS::ROLL::board();
@@ -31,15 +38,22 @@ void plates(GUI::Handle page) {
       {}, {});
   const Vector<VIEWS::ROLL::Pip> was = std::move(::shown());
   ::shown() = wanted;
-  VIEWS::ROLL::STAFF::stemmed();
   VIEWS::ROLL::steadied(page, wanted, kept);
+  VIEWS::ROLL::turned(was != wanted);
+  if (VIEWS::ROLL::papered())
+    VIEWS::ROLL::STAFF::SHED::stemmed();
+  else
+    VIEWS::ROLL::STAFF::stemmed();
   VIEWS::ROLL::seat(page, wanted, was);
+  VIEWS::ROLL::SHEET::paged();
 }
 
 void run() {
   const GUI::Handle page = VIEWS::document();
+  VIEWS::ROLL::pin(true);
   VIEWS::ROLL::SYSTEMS::laid();
   if (VIEWS::reborn(::born())) {
+    if (VIEWS::regrown()) VIEWS::ROLL::follow(VIEWS::ROLL::chosen(::shown()));
     ::shown().clear();
     ::parked() = VIEWS::LANE::GET::seen();
   }
@@ -55,6 +69,7 @@ void run() {
   ::plates(page);
   VIEWS::ROLL::loudness();
   VIEWS::ROLL::walk(page);
+  VIEWS::ROLL::pin(false);
 }
 
 }  // namespace
@@ -70,7 +85,8 @@ auto SOUND::VIEWS::ROLL::face() -> const VIEWS::View& {
     .state = state,
     .overview = overview,
     .shed = shed,
-    .spread = spread};
+    .spread = spread,
+    .aimed = SYSTEMS::aimed};
   return unit;
 }
 

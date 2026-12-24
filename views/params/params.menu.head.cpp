@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include "../../commands.hpp"
+#include "../../graph.hpp"
+#include "../../kind.hpp"
 #include "../views.menu.acts.hpp"
 #include "../views.presets.hpp"
+#include "../views.why.hpp"
 #include "params.bypass.hpp"
 #include "params.menu.hpp"
 #include "params.panels.hpp"
@@ -10,11 +15,13 @@ namespace {
 using namespace SOUND;
 namespace RACK = SOUND::VIEWS::RACK;
 
+constexpr Whole PASSED[] = {KIND::AUDIO, KIND::NOTES};
 constexpr STRING::Hot PRESETS = "menu.head.presets";
 constexpr STRING::Hot COPIES = "menu.head.copy-settings";
 constexpr STRING::Hot PASTES = "menu.head.paste-settings";
 constexpr STRING::Hot RESETS = "menu.head.reset-settings";
 constexpr STRING::Hot BYPASSES = "menu.head.bypass";
+constexpr STRING::Hot SILENCES = "menu.head.silence.hint";
 constexpr STRING::Hot ENGAGES = "menu.head.engage";
 
 auto node() -> String {
@@ -49,14 +56,38 @@ void reset(Whole n) {
   if (::dialled(n)) COMMANDS::PRESETS::reset(::node());
 }
 
+auto played(Whole) -> Flag { return VIEWS::WHY::played(::node()); }
+void why(Whole) { VIEWS::WHY::raise({.node = ::node()}); }
 void toggle(Whole) { RACK::toggle(RACK::asked()); }
-auto running(Whole) -> Flag { return RACK::running(RACK::asked()); }
+
+auto passing() -> Flag {
+  const Whole at = GRAPH::at(::node());
+  if (at == NONE) return false;
+  const Node &held = GRAPH::held().nodes[at];
+  return std::ranges::any_of(::PASSED, [&](Whole kind) {
+    return std::ranges::contains(held.ins, kind, &Port::kind) &&
+           std::ranges::contains(held.outs, kind, &Port::kind);
+  });
+}
+
+auto running(Whole) -> Flag {
+  return RACK::running(RACK::asked()) && ::passing();
+}
+auto sounding(Whole) -> Flag {
+  return RACK::running(RACK::asked()) && !::passing();
+}
 auto quiet(Whole) -> Flag { return RACK::bypassed(RACK::asked()); }
 
 }  // namespace
 
 auto SOUND::VIEWS::RACK::plugged() -> Vector<VIEWS::MENU::Act> {
-  return {{::BYPASSES, ::toggle, ::running}, {::ENGAGES, ::toggle, ::quiet},
-          {::PRESETS, ::raise, ::dialled},   {::COPIES, ::copy, ::dialled},
-          {::PASTES, ::paste, ::pastes},     {::RESETS, ::reset, ::dialled}};
+  return {
+    {::BYPASSES, ::toggle, ::running},
+    {::BYPASSES, ::toggle, ::sounding, ::SILENCES},
+    {::ENGAGES, ::toggle, ::quiet},
+    {::PRESETS, ::raise, ::dialled},
+    {::COPIES, ::copy, ::dialled},
+    {::PASTES, ::paste, ::pastes},
+    {::RESETS, ::reset, ::dialled},
+    {VIEWS::WHY::ROW, ::why, ::played}};
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
 
 void SOUND::VIEWS::ROLL::ROWS::banded(
   GUI::Handle page, STRING::Hot stem, const Vector<Keyed> &sections) {

@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "cache.hpp"
 #include "control.hpp"
+#include "dress.hpp"
 #include "graph.hpp"
 #include "history.hpp"
 #include "inventory.hpp"
+#include "journal.hpp"
 #include "render.hpp"
 #include "session.hpp"
 #include "spectrum.hpp"
@@ -15,6 +18,7 @@
 #include "boards.hpp"
 #include "kind.hpp"
 #include "master.hpp"
+#include "melody.hpp"
 #include "plugin.hpp"
 #include "score.hpp"
 #include "shape.hpp"

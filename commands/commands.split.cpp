@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cstdlib>
 #include <format>
 #include <tuple>
 
@@ -20,17 +19,12 @@ constexpr STRING::Hot USAGE = "split <track> <lane> <placement> <at>";
 constexpr STRING::Hot LINE = "split track {} lane {} placement {} at {}";
 constexpr STRING::Hot REFUSED = "split refused: outside clip";
 constexpr Whole ARITY = 5;
-constexpr Integer BASE = 10;
 
 struct Cut {
   Whole track = NONE, lane = NONE, placement = NONE, at = NONE;
 };
 
 ::Cut last;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
 
 auto carved(const Placement &seat, Whole standing, Whole at, Edit &edit)
   -> Whole {
@@ -56,11 +50,12 @@ void split(SHELL::Session &session) {
   const Vector<String> &given = session.arguments;
   if (given.size() < ::ARITY && ::last.track == NONE)
     return session.print(::USAGE);
+  if (!COMMANDS::numbered(session, 1, 4)) return;
   if (
     given.size() >= ::ARITY &&
     COMMANDS::split(
-      ::counted(given[1]), ::counted(given[2]), ::counted(given[3]),
-      ::counted(given[4])) == NONE)
+      COMMANDS::counted(given[1]), COMMANDS::counted(given[2]),
+      COMMANDS::counted(given[3]), COMMANDS::counted(given[4])) == NONE)
     return session.print(::REFUSED);
   session.print(std::format(
     ::LINE, ::last.track, ::last.lane, ::last.placement, ::last.at));

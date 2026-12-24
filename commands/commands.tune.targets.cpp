@@ -2,7 +2,6 @@
 #include <cmath>
 #include <limits>
 
-#include "../contour.hpp"
 #include "../transport.hpp"
 #include "commands.tune.hpp"
 
@@ -31,19 +30,24 @@ auto sourced(Whole frames, const Clip &clip) -> Whole {
   return Whole(std::lround(Float(frames) / clip.ratio));
 }
 
+auto founds(const Clip &plain) -> Vector<CONTOUR::Found> {
+  const Vector<CONTOUR::Found> *kept =
+    CONTOUR::DESK::kept(COMMANDS::TUNE::sourced(plain));
+  if (kept != nullptr) return *kept;
+  const TIMELINE::Derived source = TIMELINE::derive(plain.stock, plain);
+  return source.take == nullptr ? Vector<CONTOUR::Found>{}
+                                : CONTOUR::read(*source.take);
+}
+
 }  // namespace
 
 auto SOUND::COMMANDS::TUNE::tunes(const Clip &plain, Float strength)
   -> Vector<Tune> {
-  const TIMELINE::Derived source = TIMELINE::derive(plain.stock, plain);
-  if (source.take == nullptr) return {};
   Vector<Tune> tunes;
-  for (const CONTOUR::Found &found :
-       CONTOUR::noted(CONTOUR::traced(*source.take))) {
+  for (const CONTOUR::Found &found : ::founds(plain)) {
     const Vector<Whole> places = TIMELINE::placed(plain, {found.at});
     if (places.empty()) continue;
-    const Key key =
-      TRANSPORT::keyed(SCORE::pulsed(places.front(), TRANSPORT::held().tempos));
+    const Key key = TRANSPORT::keyed(TRANSPORT::pulsed(places.front()));
     const Float sung = Float(found.pitch) + Float(found.cents) / ::CENT;
     const Integer cents =
       Integer(std::lround((::nearest(key, sung) - sung) * ::CENT * strength));

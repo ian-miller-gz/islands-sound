@@ -6,8 +6,10 @@
 #include "../views.keys.hpp"
 #include "../views.split.regions.hpp"
 #include "../views.warp.hpp"
+#include "choice.internal.hpp"
 #include "grips.internal.hpp"
 #include "keys.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;

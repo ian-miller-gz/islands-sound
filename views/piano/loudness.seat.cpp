@@ -7,7 +7,8 @@
 #include "piano.loudness.hpp"
 #include "piano.modes.hpp"
 #include "piano.pips.hpp"
-#include "piano.staff.hpp"
+#include "piano.places.hpp"
+#include "piano.stems.hpp"
 
 namespace {
 using namespace SOUND;
@@ -39,7 +40,8 @@ auto under(GUI::Handle page, const String &board) -> Float {
 
 auto wanted(GUI::Handle page, const String &board, Flag open) -> Float {
   if (!open) return ::ORIGIN;
-  if (ROLL::GET::notation() != ROLL::PERCUSSION) return LOUDNESS::deep();
+  if (ROLL::papered() || ROLL::GET::notation() != ROLL::PERCUSSION)
+    return LOUDNESS::deep();
   return ::under(page, board);
 }
 

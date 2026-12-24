@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../transport.hpp"
 #include "views.changes.internal.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,7 +24,7 @@ void placed(
   const Vector<Row> &rows, const Vector<CHANGES::Beside> &band,
   Vector<CHANGES::Mark> &marks) {
   if (rows.size() != seats.stood)
-    CHANGES::build(page, tape.strip, seats, rows.size());
+    CHANGES::build(page, tape, seats, rows.size());
   const String editing = GUI::GET::editing(page);
   for (Whole at = 0; at < rows.size(); ++at) {
     const String id = CHANGES::mark(tape.strip, seats, at);
@@ -35,13 +34,15 @@ void placed(
       page, id.c_str(),
       GUI::Position{::east(tape, seats, rows[at], band), seats.down});
     GUI::set(page, id.c_str(), GUI::Depth{founding ? ::HEADED : ::OVER});
-    if (!founding)
+    if (!founding && !tape.still)
       marks.push_back(
         {id, rows[at].at,
          CHANGES::INSET + CHANGES::beside(band, seats.stem, rows[at].at),
          seats.erase, seats.move, seats.lifted});
-    if (CHANGES::taken(page, id, rows[at]) || id == editing) continue;
-    CHANGES::dressed(page, id, rows[at]);
+    if (!tape.still) {
+      if (CHANGES::taken(page, id, rows[at]) || id == editing) continue;
+      CHANGES::dressed(page, id, rows[at]);
+    }
     GUI::set(page, id.c_str(), GUI::Text{CHANGES::worded(rows[at])});
   }
 }
@@ -50,9 +51,11 @@ void placed(
 
 void SOUND::VIEWS::CHANGES::lay(const Tape &tape) {
   const GUI::Handle page = document();
-  Laid &seats = seated(tape.strip);
+  Laid &seats = seated(tape);
   if (VIEWS::reborn(seats.born))
     seats.tempos.stood = seats.metres.stood = seats.keys.stood = 0;
+  if (seats.still != tape.still) cleared(page, tape, seats);
+  seats.still = tape.still;
   Vector<Mark> marks;
   const Vector<Beside> band = abreast(tape, seats);
   ::placed(page, tape, seats.tempos, TRANSPORT::held().tempos, band, marks);

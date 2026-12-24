@@ -70,8 +70,9 @@ void SOUND::VIEWS::RIG::seat(
   GUI::Handle page, const String &cell, const Seat &seat) {
   const GUI::Position name = ::at(page, NAMED);
   const Float west = seat.west + seat.column;
+  const Float rest = std::max(seat.room - seat.column, 0.0f);
   const Float wide =
-    std::clamp(seat.room - seat.column, 0.0f, ::part(page, DIALLED).w);
+    seat.listed && seat.broad ? rest : std::min(rest, ::part(page, DIALLED).w);
   GUI::set(
     page, ::id(cell, NAMED).c_str(), GUI::Position{seat.west + name.x, name.y});
   GUI::set(

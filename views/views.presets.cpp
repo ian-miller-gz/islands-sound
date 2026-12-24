@@ -3,7 +3,8 @@
 
 #include "../commands.hpp"
 #include "../text.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
+#include "views.plates.hpp"
 #include "views.presets.hpp"
 
 namespace {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../graph.hpp"
 #include "../kind.hpp"
+#include "commands.counted.hpp"
 #include "commands.wires.hpp"
 
 namespace {
@@ -11,7 +11,6 @@ using namespace SOUND;
 
 constexpr STRING::Hot SURFACE = "surface";
 constexpr char APART = ' ';
-constexpr Whole BASE = 10;
 
 auto laned(const String &root, Whole kind) -> Whole {
   const Vector<Port> &outs = GRAPH::held().nodes[GRAPH::at(root)].outs;
@@ -70,8 +69,7 @@ void SOUND::COMMANDS::readmit(const Edit &edit, Flag standing) {
     const Change &said = changes[standing ? one : changes.size() - 1 - one];
     const Whole apart = said.at.rfind(::APART);
     if (said.word != ADMIT || apart == String::npos) continue;
-    const Whole lane =
-      std::strtoul(said.at.c_str() + apart + 1, nullptr, ::BASE);
+    const Whole lane = counted(said.at.substr(apart + 1));
     GRAPH::admit(said.at.substr(0, apart), lane, standing);
   }
 }

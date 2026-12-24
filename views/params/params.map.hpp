@@ -21,6 +21,8 @@ void map(
 void picked(
   GUI::Handle page, const String &cell, const CONTROL::MAP::Binding &binding);
 
+auto tuned(Whole channel) -> String;
+
 void stamp(
   GUI::Handle page, const String &row, const CONTROL::MAP::Binding &binding);
 

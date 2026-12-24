@@ -15,4 +15,6 @@ void publish();
 
 auto applied() -> Whole;
 
+auto awaited(const Intake &held, Whole parameter) -> const Handed *;
+
 }  // namespace SOUND::GRAPH::INTAKE

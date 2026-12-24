@@ -60,7 +60,8 @@ auto SOUND::VIEWS::MENU::offer(
   Vector<String> labels, lines;
   for (const Whole at : run) {
     labels.push_back(TEXT::get(acts[at].word));
-    lines.push_back(TOOLTIPS::filled(acts[at].word));
+    lines.push_back(
+      acts[at].tip ? TEXT::get(acts[at].tip) : TOOLTIPS::filled(acts[at].word));
   }
   const GUI::NGA::Ask ask = GUI::NGA::GET::asked(page);
   ::raised = {.list = list, .row = row, .run = run};

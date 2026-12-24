@@ -66,5 +66,5 @@ auto SOUND::VIEWS::lacking(const String &node) -> String {
   if (in == NONE || at == NONE || in >= GRAPH::held().nodes[at].ins.size())
     return {};
   return TEXT::fill(
-    ::NEEDS, KIND::spoken(GRAPH::held().nodes[at].ins[in].kind));
+    ::NEEDS, TEXT::get(KIND::shown(GRAPH::held().nodes[at].ins[in].kind)));
 }

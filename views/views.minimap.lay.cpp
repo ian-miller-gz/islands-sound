@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/gui/nga.hpp>
 
-#include "views.internal.hpp"
+#include "views.cycle.hpp"
+#include "views.flags.hpp"
 #include "views.minimap.hpp"
 
 namespace {
@@ -70,7 +71,7 @@ void SOUND::VIEWS::MINIMAP::lay(
     map, placed, GUI::GET::measured(page, map.c_str()).h, zoom,
     zoom > ::ORIGIN ? ::HAIRLINE / zoom : ::HAIRLINE};
   ::lay(strip, setting.tags);
-  ::lay(strip, setting.loops);
+  ::lay(strip, VIEWS::loops());
   ::lay(strip, setting.ends);
   ::lay(named(map, HEAD), true, placed(clock()), strip.hair, strip.deep);
 }

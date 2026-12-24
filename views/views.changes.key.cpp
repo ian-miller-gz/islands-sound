@@ -46,7 +46,7 @@ auto typed(const String &strip, const String &editing) -> Flag {
 
 auto SOUND::VIEWS::CHANGES::worded(const Key &row) -> String {
   if (SCORE::degree(row, row.tonic) == NONE) return String(::RESTING);
-  return std::format("{} {}", SCORE::classed(row.tonic), row.scale);
+  return SCORE::named(row);
 }
 
 void SOUND::VIEWS::CHANGES::dressed(GUI::Handle, const String &, const Key &) {}
@@ -59,9 +59,13 @@ auto SOUND::VIEWS::CHANGES::taken(
   if (::split(run, typed))
     COMMANDS::keyed(row.at, typed.tonic, typed.scale);
   else
-    unread(::KIND, run, ::FORM);
+    unread(run, ::FORM);
   GUI::edit(page, "");
   return true;
+}
+
+auto SOUND::VIEWS::CHANGES::written(const Key &row) -> Flag {
+  return COMMANDS::keyed(row.at, row.tonic, row.scale);
 }
 
 auto SOUND::VIEWS::CHANGES::keyed(Whole from, Whole to) -> Flag {

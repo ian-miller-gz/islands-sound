@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cstdlib>
 #include <format>
+#include <utility>
 
+#include "../commands.hpp"
 #include "../history.hpp"
 #include "../inventory.hpp"
 #include "../kind.hpp"
 #include "../score.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -20,10 +20,6 @@ struct Piece {
   Clip span;
   Whole offset = 0, held = 0;
 };
-
-auto pulsed(Whole frames) -> Whole {
-  return SCORE::pulsed(frames, TRANSPORT::held().tempos);
-}
 
 auto pieced(const Vector<Clip> &clips, Vector<Whole> rows, Whole kind)
   -> Vector<::Piece> {
@@ -36,12 +32,28 @@ auto pieced(const Vector<Clip> &clips, Vector<Whole> rows, Whole kind)
   for (const Whole row : rows) {
     const Clip &span = clips[row];
     const Whole opens =
-      noted ? ::pulsed(span.at) - ::pulsed(first) : span.at - first;
-    const Whole held =
-      noted ? ::pulsed(span.at + span.frames) - ::pulsed(span.at) : span.frames;
+      noted ? TRANSPORT::pulsed(span.at) - TRANSPORT::pulsed(first)
+            : span.at - first;
+    const Whole held = noted ? TRANSPORT::pulsed(span.at + span.frames) -
+                                 TRANSPORT::pulsed(span.at)
+                             : span.frames;
     pieces.push_back({row, span, opens, held});
   }
   return pieces;
+}
+
+auto lasting(const Vector<::Piece> &pieces) -> Whole {
+  Whole until = 0;
+  for (const ::Piece &piece : pieces)
+    until = std::max(until, piece.offset + piece.held);
+  return until;
+}
+
+auto crossed(const Vector<::Piece> &pieces) -> Flag {
+  for (Whole at = 1; at < pieces.size(); ++at)
+    if (pieces[at].offset < pieces[at - 1].offset + pieces[at - 1].held)
+      return true;
+  return false;
 }
 
 template <typename Row, typename Put>
@@ -73,19 +85,22 @@ void scored(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
 }
 
 void taken(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
-  const Whole frames = pieces.back().offset + pieces.back().held;
+  const Whole frames = ::lasting(pieces);
+  const Flag over = ::crossed(pieces);
+  Vector<Clip> spans;
+  for (const ::Piece &piece : pieces) spans.push_back(piece.span);
+  if (!over) spans.front().in = spans.back().out = {};
+  const TIMELINE::DERIVE::Waited waited;
   Vector<Vector<Float>> lanes;
-  for (const ::Piece &piece : pieces) {
-    Clip span = piece.span;
-    if (&piece != &pieces.front()) span.in = {};
-    if (&piece != &pieces.back()) span.out = {};
-    const Vector<Vector<Float>> heard = TIMELINE::sounded(pool, span);
+  for (Whole one = 0; one < pieces.size(); ++one) {
+    const Vector<Vector<Float>> heard = TIMELINE::sounded(pool, spans, one);
     if (lanes.size() < heard.size()) lanes.resize(heard.size());
     for (Vector<Float> &lane : lanes) lane.resize(frames, 0.0f);
     for (Whole lane = 0; lane < heard.size(); ++lane)
-      std::ranges::copy(heard[lane], lanes[lane].begin() + piece.offset);
+      for (Whole at = 0; at < heard[lane].size(); ++at)
+        lanes[lane][pieces[one].offset + at] += heard[lane][at];
   }
-  INVENTORY::take(stock, lanes);
+  INVENTORY::take(stock, std::move(lanes));
 }
 
 void curved(Whole stock, const Vector<::Piece> &pieces, const Inventory &pool) {
@@ -124,12 +139,25 @@ auto composed(const Vector<::Piece> &pieces, Whole kind) -> Whole {
     ::curved(stock, pieces, INVENTORY::held());
   else
     ::turned(stock, pieces, INVENTORY::held());
-  INVENTORY::length(stock, pieces.back().offset + pieces.back().held);
+  INVENTORY::length(stock, ::lasting(pieces));
   return stock;
 }
 
-auto counted(const String &word) -> Whole {
-  return std::strtoul(word.c_str(), nullptr, 10);
+auto spanning(Whole stock, const Vector<::Piece> &pieces) -> Clip {
+  const Flag over = ::crossed(pieces);
+  Clip joined = pieces.front().span;
+  joined.stock = stock;
+  joined.from = 0;
+  if (over) joined.in = {};
+  joined.out = over ? Clip{}.out : pieces.back().span.out;
+  joined.ratio = Clip{}.ratio;
+  joined.cents = 0;
+  joined.tunes.clear();
+  Whole until = 0;
+  for (const ::Piece &piece : pieces)
+    until = std::max(until, piece.span.at + piece.span.frames);
+  joined.frames = until - joined.at;
+  return joined;
 }
 
 void stripped(
@@ -158,15 +186,7 @@ auto SOUND::COMMANDS::joined(Whole track, Whole lane, Vector<Whole> rows)
   const Vector<::Piece> pieces = ::pieced(held.clips, rows, held.kind);
   const Whole stock = ::composed(pieces, held.kind);
   if (stock == NONE) return NONE;
-  const ::Piece &first = pieces.front(), &last = pieces.back();
-  Clip joined = first.span;
-  joined.stock = stock;
-  joined.from = 0;
-  joined.out = last.span.out;
-  joined.ratio = Clip{}.ratio;
-  joined.cents = 0;
-  joined.tunes.clear();
-  joined.frames = last.span.at + last.span.frames - first.span.at;
+  const Clip joined = ::spanning(stock, pieces);
   HISTORY::begin();
   HISTORY::said(std::format("join {} clips", rows.size()));
   ::stripped(track, lane, rows, held.clips);
@@ -181,17 +201,18 @@ auto SOUND::COMMANDS::joined(Whole track, Whole lane, Vector<Whole> rows)
 void SOUND::COMMANDS::join(SHELL::Session &session) {
   if (session.arguments.size() < 5)
     return session.print("join <track> <lane> <placement> <placement> ...");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
+  const Whole track = counted(session.arguments[1]);
+  const Whole lane = counted(session.arguments[2]);
   Vector<Whole> rows;
   for (Whole at = 3; at < session.arguments.size(); ++at)
-    rows.push_back(::counted(session.arguments[at]));
+    rows.push_back(counted(session.arguments[at]));
   const Whole placement = COMMANDS::joined(track, lane, rows);
   if (placement == NONE)
     return session.print("join refused: two lane placements minimum");
   const Clip &span =
     TIMELINE::held().tracks[track].lanes[lane].clips[placement];
-  session.print(std::format(
-    "joined {} {} placement {} stock {} at {} for {}", track, lane, placement,
-    span.stock, span.at, span.frames));
+  session.print(
+    std::format(
+      "joined {} {} placement {} stock {} at {} for {}", track, lane, placement,
+      span.stock, span.at, span.frames));
 }

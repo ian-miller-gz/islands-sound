@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../commands.hpp"
@@ -20,11 +19,6 @@ constexpr STRING::Hot HELP = "snaps clip onsets";
 constexpr STRING::Hot USAGE = "quantize <track> <lane> <placement> [grid]";
 constexpr STRING::Hot LINE = "quantized pieces {}";
 constexpr Whole WORDS = 4;
-constexpr Integer BASE = 10;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
 
 void stand(Whole track, Whole lane, Whole placement, const Vector<Clip> &cut) {
   Vector<Placement> stood;
@@ -39,13 +33,18 @@ void stand(Whole track, Whole lane, Whole placement, const Vector<Clip> &cut) {
 void quantize(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
   if (words.size() < ::WORDS) return session.print(::USAGE);
-  const Whole track = ::counted(words[1]), lane = ::counted(words[2]);
-  const Whole placement = ::counted(words[3]);
+  if (!COMMANDS::numbered(session, 1, 4)) return;
+  const Whole track = COMMANDS::counted(words[1]),
+              lane = COMMANDS::counted(words[2]);
+  const Whole placement = COMMANDS::counted(words[3]);
   if (placement >= TIMELINE::spans(track, lane).size())
     return session.print("quantize refused: no placement");
-  const Whole grid =
-    words.size() > ::WORDS ? ::counted(words[::WORDS]) : VIEWS::GET::grid();
-  if (grid == 0) return session.print("quantize refused: no grid");
+  const COMMANDS::Grid grid =
+    words.size() > ::WORDS
+      ? COMMANDS::Grid{.frames = COMMANDS::counted(words[::WORDS])}
+      : VIEWS::GET::grid();
+  if (grid.pulses == 0 && grid.frames == 0)
+    return session.print("quantize refused: no grid");
   const Whole pieces =
     COMMANDS::quantized(track, lane, placement, grid, ONSET::RESTING);
   if (pieces == NONE) return session.print("quantize refused: no onsets");
@@ -58,7 +57,8 @@ void quantize(SHELL::Session &session) {
 }  // namespace
 
 auto SOUND::COMMANDS::quantized(
-  Whole track, Whole lane, Whole placement, Whole grid, Float sense) -> Whole {
+  Whole track, Whole lane, Whole placement, const Grid &grid, Float sense)
+  -> Whole {
   const Vector<Clip> spans = TIMELINE::spans(track, lane);
   if (placement >= spans.size()) return NONE;
   const Clip clip = spans[placement];

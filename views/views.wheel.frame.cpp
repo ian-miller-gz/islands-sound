@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "views.controls.hpp"
+#include "views.frame.hpp"
 #include "views.internal.hpp"
 #include "views.split.regions.hpp"
 
@@ -23,9 +24,4 @@ void SOUND::VIEWS::wheeled() {
   if (row == NONE) return;
   const SPLIT::Turn turn(true);
   ::turned(&roster()[row]);
-}
-
-void SOUND::VIEWS::wheeled(const GUI::NGA::Wheel &turn) {
-  const View *unit = found(String(standing()));
-  if (unit != nullptr) wheeled(*unit, turn);
 }

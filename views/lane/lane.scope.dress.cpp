@@ -12,14 +12,13 @@ struct Worn {
   auto operator==(const Worn &) const -> Bool = default;
 };
 
-VIEWS::Sided<Worn> worn;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Worn> worn;
 
 }  // namespace
 
 void SOUND::VIEWS::LANE::dress(Flag scoped) {
   const GUI::Handle page = document();
-  if (VIEWS::reborn(::born())) ::worn() = {};
+  ::worn.renewed();
   const ::Worn now = {scoped ? field() : String(), scoped};
   if (::worn() == now) return;
   if (::worn().scoped)

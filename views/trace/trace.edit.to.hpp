@@ -28,10 +28,12 @@ using Row = std::variant<Grouped, Taker>;
 
 auto aimed() -> Aim;
 
+auto wires(const Aim &aim, const String &node) -> Vector<Wire>;
+
 auto rows(const Aim &aim) -> Vector<Row>;
 
-auto pressed(const Aim &aim, const Grouped &row) -> STRING::Hot;
+auto pressed(const Aim &aim, const Grouped &row) -> String;
 
-auto pressed(const Aim &aim, const Taker &row) -> STRING::Hot;
+auto pressed(const Aim &aim, const Taker &row) -> String;
 
 }  // namespace SOUND::VIEWS::TRACE::EDIT::TO

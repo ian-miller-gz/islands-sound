@@ -24,11 +24,16 @@ auto SOUND::VIEWS::SIGNALS::covered(Whole stock, Whole at) -> Whole {
   return held == nullptr ? NONE : RUNS::paged()->covered(*held, at);
 }
 
+auto SOUND::VIEWS::SIGNALS::between(Whole stock, Whole opens, Whole closes)
+  -> Vector<Whole> {
+  const Stock *held = ::stocked(stock);
+  if (held == nullptr) return {};
+  return RUNS::paged()->between(*held, opens, closes);
+}
+
 auto SOUND::VIEWS::SIGNALS::clear(Whole stock, Whole opens, Whole closes)
   -> Whole {
-  const Stock *held = ::stocked(stock);
-  if (held == nullptr) return 0;
-  const Vector<Whole> rows = RUNS::paged()->between(*held, opens, closes);
+  const Vector<Whole> rows = between(stock, opens, closes);
   for (Whole row = rows.size(); row > 0; --row)
     INVENTORY::erase(stock, rows[row - 1]);
   return rows.size();

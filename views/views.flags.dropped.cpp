@@ -3,7 +3,7 @@
 #include "../text.hpp"
 #include "../transport.hpp"
 #include "views.ask.hpp"
-#include "views.internal.hpp"
+#include "views.flags.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -15,20 +15,10 @@ constexpr STRING::Hot LOOPED = "told.flags.looped";
 constexpr STRING::Hot OPENS = "told.flags.opens";
 constexpr STRING::Hot CLOSES = "told.flags.closes";
 
-auto beat(Whole at) -> Whole {
-  return TRANSPORT::beaten(TRANSPORT::metred(at));
-}
-
-auto walled(Span pair, Flag closing) -> Span {
-  if (pair.to > pair.from) return pair;
-  const Whole step = ::beat(closing ? pair.from : pair.to);
-  if (closing) {
-    pair.to = pair.from + step;
-  } else {
-    pair.from = pair.to > step ? pair.to - step : 0;
-  }
-  VIEWS::TOLD::say(TEXT::get(closing ? ::CLOSES : ::OPENS));
-  return pair;
+auto walled(const Span &pair, Flag closing) -> Span {
+  if (pair.to <= pair.from)
+    VIEWS::TOLD::say(TEXT::get(closing ? ::CLOSES : ::OPENS));
+  return VIEWS::FLAGS::walled(pair, closing);
 }
 
 void tagged(const Post &post, Whole place) {

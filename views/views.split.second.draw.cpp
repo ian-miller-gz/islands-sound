@@ -6,8 +6,10 @@
 #include "../graph.hpp"
 #include "../text.hpp"
 
+#include "developer/developer.hpp"
 #include "views.controls.hpp"
 #include "views.internal.hpp"
+#include "views.reborn.hpp"
 #include "views.tooltips.hpp"
 #include "views.split.internal.hpp"
 
@@ -55,5 +57,5 @@ void SOUND::VIEWS::SPLIT::draw(GFX::Pass &pass) {
     ::keep();
   }
   TOOLTIPS::rows(page);
-  GUI::flush(page, pass);
+  DEVELOPER::flush(page, pass);
 }

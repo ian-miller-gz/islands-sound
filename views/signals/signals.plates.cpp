@@ -65,8 +65,6 @@ void SOUND::VIEWS::SIGNALS::SHED::plates() {
   ::laid().clear();
 }
 
-auto SOUND::VIEWS::SIGNALS::plated() -> Whole { return ::pool().stood; }
-
 auto SOUND::VIEWS::SIGNALS::shown() -> const Vector<Point> & {
   return ::laid();
 }
@@ -74,11 +72,12 @@ auto SOUND::VIEWS::SIGNALS::shown() -> const Vector<Point> & {
 void SOUND::VIEWS::SIGNALS::plates(SHELL::Session &session) {
   readout(session);
   for (Whole row = 0; row < ::laid().size(); ++row)
-    session.print(std::format(
-      "plate {} stock {} index {} at {} value {:g} until {} shape {}", row,
-      ::laid()[row].stock, ::laid()[row].index, ::laid()[row].at,
-      ::laid()[row].value, ::laid()[row].until,
-      SHAPE::spoken(::laid()[row].shape)));
+    session.print(
+      std::format(
+        "plate {} stock {} index {} at {} value {:g} until {} shape {}", row,
+        ::laid()[row].stock, ::laid()[row].index, ::laid()[row].at,
+        ::laid()[row].value, ::laid()[row].until,
+        SHAPE::spoken(::laid()[row].shape)));
   const Vector<Whole> rows = chosen();
   String said = std::format(::SAID, rows.size());
   for (const Whole row : rows) said += std::format(::ROW, row);

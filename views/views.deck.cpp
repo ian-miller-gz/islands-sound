@@ -2,9 +2,10 @@
 #include "../control.hpp"
 #include "../render.hpp"
 #include "../text.hpp"
-#include "../timeline.hpp"
 #include "../transport.hpp"
 #include "views.ask.hpp"
+#include "views.cycle.hpp"
+#include "views.frame.hpp"
 #include "views.internal.hpp"
 #include "views.deck.restore.hpp"
 #include "views.deck.tempo.hpp"
@@ -46,18 +47,7 @@ void shown(GUI::Handle page, const TRANSPORT::Marker &marker) {
   ::reddened(page, CONTROL::reel().armed);
 }
 
-constexpr STRING::Hot TRACKS = "tracks";
 constexpr STRING::Hot LENT = "told.lent";
-
-void armed() {
-  const Flag raise = !CONTROL::reel().armed;
-  const Whole tracks = TIMELINE::held().tracks.size();
-  if (raise && tracks > 0 && CONTROL::driven() >= tracks) {
-    const Whole chosen = VIEWS::cursor(::TRACKS);
-    CONTROL::drive(chosen < tracks ? chosen : 0);
-  }
-  CONTROL::arm(raise);
-}
 
 }  // namespace
 
@@ -76,8 +66,6 @@ void SOUND::VIEWS::DECK::toggle() {
 
 void SOUND::VIEWS::DECK::home() { TRANSPORT::locate(0); }
 
-void SOUND::VIEWS::DECK::arm() { ::armed(); }
-
 void SOUND::VIEWS::DECK::loop() { cycled(); }
 
 void SOUND::VIEWS::deck() {
@@ -95,4 +83,5 @@ void SOUND::VIEWS::deck() {
   DECK::click(page);
   DECK::tempo(page);
   DECK::restore(page);
+  DECK::fit(page);
 }

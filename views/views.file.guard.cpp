@@ -7,7 +7,6 @@
 #include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -18,6 +17,7 @@ constexpr STRING::Hot HEAD = "ask.guard.head", UNNAMED = "ask.guard.unnamed";
 constexpr STRING::Hot SAVES = "ask.guard.save", DISCARDS = "ask.guard.discard",
                       CANCELS = "ask.guard.cancel";
 constexpr STRING::Hot FRESH = "told.fresh";
+constexpr STRING::Hot RUNNING = "told.take.running";
 enum Door : Whole { SAVE, DISCARD, CANCEL };
 
 struct Want {
@@ -32,10 +32,20 @@ void go() {
   ::saving = false;
   if (act.intent == FILE::QUIT) return GFX::WINDOWS::MAIN::shut();
   if (act.intent == FILE::OPEN)
-    return VIEWS::TOLD::say(COMMANDS::open(act.name));
+    return VIEWS::TOLD::say(COMMANDS::open(act.name).notice);
+  if (act.intent == FILE::FOUND)
+    return VIEWS::TOLD::say(COMMANDS::SONG::founded(act.name).notice);
   if (act.intent != FILE::FRESH) return;
   COMMANDS::fresh();
   VIEWS::TOLD::say(TEXT::get(::FRESH));
+}
+
+auto safe() -> Flag { return !COMMANDS::dirty() && !COMMANDS::unbacked(); }
+
+void saved() {
+  if (!COMMANDS::unbacked()) return ::go();
+  ::want = {}, ::saving = false;
+  VIEWS::TOLD::say(TEXT::get(::RUNNING));
 }
 
 void save() {
@@ -44,31 +54,27 @@ void save() {
     ::saving = true;
     return FILE::sheet(true);
   }
-  const String said = COMMANDS::save(name);
-  VIEWS::TOLD::say(said);
-  if (FILE::refused(said))
-    ::want = {};
+  const COMMANDS::Answer told = COMMANDS::save(name);
+  VIEWS::TOLD::say(told.notice);
+  if (told.done)
+    ::saved();
   else
-    ::go();
+    ::want = {};
 }
 
 void left(SHELL::Session &session) {
   FILE::ask(FILE::QUIT);
-  session.print(COMMANDS::dirty() ? "leave asked" : "leaving");
+  session.print(::safe() ? "leaving" : "leave asked");
 }
 
 [[maybe_unused]] const Flag offered = COMMANDS::offer({{"leave", "", ::left}});
 
 }  // namespace
 
-auto SOUND::VIEWS::FILE::refused(const String &said) -> Flag {
-  return said.find("refused") != String::npos;
-}
-
 void SOUND::VIEWS::FILE::ask(Intent intent, const String &name) {
   ::want = {intent, name};
   ::saving = false;
-  if (!COMMANDS::dirty()) return ::go();
+  if (::safe()) return ::go();
   const String &held = SESSION::held().name;
   ASK::raise(
     ::GUARD, {TEXT::get(::HEAD),
@@ -76,14 +82,16 @@ void SOUND::VIEWS::FILE::ask(Intent intent, const String &name) {
               {::SAVES, ::DISCARDS, ::CANCELS}});
 }
 
+auto SOUND::VIEWS::FILE::asking() -> Flag { return ::want.intent != NOTHING; }
+
 void SOUND::VIEWS::FILE::guard(Flag saved) {
   GFX::WINDOWS::MAIN::hold(true);
   if (GFX::WINDOWS::MAIN::closing()) ask(QUIT);
   const Whole door = ASK::taken(::GUARD);
   if (door == ::SAVE) return ::save();
-  if (door == ::DISCARD) return ::go();
+  if (door == ::DISCARD) return COMMANDS::discard(), ::go();
   if (door == ::CANCEL) ::want = {};
   if (!::saving) return;
-  if (saved) return ::go();
+  if (saved) return ::saved();
   if (!sheeted()) ::want = {}, ::saving = false;
 }

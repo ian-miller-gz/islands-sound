@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../lane/lane.face.hpp"
+#include "../lane/lane.kept.hpp"
 #include "../views.kept.hpp"
 #include "../views.split.regions.hpp"
 #include "door.hpp"

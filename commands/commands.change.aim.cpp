@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 #include <sstream>
 
@@ -10,10 +9,9 @@
 namespace {
 using namespace SOUND;
 
-constexpr Integer BASE = 10;
 
 auto stocked(const Change &change) -> const Stock * {
-  const Whole stock = std::strtoul(change.at.c_str(), nullptr, ::BASE);
+  const Whole stock = COMMANDS::counted(change.at);
   const Inventory &pool = INVENTORY::held();
   if (change.at.empty() || stock >= pool.stocks.size()) return nullptr;
   return pool.stocks[stock].kind == KIND::LOGIC ? &pool.stocks[stock] : nullptr;
@@ -38,8 +36,7 @@ auto SOUND::COMMANDS::CHANGE::aimed(const Change &change, const String &value)
   std::istringstream said(value);
   said >> address.node >> address.parameter;
   if (address.node.empty()) address = {};
-  return INVENTORY::aim(
-    std::strtoul(change.at.c_str(), nullptr, ::BASE), address);
+  return INVENTORY::aim(counted(change.at), address);
 }
 
 auto SOUND::COMMANDS::aimed(Whole stock, const Address &address) -> Flag {

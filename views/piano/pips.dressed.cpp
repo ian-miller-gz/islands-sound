@@ -29,20 +29,27 @@ auto styled(Whole staffed, Flag loose, Whole tier) -> String {
 
 }  // namespace
 
+auto SOUND::VIEWS::ROLL::chosen(const Vector<Pip> &pips) -> Vector<Pip> {
+  Vector<Pip> held;
+  for (Whole row = 0; row < pips.size() && row < ::marks().size(); ++row)
+    if (::marks()[row]) held.push_back(pips[row]);
+  return held;
+}
+
 void SOUND::VIEWS::ROLL::dressed(
-  GUI::Handle page, const Vector<Pip> &wanted, const Vector<Pip> &shown) {
+  GUI::Handle page, const Vector<Pip> &wanted, const Vector<Pip> &shown,
+  const Vector<Whole> &rows) {
   const String stem = board();
   const Whole notation = GET::staffed() ? 1 : 0;
   const Flag again = notation != ::worn();
   ::worn() = notation;
   ::tiers().resize(wanted.size(), NONE);
   ::marks().resize(wanted.size(), false);
-  for (Whole row = 0; row < wanted.size(); ++row) {
+  for (const Whole row : rows) {
     const String id = GUI::SAC::SEAT::named(stem.c_str(), row);
     const Flag loose = ::loosely(wanted[row]);
     const Whole now = tier(wanted[row]);
-    const Flag chosen = notation == 0 && !loose &&
-                        GUI::NGA::GET::selected(page, id.c_str());
+    const Flag chosen = !loose && GUI::NGA::GET::selected(page, id.c_str());
     const Flag kept = row < shown.size() && ::loosely(shown[row]) == loose &&
                       ::tiers()[row] == now && ::marks()[row] == chosen;
     ::tiers()[row] = now;
@@ -50,7 +57,8 @@ void SOUND::VIEWS::ROLL::dressed(
     if (!again && kept) continue;
     const String style = ::styled(notation, loose, now);
     GUI::set(page, id.c_str(), GUI::Style{style.c_str()});
-    if (chosen) GUI::set(page, id.c_str(), GUI::Style{::CHOSEN});
+    if (chosen && notation == 0)
+      GUI::set(page, id.c_str(), GUI::Style{::CHOSEN});
     GUI::set(page, id.c_str(), GUI::Depth{loose ? LOOSE : SEATED});
   }
 }

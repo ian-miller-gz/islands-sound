@@ -5,6 +5,7 @@
 #include "../../graph.hpp"
 #include "../../text.hpp"
 #include "../../timeline.hpp"
+#include "../views.automate.hpp"
 #include "trace.edit.hpp"
 
 namespace {
@@ -44,9 +45,12 @@ void SOUND::VIEWS::TRACE::edit(Whole track, Whole lane) {
   EDIT::sheet() = {.track = track, .lane = lane};
   const ARRANGEMENT::TRACK::Lane *held = EDIT::held();
   if (held == nullptr) return EDIT::lowered(page);
-  GUI::set(page, EDIT::NAMED, GUI::Text{held->name});
+  const String called = AUTOMATE::titled(track, lane);
+  GUI::set(page, EDIT::NAMED, GUI::Text{called});
+  EDIT::sheet().called = called;
   EDIT::sheet().kind = held->kind;
   EDIT::sheet().admitting = EDIT::admits();
+  EDIT::sheet().channel = held->channel;
   EDIT::laid(page);
   EDIT::forced(page);
   GUI::set(page, EDIT::NOTE, GUI::Text{""});
@@ -57,7 +61,7 @@ void SOUND::VIEWS::TRACE::edit(Whole track, Whole lane) {
               GUI::GET::extent(page, EDIT::NOTE).h + ::PAD);
   GUI::set(page, EDIT::PANEL, GUI::Visibility{true});
   GUI::edit(page, EDIT::NAMED);
-  GUI::set(page, EDIT::NAMED, GUI::Caret{held->name.size(), 0});
+  GUI::set(page, EDIT::NAMED, GUI::Caret{called.size(), 0});
   EDIT::sheet().fresh = true;
 }
 

@@ -24,6 +24,9 @@ void sized(RENDER::Wave &wave, const Node &node) {
   wave.pours.resize(node.seat == Node::ROOT ? node.outs.size() : 0);
   for (Vector<Vector<AUDIO::PLUGIN::Sample>> &pour : wave.pours)
     ::reserved(pour);
+  if (node.seat != Node::ROOT) return;
+  ::reserved(wave.gains);
+  ::reserved(wave.sent);
 }
 
 }  // namespace

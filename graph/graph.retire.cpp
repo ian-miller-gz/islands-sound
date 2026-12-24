@@ -19,7 +19,7 @@ Vector<GRAPH::Stand *> spares;
 Vector<Retiree> retirees;
 
 void destroyed(GRAPH::Stand &stand) {
-  if (stand.offer != nullptr && stand.instance != nullptr)
+  if (stand.offer != nullptr && stand.instance != nullptr && !stand.lent)
     stand.offer->surface->destroy(stand.instance);
   stand = {};
   ::spares.push_back(&stand);
@@ -35,6 +35,7 @@ auto SOUND::GRAPH::slot(const Stand &stand) -> Stand & {
   spare.born = PLAN::written();
   spare.shaped = NONE;
   spare.kept = nullptr;
+  spare.lent = false;
   return spare;
 }
 

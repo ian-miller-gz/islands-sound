@@ -29,21 +29,19 @@ constexpr WAVE::Show SHOWS[] = {
 constexpr Whole STEPS = std::size(LABELS) - 1;
 static_assert(std::size(SHOWS) == std::size(LABELS));
 
-auto labels() -> Vector<String> {
-  return TEXT::GET::strings(::LABELS);
-}
+auto labels() -> Vector<String> { return TEXT::GET::strings(::LABELS); }
 
 auto published() -> AUDIO::PLUGIN::Control {
   return {.steps = ::STEPS, .labels = ::labels(), .most = Float(::STEPS)};
 }
 
 auto chosen() -> Whole {
-  return std::min(LANE::faced(WAVE::laned()).spectrum, ::STEPS);
+  return std::min(LANE::seen(WAVE::laned()).spectrum, ::STEPS);
 }
 
-auto read() -> Float { return Float(::chosen()); }
+auto fetched() -> Float { return Float(::chosen()); }
 
-void write(Float value) {
+void stated(Float value) {
   LANE::faced(WAVE::laned()).spectrum = RIG::stepped(::published(), value);
 }
 
@@ -53,13 +51,16 @@ auto SOUND::VIEWS::WAVE::show() -> const Show& { return ::SHOWS[::chosen()]; }
 
 auto SOUND::VIEWS::WAVE::SHOW::source() -> RIG::Source {
   return {
-    .name = ::NAME, .published = ::published, .read = ::read, .write = ::write};
+    .name = ::NAME,
+    .published = ::published,
+    .read = ::fetched,
+    .write = ::stated};
 }
 
 void SOUND::VIEWS::WAVE::SHOW::door(GUI::Handle page, Whole row) {
   const String cell = std::format("{}.{}", ROWS, row);
   const Whole taken = VIEWS::MENU::taken(cell.c_str());
-  if (taken != NONE) ::write(Float(taken));
+  if (taken != NONE) ::stated(Float(taken));
   if (!GUI::GET::visibility(page, cell.c_str())) return;
   const String door = cell + "." + RIG::STEPPED;
   GUI::set(page, door.c_str(), GUI::Visibility{true});

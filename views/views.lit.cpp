@@ -20,12 +20,16 @@ auto SOUND::VIEWS::lit() -> Vector<LIT::Row> {
   return shown;
 }
 
-void SOUND::VIEWS::light(
-  GUI::Handle page, const String &id, STRING::Hot style) {
-  GUI::set(page, id.c_str(), GUI::Style{style});
+void SOUND::VIEWS::LIT::mark(const String &id, STRING::Hot style) {
   const auto at = std::ranges::find(::rows(), id, &LIT::Row::id);
   if (at == ::rows().end())
     ::rows().push_back({id, style});
   else
     at->style = style;
+}
+
+void SOUND::VIEWS::light(
+  GUI::Handle page, const String &id, STRING::Hot style) {
+  GUI::set(page, id.c_str(), GUI::Style{style});
+  LIT::mark(id, style);
 }

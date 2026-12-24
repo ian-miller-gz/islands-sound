@@ -24,6 +24,8 @@ auto spoken(Whole position) -> String {
 
 }  // namespace
 
+auto SOUND::VIEWS::DECK::timed() -> Flag { return ::timed; }
+
 void SOUND::VIEWS::DECK::read(GUI::Handle page) {
   if (GUI::GET::clicked(page, ::POSITION)) ::timed = !::timed;
   GUI::set(page, ::POSITION, GUI::Text{::spoken(TRANSPORT::marker().position)});

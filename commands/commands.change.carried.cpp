@@ -5,6 +5,8 @@
 #include "../inventory.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
+#include "commands.change.hpp"
+#include "commands.change.laid.hpp"
 #include "commands.events.hpp"
 #include "commands.internal.hpp"
 

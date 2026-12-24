@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include <island/gui/nga.hpp>
 #include <island/gui/playhead.hpp>
 
 #include "../../transport.hpp"
 #include "../views.ruler.hpp"
 #include "arrangement.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -17,8 +17,7 @@ constexpr Float CAP = 6.0f;
 constexpr Float NORTH = VIEWS::RULER::PAD + VIEWS::RULER::LETTER;
 constexpr Float OVER = 1.0f;
 
-VIEWS::Sided<Flag> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 auto capped() -> String { return VIEWS::ARRANGEMENT::strip() + "." + ::HEAD; }
 
@@ -31,17 +30,13 @@ auto depth(GUI::Handle page) -> Float {
 void SOUND::VIEWS::ARRANGEMENT::cap() {
   const GUI::Handle page = document();
   const String id = ::capped();
-  if (VIEWS::reborn(::born())) ::stood() = false;
-  if (!::stood()) {
+  if (VIEWS::absent(::pool())) {
     GUI::NODES::create(page, strip().c_str(), "panel", id.c_str());
     GUI::set(page, id.c_str(), GUI::Style{::INK});
     GUI::set(page, id.c_str(), GUI::Depth{::OVER});
-    ::stood() = true;
   }
-  const Float scale = GUI::NGA::GET::zoom(page, board().c_str()).value;
-  const Float west = GUI::NGA::GET::pan(page, board().c_str()).x;
-  const GUI::SAC::PLAYHEAD::Mark mark =
-    GUI::SAC::PLAYHEAD::stripcap(across(VIEWS::clock()), west, scale, ::CAP);
+  const GUI::SAC::PLAYHEAD::Mark mark = GUI::SAC::PLAYHEAD::stripcap(
+    across(VIEWS::clock()), AXIS::west(axis()), scaled(), ::CAP);
   GUI::set(page, id.c_str(), GUI::Position{mark.at, ::NORTH});
   GUI::set(
     page, id.c_str(),

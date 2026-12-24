@@ -4,9 +4,10 @@
 namespace {
 using namespace SOUND;
 
-auto shorn(const String &root, Whole out) -> Vector<Wire> {
+auto shorn(const Vector<Wire> &wires, const String &root, Whole out)
+  -> Vector<Wire> {
   Vector<Wire> kept;
-  for (const Wire &wire : GRAPH::standing().wires) {
+  for (const Wire &wire : wires) {
     if (wire.from == root && wire.out == out) continue;
     Wire held = wire;
     if (held.from == root && held.out > out) --held.out;
@@ -15,9 +16,10 @@ auto shorn(const String &root, Whole out) -> Vector<Wire> {
   return kept;
 }
 
-auto reaped(const String &taking, Whole in) -> Vector<Wire> {
+auto reaped(const Vector<Wire> &wires, const String &taking, Whole in)
+  -> Vector<Wire> {
   Vector<Wire> kept;
-  for (const Wire &wire : GRAPH::standing().wires) {
+  for (const Wire &wire : wires) {
     if (wire.to == taking && wire.in == in) continue;
     Wire held = wire;
     if (held.to == taking && held.in > in) --held.in;
@@ -26,11 +28,17 @@ auto reaped(const String &taking, Whole in) -> Vector<Wire> {
   return kept;
 }
 
+void reaped(const String &taking, Whole in) {
+  Graph &wiring = GRAPH::standing();
+  wiring.wires = ::reaped(wiring.wires, taking, in);
+  wiring.slack = ::reaped(wiring.slack, taking, in);
+}
+
 void unfed(const String &root, Whole out) {
   const Whole in = GRAPH::admitted(root, out);
   Vector<Port> &ins = GRAPH::standing().nodes[GRAPH::at(root)].ins;
   if (in != NONE) {
-    GRAPH::standing().wires = ::reaped(root, in);
+    ::reaped(root, in);
     ins.erase(ins.begin() + static_cast<Integer>(in));
   }
   for (Port &port : ins)
@@ -40,7 +48,7 @@ void unfed(const String &root, Whole out) {
 void unmirrored(const String &root, Whole out) {
   const String taking = GRAPH::recorder(root);
   if (taking.empty()) return;
-  GRAPH::standing().wires = ::reaped(taking, out);
+  ::reaped(taking, out);
   Vector<Port> &ins = GRAPH::standing().nodes[GRAPH::at(taking)].ins;
   if (out < ins.size()) ins.erase(ins.begin() + static_cast<Integer>(out));
 }
@@ -55,12 +63,14 @@ auto SOUND::GRAPH::shed(const String &root, Whole out) -> Flag {
   if (noted(root, out))
     for (const Wire &wire : standing().wires)
       if (wire.from == root && wire.out == out) hush(wire.to);
-  standing().wires = ::shorn(root, out);
+  standing().wires = ::shorn(standing().wires, root, out);
+  standing().slack = ::shorn(standing().slack, root, out);
   ::unfed(root, out);
   ::unmirrored(root, out);
   outs.erase(outs.begin() + static_cast<Integer>(out));
   for (Tape &tape : renew(stood).tapes)
-    tape.runs.erase(tape.runs.begin() + static_cast<Integer>(out));
+    if (out < tape.runs.size())
+      tape.runs.erase(tape.runs.begin() + static_cast<Integer>(out));
   stir();
   return true;
 }

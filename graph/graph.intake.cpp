@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+#include <ranges>
+
 #include "graph.intake.hpp"
 #include "graph.internal.hpp"
 
@@ -28,7 +31,33 @@ auto pending() -> Flag {
   return false;
 }
 
+auto dialled(const GRAPH::Handed &entry) -> Flag {
+  return entry.out == NONE &&
+         entry.edge.kind == AUDIO::PLUGIN::Event::CONTROLLER;
+}
+
+void published() {
+  const GRAPH::INTAKE::Face face = GRAPH::INTAKE::writing();
+  for (Whole node = 0; node < GRAPH::held().nodes.size(); ++node) {
+    GRAPH::Stand &stand = GRAPH::stand(node);
+    stand.intakes[face.index] = stand.held;
+    stand.stamps[face.index] = face.count;
+  }
+  ::numbered = ::numbers;
+  GRAPH::INTAKE::publish();
+}
+
 }  // namespace
+
+auto SOUND::GRAPH::INTAKE::awaited(const Intake &held, Whole parameter)
+  -> const Handed * {
+  for (const Handed &entry :
+       std::views::reverse(std::views::counted(held.handed, held.size))) {
+    if (entry.number <= applied()) return nullptr;
+    if (::dialled(entry) && entry.edge.index == parameter) return &entry;
+  }
+  return nullptr;
+}
 
 void SOUND::GRAPH::append(Stand &stand, const Handed &entry) {
   ::settled(stand, INTAKE::applied());
@@ -48,13 +77,18 @@ void SOUND::GRAPH::flush() {
   const Whole done = INTAKE::applied();
   for (Whole node = 0; node < held().nodes.size(); ++node)
     ::settled(stand(node), done);
-  if (!::pending()) return;
-  const INTAKE::Face face = INTAKE::writing();
+  if (::pending()) ::published();
+}
+
+void SOUND::GRAPH::discard() {
+  Flag shed = false;
   for (Whole node = 0; node < held().nodes.size(); ++node) {
-    Stand &stand = GRAPH::stand(node);
-    stand.intakes[face.index] = stand.held;
-    stand.stamps[face.index] = face.count;
+    GRAPH::Intake &held = stand(node).held;
+    GRAPH::Handed *end = held.handed + held.size;
+    const Whole kept =
+      std::remove_if(held.handed, end, ::dialled) - held.handed;
+    shed = shed || kept != held.size;
+    held.size = kept;
   }
-  ::numbered = ::numbers;
-  INTAKE::publish();
+  if (shed) ::published();
 }

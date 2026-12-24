@@ -50,7 +50,6 @@ auto gaps(const Key &key) -> Vector<Gap>;
 
 constexpr Integer OCTAVE = 1;
 
-auto named(Whole pitch) -> String;
 auto lettered(Whole pitch, const Key &key) -> String;
 
 auto every() -> const Vector<Whole> &;

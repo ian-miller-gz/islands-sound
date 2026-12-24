@@ -3,6 +3,7 @@
 
 #include "../../score.hpp"
 #include "piano.internal.hpp"
+#include "piano.loose.hpp"
 
 namespace {
 using namespace SOUND;

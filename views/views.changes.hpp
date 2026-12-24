@@ -19,6 +19,8 @@ struct Tape {
   auto (*placed)(Whole frames) -> Float = nullptr;
   auto (*pulsed)(Float place) -> Whole = nullptr;
   Flag frames = false;
+  Flag still = false;
+  Flag paged = false;
 };
 
 struct Mark {
@@ -39,11 +41,16 @@ auto stands(const Vector<Row> &rows, Whole at) -> Flag {
 
 auto refused(STRING::Hot kind) -> Flag;
 
+auto written(const Key &row) -> Flag;
+
 void filed(const String &kind, Whole from, Whole to);
 
 auto bounded(Float tempo) -> Float;
 
-void unread(STRING::Hot kind, const String &run, STRING::Hot form);
+auto parsed(const String &run, Tempo &row) -> Flag;
+auto parsed(const String &run, Metre &row) -> Flag;
+
+void unread(const String &run, STRING::Hot form);
 
 auto lifted(Whole at, Whole frame) -> Whole;
 

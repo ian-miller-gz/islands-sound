@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
-#include <island/gui/tip.hpp>
 
 #include "../../kind.hpp"
 #include "../../text.hpp"
@@ -36,22 +35,18 @@ void pressed(const TRACE::Clipped &row) {
   ::pending = row.clip;
 }
 
-void named(GUI::Handle page, const String &id, const String &whole) {
-  const String shown = VIEWS::LETTERS::cropped(
-    whole, GUI::GET::measured(page, id.c_str()).w,
-    GUI::GET::size(page, id.c_str()));
-  GUI::set(page, id.c_str(), GUI::Text{shown});
-  GUI::TIP::note(page, id.c_str(), shown == whole ? String() : whole);
-}
-
-void rowed(GUI::Handle page, const Vector<TRACE::Clipped> &rows) {
+auto rowed(GUI::Handle page, const Vector<TRACE::Clipped> &rows) -> Flag {
+  Flag moved = false;
   const Whole first = GUI::GET::first(page, TRACE::CLIPS);
   for (Whole row = 0; first + row < rows.size(); ++row) {
     const String cell = std::format("{}.{}", TRACE::CLIPS, row);
     if (!GUI::GET::visibility(page, cell.c_str())) break;
     const TRACE::Clipped &one = rows[first + row];
-    if (GUI::GET::clicked(page, cell.c_str())) ::pressed(one);
-    ::named(page, cell + "." + ::NAMED, one.name);
+    if (GUI::GET::clicked(page, cell.c_str())) {
+      ::pressed(one);
+      moved = true;
+    }
+    VIEWS::LETTERS::fit(page, (cell + "." + ::NAMED).c_str(), one.name);
     GUI::set(
       page, (cell + "." + ::KINDED).c_str(),
       GUI::Text{TEXT::get(KIND::shown(one.kind))});
@@ -61,6 +56,7 @@ void rowed(GUI::Handle page, const Vector<TRACE::Clipped> &rows) {
     const String plate = ::PLATE + String(KIND::spoken(one.kind));
     GUI::set(page, (cell + "." + ::TINTED).c_str(), GUI::Style{plate.c_str()});
   }
+  return moved;
 }
 
 void marked(GUI::Handle page, const Vector<TRACE::Clipped> &rows) {
@@ -85,6 +81,6 @@ void SOUND::VIEWS::TRACE::clips() {
   const Vector<Clipped> rows = clipped();
   GUI::set(page, CLIPS, GUI::Rows{rows.size()});
   GUI::set(page, EMPTY, GUI::Visibility{rows.empty()});
-  ::rowed(page, rows);
-  ::marked(page, clipped());
+  const Flag moved = ::rowed(page, rows);
+  ::marked(page, moved ? clipped() : rows);
 }

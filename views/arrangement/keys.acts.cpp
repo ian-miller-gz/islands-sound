@@ -2,9 +2,12 @@
 #include <island/input.hpp>
 
 #include "../views.hotkeys.hpp"
-#include "arrangement.internal.hpp"
+#include "acts.internal.hpp"
 #include "arrangement.opened.hpp"
+#include "choice.internal.hpp"
 #include "keys.internal.hpp"
+#include "outtakes.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -24,7 +27,8 @@ constexpr Whole ALL = 'A';
 constexpr STRING::Hot NUDGE = "nudge";
 
 void axed(GUI::Handle) {
-  VIEWS::ARRANGEMENT::lifted(VIEWS::ARRANGEMENT::chosen());
+  if (!ARRANGEMENT::OUTTAKES::shed())
+    ARRANGEMENT::lifted(ARRANGEMENT::chosen());
 }
 
 void edit(GUI::Handle page) {
@@ -45,6 +49,7 @@ struct Act {
 
 constexpr Act ACTS[] = {
   {.action = KEYS::DELETE, .act = ::axed, .name = "delete"},
+  {.action = KEYS::ERASE, .act = ::axed, .name = "delete"},
   {.letter = ::COPY, .control = true, .act = ARRANGEMENT::copy, .name = "copy"},
   {.letter = ::PASTE,
    .control = true,

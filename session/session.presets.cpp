@@ -12,11 +12,11 @@ constexpr STRING::Hot KEY = "presets";
 constexpr char APART = '/';
 
 FIELDS::Map kept;
-Flag read = false;
+Flag fetched = false;
 
 auto held() -> FIELDS::Map & {
-  if (!::read) SESSION::settled(::KEY, ::kept);
-  ::read = true;
+  if (!::fetched) SESSION::settled(::KEY, ::kept);
+  ::fetched = true;
   return ::kept;
 }
 

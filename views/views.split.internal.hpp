@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "../constants.hpp"
 #include "views.split.hpp"
 
 namespace SOUND::VIEWS::SPLIT::GROUND {
@@ -17,7 +18,8 @@ constexpr STRING::Hot OUTLINE = "split.outline";
 constexpr STRING::Hot LINE = "split.line";
 constexpr STRING::Hot TOGGLE = "views.split";
 constexpr STRING::Hot HANDLE = "split.handle";
-constexpr Float SHARE = 0.4f;
+inline const CONSTANTS::Constant SHARE{
+  "split.share", "Share of a new split", 0.4f, 0.1f, 0.9f};
 constexpr char DOT = '.';
 
 struct Seat {

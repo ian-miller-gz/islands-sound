@@ -4,6 +4,7 @@
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
+#include "../views.automate.hpp"
 #include "../views.letters.hpp"
 #include "arranger.internal.hpp"
 
@@ -21,7 +22,8 @@ auto named(const VIEWS::LANE::Mark &mark) -> String {
   if (mark.track >= tracks.size()) return {};
   const ARRANGEMENT::Track &track = tracks[mark.track];
   if (mark.lane >= track.lanes.size()) return {};
-  return track.name + ::SEPARATOR + track.lanes[mark.lane].name;
+  return track.name + ::SEPARATOR +
+         VIEWS::AUTOMATE::titled(mark.track, mark.lane);
 }
 
 auto scoped(const String &named) -> String {

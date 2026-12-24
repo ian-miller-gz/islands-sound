@@ -4,10 +4,12 @@
 
 #include "../../graph.hpp"
 #include "../../kind.hpp"
+#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.menu.marked.hpp"
 #include "piano.internal.hpp"
 #include "piano.notation.hpp"
+#include "piano.notice.hpp"
 
 namespace {
 using namespace SOUND;
@@ -60,7 +62,7 @@ auto said(const Vector<String> &names) -> String {
 auto SOUND::VIEWS::ROLL::GET::mapped() -> Vector<String> {
   const Vector<String> nodes = ::traced();
   Vector<String> seated;
-  for (const String &name : faced().mapped)
+  for (const String &name : seen().mapped)
     if (::held(nodes, name)) seated.push_back(name);
   return seated;
 }

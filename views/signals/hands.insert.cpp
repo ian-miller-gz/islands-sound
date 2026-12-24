@@ -12,8 +12,10 @@ namespace {
 using namespace SOUND;
 using VIEWS::SIGNALS::Point;
 
-constexpr Float NEAR = 5.0f;
-constexpr Float STILL = 3.0f;
+const CONSTANTS::Constant NEAR{
+  "signals.line.reach", "Reach of a curve line", 5.0f, 1.0f, 40.0f};
+const CONSTANTS::Constant STILL{
+  "signals.click.slack", "Travel of a click", 3.0f, 0.0f, 20.0f};
 constexpr STRING::Hot INSERTED = "insert";
 std::optional<GUI::Position> opened;
 
@@ -46,7 +48,7 @@ auto level(Whole row, Whole frame) -> Float {
   const Float part = Float(frame - point.at) / Float(point.until - point.at);
   return point.value +
          (rows[next].value - point.value) *
-           SHAPE::reading(point.shape, part, VIEWS::SIGNALS::bowed(row));
+           SHAPE::reading(point.shape, part, VIEWS::SIGNALS::bowed(rows, row));
 }
 
 void laid(Whole row, Whole at) {
@@ -66,7 +68,7 @@ void laid(Whole row, Whole at) {
 }
 
 void clicked(const GUI::NGA::Ask &lift) {
-  const Whole frame = Whole(std::fmax(0.0f, lift.x * VIEWS::SIGNALS::GRAIN));
+  const Whole frame = VIEWS::SIGNALS::framed(lift.x);
   const Whole row = ::covering(frame);
   if (row == NONE) return;
   const Float height = VIEWS::SIGNALS::down(::level(row, frame));

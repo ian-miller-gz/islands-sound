@@ -2,6 +2,22 @@
 #pragma once
 #include "piano.internal.hpp"
 
+namespace SOUND::VIEWS::ROLL {
+
+struct Bench {
+  Whole snap = 0, length = 0;
+  Float loud = 0.0f;
+  Flag free = false;
+};
+auto bench() -> Bench;
+
+void dials();
+void dials(SHELL::Session &session);
+
+auto grained() -> Whole;
+
+}  // namespace SOUND::VIEWS::ROLL
+
 namespace SOUND::VIEWS::ROLL::RUNGS {
 
 struct Rung {
@@ -14,6 +30,12 @@ constexpr Whole CLIMBED = 16;
 auto rung(Whole index) -> const Rung &;
 
 auto climbed(const String &text, Float held) -> Float;
+
+auto spanned(const String &text) -> Float;
+
+auto lasting(Whole pulses) -> String;
+
+auto counted(const String &text, Whole snap, Float held) -> Float;
 
 }  // namespace SOUND::VIEWS::ROLL::RUNGS
 

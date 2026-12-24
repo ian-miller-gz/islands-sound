@@ -12,6 +12,16 @@ namespace SOUND::SESSION {
 
 auto store() -> STORE::Handle;
 
+struct Parts {
+  const Arrangement &arrangement;
+  const Graph &graph;
+  const History &history;
+  const Inventory &inventory;
+  const Setting &setting;
+  const Vector<Value> &values;
+  const Vector<String> &recents;
+};
+
 constexpr Whole SCHEMA = 26;
 constexpr Whole SHAPED = 25;
 constexpr Whole ADMITTED = 24;
@@ -58,6 +68,7 @@ auto written(const History &history, Whole keep) -> String;
 auto schemed(const FIELDS::Map &row) -> Whole;
 void taken(
   const FIELDS::Map &row, Whole schema, Session &document, Vector<Husk> &husks);
+auto written(const Parts &document) -> FIELDS::Map;
 auto written(const Session &document) -> FIELDS::Map;
 auto unspoken(const FIELDS::Map &row) -> FIELDS::Map;
 
@@ -116,6 +127,7 @@ auto content(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
 
 auto kept(const Edit &edit) -> String;
 auto kept(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
+auto strung(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
 
 auto edited(const String &tag, std::istringstream &line, Edit &edit) -> Flag;
 

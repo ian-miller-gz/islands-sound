@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <format>
 
-#include <island/gui/nga.hpp>
 #include <island/gui/rows.hpp>
 
 #include "../../boards.hpp"
@@ -10,12 +9,13 @@
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
+#include "head.internal.hpp"
 #include "lanes.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot STEM = "band";
 constexpr STRING::Hot CARRY = "carry";
 constexpr STRING::Hot WASHED = "wash";
 constexpr STRING::Hot CABLED = "idle";
@@ -26,15 +26,10 @@ constexpr Float HEAD = 0.0f;
 
 constexpr Float WEST = 0.0f;
 
-VIEWS::Sided<Vector<VIEWS::ARRANGEMENT::Stand>> stood;
+VIEWS::Lasting<Vector<VIEWS::ARRANGEMENT::Stand>> stood;
 VIEWS::Sided<Vector<GUI::SAC::ROWS::Rail>> seating;
-VIEWS::Sided<Whole> born;
 
 VIEWS::Sided<Vector<Float>> lifts;
-
-auto band(Whole at) -> String {
-  return std::format("{}.{}.{}", VIEWS::ARRANGEMENT::board(), ::STEM, at);
-}
 
 auto curb(const String &id) -> String { return id + "." + ::CURBED; }
 
@@ -80,18 +75,16 @@ auto stands(Vector<GUI::SAC::ROWS::Row> &rows)
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   for (Whole track = 0; track < tracks.size(); ++track) {
     const Vector<ARRANGEMENT::TRACK::Lane> &lanes = tracks[track].lanes;
-    const Flag bare = std::ranges::all_of(
-      lanes, [](const auto &lane) { return lane.clips.empty(); });
     for (Whole lane = 0; lane < lanes.size(); ++lane) {
       const Flag laden = !lanes[lane].clips.empty();
       const STRING::Hot kind = KIND::spoken(lanes[lane].kind);
       const Flag washed = laden || ::held(wanted.size());
       wanted.push_back(
-        {track, lane, ::band(wanted.size()), tracks[track].name,
-         lanes[lane].name, kind, ::dressed(washed, kind), laden,
-         lanes[lane].kind == KIND::AUDIO, !lanes[lane].outtakes.empty(),
+        {track, lane, VIEWS::ARRANGEMENT::berth(wanted.size()),
+         tracks[track].name, lanes[lane].name, kind, ::dressed(washed, kind),
+         laden, lanes[lane].kind == KIND::AUDIO, !lanes[lane].outtakes.empty(),
          tracks[track].root.empty() ? tracks[track].name : tracks[track].root,
-         VIEWS::LANE::keyed(tracks[track], lane), bare});
+         VIEWS::LANE::keyed(tracks[track], lane)});
       rows.push_back(
         {::deep(wanted.back()) +
            (wanted.back().shelved ? VIEWS::ARRANGEMENT::SHELF : 0.0f),
@@ -106,7 +99,7 @@ void build(Whole count) {
   for (Whole row = count; row < ::stood().size(); ++row)
     GUI::NODES::remove(page, ::stood()[row].id.c_str());
   for (Whole row = ::stood().size(); row < count; ++row) {
-    const String id = ::band(row);
+    const String id = VIEWS::ARRANGEMENT::berth(row);
     BOARDS::place(
       page, VIEWS::ARRANGEMENT::board().c_str(), "panel", id, {}, {});
     BOARDS::place(page, id.c_str(), "panel", ::curb(id), {0.0f, ::HEAD}, {});
@@ -117,7 +110,7 @@ void build(Whole count) {
 void grounds() {
   const GUI::Handle page = VIEWS::document();
   const Float east = GUI::SAC::ROWS::reach(
-    GUI::NGA::GET::pan(page, VIEWS::ARRANGEMENT::board().c_str()).x,
+    VIEWS::AXIS::west(VIEWS::ARRANGEMENT::axis()),
     VIEWS::ARRANGEMENT::window());
   for (Whole row = 0; row < ::stood().size(); ++row) {
     const String &id = ::stood()[row].id;
@@ -209,7 +202,7 @@ void SOUND::VIEWS::ARRANGEMENT::bands() {
   doors();
   Vector<GUI::SAC::ROWS::Row> rows;
   Vector<Stand> wanted = ::stands(rows);
-  if (VIEWS::reborn(::born())) ::stood().clear();
+  ::stood.renewed();
   if (wanted.size() != ::stood().size()) ::build(wanted.size());
   ::stood() = wanted;
   ::opened(rows);
@@ -249,7 +242,8 @@ void SOUND::VIEWS::ARRANGEMENT::bands(SHELL::Session &session) {
                                                          : "open",
         ::seating()[row].top, ::seating()[row].depth, ::stood()[row].dress,
         ::carried(::stood()[row])));
-  const Whole armed = banded(CONTROL::driven(), CONTROL::laned());
-  if (armed != NONE && CONTROL::reel().armed)
-    session.print(std::format("armed band {}", armed));
+  if (!CONTROL::reel().armed) return;
+  for (const CONTROL::Arm &arm : CONTROL::arms())
+    if (const Whole band = banded(arm.track, arm.lane); band != NONE)
+      session.print(std::format("armed band {}", band));
 }

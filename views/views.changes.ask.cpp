@@ -3,7 +3,6 @@
 
 #include "../text.hpp"
 #include "views.changes.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;

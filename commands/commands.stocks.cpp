@@ -1,18 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
+#include "../commands.hpp"
 #include "../inventory.hpp"
 #include "../kind.hpp"
 #include "../score.hpp"
-#include "commands.internal.hpp"
+#include "commands.stocks.hpp"
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto measured(const Stock &stock) -> String {
   if (stock.kind == KIND::AUDIO)
@@ -49,7 +45,7 @@ void listed(SHELL::Session &session, Whole index, const Stock &stock) {
 void SOUND::COMMANDS::stocks(SHELL::Session &session) {
   const Inventory &pool = INVENTORY::held();
   if (session.arguments.size() > 1) {
-    const Whole index = ::counted(session.arguments[1]);
+    const Whole index = counted(session.arguments[1]);
     if (index >= pool.stocks.size())
       return session.print("stocks refused: no such stock");
     return ::listed(session, index, pool.stocks[index]);
@@ -77,7 +73,7 @@ void SOUND::COMMANDS::stock(SHELL::Session &session) {
 
 void SOUND::COMMANDS::take(SHELL::Session &session) {
   if (session.arguments.size() < 3) return session.print("take <stock> <path>");
-  const Whole index = ::counted(session.arguments[1]);
+  const Whole index = counted(session.arguments[1]);
   const STRING::Hot refused = INVENTORY::take(index, session.arguments[2]);
   if (refused[0] != '\0')
     return session.print(std::format("take refused: {}", refused));

@@ -20,6 +20,6 @@ void gathered(
   Vector<Vector<Float>> &lanes, const Vector<Source> &sources, Whole made,
   Whole span);
 
-void readied();
+void readied(Whole from);
 
 }  // namespace SOUND::MASTER

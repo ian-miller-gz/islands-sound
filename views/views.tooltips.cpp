@@ -25,6 +25,7 @@ constexpr Row ROWS[] = {
   {"deck.click", FAMILY::TRANSPORT, "metronome"},
   {"piano.draw", FAMILY::ROLL, "draw"},
   {"piano.pick", FAMILY::ROLL, "select"},
+  {"piano.edit", FAMILY::ROLL, "edit"},
   {"piano.invert", FAMILY::ROLL, "invert"},
   {"piano.reverse", FAMILY::ROLL, "reverse"},
   {"piano.loudness.door", FAMILY::ROLL, "velocity"},
@@ -34,6 +35,7 @@ constexpr Row ROWS[] = {
   {"signals.pick", FAMILY::CURVE, "select"},
   {"settings", FAMILY::SESSION, "settings"},
   {"views.split", FAMILY::SPLIT, "split"},
+  {"views.mixer", FAMILY::SPLIT, "mixer"},
   {"split", FAMILY::SPLIT, "grip"},
   {"graph.plus", FAMILY::GRAPH, "add"},
   {"graph.browse.up", FAMILY::GRAPH, "up"},
@@ -44,6 +46,7 @@ constexpr Row ROWS[] = {
   {"menu.box.edit", FAMILY::ARRANGEMENT, "edit"},
   {"menu.box.split", FAMILY::ARRANGEMENT, "split"},
   {"menu.box.delete", FAMILY::ARRANGEMENT, "delete"},
+  {"menu.outtake.delete", FAMILY::ARRANGEMENT, "delete"},
   {"menu.box.rename", FAMILY::ARRANGEMENT, "rename"},
   {"menu.signals.delete", FAMILY::CURVE, "delete"},
   {"menu.graph.delete", FAMILY::GRAPH, "delete"}};

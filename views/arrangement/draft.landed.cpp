@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../kind.hpp"
 #include "../../score.hpp"
 #include "../../timeline.hpp"
 #include "../../transport.hpp"
+#include "../views.kinds.hpp"
 #include "draft.internal.hpp"
+#include "ruler.internal.hpp"
+#include "tracks.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -31,9 +32,7 @@ void SOUND::VIEWS::ARRANGEMENT::DRAFT::landed(
     TIMELINE::crossed(seat.track, seat.lane, run.opens, run.closes, NONE))
     return;
   const Whole kind = TIMELINE::held().tracks[seat.track].lanes[seat.lane].kind;
-  const Whole stock = INVENTORY::add(
-    std::format("{}{}", KIND::spoken(kind), INVENTORY::held().stocks.size()),
-    kind);
+  const Whole stock = INVENTORY::add(VIEWS::KINDS::fresh(kind), kind);
   if (stock == NONE) return;
   INVENTORY::length(stock, ::stated(kind, run.opens, run.closes));
   const SOUND::ARRANGEMENT::TRACK::LANE::Clip span = {
@@ -44,6 +43,7 @@ void SOUND::VIEWS::ARRANGEMENT::DRAFT::landed(
   const Whole index =
     TIMELINE::place(INVENTORY::held(), seat.track, seat.lane, span);
   if (index == NONE) return;
+  GUI::set(VIEWS::document(), VIEWS::TRACKS::ROWS, GUI::Cursor{seat.track});
   HISTORY::record(
     {.act = "clip",
      .placements = {

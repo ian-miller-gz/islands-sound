@@ -13,29 +13,37 @@ struct Read {
   SPECTRUM::Settings settings;
   const SPECTRUM::Picture &picture;
   const WAVE::Clip &clip;
+  WAVE::Source source;
   Whole carried = 0;
   Flag drawn = false;
 };
 
-auto read(const WAVE::Clip &clip) -> Read {
-  const Take *take = TIMELINE::derived(clip.stock, clip).take;
+auto fetched(const WAVE::Clip &clip) -> Read {
+  const WAVE::Source source = WAVE::source(clip);
+  const Take *take = TIMELINE::derived(clip.stock, source.clip).take;
   const Whole carried =
     take == nullptr || take->lanes.empty() ? 0 : take->lanes[0].size();
   const SPECTRUM::Settings settings = WAVE::settings();
   const SPECTRUM::Picture &picture =
-    SPECTRUM::GET::picture(clip.stock, clip, settings, WAVE::bands());
-  return {
-    settings, picture, clip, carried,
-    picture.ready && picture.bands > 0 && picture.hop > 0 && carried > 0};
+    SPECTRUM::GET::picture(clip.stock, source.clip, settings, WAVE::bands());
+  return {settings,
+          picture,
+          clip,
+          source,
+          carried,
+          picture.ready && picture.bands > 0 && picture.hop > 0 && carried > 0};
 }
 
 auto levels(const Read &read, Whole opens, Whole frames) -> Vector<Float> {
   const SPECTRUM::Picture &picture = read.picture;
+  opens = WAVE::paced(read.source, opens);
+  frames = WAVE::paced(read.source, frames);
   const Whole columns = picture.levels.size() / picture.bands;
   Vector<Float> most(picture.bands, std::numeric_limits<Float>::lowest());
   for (Whole along = 0; along == 0 || along < frames; along += picture.hop) {
     const Whole column =
-      TIMELINE::wrapped(WAVE::offset(read.clip), opens + along, read.carried) /
+      TIMELINE::wrapped(
+        WAVE::offset(read.source.clip), opens + along, read.carried) /
       picture.hop;
     if (column >= columns) continue;
     for (Whole band = 0; band < picture.bands; ++band)
@@ -65,7 +73,7 @@ void column(
 void plate(
   WAVE::Laid &made, const WAVE::Clip &clip, const WAVE::Span &span,
   Float deep) {
-  const Read read = ::read(clip);
+  const Read read = ::fetched(clip);
   const Whole before = made.cells.size();
   const Float west = std::max(span.west, Float(clip.at)),
               east = std::min(span.east, Float(clip.at + clip.frames));
@@ -91,10 +99,10 @@ auto SOUND::VIEWS::WAVE::laid(
 
 auto SOUND::VIEWS::WAVE::levels(const Clip &clip, Whole opens)
   -> Vector<Float> {
-  const Read read = ::read(clip);
+  const Read read = ::fetched(clip);
   return read.drawn ? ::levels(read, opens, 0) : Vector<Float>{};
 }
 
 auto SOUND::VIEWS::WAVE::ready(const Clip &clip) -> Flag {
-  return ::read(clip).picture.ready;
+  return ::fetched(clip).picture.ready;
 }

@@ -2,7 +2,6 @@
 #include <island/gui/nga.hpp>
 
 #include "../../boards.hpp"
-#include "../views.letters.hpp"
 #include "../views.routes.hpp"
 #include "lanes.internal.hpp"
 
@@ -15,10 +14,8 @@ constexpr STRING::Hot WARNED = "warn";
 constexpr STRING::Hot INK = "ink";
 constexpr STRING::Hot REFUSED = "refused";
 constexpr Float GAP = 2.0f;
-constexpr Float STRIPED = (BOARD::CABLE - BOARD::LINE) / 2.0f;
 
-VIEWS::Sided<Vector<String>> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 auto part(const String &id, STRING::Hot name) -> String {
   return id + "." + name;
@@ -34,15 +31,14 @@ void label(const String &id, STRING::Hot style, const String &text) {
   GUI::set(page, id.c_str(), GUI::Depth{BOARD::CREST});
 }
 
-void build(const Vector<BOARD::Stand> &stands) {
-  const GUI::Handle page = VIEWS::document();
-  for (Whole row = stands.size(); row < ::stood().size(); ++row)
-    for (STRING::Hot name : {::ROUTED, ::WARNED})
-      GUI::NODES::remove(page, ::part(::stood()[row], name).c_str());
-  for (Whole row = ::stood().size(); row < stands.size(); ++row) {
-    ::label(::part(stands[row].id, ::ROUTED), ::INK, {});
-    ::label(::part(stands[row].id, ::WARNED), ::REFUSED, VIEWS::WARNING);
-  }
+void hung(const String &id) {
+  ::label(::part(id, ::ROUTED), ::INK, {});
+  ::label(::part(id, ::WARNED), ::REFUSED, VIEWS::WARNING);
+}
+
+void dropped(const String &id) {
+  for (STRING::Hot name : {::ROUTED, ::WARNED})
+    GUI::NODES::remove(VIEWS::document(), ::part(id, name).c_str());
 }
 
 void warned(const BOARD::Stand &stand, Flag open, Flag lost, Float north) {
@@ -62,7 +58,7 @@ void laid(const BOARD::Stand &stand, Whole row) {
   const String said = ::part(stand.id, ::ROUTED);
   const Flag open = stand.laden && !BOARD::shut(stand.root, stand.fold);
   const Float north =
-    BOARD::rail(row) + (stand.laden ? BOARD::HEAD::ROUTE : ::STRIPED);
+    BOARD::rail(row) + (stand.laden ? BOARD::HEAD::ROUTE : BOARD::level());
   const Float west = BOARD::INSET + (route.lost ? BOARD::FLOOR + ::GAP : 0.0f);
   ::warned(stand, open, route.lost, north);
   GUI::set(page, said.c_str(), GUI::Position{west, north});
@@ -78,9 +74,6 @@ void laid(const BOARD::Stand &stand, Whole row) {
 }  // namespace
 
 void SOUND::VIEWS::ARRANGEMENT::routes(const Vector<Stand> &stands) {
-  if (VIEWS::reborn(::born())) ::stood().clear();
-  if (stands.size() != ::stood().size()) ::build(stands);
-  ::stood().clear();
-  for (const Stand &stand : stands) ::stood().push_back(stand.id);
+  pooled(::pool(), stands.size(), {::hung, ::dropped});
   for (Whole row = 0; row < stands.size(); ++row) ::laid(stands[row], row);
 }

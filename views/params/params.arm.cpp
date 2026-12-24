@@ -21,12 +21,12 @@ constexpr auto LOOKS =
 
 void toggle(const RACK::Row &row) {
   if (RACK::listening(row)) return CONTROL::MAP::cancel();
-  CONTROL::MAP::arm(RACK::addressed(row));
+  CONTROL::MAP::arm(row);
 }
 
-void warn(GUI::Handle page, const String &cell, const RACK::Row &row) {
+void warn(
+  GUI::Handle page, const String &cell, const CONTROL::MAP::Binding &held) {
   const String id = cell + "." + VIEWS::RIG::WARNED;
-  const CONTROL::MAP::Binding held = CONTROL::MAP::bound(RACK::addressed(row));
   const Flag lost = held.number != NONE && RACK::orphaned(held);
   GUI::set(page, id.c_str(), GUI::Visibility{lost});
   GUI::TIP::note(page, id.c_str(), GUI::GET::text(page, ::CAUTION));
@@ -35,12 +35,13 @@ void warn(GUI::Handle page, const String &cell, const RACK::Row &row) {
 }  // namespace
 
 void SOUND::VIEWS::RACK::arm(
-  GUI::Handle page, const String &cell, const Row &row) {
+  GUI::Handle page, const String &cell, const Row &row,
+  const Standing &standing) {
   const String id = cell + "." + RIG::ARMED;
   GUI::set(page, id.c_str(), GUI::Visibility{true});
   if (GUI::GET::clicked(page, id.c_str())) ::toggle(row);
-  const Flag bound = CONTROL::MAP::bound(addressed(row)).number != NONE;
+  const Flag bound = standing.binding.number != NONE;
   GUI::set(page, id.c_str(), GUI::Style{::LOOKS[listening(row)][bound]});
   GUI::TIP::note(page, id.c_str(), GUI::GET::text(page, ::HINT));
-  ::warn(page, cell, row);
+  ::warn(page, cell, standing.binding);
 }

@@ -9,6 +9,7 @@
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
 #include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,8 +17,7 @@ using namespace SOUND;
 constexpr STRING::Hot COVER = "cover";
 constexpr Float OVER = 2.0f;
 
-VIEWS::Sided<Vector<String>> seated;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Vector<String>> seated;
 
 struct Landing {
   Whole kind = KIND::AUDIO, lane = NONE, band = NONE;
@@ -28,29 +28,13 @@ auto id(const Landing &fall) -> String {
          KIND::spoken(fall.kind) + "." + std::to_string(fall.lane);
 }
 
-auto laned(Whole track, Whole kind) -> Whole {
+auto laned(const CONTROL::Seat &seat) -> Whole {
+  if (seat.lane != NONE) return seat.lane;
   const Vector<ARRANGEMENT::TRACK::Lane> &lanes =
-    TIMELINE::held().tracks[track].lanes;
-  const Whole armed = CONTROL::laned();
-  if (armed < lanes.size() && lanes[armed].kind == kind) return armed;
+    TIMELINE::held().tracks[seat.track].lanes;
   for (Whole lane = 0; lane < lanes.size(); ++lane)
-    if (lanes[lane].kind == kind) return lane;
+    if (lanes[lane].kind == seat.kind) return lane;
   return NONE;
-}
-
-auto dialled(Whole track) -> Whole {
-  const Vector<ARRANGEMENT::TRACK::Lane> &lanes =
-    TIMELINE::held().tracks[track].lanes;
-  const Whole armed = CONTROL::laned();
-  if (armed < lanes.size() && lanes[armed].kind == KIND::CONTROL) return armed;
-  return NONE;
-}
-
-auto crossed(Whole track, Whole lane) -> Whole {
-  const Vector<ARRANGEMENT::TRACK::Lane> &lanes =
-    TIMELINE::held().tracks[track].lanes;
-  if (lane < lanes.size() && lanes[lane].kind == KIND::AUDIO) return lane;
-  return ::laned(track, KIND::AUDIO);
 }
 
 void fallen(Vector<Landing> &falls, Whole track, Whole kind, Whole lane) {
@@ -62,18 +46,11 @@ void fallen(Vector<Landing> &falls, Whole track, Whole kind, Whole lane) {
 
 auto landings(const CONTROL::Reel &reel) -> Vector<Landing> {
   Vector<Landing> falls;
-  const Whole track = CONTROL::driven();
-  if (!reel.taking || track >= TIMELINE::held().tracks.size()) return falls;
-  if (reel.heard > 0)
-    ::fallen(falls, track, KIND::AUDIO, ::laned(track, KIND::AUDIO));
-  for (const Whole lane : reel.crossed)
-    ::fallen(falls, track, KIND::AUDIO, ::crossed(track, lane));
-  if (reel.notes > 0)
-    ::fallen(falls, track, KIND::NOTES, ::laned(track, KIND::NOTES));
-  if (reel.turned > 0)
-    ::fallen(falls, track, KIND::LOGIC, ::laned(track, KIND::LOGIC));
-  if (reel.dialled > 0)
-    ::fallen(falls, track, KIND::CONTROL, ::dialled(track));
+  if (!reel.taking) return falls;
+  const Vector<CONTROL::Seat> &seats = CONTROL::seats();
+  for (Whole row = 0; row < seats.size(); ++row)
+    if (seats[row].track < TIMELINE::held().tracks.size() && CONTROL::fed(row))
+      ::fallen(falls, seats[row].track, seats[row].kind, ::laned(seats[row]));
   return falls;
 }
 
@@ -94,7 +71,7 @@ void seat(GUI::Handle page, const Landing &fall) {
 
 void SOUND::VIEWS::ARRANGEMENT::cover() {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::reborn(::born())) ::seated().clear();
+  ::seated.renewed();
   const CONTROL::Reel reel = CONTROL::reel();
   const Float opens = across(reel.at);
   const Float closes = std::max(opens, across(VIEWS::clock()));
@@ -115,8 +92,9 @@ void SOUND::VIEWS::ARRANGEMENT::cover(SHELL::Session &session) {
   const CONTROL::Reel reel = CONTROL::reel();
   for (const ::Landing &fall : ::landings(reel)) {
     if (fall.band == NONE) continue;
-    session.print(std::format(
-      "cover {} lane {} band {} at {} for {}", KIND::spoken(fall.kind),
-      fall.lane, fall.band, reel.at, reel.frames));
+    session.print(
+      std::format(
+        "cover {} lane {} band {} at {} for {}", KIND::spoken(fall.kind),
+        fall.lane, fall.band, reel.at, reel.frames));
   }
 }

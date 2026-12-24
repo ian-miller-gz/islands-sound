@@ -4,7 +4,6 @@
 #include <numeric>
 
 #include "views.flags.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,16 +15,17 @@ constexpr Float FAR = std::numeric_limits<Float>::max();
 constexpr Float STILL = 0.0f;
 
 struct Reach {
-  Float west = 0.0f, east = 0.0f;
+  Float west = 0.0f, east = 0.0f, down = 0.0f;
 };
 
 auto reached(const Flight &flight) -> Reach {
-  if (flight.closing) return {flight.place - flight.wide, flight.place};
-  return {flight.place, flight.place + flight.wide};
+  if (flight.closing)
+    return {flight.place - flight.wide, flight.place, flight.down};
+  return {flight.place, flight.place + flight.wide, flight.down};
 }
 
 auto covers(const Reach &one, const Reach &two) -> Flag {
-  return one.west < two.east && two.west < one.east;
+  return one.down == two.down && one.west < two.east && two.west < one.east;
 }
 
 auto ahead(const Flight &flight, const Flight &other) -> Float {
@@ -40,6 +40,7 @@ auto room(const Vector<Cloth> &row, Whole at) -> Float {
   for (Whole other = 0; other < row.size(); ++other) {
     const Float apart = ::ahead(flight, row[other].flight);
     if (other == at || !row[other].flight.shown) continue;
+    if (row[other].flight.down != flight.down) continue;
     if (apart <= ::STILL || apart >= gap) continue;
     gap = apart;
     met = &row[other].flight;
@@ -82,6 +83,8 @@ void SOUND::VIEWS::flown(const String &strip, Vector<Cloth> &row) {
   ::tiered(row);
   for (const Cloth &cloth : row) {
     fly(strip, cloth.id, cloth.flight);
-    if (cloth.flight.worded) fielded(cloth.id, cloth.stem, cloth.text);
+    if (!cloth.flight.worded) continue;
+    const Float letter = cloth.flight.free ? PRINTED : LETTERED;
+    fielded(cloth.id, cloth.stem, cloth.text, letter);
   }
 }

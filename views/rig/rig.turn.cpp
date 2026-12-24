@@ -23,34 +23,13 @@ auto run(GUI::Handle page, STRING::Hot id) -> Float {
   return box.w - ::ring(page, id, box) - ::SIDES * GUI::GET::pad(page, id);
 }
 
-void name(GUI::Handle page, const String &cell, const RIG::Source &source) {
-  const String id = cell + "." + RIG::NAMED, whole = TEXT::get(source.name);
-  const String shown = VIEWS::LETTERS::cropped(
-    whole, GUI::GET::extent(page, id.c_str()).w, RIG::LETTER);
-  GUI::set(page, id.c_str(), GUI::Text{shown});
-  GUI::TIP::note(page, id.c_str(), shown == whole ? String() : whole);
-}
-
-void open(GUI::Handle page, const String &dial, const String &whole) {
-  if (String(GUI::GET::editing(page)) != dial) return;
-  const String run = GUI::GET::text(page, dial.c_str());
-  if (run == whole || run != RIG::fitted(page, dial, whole)) return;
-  GUI::set(page, dial.c_str(), GUI::Text{whole});
-  GUI::set(page, dial.c_str(), GUI::Caret{.at = whole.size(), .from = 0});
-}
-
-void rested(GUI::Handle page, const String &dial, const String &whole) {
-  if (String(GUI::GET::editing(page)) != dial || !GUI::GET::seated(page))
-    return;
-  const String run = RIG::fitted(page, dial, whole);
-  GUI::set(page, dial.c_str(), GUI::Text{run});
-  GUI::set(page, dial.c_str(), GUI::Caret{.at = run.size(), .from = 0});
-}
-
 void typed(
   GUI::Handle page, const String &dial, const RIG::Source &source,
   const AUDIO::PLUGIN::Control &published) {
-  ::open(page, dial, RIG::worded(published, source.read()));
+  if (String(GUI::GET::editing(page)) == dial) {
+    const String whole = RIG::worded(published, source.read());
+    RIG::open(page, dial, whole, RIG::fitted(page, dial, whole));
+  }
   if (!GUI::GET::committed(page, dial.c_str())) return;
   GUI::edit(page, "");
   const String run = GUI::GET::text(page, dial.c_str());
@@ -76,23 +55,25 @@ void SOUND::VIEWS::RIG::turn(
   const AUDIO::PLUGIN::Control published = source.published();
   const Flag choice = source.choice || listed(published);
   const Float room = GUI::GET::measured(page, cell.c_str()).w;
-  seat(page, cell, {.column = column, .room = room, .listed = choice});
-  ::name(page, cell, source);
+  seat(
+    page, cell,
+    {.column = column, .room = room, .listed = choice, .broad = true});
+  title(page, cell, TEXT::get(source.name));
   GUI::Dial worn = dressed(page, published);
   if (choice) worn.graphic = GUI::Dial::DIAL;
   GUI::set(page, dial.c_str(), worn);
-  thrown(page, dial, choice ? AUDIO::PLUGIN::Control{} : published, source.read());
+  thrown(
+    page, dial, choice ? AUDIO::PLUGIN::Control{} : published, source.read());
   ::typed(page, dial, source, published);
   if (GUI::GET::dialled(page, dial.c_str())) {
     source.write(read(published, GUI::GET::value(page, dial.c_str())));
-    return ::rested(page, dial, worded(published, source.read()));
+    if (!typing(page, dial)) return;
+    const String whole = worded(published, source.read());
+    return fill(page, dial, fitted(page, dial, whole));
   }
   const Float value = source.read();
-  stand(page, dial, published, value);
-  if (choice) return wear(page, cell, published, value);
-  if (String(GUI::GET::editing(page)) != dial)
-    GUI::set(
-      page, dial.c_str(),
-      GUI::Text{fitted(
-        page, dial, lamped(published, value, worded(published, value)))});
+  const String said = worded(published, value);
+  draw(
+    page, cell,
+    {.published = published, .value = value, .choice = choice, .said = said});
 }

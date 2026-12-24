@@ -5,8 +5,10 @@ namespace SOUND {
 namespace {
 
 auto initialize(STRING::Hot assets) -> Status {
+  if (const Status refused = SOUND::DRESS::open(assets)) return refused;
   SOUND::VIEWS::settled();
   SOUND::COMMANDS::fresh();
+  SOUND::INVENTORY::swept();
   SOUND::SPECTRUM::open();
   if (const Status refused = SOUND::TEXT::open(assets)) return refused;
   return SOUND::VIEWS::open(assets);
@@ -14,22 +16,34 @@ auto initialize(STRING::Hot assets) -> Status {
 
 void frame() {
   const SOUND::TIMELINE::DERIVE::Deferred deferred;
-  SOUND::TIMELINE::DERIVE::tend();
+  SOUND::TIMELINE::DERIVE::tend(
+    SOUND::HISTORY::counted() + SOUND::INVENTORY::counted(),
+    SOUND::TRANSPORT::marker().position);
+  SOUND::CACHE::tend();
+  SOUND::CONTOUR::DESK::tend();
+  SOUND::COMMANDS::TUNE::tend();
   SOUND::COMMANDS::tend();
+  SOUND::PLUGIN::SCAN::tend();
   SOUND::COMMANDS::checkpoint();
   SOUND::VIEWS::frame();
 }
 
 void close() {
-  SOUND::COMMANDS::leaving();
+  SOUND::COMMANDS::closing();
   SOUND::RENDER::VOICE::drop();
   SOUND::VIEWS::close();
   SOUND::TEXT::close();
   SOUND::CONTROL::close();
+  SOUND::CACHE::close();
+  SOUND::JOURNAL::shut();
   SOUND::GRAPH::close();
   SOUND::TIMELINE::DERIVE::close();
   SOUND::TIMELINE::close();
   SOUND::SPECTRUM::close();
+  SOUND::COMMANDS::SING::cancel();
+  SOUND::MELODY::DESK::close();
+  SOUND::CONTOUR::DESK::close();
+  SOUND::PLUGIN::SCAN::close();
   SOUND::INVENTORY::close();
   SOUND::HISTORY::close();
   SOUND::SESSION::close();

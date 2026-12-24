@@ -5,6 +5,8 @@
 #include "../../timeline.hpp"
 #include "../views.attention.hpp"
 #include "../views.warp.hpp"
+#include "acts.internal.hpp"
+#include "choice.internal.hpp"
 #include "grips.internal.hpp"
 #include "keys.internal.hpp"
 
@@ -27,7 +29,7 @@ auto gathered(const Vector<Whole> &rows) -> Vector<Copied> {
   for (const Whole row : rows) {
     if (row >= laid.size() || laid[row].track >= tracks.size()) continue;
     const Box &box = laid[row];
-    const Vector<ARRANGEMENT::TRACK::LANE::Clip> spans =
+    const Vector<ARRANGEMENT::TRACK::LANE::Clip> &spans =
       TIMELINE::spans(box.track, box.lane);
     if (box.placement < spans.size())
       clips.push_back(

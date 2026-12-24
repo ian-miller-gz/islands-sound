@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <format>
+
 #include "../../commands.hpp"
 #include "../../graph.hpp"
 #include "../../history.hpp"
@@ -14,6 +16,15 @@ auto paged(const String &node) -> String {
 auto between(const Wire &wire, const String &root, const String &page) -> Flag {
   return (wire.from == root && ::paged(wire.to) == page) ||
          (wire.to == root && ::paged(wire.from) == page);
+}
+
+auto homes(const String &root, const String &page) -> Vector<Change> {
+  const Berth berth = GRAPH::berth(root, page);
+  if (berth.across == NONE) return {};
+  return {
+    {.word = HISTORY::WORD::HOME,
+     .at = root + " " + page,
+     .stood = std::format("{:g} {:g}", berth.across, berth.down)}};
 }
 
 }  // namespace
@@ -37,9 +48,13 @@ auto SOUND::VIEWS::WIRED::dismiss(const String &root) -> Flag {
     if (::between(wire, root, page)) cut.push_back(wire);
   for (const Wire &wire : cut)
     GRAPH::unwire(wire.from, wire.out, wire.to, wire.in);
+  const Vector<Change> homes = ::homes(root, page);
   GRAPH::unberth(root, page);
-  if (!cut.empty())
+  if (!cut.empty() || !homes.empty())
     HISTORY::record(
-      {.act = "unwire", .verb = Edit::REMOVED, .graph = {.wires = cut}});
+      {.act = "unwire",
+       .verb = Edit::REMOVED,
+       .graph = {.wires = cut},
+       .changes = homes});
   return true;
 }

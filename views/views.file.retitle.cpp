@@ -3,7 +3,7 @@
 
 #include "../commands.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 
 namespace {
 using namespace SOUND;
@@ -23,9 +23,11 @@ void opened(GUI::Handle page) {
 }
 
 void kept(GUI::Handle page) {
-  const String said = COMMANDS::rename(::renaming, GUI::GET::text(page, ::NAME));
-  FILE::relisted(said);
-  if (FILE::refused(said)) return void(GUI::edit(page, ::NAME));
+  const String name = FILE::trimmed(GUI::GET::text(page, ::NAME));
+  if (name == ::renaming) return FILE::retitle(String());
+  const COMMANDS::Answer told = COMMANDS::rename(::renaming, name);
+  FILE::relisted(told.notice);
+  if (!told.done) return void(GUI::edit(page, ::NAME));
   FILE::retitle(String());
 }
 
@@ -33,7 +35,8 @@ void kept(GUI::Handle page) {
 
 void SOUND::VIEWS::FILE::retitle(const String &name) {
   const GUI::Handle page = document();
-  if (name.empty() && String(GUI::GET::editing(page)) == ::NAME) GUI::edit(page, "");
+  if (name.empty() && String(GUI::GET::editing(page)) == ::NAME)
+    GUI::edit(page, "");
   ::renaming = name;
   ::fresh = !name.empty();
 }

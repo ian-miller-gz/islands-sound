@@ -5,45 +5,38 @@
 #include "../history.hpp"
 #include "../inventory.hpp"
 #include "../timeline.hpp"
+#include "commands.history.hpp"
 #include "commands.internal.hpp"
 #include "commands.landed.hpp"
+#include "commands.history.walk.hpp"
 #include "commands.wires.hpp"
 
 namespace {
 using namespace SOUND;
 
-void placed(const Vector<Placement> &spans) {
-  for (const Placement &one : spans)
-    TIMELINE::place(
-      INVENTORY::held(), one.track, one.lane, one.placement, one.span);
+void restated(const Edit &edit, const Vector<Change> &changes, Flag back) {
+  for (Whole one = 0; one < changes.size(); ++one) {
+    const Change &said = changes[back ? changes.size() - 1 - one : one];
+    if (!COMMANDS::WALK::carries(edit, said))
+      COMMANDS::state(said, back ? said.stood : said.now);
+  }
 }
 
-void lifted(const Vector<Placement> &spans) {
-  for (Whole back = spans.size(); back > 0; --back)
-    TIMELINE::lift(
-      spans[back - 1].track, spans[back - 1].lane, spans[back - 1].placement);
-}
-
-void stood(SHELL::Session &session, const Edit &edit) {
+void stood(SHELL::Session &session, const Edit &edit, Flag back) {
   COMMANDS::readmit(edit, true);
   COMMANDS::rowed(edit, true);
   COMMANDS::stand(session, edit.graph);
-  ::placed(edit.placements);
-  for (const Mapping &mapped : edit.maps)
-    TIMELINE::map(mapped.track, mapped.lane, mapped.map);
-  for (const Change &said : edit.changes) COMMANDS::state(said, said.stood);
+  COMMANDS::WALK::placed(edit.placements);
+  COMMANDS::WALK::driven(edit, false);
+  ::restated(edit, edit.changes, back);
+  COMMANDS::WALK::called(edit);
 }
 
 void dropped(const Edit &edit) {
-  for (Whole one = edit.maps.size(); one > 0; --one) {
-    const Mapping &mapped = edit.maps[one - 1];
-    TIMELINE::map(mapped.track, mapped.lane, mapped.stood);
-  }
-  ::lifted(edit.placements);
-  for (Whole drawn = edit.graph.wires.size(); drawn > 0; --drawn) {
-    const Wire &wire = edit.graph.wires[drawn - 1];
-    GRAPH::unwire(wire.from, wire.out, wire.to, wire.in);
-  }
+  COMMANDS::WALK::restored(edit);
+  COMMANDS::WALK::driven(edit, true);
+  COMMANDS::WALK::lifted(edit.placements);
+  COMMANDS::WALK::unwired(edit.graph.wires);
   for (Whole node = edit.graph.nodes.size(); node > 0; --node)
     COMMANDS::unseated(edit.graph.nodes[node - 1].name, COMMANDS::shedding());
   COMMANDS::rowed(edit, false);
@@ -51,45 +44,37 @@ void dropped(const Edit &edit) {
 }
 
 void restated(const Edit &edit, Flag back) {
-  const Vector<Placement> &spans = edit.placements;
-  for (Whole one = 0; one < spans.size(); ++one) {
-    const Placement &at = spans[back ? spans.size() - 1 - one : one];
-    TIMELINE::span(at.track, at.lane, at.placement, back ? at.was : at.span);
-  }
-  const Vector<Change> &changes = edit.changes;
-  for (Whole one = 0; one < changes.size(); ++one) {
-    const Change &said = changes[back ? changes.size() - 1 - one : one];
-    COMMANDS::state(said, back ? said.stood : said.now);
-  }
-  const Vector<Placement> &relaid = edit.relaid;
-  for (Whole one = 0; one < relaid.size(); ++one) {
-    const Placement &at = relaid[back ? relaid.size() - 1 - one : one];
-    TIMELINE::restate(at.track, at.lane, at.placement, back ? at.was : at.span);
-  }
-  for (const Placement &at : edit.shelved)
-    TIMELINE::restate(
-      at.track, at.lane, at.placement, back ? at.was : at.span, true);
+  if (back) COMMANDS::WALK::unwired(edit.graph.wires);
+  COMMANDS::WALK::spanned(edit, back);
+  COMMANDS::WALK::driven(edit, back);
+  ::restated(edit, edit.changes, back);
+  COMMANDS::WALK::relaid(edit, back);
+  if (back) return COMMANDS::WALK::tightened(edit);
+  COMMANDS::WALK::cut(edit.parted.wires);
+  COMMANDS::WALK::wired(edit.graph.wires);
+  COMMANDS::WALK::slackened(edit);
 }
 
 void applied(SHELL::Session &session, const Edit &taken, Flag back) {
   COMMANDS::rewrote(taken, back);
   if (taken.verb == Edit::CHANGED) return ::restated(taken, back);
   if (back) {
-    if (taken.verb == Edit::ADDED)
-      ::dropped(taken);
-    else
-      ::stood(session, taken);
-    ::placed(taken.gone);
     COMMANDS::LANDED::spared(taken, true);
+    if (taken.verb == Edit::ADDED)
+      ::restated(taken, taken.changes, true), ::dropped(taken);
+    else
+      ::stood(session, taken, true);
+    COMMANDS::WALK::placed(taken.gone);
     return COMMANDS::rewired(session, taken, true, COMMANDS::shedding());
   }
-  ::lifted(taken.gone);
-  COMMANDS::LANDED::spared(taken, false);
+  COMMANDS::WALK::lifted(taken.gone);
   COMMANDS::rewired(session, taken, false, COMMANDS::shedding());
+  COMMANDS::WALK::mapped(taken);
   if (taken.verb == Edit::ADDED)
-    ::stood(session, taken);
+    ::stood(session, taken, false);
   else
-    ::dropped(taken);
+    ::dropped(taken), ::restated(taken, taken.changes, false);
+  COMMANDS::LANDED::spared(taken, false);
 }
 
 }  // namespace
@@ -101,6 +86,8 @@ auto SOUND::COMMANDS::walked(SHELL::Session &session, Flag back) -> String {
   const Edit taken = *entry;
   ::applied(session, taken, back);
   rehanded(taken, back);
+  if (back) COMMANDS::WALK::strung(taken);
+  HISTORY::strung();
   back ? HISTORY::undone() : HISTORY::redone();
   return std::format("{} {}", back ? "undone" : "redone", taken.act);
 }

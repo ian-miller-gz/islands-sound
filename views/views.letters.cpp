@@ -7,6 +7,25 @@ namespace {
 constexpr STRING::Hot CUT = "…";
 constexpr Whole MARKED = 1;
 constexpr Float SIDES = 2.0f;
+
+auto ending(const String &path, Float wide, Float letter) -> String {
+  using namespace SOUND::VIEWS::LETTERS;
+  const Whole columns = Whole(wide / (ADVANCE * letter));
+  if (UNICODE::columns(path) <= columns) return path;
+  if (columns <= MARKED) return {};
+  Whole at = 0;
+  while (UNICODE::columns(path.substr(at)) + MARKED > columns)
+    UNICODE::decode(path, at);
+  return String(CUT) + path.substr(at);
+}
+
+auto written(
+  GUI::Handle page, STRING::Hot id, const String &text, const String &whole)
+  -> String {
+  if (GUI::GET::text(page, id) != text) GUI::set(page, id, GUI::Text{text});
+  GUI::TIP::note(page, id, text == whole ? String() : whole);
+  return text;
+}
 }  // namespace
 
 auto SOUND::VIEWS::LETTERS::cropped(
@@ -32,8 +51,12 @@ auto SOUND::VIEWS::LETTERS::fits(
 
 auto SOUND::VIEWS::LETTERS::fit(
   GUI::Handle page, STRING::Hot id, const String &whole) -> String {
-  const String text = cropped(whole, run(page, id), GUI::GET::size(page, id));
-  if (GUI::GET::text(page, id) != text) GUI::set(page, id, GUI::Text{text});
-  GUI::TIP::note(page, id, text == whole ? String() : whole);
-  return text;
+  const Float letter = GUI::GET::size(page, id);
+  return ::written(page, id, cropped(whole, run(page, id), letter), whole);
+}
+
+auto SOUND::VIEWS::LETTERS::path(
+  GUI::Handle page, STRING::Hot id, const String &whole) -> String {
+  const Float letter = GUI::GET::size(page, id);
+  return ::written(page, id, ::ending(whole, run(page, id), letter), whole);
 }

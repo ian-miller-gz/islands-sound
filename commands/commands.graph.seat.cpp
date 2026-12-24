@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../graph.hpp"
@@ -13,10 +12,6 @@
 namespace {
 using namespace SOUND;
 
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
-
 auto rests(const String &plugin) -> STRING::Hot {
   return KIND::GET::rest(KIND::meant(GRAPH::typed(plugin)));
 }
@@ -28,7 +23,7 @@ void SOUND::COMMANDS::seat(SHELL::Session &session) {
     return session.print("seat <plugin> [track]");
   String root;
   if (session.arguments.size() > 2) {
-    const Whole track = ::counted(session.arguments[2]);
+    const Whole track = counted(session.arguments[2]);
     if (track >= TIMELINE::held().tracks.size())
       return session.print("seat refused: no such track");
     root = TIMELINE::held().tracks[track].root;

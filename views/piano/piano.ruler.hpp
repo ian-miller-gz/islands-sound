@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <island/gui/ladder.hpp>
+
+#include "../views.changes.hpp"
 #include "piano.internal.hpp"
 
 namespace SOUND::VIEWS::ROLL::RULER {
@@ -32,6 +35,10 @@ void lay(const Vector<Band> &bands);
 
 void cycle(const Vector<Band> &bands, const GUI::SAC::LADDER::Rung &step);
 
+void bared(const Vector<Band> &bands);
+
+void lit(const Vector<Band> &bands, Flag editing);
+
 void asked(const Band &band, const GUI::SAC::LADDER::Rung &step);
 
 void shown(Flag wrapped);
@@ -42,11 +49,15 @@ auto at(const Band &band, Integer pulses) -> Float;
 
 auto banded(Float frames, Float west, Float scale) -> GUI::Position;
 
+auto shut(Float frames, Float west, Float scale) -> GUI::Position;
+
 auto unbanded(GUI::Position point, Float west, Float scale) -> Whole;
 
 void washed(const Band &front);
 
 auto rung() -> GUI::SAC::LADDER::Rung;
+
+auto paced(const Band &band) -> Vector<GUI::SAC::LADDER::Mark>;
 
 auto marks(const Band &band) -> Vector<GUI::SAC::LADDER::Mark>;
 

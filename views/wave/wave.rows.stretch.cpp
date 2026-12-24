@@ -27,20 +27,23 @@ auto published() -> AUDIO::PLUGIN::Control {
     .most = RATIO::MOST};
 }
 
-auto read() -> Float {
+auto fetched() -> Float {
   if (::staged.standing) return ::staged.percent;
   const Whole row = WAVE::chosen();
   if (row == NONE) return RATIO::PERCENT;
   return WAVE::placed()[row].ratio * RATIO::PERCENT;
 }
 
-void write(Float value) { ::staged = {true, true, RATIO::held(value)}; }
+void stated(Float value) { ::staged = {true, true, RATIO::held(value)}; }
 
 }  // namespace
 
 auto SOUND::VIEWS::WAVE::STRETCH::source() -> RIG::Source {
   return {
-    .name = ::NAME, .published = ::published, .read = ::read, .write = ::write};
+    .name = ::NAME,
+    .published = ::published,
+    .read = ::fetched,
+    .write = ::stated};
 }
 
 void SOUND::VIEWS::WAVE::STRETCH::commit() {

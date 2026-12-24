@@ -5,7 +5,9 @@
 
 #include "../../score.hpp"
 #include "../../transport.hpp"
+#include "piano.bench.hpp"
 #include "piano.ruler.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 using namespace SOUND;
@@ -41,6 +43,7 @@ void SOUND::VIEWS::ROLL::RULER::dress(
   const GUI::Handle page = VIEWS::document();
   const Float scale = scaled();
   const Float deep = ::depth(page);
+  const Float hair = SYSTEMS::GET::wrapped() ? ::NORTH : ::HAIR;
   for (Whole at = 0; at < dressed.size(); ++at) {
     const String id = tick(band.id, at);
     GUI::set(
@@ -49,7 +52,7 @@ void SOUND::VIEWS::ROLL::RULER::dress(
     const Whole span = VIEWS::spanned(dressed, at, step.span);
     GUI::set(
       page, id.c_str(), GUI::Extent{wide(dressed[at].at, span) * scale, deep});
-    GUI::set(page, cell(id, MARKED).c_str(), GUI::Extent{::HAIR, deep});
+    GUI::set(page, cell(id, MARKED).c_str(), GUI::Extent{hair, deep});
     GUI::set(page, cell(id, LABELED).c_str(), GUI::Text{dressed[at].label});
   }
 }

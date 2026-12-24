@@ -22,8 +22,8 @@ auto mapped(Whole track, Whole lane) -> String;
 auto edged(const TIMELINE::Sent &edge, Whole at) -> AUDIO::PLUGIN::Event;
 
 auto sent(
-  const Inventory &pool, Whole from, Whole frames,
-  const Vector<String> &claims) -> Vector<TIMELINE::Sent>;
+  const Inventory &pool, Whole from, Whole frames, const Vector<String> &claims)
+  -> Vector<TIMELINE::Sent>;
 
 auto governed(const Address &address, Whole at) -> TIMELINE::Governed;
 
@@ -43,19 +43,15 @@ struct Walk {
 
 auto walk(Whole start, Whole frames, const Span &cycle) -> Walk;
 
-auto walk(Whole start, Whole frames) -> Walk;
-
 auto walk(Whole start, Whole frames, Flag cycling) -> Walk;
 
 auto after(const Walk &walk, Whole frames) -> Whole;
 
 auto block(const Walk &walk, Whole frames) -> Flag;
 
-auto block(Whole start, Whole frames) -> Flag;
-
 void forget();
 
-void restore();
+void restore(Whole at);
 
 auto sounded(const String &node)
   -> const Vector<Vector<AUDIO::PLUGIN::Sample>> &;
@@ -64,6 +60,8 @@ auto resting() -> Whole;
 
 auto poured(const String &root, Whole out)
   -> const Vector<Vector<AUDIO::PLUGIN::Sample>> &;
+
+auto staged(const String &root) -> const Vector<Vector<Float>> &;
 
 auto landed(const String &node, Whole in)
   -> const Vector<Vector<AUDIO::PLUGIN::Sample>> &;
@@ -81,17 +79,11 @@ namespace TAP {
 struct Aim {
   String node;
   Whole in = 0;
-};
-
-struct Tapped {
-  Whole at = 0;
-  Whole in = 0;
-  Vector<Vector<Float>> lanes;
+  Whole source = 0;
+  auto operator==(const Aim &) const -> Bool = default;
 };
 
 void aim(const Vector<Aim> &ins);
-
-auto drained() -> Vector<Tapped>;
 
 }  // namespace TAP
 

@@ -19,12 +19,22 @@ auto blocks() -> Blocks;
 
 auto standing() -> Flag;
 
+struct Sight {
+  Whole instant = 0, lag = 0;
+};
+
+auto sight(Whole made) -> Sight;
+
+auto heard(Whole made) -> Whole;
+
 auto lent() -> Flag;
 void lend(Flag on);
 
 void claim();
 
 void drop();
+
+void prefer(const String &device);
 
 auto buffer(Whole frames) -> Status;
 

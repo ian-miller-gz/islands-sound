@@ -57,7 +57,7 @@ void seat(GUI::Handle page, Whole count, Whole held) {
 
 void release(GUI::Handle page) {
   if (::typing.node.empty()) return;
-  if (VIEWS::RACK::listening({::typing.node, ::typing.parameter})) return;
+  if (VIEWS::RACK::listening(::typing)) return;
   if (String(GUI::GET::editing(page)).starts_with(::ROWS)) GUI::edit(page, "");
   ::typing = {};
   ::seating = false;
@@ -91,6 +91,5 @@ void SOUND::VIEWS::RACK::type(const Address &address) {
 }
 
 auto SOUND::VIEWS::RACK::assigning() -> Flag {
-  return !::typing.node.empty() &&
-         listening({::typing.node, ::typing.parameter});
+  return !::typing.node.empty() && listening(::typing);
 }

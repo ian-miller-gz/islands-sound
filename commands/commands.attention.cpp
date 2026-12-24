@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <charconv>
 #include <format>
 #include <iterator>
 
 #include "../views.hpp"
+#include "commands.counted.hpp"
 #include "commands.offer.hpp"
 
 namespace {
@@ -21,13 +21,6 @@ constexpr STRING::Hot BARE = "-";
 constexpr Whole FIRST = 1;
 constexpr Whole BARED = 1;
 constexpr Whole SAID = 3;
-
-auto number(const String &text) -> Whole {
-  Whole n = NONE;
-  const char *end = text.data() + text.size();
-  const auto [stop, fault] = std::from_chars(text.data(), end, n);
-  return fault == std::errc{} && stop == end ? n : NONE;
-}
 
 auto spoken(Whole value) -> String {
   return value == NONE ? String(::ABSENT) : std::format("{}", value);
@@ -57,7 +50,7 @@ void stated(SHELL::Session &session) {
 void attention(SHELL::Session &session) {
   const Vector<String> &arguments = session.arguments;
   if (arguments.size() == ::SAID) {
-    const Whole slot = ::number(arguments[2]);
+    const Whole slot = COMMANDS::counted(arguments[2]);
     const Whole region = ::region(arguments[1]);
     const Flag known = slot != NONE && slot >= ::FIRST && region != NONE;
     if (known) VIEWS::RECALL::acted(VIEWS::RECALL::HELD + region);

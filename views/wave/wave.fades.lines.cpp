@@ -59,7 +59,7 @@ void SOUND::VIEWS::WAVE::SHED::lines() {
 void SOUND::VIEWS::WAVE::lines() {
   const GUI::Handle page = document();
   if (scaled() <= ORIGIN) return;
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   VIEWS::reborn(::pool());
   const Whole wanted = seated.size() * ::ENDS;
   const Whole seats = VIEWS::sized(::pool(), wanted, window());

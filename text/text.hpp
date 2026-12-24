@@ -25,6 +25,8 @@ auto fill(const String &key, const Vector<String> &parts) -> String;
 
 auto lay(GUI::Handle page) -> Flag;
 
+auto reword(const String &key, const String &string) -> Flag;
+
 template <typename... Parts>
 auto fill(const String &key, const Parts &...parts) -> String {
   return fill(key, Vector<String>{std::format("{}", parts)...});
@@ -35,6 +37,10 @@ namespace GET {
 auto kind(const String &key) -> Whole;
 
 auto keys(Whole kind) -> Vector<String>;
+
+auto authored(const String &key) -> String;
+
+auto sources(const String &shown) -> Vector<String>;
 
 auto strings(std::span<const STRING::Hot> keys) -> Vector<String>;
 

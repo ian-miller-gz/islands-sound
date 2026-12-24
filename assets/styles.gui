@@ -3,10 +3,10 @@ style ink color=#3b2a1eff
 style muted color=#745841ff
 style rested style=muted color=#745841b3
 style crumbs color=#00000000 edge=#745841ff border=0 hover=#00000000 press=#00000000 glow=#d76900ff
-style listening color=#d76900ff
+style listening color=#9a4900ff
 style waiting style=muted color=#745841bf
 style sheet color=#fbf6eaff edge=#d9c9a8ff border=0.5
-style menu style=sheet color=#fbf6eacc
+style menu style=sheet color=#fbf6eaf0
 style box color=#f8f1e3ff edge=#d9c9a8ff border=0.5
 style place color=#f4eee1ff edge=#3b2a1eff border=0 hover=#fbf7efff press=#ebbe7bff
 style divider color=#fefbf3ff edge=#8a6d55ff border=0.5 hover=#e9e0ccff press=#ddd2baff
@@ -17,11 +17,13 @@ style outline color=#f58e4914 edge=#f58e49ff border=1
 style region color=#f8f1e3ff edge=#8a6d55ff border=0.5 hover=#f8f1e3ff press=#f8f1e3ff
 style bare color=#00000000 border=0 hover=#00000000 press=#00000000
 style entry color=#00000000 edge=#3b2a1eff border=0 hover=#f5ecdaff press=#ebbe7bff
+style typed style=entry color=#fefbf3ff border=0.5 hover=#ffcf8eff glow=#d76900ff
 style knob style=entry color=#f4eee1ff edge=#745841ff press=#d76900ff track=#7d6650ff glow=#d45a00ff
-style hearing style=knob edge=#d76900ff press=#d76900ff
+style value style=entry color=#f4eee1ff
+style hearing style=knob edge=#9a4900ff press=#d76900ff
+style followed style=knob color=#00000000 hover=#00000000 press=#00000000 glow=#745841ff
 style overruled style=knob press=#745841ff glow=#745841ff
 style scripted style=knob press=#de6335ff glow=#de6335ff
-style call color=#d9822bff edge=#3b2a1eff border=0 hover=#e8963fff press=#f0a35aff
 style selected color=#ffcf8eff hover=#ffcf8eff press=#dca24fff
 style dimmed color=#fde3bdff hover=#fde3bdff press=#dca24fff
 style focus color=#00000000 edge=#d76900ff border=2
@@ -30,6 +32,7 @@ style paper color=#fffcf6ff edge=#3b2a1eff border=0.5 hover=#ffcf8eff
 style chrome color=#00000000 edge=#3b2a1eff border=0 hover=#00000000 press=#00000000 glow=#d76900ff
 
 style row style=entry size=16 pad=6
+style rowhead style=row edge=#745841ff hover=#00000000 press=#00000000
 style icon style=chrome hover=#3b2a1e17 press=#3b2a1e2b
 style swatch style=icon border=0
 style swatchmark style=icon edge=#3b2a1eff border=2
@@ -42,7 +45,7 @@ style rule color=#d9c9a8ff border=0
 style accent style=icon edge=#d76900ff
 style armlit style=icon edge=#d76900ff
 style arm style=icon edge=#3b2a1eff
-style exportchosen color=#d76900ff
+style exportchosen color=#9a4900ff
 style ring color=#f58e492e edge=#00000000 border=0
 style board style=box border=2
 style slab style=place border=2 edge=#8a6d55ff hover=#f0e8d7ff press=#f0e8d7ff
@@ -51,15 +54,19 @@ style quiet style=place color=#b9b0a4ff border=2 edge=#8a6d55ff hover=#b9b0a4ff 
 style slabink style=ink
 style refused style=ink color=#a8261cff
 style palette style=place color=#f9f2e3ff edge=#c9a97aff border=0.5
+style toolbar style=place edge=#c9a97aff border=0.5
 style band color=#8a6d5540 border=0
 style ruler color=#f4eee1ff edge=#8a6d55ff border=0
+style overview color=#f4eee1ff edge=#d9c9a8ff border=2
 style rulerink style=muted
 style rulerhead color=#f58e49ff border=0
 style cycle color=#c07f2e4d border=0
 style cycleidle color=#c07f2e26 border=0
 style cycleflag color=#ef8f51ff border=0 hover=#fd9c5eff press=#ffaa75ff
 style tagflag color=#4fb998ff border=0 hover=#5dc6a4ff press=#67d0aeff
+style tagfaint color=#4fb99844 border=0
 style endflag color=#b399fbff border=0 hover=#bea9ffff press=#c7b5ffff
+style endflagfaint color=#b399fb66 border=0
 style tagword style=entry edge=#3b2a1eff hover=#00000000 press=#00000000
 style keywhite style=clear hover=#fcf8f1ff press=#fefdfbff
 style keyblack color=#8a6d5529 hover=#e7e4deff press=#f8f7f5ff border=0
@@ -77,15 +84,27 @@ style scopedivision color=#5d6f6a66 border=0
 style notch color=#8a6d55e6 border=0
 style restmark color=#3b2a1eb3 border=0
 style grip color=#ffffff66 hover=#ffffff8c press=#ffffffb3 border=0
-style sketch color=#ffffff8c border=0
+style sketch color=#0000008c border=0
 style trace color=#735640cc border=0
 style slide style=clear border=2
-style outtake color=#c4b8a8bb hover=#cec2b2cc press=#d8ccbcdd wash=#ffffff54 border=0
+style outtake color=#c4b8a8d0 hover=#cec2b2dd press=#d8ccbcee wash=#ffffff54 border=0
+style outtakechosen color=#c4b8a8d0 hover=#cec2b2dd press=#d8ccbcee wash=#ffffff54 border=2 edge=#3b2a1eff
 style cover color=#ff857526 border=0
 style armed color=#ff8575ff hover=#ffa193ff press=#f17869ff border=0 edge=#3b2a1eff
 style arming style=armed edge=#3b2a1eff border=2
 style mutelit color=#5dadfcff edge=#3b2a1eff border=2 hover=#76baffff press=#89c3ffff
 style sololit color=#bba93aff edge=#3b2a1eff border=2 hover=#c8b649ff press=#d1bf53ff
+style strip style=box edge=#d9c9a8ff border=0.5
+style stripmark style=box edge=#d76900ff border=1.5
+style stripline style=icon size=13 pad=4 hover=#3b2a1e17 press=#3b2a1e2b
+style stripsend style=stripline edge=#745841ff
+style faderslot color=#3b2a1e00 border=0
+style fadercap color=#fffcf6ff edge=#8a6d55ff border=1 hover=#ffffffff press=#ffcf8eff
+style meterbed color=#3b2a1e1a edge=#3b2a1eff border=0 hover=#3b2a1e1a press=#3b2a1e1a
+style meterclip style=meterbed color=#c8362aff hover=#d94a3cff press=#d94a3cff
+style meter color=#579f68ff border=0
+style meterhot color=#d79a00ff border=0
+style meterhold color=#3b2a1eff border=0
 style range color=#a7deac38 border=0
 style rangename color=#1d4d2aff
 style rangecontrol color=#6dadff38 border=0
@@ -136,18 +155,18 @@ style headlogic color=#e7bf57ff border=0
 style headcontrol color=#8bbeffff border=0
 style headprogram color=#ad98d5ff border=0
 style headdata color=#6be1f6ff border=0
-style curvecontrol color=#6dadffff border=0.75
-style curveprogram color=#a278e4ff border=0.75
-style curvelogic color=#c99e1eff border=0.75
+style curvecontrol color=#3475c4ff border=2
+style curveprogram color=#8459c3ff border=2
+style curvelogic color=#906f00ff border=2
 style repeatcontrol color=#6dadff66 border=0.75
 style repeatprogram color=#a278e466 border=0.75
 style repeatlogic color=#c99e1e66 border=0.75
-style pointcontrol color=#6dadffff hover=#85baffff press=#96c4ffff edge=#3c7bc9ff border=1 wash=#00000000 round=true
-style pointprogram color=#a278e4ff hover=#ae84f2ff press=#b88efcff edge=#7347afff border=1 wash=#00000000 round=true
-style pointlogic color=#c99e1eff hover=#d6ab32ff press=#e0b43eff edge=#906f00ff border=1 wash=#00000000 round=true
-style pointchosencontrol color=#ffcf8eff hover=#ffdcabff press=#dca24fff edge=#3c7bc9ff border=2 wash=#00000000 round=true
-style pointchosenprogram color=#ffcf8eff hover=#ffdcabff press=#dca24fff edge=#7347afff border=2 wash=#00000000 round=true
-style pointchosenlogic color=#ffcf8eff hover=#ffdcabff press=#dca24fff edge=#906f00ff border=2 wash=#00000000 round=true
+style pointcontrol color=#3475c4ff hover=#4081d1ff press=#4a8bdbff edge=#08519dff border=1 wash=#00000000 round=true
+style pointprogram color=#8459c3ff hover=#9065d0ff press=#996edaff edge=#62349cff border=1 wash=#00000000 round=true
+style pointlogic color=#906f00ff hover=#9c7b1aff press=#a68427ff edge=#674e00ff border=1 wash=#00000000 round=true
+style pointchosencontrol color=#ffcf8eff hover=#ffdcabff press=#dca24fff edge=#08519dff border=2 wash=#00000000 round=true
+style pointchosenprogram color=#ffcf8eff hover=#ffdcabff press=#dca24fff edge=#62349cff border=2 wash=#00000000 round=true
+style pointchosenlogic color=#ffcf8eff hover=#ffdcabff press=#dca24fff edge=#674e00ff border=2 wash=#00000000 round=true
 style readout style=box edge=#8a6d55ff border=0.5
 style readoutvalue style=ink
 style overridden color=#2a1d1480 border=0
@@ -186,17 +205,17 @@ style onset color=#6b3f12ff border=0
 style found color=#509258ff border=0
 style platenotes color=#a7deacff hover=#b4ebb9ff press=#bdf5c2ff wash=#ffffff8c border=0
 style gripnotes color=#1f150e66 hover=#1f150e7e press=#1f150e93 border=0
-style note0 color=#6b9a70ff edge=#0e5720ff hover=#74a379ff press=#7dad82ff wash=#f58e4954 border=0.5
-style note1 color=#73af7aff edge=#1e622bff hover=#7cb983ff press=#85c28cff wash=#f58e4954 border=0.5
-style note2 color=#7bc684ff edge=#2b6e36ff hover=#84d08dff press=#8eda97ff wash=#f58e4954 border=0.5
-style note3 color=#83dd8eff edge=#377a42ff hover=#8de797ff press=#96f1a1ff wash=#f58e4954 border=0.5
+style note0 color=#a5b7a6ff edge=#486e4cff hover=#aec1afff press=#b8cab9ff wash=#f58e4954 border=0.5
+style note1 color=#9cc6a0ff edge=#306438ff hover=#a5d0a9ff press=#afd9b3ff wash=#f58e4954 border=0.5
+style note2 color=#91d698ff edge=#135a23ff hover=#9be0a1ff press=#a4eaabff wash=#f58e4954 border=0.5
+style note3 color=#83e590ff edge=#004d17ff hover=#8def99ff press=#97f9a3ff wash=#f58e4954 border=0.5
 style ghost color=#50925840 border=0
 style pencil color=#50925880 edge=#f58e49ff border=0.5
 style repeat color=#50925866 border=0
-style staffhead0 color=#207633ff
-style staffhead1 color=#368844ff
-style staffhead2 color=#499b56ff
-style staffhead3 color=#5cae67ff
+style staffhead0 color=#546a56ff
+style staffhead1 color=#4d7a52ff
+style staffhead2 color=#408a4bff
+style staffhead3 color=#2a9a43ff
 style platelogic color=#e7bf57ff hover=#f4cc65ff press=#fed66fff wash=#ffffff8c border=0
 style griplogic color=#1f150e66 hover=#1f150e82 press=#1f150e99 border=0
 style platecontrol color=#8bbeffff hover=#a2cbffff press=#b3d4ffff wash=#ffffff8c border=0
@@ -236,15 +255,24 @@ style fadeline style=boxlabel border=2
 style waveline style=ink border=2
 
 style seamline color=#f58e49ff border=0.5
+style seamfaint color=#f58e4966 border=0.5
+style seamjoin style=place edge=#f58e49ff border=1
 style endline color=#3b2a1eff border=1
+style endfaint color=#3b2a1e55 border=1
 style endhead color=#3b2a1eff edge=#00000000 border=0
 style endgrip color=#00000000 border=0 hover=#f58e4926 press=#f58e4940
 style notegrip color=#00000000 border=0 hover=#3b2a1e59 press=#3b2a1e8c
+style noteshade color=#f8f1e3a6 border=0 hover=#f8f1e3a6 press=#f8f1e3a6
+style barwash color=#f58e494d border=0
 style loopbed color=#ece2cdff border=0
 style staffpaper style=board color=#fffcf6ff
 style staffline color=#9a8a7aff border=0
+style staffink color=#3b2a1eff border=0
+style staffecho color=#3b2a1e80 border=0
+style staffspare color=#3b2a1e38 border=0
+style pagecell color=#00000000 edge=#00000000 border=0 hover=#8a6d551f press=#8a6d5533
+style pagestrip color=#8a6d5533 border=0
 style staffstem color=#439550ff border=0
-style seamcross color=#00000000 edge=#f58e49ff border=0 hover=#f58e4922 press=#f58e4944
 style hit style=clear hover=#f0e8d7ff press=#f0e8d7ff
 style staffchosen color=#f58e49ff
 style staffloose color=#cf8010ff
@@ -282,31 +310,32 @@ style idlenotes border=0 color=#a7deaccc
 style idledata border=0 color=#6be1f6cc
 style idlecontrol border=0 color=#8bbeffcc
 style idleprogram border=0 color=#ad98d5cc
-style stripe00 border=0 color=#ff8b7bff
-style stripe01 border=0 color=#ee7768ff
-style stripe02 border=0 color=#db6657ff
-style stripe03 border=0 color=#c75447ff
-style stripe10 border=0 color=#c29200ff
-style stripe11 border=0 color=#ad8200ff
-style stripe12 border=0 color=#997200ff
-style stripe13 border=0 color=#856300ff
-style stripe20 border=0 color=#7ac38aff
-style stripe21 border=0 color=#68b179ff
-style stripe22 border=0 color=#579f68ff
-style stripe23 border=0 color=#468e58ff
-style stripe30 border=0 color=#00bac9ff
-style stripe31 border=0 color=#00a7b4ff
-style stripe32 border=0 color=#0094a0ff
-style stripe33 border=0 color=#00828cff
-style stripe40 border=0 color=#5a98f3ff
-style stripe41 border=0 color=#4987e0ff
-style stripe42 border=0 color=#3975cdff
-style stripe43 border=0 color=#2864bbff
-style stripe50 border=0 color=#d892e8ff
-style stripe51 border=0 color=#c681d5ff
-style stripe52 border=0 color=#b470c3ff
-style stripe53 border=0 color=#a25fb1ff
+style stripe00 border=0 color=#740705ff
+style stripe01 border=0 color=#6e0000ff
+style stripe02 border=0 color=#660000ff
+style stripe03 border=0 color=#5e0000ff
+style stripe10 border=0 color=#634b10ff
+style stripe11 border=0 color=#5e4608ff
+style stripe12 border=0 color=#594101ff
+style stripe13 border=0 color=#533d00ff
+style stripe20 border=0 color=#164724ff
+style stripe21 border=0 color=#104320ff
+style stripe22 border=0 color=#093e1bff
+style stripe23 border=0 color=#033917ff
+style stripe30 border=0 color=#1c565dff
+style stripe31 border=0 color=#155158ff
+style stripe32 border=0 color=#0e4c53ff
+style stripe33 border=0 color=#06484eff
+style stripe40 border=0 color=#024ca7ff
+style stripe41 border=0 color=#00479eff
+style stripe42 border=0 color=#004395ff
+style stripe43 border=0 color=#003e8cff
+style stripe50 border=0 color=#671978ff
+style stripe51 border=0 color=#621272ff
+style stripe52 border=0 color=#5d096dff
+style stripe53 border=0 color=#570067ff
 style chosen border=2 edge=#3b2a1eff wash=#00000000
 style chosennote border=2 edge=#3b2a1eff wash=#00000000
 style switch style=knob border=1 color=#f4eee1ff hover=#fbf7efff edge=#3b2a1eff press=#fea668ff
 style switchlit style=switch color=#fea668ff hover=#ffb98aff press=#fea668ff edge=#3b2a1eff
+style pagehead border=0 color=#d76900ff

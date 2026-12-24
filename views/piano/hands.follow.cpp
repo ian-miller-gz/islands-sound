@@ -4,6 +4,8 @@
 
 #include "piano.acts.hpp"
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;

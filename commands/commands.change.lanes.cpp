@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 #include <sstream>
 
+#include "../commands.hpp"
 #include "../graph.hpp"
 #include "../kind.hpp"
 #include "../timeline.hpp"
+#include "commands.change.hpp"
 #include "commands.channel.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -42,9 +42,8 @@ auto said(Flag on) -> String {
 
 auto out(const Change &change) -> Whole {
   const Whole cut = change.at.rfind(' ');
-  return cut == String::npos
-           ? NONE
-           : std::strtoul(change.at.c_str() + cut + 1, nullptr, 10);
+  return cut == String::npos ? NONE
+                             : COMMANDS::counted(change.at.substr(cut + 1));
 }
 
 auto node(const Change &change) -> String {

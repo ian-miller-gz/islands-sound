@@ -57,7 +57,7 @@ void SOUND::VIEWS::SIGNALS::plotted(SHELL::Session &session) {
 auto SOUND::VIEWS::SIGNALS::CURVE::row(const Stock &stock, Whole index) -> Row {
   if (index >= stock.curve.points.size()) return {};
   const SOUND::Point &node = stock.curve.points[index];
-  return {node.at, crossed(node.value), node.shape};
+  return {node.at, crossed(node.value), node.shape, node.bend};
 }
 
 auto SOUND::VIEWS::SIGNALS::CURVE::covered(const Stock &stock, Whole at)
@@ -70,8 +70,10 @@ auto SOUND::VIEWS::SIGNALS::CURVE::covered(const Stock &stock, Whole at)
 auto SOUND::VIEWS::SIGNALS::CURVE::write(Whole stock, const Row &laid) -> Flag {
   if (orphaned()) return false;
   return INVENTORY::plot(
-    stock,
-    {.at = laid.at, .value = delivered(laid.value), .shape = laid.shape});
+    stock, {.at = laid.at,
+            .value = delivered(laid.value),
+            .shape = laid.shape,
+            .bend = laid.bend});
 }
 
 auto SOUND::VIEWS::SIGNALS::CURVE::between(

@@ -4,6 +4,8 @@
 
 #include "../../boards.hpp"
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
+#include "piano.washes.hpp"
 
 namespace {
 using namespace SOUND;

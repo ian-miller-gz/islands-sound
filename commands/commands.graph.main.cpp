@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 #include <island/audio.hpp>
 
@@ -9,10 +8,6 @@
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto tailed(const SHELL::Session &session, Whole from) -> String {
   String device;
@@ -52,8 +47,9 @@ void SOUND::COMMANDS::main(SHELL::Session &session) {
 void SOUND::COMMANDS::pair(SHELL::Session &session) {
   if (session.arguments.size() < 3)
     return session.print("pair <node> <first lane>");
+  if (!numbered(session, 2)) return;
   const String &node = session.arguments[1];
-  const Whole first = ::counted(session.arguments[2]);
+  const Whole first = counted(session.arguments[2]);
   if (!GRAPH::lane(node, first))
     return session.print(
       std::format("pair refused: {} stands on no device", node));

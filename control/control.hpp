@@ -5,6 +5,8 @@
 #include <island/midi.hpp>
 
 #include "../stock.hpp"
+#include "control.passes.hpp"
+#include "control.take.hpp"
 
 namespace SOUND::CONTROL {
 
@@ -16,67 +18,20 @@ constexpr Whole HALF = (LOUDEST + 1) / 2;
 
 constexpr Whole GRAIN = 512;
 
-struct Played {
-  Whole pitch = 0;
-  Whole at = 0, length = 0;
-  Float velocity = 0.0f;
-};
-
-struct Turned {
-  Address address;
-  Whole at = 0;
-  Float value = 0.0f;
-};
-
-struct Dialled {
-  Whole number = 0;
-  Whole at = 0;
-  Float value = 0.0f;
-};
-
-struct Crossed {
-  Whole lane = 0;
-  Vector<Vector<Float>> lanes;
-  Whole at = 0;
-  Whole reach = 0;
-};
-
-struct Pass {
-  Whole elapsed = 0;
-  Whole at = 0;
-};
-
 struct Clock {
   Flag rolling = false;
   Whole position = 0;
   Whole wraps = 0;
   Whole from = 0, to = 0;
   Whole origin = 0;
+  Flag voiced = false;
+  Whole instant = 0, lag = 0;
 };
-
-struct Take {
-  Vector<Played> notes;
-  Vector<Vector<Float>> heard;
-  Vector<Crossed> tapped;
-  Vector<Turned> turned;
-  Vector<Dialled> dialled;
-  Whole at = 0;
-  Whole frames = 0;
-  Vector<Pass> passes;
-  Whole lead = 0;
-};
-
-auto passed(const Take &take, Whole elapsed) -> Whole;
-
-auto ended(const Take &take, Whole pass) -> Whole;
-
-auto placed(const Take &take, Whole elapsed) -> Whole;
-
-auto spanned(const Take &take) -> Span;
 
 struct Reel {
   Flag armed = false;
   Flag taking = false;
+  Flag closing = false;
   Whole at = 0;
   Whole frames = 0;
   Whole notes = 0;
@@ -84,11 +39,20 @@ struct Reel {
   Whole tapped = 0;
   Whole turned = 0;
   Whole dialled = 0;
-  Vector<Whole> crossed;
 };
 
 void drive(Whole track);
 void drive(Whole track, Whole lane);
+
+void drive(const Vector<Arm> &arms);
+
+auto arms() -> const Vector<Arm> &;
+
+void seat(const String &session, const Vector<Seat> &seats);
+auto seats() -> const Vector<Seat> &;
+
+auto fed(Whole seat) -> Flag;
+
 auto driven() -> Whole;
 auto laned() -> Whole;
 
@@ -107,8 +71,6 @@ void give(const Holdings &kept);
 auto read() -> Whole;
 auto read(const MIDI::Message &message) -> Flag;
 
-auto tap(Whole at, Whole lane, const Vector<Vector<Float>> &lanes) -> Whole;
-
 struct Input {
   String device;
   Whole channel = 0;
@@ -124,10 +86,28 @@ void choose(Whole channel);
 
 auto chosen() -> Input;
 
-auto hear() -> Whole;
+void listen(Flag on);
+
+void offset(Integer frames);
+auto offset() -> Integer;
+
 auto hear(const AUDIO::Sample *from, Whole frames) -> Whole;
 
 void turn(const Address &address, Float value);
+
+void unturn(const Address &address);
+
+enum class Hand { GRIPS, RESTS, STAYS };
+
+void touch(const Address &address, Float value, Float before, Hand hand);
+
+void grip(Flag held);
+
+struct Loosed {
+  Address address;
+  Float value = 0.0f;
+};
+auto loosed() -> Vector<Loosed>;
 
 auto held() -> const Vector<Value> &;
 
@@ -164,7 +144,9 @@ auto reel() -> Reel;
 
 auto tend(const Clock &clock) -> Flag;
 
-auto landed() -> const Take &;
+auto landed() -> Take &;
+
+void part();
 
 void close();
 

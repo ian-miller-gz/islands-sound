@@ -1,98 +1,90 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <chrono>
-#include <format>
 #include <utility>
 
 #include "../control.hpp"
 #include "../graph.hpp"
 #include "../history.hpp"
 #include "../inventory.hpp"
+#include "../journal.hpp"
 #include "../session.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
 #include "../commands.hpp"
-#include "commands.export.hpp"
-#include "commands.internal.hpp"
+#include "commands.session.hpp"
 
 namespace {
 using namespace SOUND;
 using Clock = std::chrono::steady_clock;
 
 constexpr auto PERIOD = std::chrono::seconds(1);
+constexpr auto LONGEST = std::chrono::seconds(10);
+constexpr auto RESPITE = std::chrono::minutes(1);
 
-Whole written = NONE, seen = NONE, clean = 0, offered = 0;
-Flag loose = false, owing = false, primed = false;
-Flag stood = false, looked = false;
-Clock::time_point stamp;
+Whole written = NONE, seen = NONE, clean = 0;
+Flag loose = false, primed = false, lacking = false;
+Clock::time_point stamp, since;
 
-void write() {
-  INVENTORY::house(SESSION::held().name);
-  SESSION::recover(
-    SESSION::held().name, TRANSPORT::held(), TIMELINE::held(),
-    INVENTORY::held(), GRAPH::held(), CONTROL::held(), HISTORY::held());
+void put(Flag lacks) {
   ::written = COMMANDS::moved();
+  ::lacking = lacks;
+  if (lacks) ::stamp = ::since = Clock::now() + ::RESPITE;
 }
 
-auto look() -> Flag {
-  if (std::exchange(::looked, true)) return ::owing;
-  ::owing = SESSION::recovered(SESSION::held().name);
-  if (::owing) ++::offered;
-  return ::owing;
+void stated(Whole lost) {
+  const Flag stood = SESSION::recover(
+    SESSION::held().name, TRANSPORT::held(), TIMELINE::held(),
+    INVENTORY::held(), GRAPH::held(), CONTROL::held(), HISTORY::held());
+  if (stood && lost == 0) JOURNAL::retire();
+  ::put(!stood || lost != 0);
+}
+
+void stated() { ::stated(INVENTORY::house(SESSION::held().name).lost); }
+
+void noted(Whole now) {
+  if (now == ::seen) return;
+  ::stamp = Clock::now();
+  if (::seen == ::written) ::since = ::stamp;
+  ::seen = now;
+}
+
+auto resting() -> Flag {
+  const Clock::time_point now = Clock::now();
+  return now - ::stamp >= ::PERIOD || now - ::since >= ::LONGEST;
 }
 
 }  // namespace
 
-void SOUND::COMMANDS::settled() {
-  ::written = ::seen = ::clean = moved();
-  ::stamp = Clock::now();
-  ::primed = ::loose = false;
-  ::stood = true;
-  ::owing = ::looked = false;
+void SOUND::COMMANDS::settled(Flag lacking) {
+  ::stamp = ::since = Clock::now();
+  ::put(lacking);
+  ::seen = ::clean = ::written;
+  ::primed = false;
+  ::loose = lacking;
+  OWED::settled();
+  LEAVING::settled(lacking);
 }
 
-auto SOUND::COMMANDS::offers() -> Whole { return ::offered; }
-
-void SOUND::COMMANDS::leaving() {
-  EXPORTS::cancel(true);
-  if (!::stood || ::look()) return;
-  SESSION::forget(SESSION::held().name);
-  orphaned();
+auto SOUND::COMMANDS::secured() -> Flag {
+  return moved() == ::written && !::lacking;
 }
 
 auto SOUND::COMMANDS::dirty() -> Flag { return ::loose || moved() != ::clean; }
 
-auto SOUND::COMMANDS::owed() -> Flag { return ::look(); }
-
-auto SOUND::COMMANDS::answer(Flag take) -> String {
-  if (!::look()) return "no recovery";
-  ::owing = false;
-  if (take) return recover(SESSION::held().name);
-  SESSION::forget(SESSION::held().name);
-  return "recovery discarded";
-}
-
-void SOUND::COMMANDS::loosed() {
-  ::owing = false;
-  ::loose = ::looked = true;
-}
+void SOUND::COMMANDS::loosed() { ::loose = true; }
 
 void SOUND::COMMANDS::checkpoint() {
-  ::look();
-  const Whole now = moved();
-  if (now != ::seen) {
-    ::seen = now;
-    ::stamp = Clock::now();
-  }
-  if (::owing || Clock::now() - ::stamp < ::PERIOD) return;
-  if (!::primed) {
-    ::primed = true;
-    SESSION::primed();
-  }
-  if (now == ::written) return;
-  ::write();
+  INVENTORY::HOUSING::tend();
+  owed();
+  ::noted(moved());
+  if (!::resting()) return;
+  if (!std::exchange(::primed, true)) SESSION::primed();
+  if (!secured() && !INVENTORY::HOUSING::owed(SESSION::held().name))
+    ::stated(INVENTORY::loose());
 }
 
 auto SOUND::COMMANDS::checkpointed() -> Whole {
-  ::write();
+  owed();
+  ::stated();
   return ::written;
 }

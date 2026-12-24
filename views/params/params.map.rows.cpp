@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <charconv>
 #include <format>
 
 #include <island/gui/tip.hpp>
 
-#include "params.internal.hpp"
+#include "../../commands.hpp"
+#include "../views.attention.hpp"
+#include "params.row.hpp"
 #include "params.map.hpp"
 #include "params.panels.hpp"
 #include "params.unheard.hpp"
@@ -31,9 +32,8 @@ void show(GUI::Handle page, const String &row, const Binding &binding) {
   const String number = row + ::NUMBER;
   GUI::set(
     page, (row + ::NAME).c_str(),
-    GUI::Text{std::format(
-      "{} {}", VIEWS::named(address.node),
-      RACK::titled({address.node, address.parameter}))});
+    GUI::Text{
+      std::format("{} {}", VIEWS::named(address.node), RACK::titled(address))});
   RACK::stamp(page, row, binding);
   if (String(GUI::GET::editing(page)) != number)
     GUI::set(page, number.c_str(), GUI::Text{::spoken(binding.number)});
@@ -45,18 +45,15 @@ void show(GUI::Handle page, const String &row, const Binding &binding) {
 void commit(GUI::Handle page, const String &cell, const Address &address) {
   GUI::edit(page, "");
   const String run = GUI::GET::text(page, cell.c_str());
-  const char *end = run.data() + run.size();
-  Whole number = NONE;
-  const auto read = std::from_chars(run.data(), end, number);
-  if (read.ec == std::errc() && read.ptr == end && number <= CONTROL::LOUDEST)
-    CONTROL::MAP::assign(address, number);
+  const Whole number = COMMANDS::counted(run);
+  if (number <= CONTROL::LOUDEST) CONTROL::MAP::assign(address, number);
 }
 
 void reveal(GUI::Handle page, const Address &address) {
   VIEWS::ATTENTION::aim(address.node);
   const Vector<RACK::Row> rows = RACK::rows();
-  const auto found =
-    std::ranges::find(rows, RACK::Row{address.node, address.parameter});
+  const auto found = std::ranges::find_if(
+    rows, [&](const RACK::Row &row) { return CONTROL::same(row, address); });
   if (found == rows.end()) return;
   const RACK::Plan plan = RACK::planned(page);
   const Whole row = RACK::banded(plan, Whole(found - rows.begin()));

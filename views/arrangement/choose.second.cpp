@@ -7,6 +7,7 @@
 #include <island/gui/stroke.hpp>
 
 #include "arrangement.internal.hpp"
+#include "choice.internal.hpp"
 
 namespace {
 using namespace SOUND;

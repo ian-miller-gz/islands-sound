@@ -28,14 +28,6 @@ auto SOUND::VIEWS::RIG::cut(
     whole, ::run(page, door), GUI::GET::size(page, door.c_str()));
 }
 
-auto SOUND::VIEWS::RIG::chosen(
-  GUI::Handle page, const String &cell, const AUDIO::PLUGIN::Control &published,
-  Float value) -> Flag {
-  if (!listed(published)) return false;
-  wear(page, cell, published, value);
-  return true;
-}
-
 void SOUND::VIEWS::RIG::wear(
   GUI::Handle page, const String &cell, const AUDIO::PLUGIN::Control &published,
   Float value) {

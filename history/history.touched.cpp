@@ -31,8 +31,8 @@ auto bounded(const Edit &edit) -> Flag {
          edit.graph.wires.empty() && edit.graph.slack.empty() &&
          edit.placements.empty() && edit.gone.empty() &&
          edit.parted.wires.empty() && edit.parted.nodes.empty() &&
-         edit.maps.empty() && !::heard(edit.changes) && edit.rows.empty() &&
-         edit.lanes.empty();
+         edit.maps.empty() && edit.relaid.empty() && edit.shelved.empty() &&
+         !::heard(edit.changes) && edit.rows.empty() && edit.lanes.empty();
 }
 
 void stocked(Whole stock) {

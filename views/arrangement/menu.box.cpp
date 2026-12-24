@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+
 #include "../../commands.hpp"
+#include "../../inventory.hpp"
 #include "../lane/lane.mark.hpp"
 #include "../views.menu.acts.hpp"
+#include "../views.why.hpp"
+#include "acts.internal.hpp"
 #include "arrangement.internal.hpp"
 #include "arrangement.opened.hpp"
+#include "choice.internal.hpp"
 #include "keys.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -17,14 +23,15 @@ constexpr STRING::Hot JOINS = "menu.box.append";
 constexpr STRING::Hot LIFTS = "menu.box.delete";
 constexpr STRING::Hot SPLITS = "menu.box.split";
 constexpr STRING::Hot NAMES = "menu.box.rename";
+constexpr STRING::Hot FINDS = "menu.box.find";
+constexpr STRING::Hot SINGS = "menu.box.sing";
 constexpr Whole JOINED = 2;
 
 Whole asked = 0;
 
 auto cut(Float across) -> Whole {
-  const Float grain = Float(ARRANGEMENT::GRAIN);
-  const Whole at = across > 0.0f ? Whole(across * grain) : 0;
-  return ARRANGEMENT::snapped() ? ARRANGEMENT::runged(at) : at;
+  const Whole at = ARRANGEMENT::framed(across);
+  return ARRANGEMENT::gridded() ? ARRANGEMENT::runged(at) : at;
 }
 
 auto pieces(Whole row) -> Vector<Whole> {
@@ -51,7 +58,7 @@ void edit(Whole row) { ARRANGEMENT::opened(VIEWS::document(), row); }
 
 void join(Whole row) {
   const ARRANGEMENT::Box &box = ARRANGEMENT::boxes()[row];
-  COMMANDS::joined(box.track, box.lane, ::pieces(row));
+  COMMANDS::AWAIT::join(box.track, box.lane, ::pieces(row));
 }
 
 void split(Whole row) {
@@ -70,12 +77,25 @@ void lift(Whole row) {
   ARRANGEMENT::lift(box.track, box.lane, box.placement);
 }
 
+auto missing(Whole row) -> Flag {
+  return INVENTORY::missing(ARRANGEMENT::boxes()[row].stock);
+}
+
+void find(Whole row) { ARRANGEMENT::find(ARRANGEMENT::boxes()[row].stock); }
+
 constexpr Act ACTS[] = {
+  {.word = ::FINDS, .act = ::find, .shown = ::missing},
   {.word = ::EDITS, .act = ::edit, .shown = ::editable},
   {.word = ::JOINS, .act = ::join, .shown = ::joinable},
   {.word = ::LIFTS, .act = ::lift},
   {.word = ::SPLITS, .act = ::split, .shown = ::splittable},
   {.word = ::NAMES, .act = ::named},
+  {.word = ::SINGS,
+   .act = ARRANGEMENT::BOX::sing,
+   .shown = ARRANGEMENT::BOX::singable},
+  {.word = VIEWS::WHY::ROW,
+   .act = ARRANGEMENT::BOX::why,
+   .shown = ARRANGEMENT::BOX::audible},
 };
 
 auto shown(Whole row) -> Vector<const Act *> {

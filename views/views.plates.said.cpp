@@ -4,7 +4,8 @@
 #include "../commands.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
+#include "views.plates.hpp"
 
 namespace {
 using namespace SOUND;
@@ -21,6 +22,9 @@ void plates(SHELL::Session &session) {
     session.print(std::format(
       "shelf {} note {}", VIEWS::FILE::listed(),
       String(GUI::GET::text(page, "shelf.note"))));
+  if (VIEWS::leaving())
+    session.print(
+      std::format("left {}", String(GUI::GET::text(page, "left.note"))));
   if (VIEWS::recovering())
     session.print(std::format(
       "recovery {}", String(GUI::GET::text(page, "recovery.note"))));

@@ -4,6 +4,8 @@
 #include "../views.hotkeys.hpp"
 #include "piano.acts.hpp"
 #include "piano.internal.hpp"
+#include "piano.loose.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND::VIEWS::ROLL;
@@ -11,24 +13,32 @@ namespace KEYS = INPUT::KEYS;
 namespace HOTKEYS = SOUND::VIEWS::HOTKEYS;
 
 constexpr Whole COPY = 'C';
+constexpr Whole CUT = 'X';
 constexpr Whole PASTE = 'V';
 constexpr Whole DRAW = 'D';
 constexpr Whole PICK = 'S';
 constexpr Whole ALL = 'A';
 constexpr Whole SNAP = 'Q';
-constexpr Whole ENDS = 'E';
+constexpr Whole EDITS = 'E';
+constexpr Whole ENDS = 'W';
 constexpr Whole INVERT = 'I';
 constexpr Whole REVERSE = 'B';
 constexpr Whole LOUD = 'V';
-constexpr Whole CASED = 'a' - 'A';
 constexpr Integer FORTH = 1;
 constexpr Integer BACK = -1;
 constexpr STRING::Hot NUDGE = "nudge";
 constexpr STRING::Hot DELETES = "delete";
 
-void draw(GUI::Handle) { drawn(true); }
+template <Whole mode>
+void take(GUI::Handle) {
+  MODE::take(mode);
+}
 
-void pick(GUI::Handle) { drawn(false); }
+void escape(GUI::Handle page) {
+  if (!SOUND::VIEWS::escaped()) return;
+  if (MODE::editing()) return MODE::leave();
+  dropped(page);
+}
 
 template <Step step>
 void nudge(GUI::Handle page) {
@@ -46,13 +56,18 @@ constexpr auto BEFORE = ::nudge<Step{.bars = ::BACK}>;
 
 constexpr Act ACTS[] = {
   {.letter = ::COPY, .control = true, .act = copy, .name = "copy"},
+  {.letter = ::CUT, .control = true, .act = cut, .name = "cut"},
   {.letter = ::PASTE, .control = true, .act = paste, .name = "paste"},
   {.letter = ::ALL, .control = true, .act = all, .name = "all"},
-  {.letter = ::DRAW, .act = ::draw, .name = "draw"},
-  {.letter = ::PICK, .act = ::pick, .name = "select"},
+  {.letter = ::DRAW, .act = ::take<MODE::DRAW>, .name = "draw", .every = true},
+  {.letter = ::PICK,
+   .act = ::take<MODE::SELECT>,
+   .name = "select",
+   .every = true},
+  {.letter = ::EDITS, .act = ::take<MODE::EDIT>, .name = "edit", .every = true},
   {.action = KEYS::DELETE, .act = plucked, .name = ::DELETES},
   {.action = KEYS::ERASE, .act = plucked, .name = ::DELETES},
-  {.letter = KEYS::ESCAPE, .act = dropped, .name = "cancel"},
+  {.letter = KEYS::ESCAPE, .act = ::escape, .name = "cancel", .every = true},
   {.action = KEYS::ENTER, .act = anchor, .name = "place"},
   {.action = KEYS::UP, .act = ::RAISE, .name = ::NUDGE},
   {.action = KEYS::DOWN, .act = ::LOWER, .name = ::NUDGE},
@@ -73,25 +88,6 @@ constexpr Act ACTS[] = {
 [[maybe_unused]] const Flag listed =
   HOTKEYS::offer(HOTKEYS::FAMILY::ROLL, ::ACTS);
 
-auto folded(Whole code) -> Whole {
-  return code >= 'a' && code <= 'z' ? code - ::CASED : code;
-}
-
-auto matched(const Act &act, const KEYS::Event &key) -> Flag {
-  if (act.action != key.action) return false;
-  if (act.control != key.control || act.shift != key.shift) return false;
-  if (act.action != KEYS::TEXT) return true;
-  return act.letter == ::folded(key.codepoint);
-}
-
 }  // namespace
 
-auto SOUND::VIEWS::ROLL::acted(GUI::Handle page, const INPUT::KEYS::Event &key)
-  -> Flag {
-  for (const Act &act : ::ACTS) {
-    if (!::matched(act, key)) continue;
-    act.act(page);
-    return true;
-  }
-  return false;
-}
+auto SOUND::VIEWS::ROLL::acts() -> std::span<const Act> { return ::ACTS; }

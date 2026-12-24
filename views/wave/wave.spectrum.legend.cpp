@@ -13,20 +13,15 @@ struct Stood {
   auto operator==(const Stood &) const -> Flag = default;
 };
 
-struct Built {
-  Whole born = NONE;
-  Flag standing = false;
-};
-
 VIEWS::Sided<Stood> stood;
-VIEWS::Sided<Built> built;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 }  // namespace
 
 void SOUND::VIEWS::WAVE::SHED::legend() {
-  const Flag standing = !VIEWS::reborn(::built().born) && ::built().standing;
-  if (standing) LEGEND::drop(document());
-  ::built() = {};
+  VIEWS::reborn(::pool());
+  if (::pool().stood != 0) LEGEND::drop(document());
+  VIEWS::built(::pool(), 0);
   ::stood() = {};
 }
 
@@ -39,11 +34,10 @@ void SOUND::VIEWS::WAVE::legend() {
     .box = GUI::GET::measured(page, board().c_str()),
     .map = map(),
     .shown = show().cells};
-  if (VIEWS::reborn(::built().born)) ::built().standing = false;
-  if (now == ::stood() && (::built().standing || !now.shown)) return;
-  if (now.shown && !::built().standing) LEGEND::build(page);
-  ::built().standing = ::built().standing || now.shown;
-  if (::built().standing) LEGEND::show(page, now.shown);
+  VIEWS::reborn(::pool());
+  if (now == ::stood() && (::pool().stood != 0 || !now.shown)) return;
+  if (now.shown && VIEWS::absent(::pool())) LEGEND::build(page);
+  if (::pool().stood != 0) LEGEND::show(page, now.shown);
   if (now.shown) LEGEND::lay(page, now.box, now.top, now.floor);
   ::stood() = now;
 }

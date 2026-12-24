@@ -15,6 +15,7 @@ struct Mark {
 struct Slot {
   Whole track = NONE;
   Mark mark;
+  Vector<Mark> beside;
   Whole clip = NONE;
   String node;
 };

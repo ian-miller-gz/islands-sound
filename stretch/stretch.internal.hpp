@@ -14,6 +14,10 @@ inline auto halted(Halt halt) -> Flag {
   return halt != nullptr && halt->load(std::memory_order_relaxed);
 }
 
+constexpr Exact CROSSINGS = 16.0;
+
+auto kernel(Exact apart, Exact cutoff) -> Exact;
+
 auto scaled(const Take &take, Float scale, Halt halt) -> Take;
 
 auto resampled(const Take &take, Whole frames, Halt halt) -> Take;

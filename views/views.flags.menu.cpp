@@ -5,13 +5,13 @@
 #include "../text.hpp"
 #include "../transport.hpp"
 #include "views.flags.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot ERASES = "menu.signposts.delete";
 constexpr STRING::Hot EDITS = "menu.signposts.edit";
+constexpr STRING::Hot ENDS = "menu.signposts.ends.hint";
 constexpr STRING::Hot WHOSE = "signposts";
 constexpr Whole ERASE = 0;
 constexpr Whole NOWHERE = 0;
@@ -50,8 +50,10 @@ auto flagged(const Vector<VIEWS::Post> &standing, const GUI::NGA::Ask &ask)
 
 void raise(const VIEWS::Post &post, Float x, Float y) {
   Vector<String> rows{TEXT::get(::ERASES)};
-  Vector<String> tips{VIEWS::TOOLTIPS::filled(::ERASES)};
-  if (post.kind != VIEWS::Post::BOUND) {
+  const Flag bound = post.kind == VIEWS::Post::BOUND;
+  Vector<String> tips{
+    bound ? TEXT::get(::ENDS) : VIEWS::TOOLTIPS::filled(::ERASES)};
+  if (!bound) {
     rows.push_back(TEXT::get(::EDITS));
     tips.push_back(VIEWS::TOOLTIPS::filled(::EDITS));
   }

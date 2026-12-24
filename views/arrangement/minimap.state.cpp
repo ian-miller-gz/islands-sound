@@ -5,9 +5,10 @@
 #include <island/gui/nga.hpp>
 
 #include "../../timeline.hpp"
-#include "../views.internal.hpp"
+#include "../views.minimap.hpp"
 #include "arrangement.internal.hpp"
 #include "minimap.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;

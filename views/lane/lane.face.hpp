@@ -50,25 +50,14 @@ struct Face {
   Float density = UNSET;
   Whole map = 0;
   Sight entry;
+  Sight lined;
   String root;
   auto key() const -> const String & { return root.empty() ? track : root; }
 };
 
 auto faced(const Mark &mark) -> Face &;
 
-void pin(const Face &one, Whole clip);
-
-void scope(Face &one, Whole clip);
-
-void unscope(Face &one);
-
-void faces(SHELL::Session &session);
-
-void keep(FIELDS::Map &face);
-
-void restore(const FIELDS::Map &face);
-
-void migrate(const FIELDS::Map &face, Whole n, Face &one);
+auto seen(const Mark &mark) -> const Face &;
 
 auto words() -> Vector<SHELL::Command>;
 

@@ -34,6 +34,25 @@ auto stated(const LANE::Face &one) -> String {
     ROLL::DRAWINGS[ROLL::clamp(one.drawing)].notation, ::mapped(one.mapped));
 }
 
+auto stands(const VIEWS::LANE::Mark &mark) -> Flag {
+  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  return mark.track < tracks.size() &&
+         mark.lane < tracks[mark.track].lanes.size();
+}
+
+auto found(const VIEWS::LANE::Mark &mark) -> LANE::Face * {
+  if (!::stands(mark)) return nullptr;
+  const ARRANGEMENT::Track &track = TIMELINE::held().tracks[mark.track];
+  const String lane = LANE::keyed(track, mark.lane);
+  for (LANE::Face &one : LANE::records()) {
+    if (!LANE::owns(one, track) || one.lane != lane) continue;
+    one.track = track.name;
+    one.root = track.root;
+    return &one;
+  }
+  return nullptr;
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::LANE::records() -> std::deque<Face> & {
@@ -43,20 +62,18 @@ auto SOUND::VIEWS::LANE::records() -> std::deque<Face> & {
 
 auto SOUND::VIEWS::LANE::faced(const Mark &mark) -> Face & {
   static Face spare;
-  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  if (mark.track >= tracks.size()) return spare = {};
-  const ARRANGEMENT::Track &track = tracks[mark.track];
-  if (mark.lane >= track.lanes.size()) return spare = {};
-  const String lane = keyed(track, mark.lane);
-  for (Face &one : records())
-    if (owns(one, track) && one.lane == lane) {
-      one.track = track.name;
-      one.root = track.root;
-      return one;
-    }
-  records().push_back({.track = track.name, .lane = lane});
+  if (Face *held = ::found(mark); held != nullptr) return *held;
+  if (!::stands(mark)) return spare = {};
+  const ARRANGEMENT::Track &track = TIMELINE::held().tracks[mark.track];
+  records().push_back({.track = track.name, .lane = keyed(track, mark.lane)});
   records().back().root = track.root;
   return records().back();
+}
+
+auto SOUND::VIEWS::LANE::seen(const Mark &mark) -> const Face & {
+  static const Face resting;
+  const Face *held = ::found(mark);
+  return held == nullptr ? resting : *held;
 }
 
 void SOUND::VIEWS::LANE::faces(SHELL::Session &session) {

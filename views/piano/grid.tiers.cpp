@@ -2,7 +2,6 @@
 #include "../../transport.hpp"
 #include "../lane/lane.mark.hpp"
 #include "piano.grid.hpp"
-#include "piano.paper.hpp"
 
 namespace {
 using namespace SOUND;

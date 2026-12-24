@@ -3,7 +3,6 @@
 #include <cmath>
 #include <utility>
 
-#include <island/gui/nga.hpp>
 
 #include "wave.overs.hpp"
 #include "wave.spectrum.hpp"
@@ -28,7 +27,7 @@ VIEWS::Sided<WAVE::Laid> laid;
 auto wanted() -> Stood {
   const Flag cells = WAVE::show().cells;
   Stood now{
-    .clips = cells ? WAVE::placed() : Vector<WAVE::Clip>{},
+    .clips = cells ? WAVE::drawn() : Vector<WAVE::Clip>{},
     .tier = std::floor(std::log(WAVE::scaled()) / std::log(WAVE::BASE)),
     .deep = WAVE::deep(),
     .settings = WAVE::settings(),
@@ -43,8 +42,7 @@ auto wanted() -> Stood {
 auto moved(const Stood &now) -> Flag {
   const Stood &was = ::stood();
   if (!now.cells && !was.cells) return false;
-  const Float west =
-    GUI::NGA::GET::pan(VIEWS::document(), WAVE::board().c_str()).x;
+  const Float west = VIEWS::AXIS::west(WAVE::axis());
   return now.cells != was.cells || now.tier != was.tier ||
          now.deep != was.deep || now.generation != was.generation ||
          !WAVE::same(now.settings, was.settings) || now.map != was.map ||
@@ -68,9 +66,7 @@ auto hold(const Stood &now) -> Flag {
 }
 
 void lay(Stood &&now) {
-  const Float seen = WAVE::window(),
-              west =
-                GUI::NGA::GET::pan(VIEWS::document(), WAVE::board().c_str()).x;
+  const Float seen = WAVE::window(), west = VIEWS::AXIS::west(WAVE::axis());
   now.span = {
     west - seen * WAVE::MARGIN, west + seen * (WAVE::FULL + WAVE::MARGIN),
     WAVE::CELL / std::pow(WAVE::BASE, now.tier)};

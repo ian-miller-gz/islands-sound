@@ -24,19 +24,18 @@ constexpr char SEPARATOR = [] {
 struct Found {
   String name, path;
   Flag bundled = false;
+
+  auto operator==(const Found &other) const -> Flag = default;
 };
+
+auto before(const Found &one, const Found &two) -> Flag;
 
 struct Report {
-  Vector<String> roots;
+  Vector<String> homes, roots;
   Vector<Found> found;
   Whole runs = 0;
+  Flag known = false;
 };
-
-auto split(const String &run) -> Vector<String>;
-
-auto homes() -> Vector<String>;
-
-auto roots() -> Vector<String>;
 
 auto own() -> const Vector<String> &;
 
@@ -44,7 +43,13 @@ auto add(const String &path) -> Flag;
 
 auto drop(Whole index) -> Flag;
 
-auto run() -> const Report &;
+void ask();
+
+auto running() -> Flag;
+
+void tend();
+
+void close();
 
 auto held() -> const Report &;
 

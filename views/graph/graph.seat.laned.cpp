@@ -4,6 +4,7 @@
 
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
+#include "../views.kinds.hpp"
 #include "graph.seat.internal.hpp"
 
 namespace {
@@ -20,11 +21,17 @@ auto track(const String &root) -> const ARRANGEMENT::Track * {
   return nullptr;
 }
 
+auto numbered(const String &name, Whole channel) -> String {
+  return channel >= KIND::CHANNELS
+           ? name
+           : std::format(::FORM, name, channel + ::FIRST);
+}
+
 auto said(GUI::Handle page, const String &id, const String &name, Whole channel)
   -> String {
   if (channel >= KIND::CHANNELS) return name;
   const String number = std::to_string(channel + ::FIRST);
-  const String whole = std::format(::FORM, name, number);
+  const String whole = ::numbered(name, channel);
   if (VIEWS::LETTERS::fits(page, id.c_str(), whole)) return whole;
   const Float letter = GUI::GET::size(page, id.c_str());
   const Float tail = Float(UNICODE::columns(std::format(::FORM, "", number))) *
@@ -42,11 +49,19 @@ void SOUND::VIEWS::WIRED::laned(Whole index, const String &box) {
   if (node.seat != Node::ROOT || track == nullptr) return;
   const GUI::Handle page = VIEWS::document();
   const Whole outs = std::min(node.outs.size(), track->lanes.size());
+  Vector<String> names, wholes;
   for (Whole out = 0; out < outs; ++out) {
     const ARRANGEMENT::TRACK::Lane &lane = track->lanes[out];
+    names.push_back(
+      VIEWS::KINDS::called(
+        lane.name.empty() ? node.outs[out].name : lane.name, lane.kind));
+    wholes.push_back(::numbered(names.back(), lane.channel));
+  }
+  ranged(node, box, wholes, ::ROOTED);
+  for (Whole out = 0; out < outs; ++out) {
     const String id = std::format(::ID, socket(box, OUT, out), SEAT::LABELLED);
-    const String name = lane.name.empty() ? node.outs[out].name : lane.name;
     GUI::set(page, id.c_str(), GUI::Size{::ROOTED});
-    LETTERS::fit(page, id.c_str(), ::said(page, id, name, lane.channel));
+    const Whole channel = track->lanes[out].channel;
+    LETTERS::fit(page, id.c_str(), ::said(page, id, names[out], channel));
   }
 }

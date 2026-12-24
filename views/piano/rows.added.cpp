@@ -2,9 +2,8 @@
 #include <algorithm>
 
 #include "../../score.hpp"
-#include "piano.internal.hpp"
+#include "piano.face.hpp"
 #include "piano.notation.hpp"
-#include "piano.staff.hpp"
 
 namespace {
 using namespace SOUND;
@@ -23,7 +22,7 @@ auto scaled(const Key &key, Whole pitch) -> Flag {
 
 auto SOUND::VIEWS::ROLL::ROWS::added(const Key &key) -> Vector<Whole> {
   Vector<Whole> pitches;
-  for (const LANE::Added &one : faced().added)
+  for (const LANE::Added &one : seen().added)
     if (::keyed(one, key)) pitches.push_back(one.pitch);
   std::ranges::sort(pitches);
   return pitches;
@@ -52,8 +51,4 @@ auto SOUND::VIEWS::ROLL::ROWS::gaps(const Key &key) -> Vector<Gap> {
     else if (above)
       found.push_back({pitch, pitch});
   return found;
-}
-
-auto SOUND::VIEWS::ROLL::ROWS::named(Whole pitch) -> String {
-  return spelled(pitch);
 }

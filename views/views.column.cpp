@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "trace/trace.face.hpp"
+#include "views.frame.hpp"
 #include "views.internal.hpp"
 
 namespace {

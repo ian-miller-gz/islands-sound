@@ -2,6 +2,7 @@
 #include <format>
 
 #include "params.bypass.hpp"
+#include "params.group.hpp"
 #include "params.internal.hpp"
 #include "params.kept.hpp"
 #include "params.map.hpp"
@@ -21,6 +22,7 @@ void run() {
   const Flag spent = VIEWS::RACK::listen(page);
   if (!spent) VIEWS::RACK::escape();
   VIEWS::RACK::title(page);
+  VIEWS::RACK::group(page);
   const VIEWS::RACK::Plan plan = VIEWS::RACK::planned(page);
   GUI::set(page, ::ROWS, GUI::Rows{plan.bands.size()});
   VIEWS::RACK::follow(page, plan);
@@ -44,9 +46,9 @@ void crop(
   const GUI::Handle page = VIEWS::document();
   const String cell = VIEWS::RACK::celled(page, plan, row);
   if (cell.empty()) return;
-  const String whole = VIEWS::RACK::shown(held);
-  if (VIEWS::RACK::fitted(page, cell, held) != whole)
-    session.print(std::format("cropped {} {}", row, whole));
+  const VIEWS::RACK::Standing standing = VIEWS::RACK::read(held);
+  if (VIEWS::RACK::fitted(page, cell, standing) != standing.said)
+    session.print(std::format("cropped {} {}", row, standing.said));
 }
 
 void print(SHELL::Session &session, const Vector<Row> &wanted) {

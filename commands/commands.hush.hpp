@@ -30,6 +30,8 @@ auto muted(Whole track, Whole lane, Flag on) -> Flag;
 
 auto soloed(Whole track, Whole lane, Flag adding) -> Flag;
 
+auto unsoloed() -> Flag;
+
 auto ordered(Whole from, Whole to) -> Flag;
 
 auto hushed(Whole track, Whole lane) -> String;

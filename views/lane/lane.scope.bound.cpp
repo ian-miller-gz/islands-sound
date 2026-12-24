@@ -69,6 +69,17 @@ void walled(
   LANE::dim(clip, read, rail);
 }
 
+void rowed(
+  GUI::Handle page, const LANE::Face &one, const LANE::Clip &clip,
+  const VIEWS::Overview &read) {
+  const Whole held = LANE::scoped(one);
+  if (::seen().face != &one || ::seen().clip != held)
+    read.scrolled(read.placed(clip.at));
+  const String id = LANE::field();
+  ::seen() = {&one, GUI::NGA::GET::zoom(page, id.c_str()).value, held};
+  LANE::dim();
+}
+
 }  // namespace
 
 void SOUND::VIEWS::LANE::bound() {
@@ -89,5 +100,6 @@ void SOUND::VIEWS::LANE::bound() {
     ::seen() = {};
     return dim();
   }
+  if (read.scrolled != nullptr) return ::rowed(page, *one, *clip, read);
   ::walled(page, *one, *clip, read);
 }

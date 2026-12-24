@@ -4,17 +4,16 @@
 #include <island/gui/nga.hpp>
 #include <island/gui/stroke.hpp>
 
-#include "piano.acts.hpp"
+#include "../../history.hpp"
 #include "piano.easel.hpp"
-#include "piano.internal.hpp"
 #include "piano.paper.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr Float STILL = 0.0f;
+constexpr STRING::Hot PICKS = "select", EDITS = "edit";
 
-VIEWS::WINDOWS::Each<Flag> drawing;
 Flag stroking = false;
 
 void stroked(Flag standing) {
@@ -24,6 +23,16 @@ void stroked(Flag standing) {
     HISTORY::begin();
   else
     HISTORY::end();
+}
+
+auto drawing() -> Flag {
+  return VIEWS::ROLL::MODE::held() == VIEWS::ROLL::MODE::DRAW;
+}
+
+auto worded(GUI::Handle page) -> String {
+  if (VIEWS::ROLL::MODE::editing()) return ::EDITS;
+  const STRING::Cold mode = GUI::SAC::STROKE::GET::mode(page);
+  return mode.empty() ? String(::PICKS) : String(mode);
 }
 
 auto railed() -> Float {
@@ -48,7 +57,6 @@ void SOUND::VIEWS::ROLL::easel() {
   if (!::drawing()) return ::stroked(false);
   const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
   if (!gesture.standing && !gesture.closed) return ::stroked(false);
-  if (EASEL::yielded(page, gesture)) return ::stroked(false);
   if (!EASEL::fielded(page, gesture.from.at.x)) return ::stroked(false);
   if (gesture.opened) {
     ::stroked(true);
@@ -60,17 +68,7 @@ void SOUND::VIEWS::ROLL::easel() {
   if (gesture.closed) ::stroked(false);
 }
 
-void SOUND::VIEWS::ROLL::drawn(Flag pencil) {
-  if (pencil && !::drawing()) dropped(document());
-  ::drawing() = pencil;
-}
-
-auto SOUND::VIEWS::ROLL::drawn() -> Flag { return ::drawing(); }
-
 void SOUND::VIEWS::ROLL::easel(SHELL::Session &session) {
-  const STRING::Cold mode = GUI::SAC::STROKE::GET::mode(document());
-  session.print(
-    std::format(
-      "easel mode {}", mode.empty() ? String("select") : String(mode)));
+  session.print(std::format("easel mode {}", ::worded(document())));
   if (::drawing()) EASEL::ghost(session);
 }

@@ -2,7 +2,7 @@
 #include <format>
 
 #include "../shape.hpp"
-#include "commands.internal.hpp"
+#include "commands.stocks.hpp"
 
 namespace {
 using namespace SOUND;

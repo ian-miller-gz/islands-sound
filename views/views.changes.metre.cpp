@@ -13,7 +13,7 @@ constexpr char SLASH = '/';
 constexpr STRING::Hot KIND = "metre";
 constexpr STRING::Hot FORM = "told.changes.metre";
 
-auto read(const String &run, Whole &value) -> Flag {
+auto fetched(const String &run, Whole &value) -> Flag {
   const char *end = run.data() + run.size();
   const auto [last, fault] = std::from_chars(run.data(), end, value);
   return fault == std::errc() && last == end && value > 0;
@@ -21,11 +21,18 @@ auto read(const String &run, Whole &value) -> Flag {
 
 auto split(const String &run, Metre &row) -> Flag {
   const auto slash = run.find(::SLASH);
-  return slash != String::npos && ::read(run.substr(0, slash), row.numerator) &&
-         ::read(run.substr(slash + 1), row.denominator);
+  return slash != String::npos &&
+         ::fetched(run.substr(0, slash), row.numerator) &&
+         ::fetched(run.substr(slash + 1), row.denominator);
 }
 
 }  // namespace
+
+auto SOUND::VIEWS::CHANGES::parsed(const String &run, Metre &row) -> Flag {
+  if (::split(run, row)) return true;
+  unread(run, ::FORM);
+  return false;
+}
 
 auto SOUND::VIEWS::CHANGES::worded(const Metre &row) -> String {
   return std::format("{}{}{}", row.numerator, ::SLASH, row.denominator);
@@ -39,10 +46,8 @@ auto SOUND::VIEWS::CHANGES::taken(
   if (!GUI::GET::committed(page, id.c_str())) return false;
   Metre typed = row;
   const String run = GUI::GET::text(page, id.c_str());
-  if (::split(run, typed))
+  if (parsed(run, typed) && run != worded(row))
     COMMANDS::metred(row.at, typed.numerator, typed.denominator);
-  else
-    unread(::KIND, run, ::FORM);
   GUI::edit(page, "");
   return true;
 }

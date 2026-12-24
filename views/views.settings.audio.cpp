@@ -6,18 +6,17 @@
 #include "../render.hpp"
 #include "../score.hpp"
 #include "../text.hpp"
+#include "views.offset.hpp"
 #include "views.settings.hpp"
 
 namespace {
 using namespace SOUND;
 namespace VOICE = SOUND::RENDER::VOICE;
 
-constexpr STRING::Hot KEY = "buffer";
+constexpr STRING::Hot KEY = "buffer", DEVICE = "settings.device";
 constexpr STRING::Hot BUTTON = "settings.buffer.{}";
 constexpr STRING::Hot TIMES = "settings.buffer.{}.time";
-constexpr STRING::Hot DEVICE = "settings.device";
-constexpr STRING::Hot LIT = "loose";
-constexpr STRING::Hot PLAIN = "place";
+constexpr STRING::Hot LIT = "selected", PLAIN = "place";
 constexpr STRING::Hot SPAN = "settings.buffer.span";
 constexpr STRING::Hot FIGURE = "{:.1f}";
 constexpr STRING::Hot READING = "settings.device.reading";
@@ -43,10 +42,9 @@ void spans(GUI::Handle page) {
   const Whole rate = ::rate();
   if (rate == ::timed) return;
   ::timed = rate;
-  for (Whole size : VOICE::SIZES) {
-    const String id = std::format(::TIMES, size);
-    GUI::set(page, id.c_str(), GUI::Text{::span(size, rate)});
-  }
+  for (Whole size : VOICE::SIZES)
+    GUI::set(
+      page, std::format(::TIMES, size).c_str(), GUI::Text{::span(size, rate)});
 }
 
 void dressed(GUI::Handle page) {
@@ -56,7 +54,7 @@ void dressed(GUI::Handle page) {
   }
 }
 
-void read(GUI::Handle page) {
+void fetched(GUI::Handle page) {
   ::spans(page);
   const ::AUDIO::Report report = ::AUDIO::GET::report();
   const String text =
@@ -82,16 +80,24 @@ void SOUND::VIEWS::AUDIO::settled() {
   for (Whole size : VOICE::SIZES)
     if (kept == std::to_string(size)) ::chosen = size;
   VOICE::buffer(::chosen);
+  DEVICES::settled();
+  STORAGE::settled();
 }
 
 void SOUND::VIEWS::AUDIO::stood(GUI::Handle page) {
   ::dressed(page);
   ::timed = NONE;
-  ::read(page);
+  ::fetched(page);
+  DEVICES::turned(page);
+  OFFSET::stood(page);
+  STORAGE::stood(page);
 }
 
 void SOUND::VIEWS::AUDIO::turned(GUI::Handle page) {
   for (Whole size : VOICE::SIZES)
     if (GUI::GET::clicked(page, ::button(size).c_str())) ::taken(page, size);
-  ::read(page);
+  ::fetched(page);
+  DEVICES::turned(page);
+  OFFSET::turned(page);
+  STORAGE::turned(page);
 }

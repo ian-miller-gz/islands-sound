@@ -7,8 +7,10 @@
 #include <island/gui/stroke.hpp>
 
 #include "../../boards.hpp"
+#include "choice.internal.hpp"
 #include "lanes.internal.hpp"
 #include "select.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,8 +27,7 @@ constexpr Float HELD = 2.0f;
 constexpr Flag RESTING = true;
 
 VIEWS::WINDOWS::Each<Flag> selecting{::RESTING};
-VIEWS::Sided<Flag> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 void tools() {
   if (!VIEWS::TOOLS::serves()) return;
@@ -68,8 +69,6 @@ auto SOUND::VIEWS::ARRANGEMENT::drawing(
 
 void SOUND::VIEWS::ARRANGEMENT::drawn(Flag pencil) { ::selecting() = !pencil; }
 
-auto SOUND::VIEWS::ARRANGEMENT::drawn() -> Flag { return !::selecting(); }
-
 void SOUND::VIEWS::ARRANGEMENT::easel() { ::tools(); }
 
 void SOUND::VIEWS::ARRANGEMENT::easel(SHELL::Session &session) {
@@ -83,12 +82,10 @@ void SOUND::VIEWS::ARRANGEMENT::easel(SHELL::Session &session) {
 
 void SOUND::VIEWS::ARRANGEMENT::marquee() {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::reborn(::born())) ::stood() = false;
-  if (!::stood()) {
+  if (VIEWS::absent(::pool())) {
     BOARDS::place(page, board().c_str(), "panel", String(::BAND), {}, {});
     GUI::set(page, ::BAND, GUI::Style{::RINGED});
     GUI::set(page, ::BAND, GUI::Depth{::HELD});
-    ::stood() = true;
   }
   const GUI::SAC::STROKE::Gesture gesture = VIEWS::ARRANGEMENT::stroke();
   const Flag picking = !drawing(gesture) && MARQUEE::grounded(gesture);

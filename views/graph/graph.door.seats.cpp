@@ -6,7 +6,9 @@
 #include "../../script.hpp"
 #include "../../session.hpp"
 #include "../../text.hpp"
+#include "../views.refusals.hpp"
 #include "graph.door.wired.hpp"
+#include "graph.pick.hpp"
 #include "graph.replace.hpp"
 
 namespace {
@@ -55,8 +57,8 @@ void SOUND::VIEWS::WIRED::take(const String &plugin, const String &lines) {
     GRAPH::claim(node, steering());
     SCRIPT::write(node, lines);
     HISTORY::record({.act = "seat", .graph = ::covered(node)});
-    said = wired(node);
-    land(node);
+    said = REFUSALS::said(wired(node));
+    land(node), joined(node);
   }
   HISTORY::end();
   GUI::set(document(), NOTICE, GUI::Text{said});
@@ -70,6 +72,7 @@ void SOUND::VIEWS::WIRED::surface(
     if (lane != 0) GRAPH::lane(node, lane);
     HISTORY::record(
       COMMANDS::feed(node, steering(), ::lanes(node, steering())));
+    joined(node);
   }
   GUI::set(
     document(), NOTICE,
@@ -84,9 +87,10 @@ void SOUND::VIEWS::WIRED::send(const String &root) {
   for (Whole port = 0; port < outs.size() && out == NONE; ++port)
     if (outs[port].kind == KIND::AUDIO) out = port;
   const Whole in = ::mouth(root);
-  const String refused = out == NONE  ? TEXT::get(::UNSENT)
-                         : in == NONE ? TEXT::get(::UNHEARD)
-                                      : GRAPH::refusal(steered, out, root, in);
+  const String refused =
+    out == NONE  ? TEXT::get(::UNSENT)
+    : in == NONE ? TEXT::get(::UNHEARD)
+                 : REFUSALS::said(GRAPH::refusal(steered, out, root, in));
   if (refused.empty()) {
     GRAPH::hookup(steered, out, root, in);
     HISTORY::record(

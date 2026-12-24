@@ -37,8 +37,6 @@ auto placed(const Key &key, Whole pitch) -> Whole {
 }
 
 constexpr Whole NATURALS[] = {9, 11, 0, 2, 4, 5, 7};
-constexpr STRING::Hot NAMES[] = {"C",  "C#", "D",  "D#", "E",  "F",
-                                 "F#", "G",  "G#", "A",  "A#", "B"};
 
 constexpr Char FIRST = 'A', LAST = 'G';
 constexpr STRING::Hot SHARP = "#", FLAT = "b";
@@ -82,8 +80,4 @@ auto SOUND::SCORE::classed(STRING::Hot name) -> Whole {
   if (accidental == SHARP) return (natural + SEMITONE) % CLASSES;
   if (accidental == FLAT) return (natural + CLASSES - SEMITONE) % CLASSES;
   return NONE;
-}
-
-auto SOUND::SCORE::classed(Whole tonic) -> STRING::Hot {
-  return NAMES[tonic % CLASSES];
 }

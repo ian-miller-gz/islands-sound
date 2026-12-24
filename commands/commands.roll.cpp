@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../graph.hpp"
@@ -12,10 +11,6 @@
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 void cleared() {
   for (const Node &node : GRAPH::held().nodes) GRAPH::clear(node.name);
@@ -30,7 +25,7 @@ void fed(const Vector<TIMELINE::Sounding> &run, Whole from) {
 
 void fed(const Vector<TIMELINE::Laid> &run) {
   for (const TIMELINE::Laid &stretch : run)
-    GRAPH::develop(stretch.root, stretch.lane, stretch.at, stretch.lanes);
+    GRAPH::develop(stretch.root, stretch.lane, stretch.at, stretch.excerpts);
 }
 
 void fed(const Vector<TIMELINE::Sent> &run, Whole from) {
@@ -65,14 +60,22 @@ void stretched(
   for (const TIMELINE::Laid &stretch : run)
     session.print(std::format(
       "laid track {} root {} at {} for {} frames", stretch.track, stretch.root,
-      stretch.at + from, stretch.lanes.empty() ? 0 : stretch.lanes[0].size()));
+      stretch.at + from, stretch.frames));
+}
+
+auto wanted(SHELL::Session &session) -> Whole {
+  if (session.arguments.size() < 2)
+    session.print("roll <frames>");
+  else if (COMMANDS::numbered(session, 1))
+    return COMMANDS::counted(session.arguments[1]);
+  return NONE;
 }
 
 }  // namespace
 
 void SOUND::COMMANDS::roll(SHELL::Session &session) {
-  if (session.arguments.size() < 2) return session.print("roll <frames>");
-  const Whole frames = ::counted(session.arguments[1]);
+  const Whole frames = ::wanted(session);
+  if (frames == NONE) return;
   const Whole from = TRANSPORT::marker().position;
   ::cleared();
   const Vector<TIMELINE::Sounding> run = TIMELINE::roll(

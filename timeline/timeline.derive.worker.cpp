@@ -2,8 +2,7 @@
 #include <algorithm>
 #include <utility>
 
-#include <threads.hpp>
-
+#include "../baton.hpp"
 #include "timeline.derive.hpp"
 #include "timeline.internal.hpp"
 
@@ -16,7 +15,7 @@ struct Desk {
   Take take;
   Entry answer;
   THREADS::Signal asked{THREADS::EMPTY};
-  THREADS::Signal free{THREADS::READY};
+  Baton free;
   THREADS::Shared<Flag> halted{false};
   THREADS::Worker worker;
 };
@@ -24,20 +23,24 @@ struct Desk {
 Desk desk;
 Flag held = false, running = false;
 Vector<Recipe> queue;
-Whole depth = 0, count = 0;
+Whole count = 0;
 
 void run(THREADS::Token token) {
   while (true) {
     ::desk.asked.acquire();
     if (token.stop_requested()) return;
-    ::desk.answer = make(::desk.key, ::desk.take, &::desk.halted);
-    ::desk.free.release();
+    ::desk.answer = prepared(::desk.key, ::desk.take, &::desk.halted);
+    BATON::pass(::desk.free);
   }
 }
 
-auto idle() -> Flag {
-  if (!::held) ::held = ::desk.free.try_acquire();
-  return ::held;
+auto idle() -> Flag { return ::held = ::held || BATON::taken(::desk.free); }
+
+auto barring() -> Flag {
+  return !awaited(::desk.key) &&
+         std::ranges::any_of(::queue, [](const Recipe &key) {
+           return awaited(key) && found(key) == nullptr;
+         });
 }
 
 void landed() {
@@ -46,6 +49,7 @@ void landed() {
   ::running = false;
   if (::desk.halted.exchange(false)) return want(entry.key);
   ++::count;
+  if (entry.fresh.has_value()) CACHE::keep(*entry.fresh, entry.take.lanes);
   if (!wanted(entry.key)) return;
   const Whole stock = entry.key.stock;
   std::erase_if(entries(), [&](const Entry &one) {
@@ -55,10 +59,12 @@ void landed() {
   INVENTORY::derived(stock);
 }
 
-void posted() {
-  while (!::queue.empty() && !wanted(::queue.front()))
-    ::queue.erase(::queue.begin());
+void posted(Whole head) {
+  std::erase_if(::queue, [](const Recipe &key) {
+    return found(key) != nullptr || !wanted(key);
+  });
   if (::queue.empty() || !::idle()) return;
+  ordered(::queue, head);
   ::desk.key = ::queue.front();
   ::queue.erase(::queue.begin());
   ::desk.take = INVENTORY::held().stocks[::desk.key.stock].take;
@@ -70,33 +76,28 @@ void posted() {
 
 }  // namespace
 
-SOUND::TIMELINE::DERIVE::Deferred::Deferred() { ++::depth; }
-SOUND::TIMELINE::DERIVE::Deferred::~Deferred() { --::depth; }
-
-SOUND::TIMELINE::DERIVE::Waited::Waited() : depth(std::exchange(::depth, 0)) {}
-SOUND::TIMELINE::DERIVE::Waited::~Waited() { ::depth = depth; }
-
-auto SOUND::TIMELINE::DERIVE::deferred() -> Flag { return ::depth != 0; }
-
 void SOUND::TIMELINE::DERIVE::want(const Recipe &key) {
   if (::running && ::desk.key == key) return;
   if (std::ranges::find(::queue, key) == ::queue.end()) ::queue.push_back(key);
 }
 
-void SOUND::TIMELINE::DERIVE::tend() {
-  if (::running && !wanted(::desk.key)) ::desk.halted.store(true);
+void SOUND::TIMELINE::DERIVE::joined(const Recipe &key) {
+  if (!::running || !(::desk.key == key) || ::desk.halted.load()) return;
+  if (!::held) BATON::wait(::desk.free);
+  ::held = true;
+  ::landed();
+}
+
+void SOUND::TIMELINE::DERIVE::tend(Whole edits, Whole head) {
+  if (::running && (!wanted(::desk.key) || ::barring()))
+    ::desk.halted.store(true);
   if (::running && ::idle()) ::landed();
-  if (!::running) ::posted();
+  ahead(edits);
+  if (!::running) ::posted(head);
 }
 
 auto SOUND::TIMELINE::DERIVE::pending() -> Whole {
   return ::queue.size() + (::running ? 1 : 0);
-}
-
-auto SOUND::TIMELINE::DERIVE::pending(Whole stock) -> Flag {
-  if (::running && ::desk.key.stock == stock) return true;
-  return std::ranges::any_of(
-    ::queue, [stock](const Recipe &one) { return one.stock == stock; });
 }
 
 auto SOUND::TIMELINE::DERIVE::made() -> Whole { return ::count; }
@@ -105,7 +106,7 @@ void SOUND::TIMELINE::DERIVE::close() {
   ::queue.clear();
   if (!::desk.worker.joinable()) return;
   ::desk.halted.store(true);
-  if (!::held) ::desk.free.acquire();
+  if (!::held) BATON::wait(::desk.free);
   ::held = true;
   ::running = false;
   ::desk.worker.request_stop();
@@ -114,7 +115,7 @@ void SOUND::TIMELINE::DERIVE::close() {
   ::desk.worker = {};
   ::desk.answer = {};
   ::desk.take = {};
-  ::desk.free.release();
+  BATON::pass(::desk.free);
   ::desk.halted.store(false);
   ::held = false;
   entries().clear();

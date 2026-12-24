@@ -11,7 +11,8 @@ using VIEWS::SIGNALS::Point;
 constexpr STRING::Hot GRIP = "grip";
 constexpr STRING::Hot DRESS = "bendhandle";
 constexpr STRING::Hot STEM = "bend";
-constexpr Float HANDLE = 10.0f;
+const CONSTANTS::Constant HANDLE{
+  "signals.handle", "Bend handle size", 10.0f, 4.0f, 32.0f};
 constexpr Float LIFT = 0.75f;
 
 struct Seat {
@@ -60,9 +61,8 @@ void seat(GUI::Handle page, const Vector<Point> &rows, Whole row) {
 
 }  // namespace
 
-void SOUND::VIEWS::SIGNALS::handles() {
+void SOUND::VIEWS::SIGNALS::handles(const Vector<Point> &rows) {
   const GUI::Handle page = document();
-  const Vector<Point> &rows = shown();
   if (VIEWS::reborn(::pool())) ::seats().clear();
   const Whole count = VIEWS::sized(::pool(), rows.size(), window());
   if (count != ::pool().stood) ::build(page, count);

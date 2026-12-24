@@ -4,12 +4,26 @@
 
 namespace SOUND::VIEWS::SIGNALS::DRAFT {
 
-auto points() -> Vector<Point> &;
+struct Node {
+  Point point;
+  Float kept = 0.0f;
+  Float off = 0.0f;
+};
 
-auto spanning() -> Flag &;
+auto stepped(Whole frame) -> Whole;
 
-void lay(Integer across, Float value, Whole shape);
+auto nodes() -> Vector<Node> &;
 
-auto standing(Whole at) -> Whole;
+auto seated(Whole at) -> Node *;
+
+void open(const GUI::Position &at);
+
+void walk(const GUI::Position &to);
+
+void span(const GUI::Position &from, const GUI::Position &to);
+
+auto spans() -> Flag;
+
+auto laid() -> Vector<Point>;
 
 }  // namespace SOUND::VIEWS::SIGNALS::DRAFT

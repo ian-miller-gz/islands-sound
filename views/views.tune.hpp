@@ -4,6 +4,8 @@
 
 namespace SOUND::VIEWS {
 
-auto tuned(Whole track, Whole lane, Whole placement, Float strength) -> Flag;
+void tuned(Whole track, Whole lane, Whole placement, Float strength);
+
+auto tuning(Whole track, Whole lane, Whole placement) -> Flag;
 
 }  // namespace SOUND::VIEWS

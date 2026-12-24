@@ -1,31 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cmath>
 
 #include "../fade.hpp"
-#include "timeline.internal.hpp"
+#include "timeline.excerpts.hpp"
+#include "timeline.ratio.hpp"
 
 namespace {
 using namespace SOUND;
 using ARRANGEMENT::TRACK::LANE::Clip;
+using Lanes = Vector<Vector<Float>>;
 
-constexpr Whole HALVED = 2;
 constexpr Whole LEAST = 1;
 constexpr Whole NEAR = 1;
 
-auto width(Whole frames) -> Whole {
-  return std::max(std::min<Whole>(FADE::FLOOR, frames / ::HALVED), ::LEAST);
-}
-
-void risen(TIMELINE::Laid &stretch, Whole into, Whole width) {
+void risen(Lanes &lanes, Whole into, Whole width) {
   if (into >= width) return;
-  for (Vector<Float> &lane : stretch.lanes)
+  for (Vector<Float> &lane : lanes)
     for (Whole at = 0; at < width - into && at < lane.size(); ++at)
       lane[at] *= Float(into + at) / Float(width);
 }
 
-void fallen(TIMELINE::Laid &stretch, Whole end, Whole width) {
-  for (Vector<Float> &lane : stretch.lanes) {
+void fallen(Lanes &lanes, Whole end, Whole width) {
+  for (Vector<Float> &lane : lanes) {
     const Whole until = std::min<Whole>(end, lane.size());
     for (Whole at = end > width ? end - width : 0; at < until; ++at)
       lane[at] *= Float(end - ::LEAST - at) / Float(width);
@@ -33,8 +29,7 @@ void fallen(TIMELINE::Laid &stretch, Whole end, Whole width) {
 }
 
 auto offset(const Clip &span) -> Whole {
-  if (span.ratio == Clip{}.ratio) return span.from;
-  return Whole(std::lround(std::max(Float(span.from) * span.ratio, 0.0f)));
+  return TIMELINE::RATIO::lasting(span, span.from);
 }
 
 auto continues(const Clip &before, const Clip &after) -> Flag {
@@ -62,14 +57,15 @@ auto SOUND::TIMELINE::guarded(const Vector<Clip> &clips, Whole clip)
 }
 
 void SOUND::TIMELINE::guard(
-  Laid &stretch, const Clip &span, const Piece &piece, const Guarded &ends) {
-  const Whole frames = stretch.lanes.empty() ? 0 : stretch.lanes[0].size();
-  const Whole edge = ::width(span.frames), seam = ::width(piece.carried);
-  if (ends.head) ::risen(stretch, piece.offset, edge);
-  if (piece.offset > piece.reads) ::risen(stretch, piece.reads, seam);
+  Vector<Vector<Float>> &lanes, const Clip &span, const Piece &piece,
+  const Guarded &ends) {
+  const Whole frames = lanes.empty() ? 0 : lanes[0].size();
+  const Whole edge = width(span.frames), seam = width(piece.carried);
+  if (ends.head) ::risen(lanes, piece.offset, edge);
+  if (piece.offset > piece.reads) ::risen(lanes, piece.reads, seam);
   const Whole closes = span.frames - piece.offset;
-  if (ends.tail && closes <= frames) ::fallen(stretch, closes, edge);
+  if (ends.tail && closes <= frames) ::fallen(lanes, closes, edge);
   const Whole turns = piece.carried - piece.reads;
   if (piece.offset + turns < span.frames && turns <= frames)
-    ::fallen(stretch, turns, seam);
+    ::fallen(lanes, turns, seam);
 }

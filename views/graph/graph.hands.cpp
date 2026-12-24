@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <cstdlib>
+#include <utility>
 
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
@@ -9,6 +10,7 @@
 #include "../../graph.hpp"
 #include "../../history.hpp"
 #include "../../text.hpp"
+#include "../views.refusals.hpp"
 #include "graph.internal.hpp"
 
 namespace {
@@ -18,6 +20,8 @@ constexpr STRING::Hot ADRIFT = "graph.notice.adrift";
 constexpr STRING::Hot MISSING = "graph.notice.missing";
 constexpr STRING::Hot CIRCLED = "graph.notice.circled";
 constexpr STRING::Hot CHANNELLED = "graph.notice.channelled";
+
+Map<GUI::Handle, Flag> cutting;
 
 struct End {
   String node;
@@ -49,7 +53,7 @@ void made(GUI::Handle page, const GUI::NGA::Link &link) {
     return ::said(page, TEXT::get(ADRIFT));
   const STRING::Hot refused =
     GRAPH::refusal(from.node, from.port, to.node, to.port);
-  if (refused[0] != '\0') return ::said(page, refused);
+  if (refused[0] != '\0') return ::said(page, VIEWS::REFUSALS::said(refused));
   GRAPH::hookup(from.node, from.port, to.node, to.port);
   HISTORY::record(
     {.act = "wire", .graph = {.wires = {GRAPH::held().wires.back()}}});
@@ -57,7 +61,7 @@ void made(GUI::Handle page, const GUI::NGA::Link &link) {
   ::said(page, GRAPH::dormant(drawn) ? TEXT::get(CIRCLED) : String());
 }
 
-void parted(GUI::Handle page, const GUI::NGA::Link &link) {
+void parted(GUI::Handle page, const GUI::NGA::Link &link, Vector<Wire> &gone) {
   const End from = ::ended(link.from, VIEWS::WIRED::OUT);
   const End to = ::ended(link.to, VIEWS::WIRED::IN);
   if (from.node.empty() || to.node.empty())
@@ -67,16 +71,23 @@ void parted(GUI::Handle page, const GUI::NGA::Link &link) {
       page,
       TEXT::get(
         GRAPH::hears(to.node, from.node, from.port) ? CHANNELLED : MISSING));
-  HISTORY::record(
-    {.act = "unwire",
-     .verb = Edit::REMOVED,
-     .graph = {
-       .wires = {
-         {.from = from.node,
-          .out = from.port,
-          .to = to.node,
-          .in = to.port}}}});
+  gone.push_back({from.node, from.port, to.node, to.port});
   ::said(page, "");
+}
+
+void severed(GUI::Handle page, const Vector<GUI::NGA::Link> &cut) {
+  Vector<Wire> gone;
+  for (const GUI::NGA::Link &link : cut) ::parted(page, link, gone);
+  Flag &open = ::cutting[page];
+  if (!gone.empty()) {
+    if (!std::exchange(open, true)) HISTORY::begin();
+    HISTORY::record(
+      {.act = "unwire", .verb = Edit::REMOVED, .graph = {.wires = gone}});
+  }
+  if (open && !GUI::GET::held(page)) {
+    open = false;
+    HISTORY::end();
+  }
 }
 
 }  // namespace
@@ -86,7 +97,7 @@ auto SOUND::VIEWS::WIRED::hands() -> Flag {
   const Vector<GUI::NGA::Link> drawn = GUI::NGA::GET::joined(page);
   const Vector<GUI::NGA::Link> cut = GUI::NGA::GET::cut(page);
   for (const GUI::NGA::Link &link : drawn) ::made(page, link);
-  for (const GUI::NGA::Link &link : cut) ::parted(page, link);
+  ::severed(page, cut);
   carried(page);
   const Flag clicked = pinned();
   return !drawn.empty() || !cut.empty() || clicked;

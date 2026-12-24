@@ -18,4 +18,6 @@ void note(GUI::Handle page, const String &id, const String &key);
 
 void rows(GUI::Handle page);
 
+void relay(GUI::Handle page);
+
 }  // namespace SOUND::VIEWS::TOOLTIPS

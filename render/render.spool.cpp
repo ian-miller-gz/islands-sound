@@ -34,7 +34,7 @@ void fed(const Vector<TIMELINE::Sounding> &run) {
 
 void fed(const Vector<TIMELINE::Laid> &run) {
   for (const TIMELINE::Laid &stretch : run)
-    GRAPH::develop(stretch.root, stretch.lane, stretch.at, stretch.lanes);
+    GRAPH::develop(stretch.root, stretch.lane, stretch.at, stretch.excerpts);
 }
 
 void aimed(const TIMELINE::Sent &edge) {
@@ -77,9 +77,12 @@ auto SOUND::RENDER::threading() -> Flag {
   for (const String &node : owed) GRAPH::clear(node);
   const Whole frames = ::reach();
   const Inventory &pool = INVENTORY::held();
-  ::fed(TIMELINE::roll(pool, 0, frames, TRANSPORT::held().tempos, owed));
+  const Vector<TIMELINE::Sent> turns = sent(pool, 0, frames, owed);
+  ::fed(sustained(
+    TIMELINE::roll(pool, 0, frames, TRANSPORT::held().tempos, owed), turns,
+    frames));
   ::fed(TIMELINE::lay(pool, 0, frames, owed));
-  ::fed(sent(pool, 0, frames, owed));
+  ::fed(turns);
   ::fed(TIMELINE::dial(pool, 0, frames, RENDER::BLOCK, owed));
   rested(owed);
   GRAPH::sort(owed);

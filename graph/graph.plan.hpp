@@ -13,12 +13,19 @@ struct Cut {
   Whole channel = NONE;
 };
 
+struct Exit {
+  Whole root = NONE;
+  Flag metered = false;
+};
+
 struct Plan {
   Vector<Node> nodes;
   Vector<Wire> wires;
   Vector<Whole> sources;
   Vector<Vector<Whole>> feeds;
   Vector<Vector<Hearing>> hearings;
+  Vector<Exit> exits;
+  Vector<Whole> devices;
   Vector<Vector<Cut>> cuts;
   Vector<Stand *> stands;
   Vector<Whole> order;
@@ -31,6 +38,8 @@ auto played() -> const Plan &;
 void plan(const Vector<Whole> &order, Flag whole);
 
 void cuts(const Plan &before, Plan &after);
+
+void staged(Plan &plan);
 
 namespace GET {
 
@@ -62,7 +71,7 @@ auto instance(Whole node) -> void *;
 
 auto developed(Whole node, Whole out) -> const Vector<AUDIO::PLUGIN::Event> &;
 
-auto laid(Whole node, Whole out) -> const Vector<Vector<Float>> &;
+auto laid(Whole node, Whole out) -> const Vector<Excerpt> &;
 
 auto dialled(Whole node) -> const Vector<AUDIO::PLUGIN::Event> &;
 

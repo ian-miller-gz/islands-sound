@@ -11,7 +11,7 @@ using VIEWS::SPLIT::UPPER;
 
 constexpr Whole CYCLE = 6, TAKE = 8;
 constexpr Whole PANEL = 'J';
-constexpr Whole FIRST = '1', SECOND = '2', THIRD = '3', FOURTH = '4';
+constexpr Whole FIRST = '1', SECOND = '2', THIRD = '3', FOURTH = '4', FIFTH = '5';
 
 struct Keyed {
   Flag hold = false;
@@ -80,6 +80,7 @@ constexpr Key KEYS[] = {
   {{.code = ::SECOND, .control = true}, ::chosen, "view"},
   {{.code = ::THIRD, .control = true}, ::chosen, "view"},
   {{.code = ::FOURTH, .control = true}, ::chosen, "view"},
+  {{.code = ::FIFTH, .control = true}, ::chosen, "mixer"},
   {{.code = ::PANEL, .control = true, .shift = true}, ::widened, "widen"}};
 
 [[maybe_unused]] const Flag listed =

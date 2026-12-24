@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include <island/gui/tip.hpp>
-
 #include "../views.letters.hpp"
 #include "params.panels.hpp"
 
@@ -33,13 +31,4 @@ auto SOUND::VIEWS::RACK::cut(GUI::Handle page, const Row &row, Float column)
   -> String {
   return LETTERS::cropped(
     titled(row), column - ::inset(page) - RIG::AIR, RIG::LETTER);
-}
-
-void SOUND::VIEWS::RACK::title(
-  GUI::Handle page, const String &cell, const Row &row, Float column) {
-  const String id = cell + "." + NAMED;
-  const String whole = titled(row);
-  const String shown = cut(page, row, column);
-  GUI::set(page, id.c_str(), GUI::Text{shown});
-  GUI::TIP::note(page, id.c_str(), shown == whole ? String() : whole);
 }

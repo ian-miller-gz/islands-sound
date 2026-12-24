@@ -8,7 +8,6 @@ using namespace SOUND;
 
 void send(CONTROL::Live &live, const AUDIO::PLUGIN::Event &edge) {
   live.arrived.push_back({edge});
-  CONTROL::capture(edge);
 }
 
 void release(CONTROL::Live &live, Whole pitch) {

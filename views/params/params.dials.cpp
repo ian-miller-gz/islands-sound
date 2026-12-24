@@ -2,93 +2,82 @@
 #include "../../commands.hpp"
 #include "../../control.hpp"
 #include "../../graph.hpp"
-#include "../../render.hpp"
-#include "../../timeline.hpp"
-#include "../../transport.hpp"
 #include "params.internal.hpp"
 #include "params.overruled.hpp"
+#include "params.paced.hpp"
 
 namespace {
 using namespace SOUND;
+using VIEWS::RACK::Row;
+using VIEWS::RACK::Standing;
 
-auto instant() -> Whole {
-  const TRANSPORT::Marker marker = TRANSPORT::marker();
-  return marker.playing ? marker.position : TRANSPORT::mark();
+auto said(const Row &row, const Standing &standing) -> String {
+  if (standing.paced) return VIEWS::RACK::spoken(standing.published);
+  const String reading = GRAPH::INSTANCE::reading(row.node, row.parameter);
+  if (standing.value == GRAPH::INSTANCE::held(row.node, row.parameter))
+    return reading;
+  return VIEWS::RIG::worded(standing.published, standing.value, reading);
 }
 
-void rested(
-  GUI::Handle page, const String &cell, const String &dial,
-  const VIEWS::RACK::Row &row) {
-  if (String(GUI::GET::editing(page)) != dial || !GUI::GET::seated(page))
-    return;
-  const String run = VIEWS::RACK::fitted(page, cell, row);
-  GUI::set(page, dial.c_str(), GUI::Text{run});
-  GUI::set(page, dial.c_str(), GUI::Caret{.at = run.size(), .from = 0});
+void beside(
+  GUI::Handle page, const String &cell, const Row &row, Standing &standing) {
+  using namespace VIEWS::RACK;
+  mark(page, cell, standing.published);
+  bound(page, cell, row, standing);
+  arm(page, cell, row, standing);
+  if (overruled(page, cell, row, standing)) standing = read(row);
+  scripted(page, cell, row, standing);
+  if (typed(page, cell, row, standing)) standing = read(row);
 }
 
 }  // namespace
 
 auto SOUND::VIEWS::RACK::described(const Row &row) -> AUDIO::PLUGIN::Control {
-  const AUDIO::PLUGIN::Plug &surface = *GRAPH::offered(row.node)->surface;
-  AUDIO::PLUGIN::Control published;
-  if (
-    surface.control == nullptr ||
-    !surface.control(GRAPH::instance(row.node), row.parameter, published))
-    return {};
-  return published;
+  return GRAPH::INSTANCE::described(row.node, row.parameter);
+}
+
+auto SOUND::VIEWS::RACK::titled(const Row &row) -> String {
+  return GRAPH::INSTANCE::named(row.node, row.parameter);
+}
+
+auto SOUND::VIEWS::RACK::read(const Row &row) -> Standing {
+  Standing standing = {
+    .published = described(row),
+    .binding = CONTROL::MAP::bound(row),
+    .value = COMMANDS::sounded(row, VIEWS::instant()).value,
+    .paced = paced(row)};
+  standing.said = ::said(row, standing);
+  return standing;
 }
 
 void SOUND::VIEWS::RACK::moved(const Row &row, Float value) {
-  CONTROL::SCRIPT::release(addressed(row));
+  CONTROL::SCRIPT::release(row);
+  using CONTROL::Hand;
+  if (COMMANDS::played(row.node, row.parameter, value, Hand::STAYS)) return;
   COMMANDS::dialled(row.node, row.parameter, value);
   COMMANDS::overrule(row.node, row.parameter);
 }
 
-auto SOUND::VIEWS::RACK::offered(const Row &row) -> CONTROL::Offer {
-  const TIMELINE::Governed governed =
-    RENDER::governed(addressed(row), ::instant());
-  return {
-    .governed = governed.stated,
-    .curve = governed.value,
-    .memory = GRAPH::remembered(row.node, row.parameter)};
-}
-
-auto SOUND::VIEWS::RACK::held(const Row &row) -> Float {
-  return CONTROL::sounding(addressed(row), offered(row)).value;
-}
-
-auto SOUND::VIEWS::RACK::shown(const Row &row) -> String {
-  const AUDIO::PLUGIN::Plug &surface = *GRAPH::offered(row.node)->surface;
-  void *instance = GRAPH::instance(row.node);
-  const Float value = held(row);
-  const Float adopted = GRAPH::remembered(row.node, row.parameter);
-  const String reading = surface.reading == nullptr
-                           ? String()
-                           : surface.reading(instance, row.parameter);
-  return value == adopted ? reading
-                          : RIG::worded(described(row), value, reading);
-}
-
 void SOUND::VIEWS::RACK::turn(
-  GUI::Handle page, const String &cell, const Row &row) {
-  if (head(row)) return;
+  GUI::Handle page, const String &cell, const Row &row, Standing &standing) {
+  if (standing.paced) return pace(page, cell, standing);
   const String dial = cell + "." + DIALLED;
-  const AUDIO::PLUGIN::Control published = described(row);
-  GUI::set(page, dial.c_str(), RIG::dressed(page, published));
-  mark(page, cell, published);
-  bound(page, cell, row);
-  arm(page, cell, row);
-  overruled(page, cell, row);
-  scripted(page, cell, row);
-  typed(page, cell, row);
+  GUI::set(page, dial.c_str(), RIG::dressed(page, standing.published));
+  ::beside(page, cell, row, standing);
   if (GUI::GET::dialled(page, dial.c_str())) {
-    RACK::dial(row, RIG::read(published, GUI::GET::value(page, dial.c_str())));
-    return ::rested(page, cell, dial, row);
+    const Float held = GUI::GET::value(page, dial.c_str());
+    const Flag rested = RIG::rested(page, dial);
+    (rested ? moved : RACK::dial)(row, RIG::read(standing.published, held));
+    standing = read(row);
+    if (!RIG::typing(page, dial)) return;
+    return RIG::fill(page, dial, fitted(page, cell, standing));
   }
-  RIG::stand(page, dial, published, held(row));
-  if (RIG::chosen(page, cell, published, held(row))) return;
-  if (String(GUI::GET::editing(page)) != dial || !GUI::GET::seated(page))
-    GUI::set(
-      page, dial.c_str(),
-      GUI::Text{RIG::lamped(published, held(row), fitted(page, cell, row))});
+  const Flag choice = RIG::listed(standing.published);
+  RIG::draw(
+    page, cell,
+    {.published = standing.published,
+     .value = standing.value,
+     .choice = choice,
+     .said = standing.said});
+  if (!choice) follows(page, cell, row);
 }

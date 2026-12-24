@@ -10,10 +10,8 @@ using VIEWS::ENDS::Bed;
 using VIEWS::ENDS::Pool;
 
 constexpr STRING::Hot GROUND = "chrome";
-constexpr STRING::Hot INKED = "endline";
 constexpr STRING::Hot HELD = "endhead";
 constexpr STRING::Hot GRIPPED = "endgrip";
-constexpr Float UNWORN = -1.0f;
 constexpr Float DOTTED = 1.5f;
 
 void stand(GUI::Handle page, const Bed &bed, Whole row) {
@@ -28,7 +26,6 @@ void stand(GUI::Handle page, const Bed &bed, Whole row) {
   GUI::set(page, grip.c_str(), GUI::Axis{.across = true});
   const String run = grip + "." + VIEWS::ENDS::RUN;
   BOARDS::place(page, grip.c_str(), "stroke", run, {}, {});
-  GUI::set(page, run.c_str(), GUI::Style{::INKED});
   GUI::set(page, run.c_str(), GUI::Dash{::DOTTED});
   const String head = grip + "." + VIEWS::ENDS::HEAD;
   BOARDS::place(page, grip.c_str(), "panel", head, {}, {});
@@ -42,7 +39,7 @@ auto SOUND::VIEWS::ENDS::bedded(const Bed &bed) -> String {
 }
 
 auto SOUND::VIEWS::ENDS::headed(const Bed &bed) -> Float {
-  return bed.scale > 0.0f ? HEADED / bed.scale : HEADED;
+  return bed.scale > 0.0f ? bed.grip / bed.scale : bed.grip;
 }
 
 auto SOUND::VIEWS::ENDS::named(const Bed &bed, Whole row) -> String {
@@ -57,7 +54,7 @@ void SOUND::VIEWS::ENDS::build(
   BOARDS::sweep(page, ground.c_str(), count, pool.stood);
   for (Whole row = pool.stood; row < count; ++row) ::stand(page, bed, row);
   pool.stood = count;
-  pool.worn.resize(count, ::UNWORN);
+  pool.worn.resize(count, UNWORN);
 }
 
 void SOUND::VIEWS::ENDS::bare(GUI::Handle page, const Bed &bed, Pool &pool) {

@@ -4,6 +4,8 @@
 
 namespace SOUND::TIMELINE {
 
+auto stamped(const ARRANGEMENT::Track &track, Whole kind) -> String;
+
 auto channel(Whole track, Whole lane, Whole channel) -> Flag;
 
 auto force(Whole track, Whole lane, const Force &force) -> Flag;

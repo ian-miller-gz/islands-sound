@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/gui/nga.hpp>
 
+#include "../../history.hpp"
 #include "piano.loudness.hpp"
 
 namespace {
@@ -29,12 +30,6 @@ void opened(Turned &run, Whole row) {
   run = {row, true, row};
 }
 
-auto over(GUI::Handle page) -> Flag {
-  const String id = GUI::GET::hover(page);
-  return id == LOUDNESS::STRIP || id.starts_with(LOUDNESS::STEMS) ||
-         id.starts_with(LOUDNESS::HEADS);
-}
-
 auto above(GUI::Handle page) -> Flag {
   const GUI::Position spot = GUI::GET::spot(page);
   const GUI::Position at = GUI::GET::origin(page, LOUDNESS::STRIP);
@@ -53,8 +48,10 @@ auto steps(const GUI::NGA::Wheel &turn) -> Float {
 void SOUND::VIEWS::ROLL::LOUDNESS::wheel(
   GUI::Handle page, const Vector<Stem> &stems) {
   Turned &run = ::turned();
-  if (GUI::GET::pressed(page) || !::above(page)) ::closed(run);
-  if (GUI::GET::pressed(page) || !::over(page)) run.row = NONE;
+  if (MODE::editing()) return ::closed(run);
+  const Flag left = GUI::GET::pressed(page) || !::above(page);
+  if (left) ::closed(run);
+  if (left) run.row = NONE;
   const GUI::NGA::Wheel turn = GUI::NGA::GET::wheel(page, STRIP);
   if (turn.turns == ::STILL) return;
   const Stem *stem = grasped(page, stems, turn.across, turn.down);

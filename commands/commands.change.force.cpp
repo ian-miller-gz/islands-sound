@@ -38,7 +38,7 @@ auto spoken(const Force &force) -> String {
   return std::format("{} {}", ::MODES[force.mode], force.amount);
 }
 
-auto read(const String &value) -> Force {
+auto fetched(const String &value) -> Force {
   std::istringstream said(value);
   String mode;
   Force force;
@@ -60,7 +60,7 @@ auto SOUND::COMMANDS::CHANGE::forced(const Change &change) -> String {
 auto SOUND::COMMANDS::CHANGE::forced(const Change &change, const String &value)
   -> Flag {
   const ::Where found = ::where(change);
-  const Force force = ::read(value);
+  const Force force = ::fetched(value);
   if (!TIMELINE::force(found.track, found.lane, force)) return false;
   GRAPH::force(TIMELINE::held().tracks[found.track].root, found.lane, force);
   return true;

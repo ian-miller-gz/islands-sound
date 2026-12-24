@@ -6,22 +6,13 @@
 #include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
+#include "wave.held.hpp"
 #include "wave.internal.hpp"
 
 namespace {
 using namespace SOUND;
 namespace WAVE = SOUND::VIEWS::WAVE;
-
-Whole picked = NONE;
-
-auto under(const Vector<WAVE::Clip> &seated, Float at) -> Whole {
-  for (Whole row = 0; row < seated.size(); ++row)
-    if (
-      at >= Float(seated[row].at) &&
-      at < Float(seated[row].at + seated[row].frames))
-      return row;
-  return NONE;
-}
+namespace LANE = SOUND::VIEWS::LANE;
 
 auto slipped(const WAVE::Clip &clip, Float travel) -> Whole {
   const Inventory &pool = INVENTORY::held();
@@ -33,23 +24,29 @@ auto slipped(const WAVE::Clip &clip, Float travel) -> Whole {
   return Whole(at < 0 ? at + length : at);
 }
 
-void slip(Whole row, const WAVE::Clip &was, Float travel) {
+auto slip(
+  const Vector<WAVE::Clip> &seated, const GUI::SAC::STROKE::Gesture &gesture)
+  -> WAVE::Held {
+  const Whole row = WAVE::under(seated, gesture.from.at.x);
+  if (row == NONE) return {};
+  const WAVE::Clip &was = seated[row];
   WAVE::Clip now = was;
-  now.from = ::slipped(was, travel);
-  if (now.from != was.from) WAVE::retouch(row, was, now, WAVE::SLIP);
+  if (gesture.dragged) now.from = ::slipped(was, WAVE::travelled(gesture));
+  return {WAVE::SLIP, row, was, now, now.from != was.from};
+}
+
+auto aimed(const GUI::SAC::STROKE::Gesture &gesture) -> WAVE::Held {
+  if (!gesture.standing && !gesture.closed) return {};
+  const Vector<WAVE::Clip> seated = WAVE::placed();
+  for (const auto hand : {WAVE::stretch, WAVE::fade, ::slip}) {
+    const WAVE::Held held = hand(seated, gesture);
+    if (held.row == NONE) continue;
+    return LANE::GET::admitted(seated[held.row].at) ? held : WAVE::Held{};
+  }
+  return {};
 }
 
 }  // namespace
-
-auto SOUND::VIEWS::WAVE::chosen() -> Whole {
-  return ::picked < placed().size() ? ::picked : NONE;
-}
-
-void SOUND::VIEWS::WAVE::choose(const GUI::SAC::STROKE::Gesture &gesture) {
-  if (!gesture.opened) return;
-  const Whole row = ::under(placed(), gesture.from.at.x);
-  if (row != NONE) ::picked = row;
-}
 
 void SOUND::VIEWS::WAVE::retouch(
   Whole row, const Clip &was, const Clip &now, STRING::Hot act) {
@@ -76,12 +73,10 @@ void SOUND::VIEWS::WAVE::hands() {
      SLIP,
      {COLUMN / scale, deep()},
      GUI::SAC::STROKE::Mode::BOARD});
-  const GUI::SAC::STROKE::Gesture gesture = VIEWS::GET::gesture();
+  const GUI::SAC::STROKE::Gesture gesture = stroke();
   choose(gesture);
-  if (stretch(gesture)) return;
-  if (!gesture.closed || !gesture.dragged || fade(gesture)) return;
-  const Vector<Clip> seated = placed();
-  const Whole row = ::under(seated, gesture.from.at.x);
-  if (row == NONE || !LANE::GET::admitted(seated[row].at)) return;
-  ::slip(row, seated[row], gesture.to.at.x - gesture.from.at.x);
+  const Held now = ::aimed(gesture);
+  hold(gesture.closed ? Held{} : now);
+  if (gesture.closed && now.changed)
+    retouch(now.row, now.was, now.now, now.act);
 }

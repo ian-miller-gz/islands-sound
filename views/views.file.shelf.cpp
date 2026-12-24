@@ -5,7 +5,7 @@
 #include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 
 namespace {
 using namespace SOUND;
@@ -24,6 +24,15 @@ Flag up = false;
 Vector<String> names;
 
 void listed() { ::names = SESSION::names(); }
+
+void marked(GUI::Handle page) {
+  const auto row = std::ranges::find(::names, SESSION::latest());
+  GUI::set(page, ::ROWS, GUI::Rows{::names.size()});
+  GUI::set(
+    page, ::ROWS,
+    GUI::Cursor{
+      row == ::names.end() ? GUI::Cursor::NONE : Whole(row - ::names.begin())});
+}
 
 void sized(GUI::Handle page) {
   const Float step =
@@ -56,7 +65,7 @@ void SOUND::VIEWS::FILE::shelve() {
   ::listed();
   retitle(String());
   GUI::set(document(), ::NOTE, GUI::Text{String()});
-  GUI::set(document(), ::ROWS, GUI::Cursor{GUI::Cursor::NONE});
+  ::marked(document());
 }
 
 void SOUND::VIEWS::FILE::relisted(const String &note) {

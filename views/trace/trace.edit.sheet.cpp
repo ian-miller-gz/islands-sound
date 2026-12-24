@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../commands.hpp"
+#include "../../history.hpp"
 #include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "trace.edit.hpp"
@@ -11,7 +12,7 @@ namespace EDIT = SOUND::VIEWS::TRACE::EDIT;
 
 constexpr STRING::Hot KINDED = "trace.edit.kind";
 constexpr STRING::Hot ADMIT = "trace.edit.admit";
-constexpr STRING::Hot LIT = "loose";
+constexpr STRING::Hot LIT = "selected";
 constexpr STRING::Hot PLAIN = "place";
 constexpr STRING::Hot LADEN = "trace.edit.note.laden";
 constexpr STRING::Hot KINDS = "trace.edit.kind";
@@ -23,6 +24,18 @@ auto unique(const String &name) -> String {
        TIMELINE::held().tracks[held.track].lanes)
     names.push_back(lane.name);
   return VIEWS::unique(names, name, held.lane);
+}
+
+void written(
+  const EDIT::Sheet &kept, const String &name,
+  const ARRANGEMENT::TRACK::Lane &lane) {
+  if (!name.empty() && name != kept.called)
+    COMMANDS::named(kept.track, kept.lane, ::unique(name));
+  if (kept.admitting != EDIT::admits())
+    COMMANDS::admitted(kept.track, kept.lane, kept.admitting);
+  if (kept.channel != lane.channel)
+    COMMANDS::channel(kept.track, kept.lane, EDIT::spoken(kept.channel));
+  COMMANDS::forced(kept.track, kept.lane, kept.force);
 }
 
 }  // namespace
@@ -38,19 +51,17 @@ void SOUND::VIEWS::TRACE::EDIT::lowered(GUI::Handle page) {
 void SOUND::VIEWS::TRACE::EDIT::accepted(GUI::Handle page) {
   const ARRANGEMENT::TRACK::Lane *lane = held();
   if (lane == nullptr) return lowered(page);
+  const ARRANGEMENT::TRACK::Lane stood = *lane;
   const Sheet &kept = sheet();
-  const String name = GUI::GET::text(page, NAMED);
-  if (!name.empty() && name != lane->name)
-    COMMANDS::named(kept.track, kept.lane, ::unique(name));
-  if (
-    kept.kind != lane->kind &&
-    !COMMANDS::recast(kept.track, kept.lane, kept.kind)) {
-    GUI::set(page, NOTE, GUI::Text{TEXT::get(::LADEN)});
-    return;
+  HISTORY::begin();
+  const Flag fits = kept.kind == stood.kind ||
+                    COMMANDS::recast(kept.track, kept.lane, kept.kind);
+  if (fits) {
+    ::written(kept, GUI::GET::text(page, NAMED), stood);
+    rewired();
   }
-  if (kept.admitting != admits())
-    COMMANDS::admitted(kept.track, kept.lane, kept.admitting);
-  COMMANDS::forced(kept.track, kept.lane, kept.force);
+  HISTORY::end();
+  if (!fits) return void(GUI::set(page, NOTE, GUI::Text{TEXT::get(::LADEN)}));
   lowered(page);
 }
 

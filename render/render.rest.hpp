@@ -11,6 +11,10 @@ struct Spanned {
 
 auto spanned() -> Vector<Spanned>;
 
+auto addressed(const Vector<Spanned> &spans) -> Vector<Address>;
+
+auto resting(const Address &address) -> Float;
+
 auto covered(const Vector<Spanned> &spans, const Address &address, Whole at)
   -> Flag;
 

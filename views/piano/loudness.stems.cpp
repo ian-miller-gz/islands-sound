@@ -50,18 +50,6 @@ void placed(GUI::Handle page, Whole at, const LOUDNESS::Stem &stem) {
 
 }  // namespace
 
-auto SOUND::VIEWS::ROLL::LOUDNESS::gathered() -> Vector<Stem> {
-  Vector<Stem> stems;
-  const Vector<Pip> &plates = ROLL::plates();
-  for (Whole row = 0; row < plates.size(); ++row) {
-    const SYSTEMS::Place at = SYSTEMS::placed(plates[row].at);
-    if (plates[row].stock == NONE || plates[row].index == NONE) continue;
-    if (at.system == GET::system())
-      stems.push_back({row, plates[row].stock, plates[row].index, at.x});
-  }
-  return stems;
-}
-
 void SOUND::VIEWS::ROLL::LOUDNESS::seat(
   GUI::Handle page, const Vector<Stem> &stems) {
   if (VIEWS::reborn(::pool())) ::worn().clear();
@@ -87,6 +75,7 @@ void SOUND::VIEWS::ROLL::LOUDNESS::bare(GUI::Handle page) {
   crown(page, {}, 0);
   if (::pool().stood != 0) ::built(page, 0);
   ::shown().clear();
+  cleared();
   value(page, {});
 }
 

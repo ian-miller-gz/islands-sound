@@ -4,13 +4,16 @@
 
 #include "../kind.hpp"
 #include "views.hotkeys.hpp"
+#include "views.settings.colours.hpp"
 #include "views.settings.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot THEMED[] = {
-  "settings.themed", "settings.own", "settings.shaded", "settings.shade"};
+constexpr STRING::Hot THEMED[] = {"settings.themed",     "settings.own",
+                                  "settings.shaded",     "settings.shade",
+                                  "settings.theme.note", "settings.colours",
+                                  "settings.moved",      "settings.motion"};
 constexpr STRING::Hot LISTED[] = {"settings.keys"};
 constexpr STRING::Hot HEARD[] = {
   "settings.buffered",         "settings.buffer.64",
@@ -18,7 +21,18 @@ constexpr STRING::Hot HEARD[] = {
   "settings.buffer.512",       "settings.buffer.1024",
   "settings.buffer.64.time",   "settings.buffer.128.time",
   "settings.buffer.256.time",  "settings.buffer.512.time",
-  "settings.buffer.1024.time", "settings.device"};
+  "settings.buffer.1024.time", "settings.device",
+  "settings.outputs.head",     "settings.outputs",
+  "settings.inputs.head",      "settings.inputs",
+  "settings.offset.head",      "settings.offset",
+  "settings.offset.unit",      "settings.offset.measure",
+  "settings.cache.head",       "settings.cache.used",
+  "settings.cache.off",        "settings.cache.1",
+  "settings.cache.4",          "settings.cache.16",
+  "settings.cache.clear"};
+constexpr STRING::Hot DEVELOPED[] = {
+  "settings.developed", "settings.developer"};
+static_assert(SOUND::KIND::named(DEVELOPED));
 static_assert(SOUND::KIND::named(THEMED));
 static_assert(SOUND::KIND::named(LISTED));
 static_assert(SOUND::KIND::named(HEARD));
@@ -41,10 +55,12 @@ struct Tab {
 };
 
 const Tab PAGES[] = {
-  {"settings.theme.tab", ::THEMED},
+  {"settings.theme.tab", ::THEMED, VIEWS::COLOURS::stood,
+   VIEWS::COLOURS::turned},
   {"settings.keys.tab", ::LISTED, VIEWS::HOTKEYS::stood,
    VIEWS::HOTKEYS::turned},
-  {"settings.audio.tab", ::HEARD, VIEWS::AUDIO::stood, VIEWS::AUDIO::turned}};
+  {"settings.audio.tab", ::HEARD, VIEWS::AUDIO::stood, VIEWS::AUDIO::turned},
+  {"settings.developer.tab", ::DEVELOPED, ::idle, VIEWS::DEVELOPED::turned}};
 
 Whole standing = VIEWS::TABS::THEME;
 

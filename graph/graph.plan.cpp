@@ -36,6 +36,7 @@ void copied(GRAPH::Plan &plan, const Vector<Whole> &order, Flag whole) {
   plan.stands = GRAPH::GET::seated();
   for (GRAPH::Stand *stand : plan.stands) GRAPH::FAULTS::carried(*stand);
   plan.order = order;
+  GRAPH::staged(plan);
   plan.whole = whole;
   plan.count = ++::counted;
 }

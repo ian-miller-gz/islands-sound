@@ -15,7 +15,6 @@ auto paced(const Vector<Tempo> &tempos) -> Float;
 auto paced(const Vector<Tempo> &tempos, Whole at) -> Float;
 auto metred(const Vector<Metre> &metres) -> Metre;
 auto metred(const Vector<Metre> &metres, Whole at) -> Metre;
-auto keyed(const Vector<Key> &keys) -> Key;
 auto keyed(const Vector<Key> &keys, Whole at) -> Key;
 
 auto placed(Vector<Tempo> &tempos, const Tempo &row) -> Whole;
@@ -36,13 +35,24 @@ auto snapped(const Key &key, Whole pitch) -> Whole;
 
 auto classed(STRING::Hot name) -> Whole;
 
-auto classed(Whole tonic) -> STRING::Hot;
+struct Spelling {
+  Whole letter = 0;
+  Integer bend = 0;
+};
+
+constexpr Whole LETTERS = 7;
+
+auto spelled(const Key &key, Whole pitch) -> Spelling;
+
+auto classed(const Key &key, Whole pitch) -> String;
+
+auto named(const Key &key) -> String;
+
+auto named(const Key &key, Whole pitch) -> String;
 
 auto write(Score &score, const Note &note) -> Whole;
 
 auto move(Score &score, Whole index, Whole at, Whole pitch) -> Whole;
-
-auto land(Score &score, Whole index, Whole at, Whole pitch) -> Whole;
 
 struct Landing {
   Whole index = NONE, at = 0, pitch = 0;

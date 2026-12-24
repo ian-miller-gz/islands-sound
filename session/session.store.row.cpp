@@ -9,14 +9,14 @@ using namespace SOUND::SESSION;
 namespace {
 
 constexpr STRING::Hot SPOKEN[] = {
-  FIELD::SCHEMED, FIELD::SETTING, FIELD::FROM,   FIELD::TO,    FIELD::LOOPING,
-  FIELD::TEMPO,   FIELD::TRACKS,  FIELD::STOCKS, FIELD::CLIPS, FIELD::RECENTS,
+  FIELD::SCHEMED, FIELD::SETTING, FIELD::FROM,   FIELD::TO,     FIELD::LOOPING,
+  FIELD::TEMPO,   FIELD::TRACKS,  FIELD::STOCKS, FIELD::CLIPS,  FIELD::RECENTS,
   FIELD::VALUES,  FIELD::HISTORY, FIELD::UNDONE, FIELD::WIRING, FIELD::STAMP};
 static_assert(SOUND::KIND::named(SPOKEN));
 
 }  // namespace
 
-auto SOUND::SESSION::written(const Session &document) -> FIELDS::Map {
+auto SOUND::SESSION::written(const Parts &document) -> FIELDS::Map {
   const SOUND::History &history = document.history;
   const Whole kept =
     std::min<Whole>(HISTORY::HORIZON, Whole(history.edits.size()));
@@ -32,6 +32,13 @@ auto SOUND::SESSION::written(const Session &document) -> FIELDS::Map {
     spliced(written(history, HISTORY::HORIZON), FIELD::HISTORY);
   row[FIELD::UNDONE] = std::min<Whole>(history.undone, kept);
   return row;
+}
+
+auto SOUND::SESSION::written(const Session &document) -> FIELDS::Map {
+  return written(
+    Parts{
+      document.arrangement, document.graph, document.history,
+      document.inventory, document.setting, document.values, document.recents});
 }
 
 auto SOUND::SESSION::unspoken(const FIELDS::Map &row) -> FIELDS::Map {

@@ -2,16 +2,29 @@
 #pragma once
 #include <cartridge/interface.hpp>
 #include "commands/commands.aim.hpp"
+#include "commands/commands.answer.hpp"
+#include "commands/commands.automate.hpp"
+#include "commands/commands.await.hpp"
 #include "commands/commands.channel.hpp"
 #include "commands/commands.colour.hpp"
+#include "commands/commands.counted.hpp"
 #include "commands/commands.hush.hpp"
+#include "commands/commands.imported.hpp"
+#include "commands/commands.left.hpp"
+#include "commands/commands.measure.hpp"
 #include "commands/commands.events.door.hpp"
+#include "commands/commands.exports.form.hpp"
 #include "commands/commands.force.hpp"
+#include "commands/commands.grid.hpp"
 #include "commands/commands.group.hpp"
 #include "commands/commands.offer.hpp"
+#include "commands/commands.sing.hpp"
 #include "commands/commands.sounding.hpp"
 #include "commands/commands.script.hpp"
+#include "commands/commands.song.hpp"
 #include "commands/commands.split.hpp"
+#include "commands/commands.titled.hpp"
+#include "commands/commands.tune.hpp"
 #include "commands/commands.wires.hpp"
 #include "graph.hpp"
 
@@ -24,16 +37,16 @@ void open(SHELL::Session &session);
 void saved(SHELL::Session &session);
 void husks(SHELL::Session &session);
 
-auto save(const String &name) -> String;
-auto open(const String &name) -> String;
+auto save(const String &name) -> Answer;
+auto open(const String &name) -> Answer;
 void fresh();
 void fresh(SHELL::Session &session);
 
-void settled();
+void settled(Flag lacking = false);
 void checkpoint();
 void checkpoint(SHELL::Session &session);
 void recovery(SHELL::Session &session);
-auto recover(const String &name) -> String;
+auto recover(const String &key) -> Answer;
 void recover(SHELL::Session &session);
 
 auto moved() -> Whole;
@@ -45,18 +58,30 @@ void unsaved(SHELL::Session &session);
 
 auto owed() -> Flag;
 auto offers() -> Whole;
-auto answer(Flag take) -> String;
+auto answer(Flag take) -> Answer;
 void loosed();
+
+namespace OWED {
+
+auto keys() -> const Vector<String> &;
+
+}  // namespace OWED
 
 void leaving();
 
-auto unused() -> Whole;
-auto prune() -> String;
+void closing();
+void discard();
 
-auto unfit(const String &name) -> STRING::Hot;
-void shed(const Vector<String> &paths);
-auto erase(const String &name) -> String;
-auto rename(const String &from, const String &to) -> String;
+auto unbacked() -> Flag;
+
+auto unused() -> Whole;
+auto prune() -> Answer;
+
+auto unfit(const String &name) -> Answer;
+
+void shed(Vector<String> paths);
+auto erase(const String &name) -> Answer;
+auto rename(const String &from, const String &to) -> Answer;
 
 void said(SHELL::Session &session, const String &lines);
 
@@ -64,6 +89,12 @@ void stand(SHELL::Session &session, const Graph &plan);
 
 void tend();
 void land();
+
+struct Outcome {
+  Whole takes = 0, lost = 0;
+  Flag kept = false;
+};
+auto outcome() -> const Outcome &;
 
 void timing(SHELL::Session &session);
 void play(SHELL::Session &session);
@@ -112,6 +143,9 @@ void bounce(SHELL::Session &session);
 auto root(Whole track, const String &name) -> String;
 
 auto laned(Whole track, Whole kind) -> Whole;
+
+auto laned(Whole track, Whole kind, const String &name, const String &map)
+  -> Whole;
 auto landing(Whole track, Whole kind) -> Whole;
 void covered(Whole track, Whole lane, Whole opens, Whole closes);
 
@@ -121,7 +155,6 @@ auto bypassed(const String &node, Whole out, Flag on) -> STRING::Hot;
 
 auto unlaned(Whole track, Whole lane) -> Flag;
 
-auto unseated(const String &node) -> Flag;
 auto unseated(const String &node, Vector<String> &gone) -> Flag;
 auto unseated(const String &node, Edit &edit) -> Flag;
 void handed(const Holdings &kept);
@@ -152,13 +185,18 @@ void restore(SHELL::Session &session);
 auto joined(Whole track, Whole lane, Vector<Whole> rows) -> Whole;
 
 auto restored(Whole track, Whole lane, Whole outtake, Whole at) -> Flag;
+
+auto used(Whole track, Whole lane, Whole outtake) -> Flag;
+
+auto discarded(Whole track, Whole lane, Whole outtake) -> Flag;
 void join(SHELL::Session &session);
 
 auto split(Whole track, Whole lane, Whole placement, Whole at) -> Whole;
 auto split(Vector<Placement> seats, Whole at) -> Whole;
 
 auto quantized(
-  Whole track, Whole lane, Whole placement, Whole grid, Float sense) -> Whole;
+  Whole track, Whole lane, Whole placement, const Grid &grid, Float sense)
+  -> Whole;
 
 auto tuned(Whole track, Whole lane, Whole placement, Float strength) -> Whole;
 auto untuned(Whole track, Whole lane, Whole placement) -> Flag;
@@ -177,7 +215,7 @@ void exporting(SHELL::Session &session);
 
 namespace EXPORTS {
 
-auto begin(const Vector<String> &paths) -> Flag;
+auto begin(const Vector<String> &paths, const Form &form = {}) -> Flag;
 
 auto running() -> Flag;
 
@@ -202,6 +240,9 @@ auto homed(const String &node, const String &page, Float across, Float down)
   -> Flag;
 
 auto dialled(const String &node, Whole parameter, Float value) -> Flag;
+
+auto played(
+  const String &node, Whole parameter, Float value, CONTROL::Hand hand) -> Flag;
 
 auto lengthened(Whole stock, Whole length) -> Flag;
 
@@ -284,7 +325,7 @@ auto reset(const String &node) -> Whole;
 void copy(const String &node);
 auto pastes(const String &node) -> Flag;
 auto paste(const String &node) -> Whole;
-auto keep(const String &node, const String &name) -> STRING::Hot;
+auto keep(const String &node, const String &name) -> Answer;
 auto load(const String &node, const String &name) -> STRING::Hot;
 auto names(const String &node) -> Vector<String>;
 auto drop(const String &node, const String &name) -> Flag;

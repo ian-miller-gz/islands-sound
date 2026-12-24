@@ -2,6 +2,7 @@
 #include "../kind.hpp"
 #include "render.cuts.hpp"
 #include "render.gather.hpp"
+#include "render.stage.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,23 +26,32 @@ auto taken(const Node &sink, Whole kind, const AUDIO::PLUGIN::Event &edge)
   return KIND::carries(kind, edge.kind) && RENDER::GATHER::admitted(sink, edge);
 }
 
+void sounded(
+  RENDER::Wave &wave, const Node &sink, Whole row, const RENDER::Pass &pass) {
+  const GRAPH::Plan &plan = GRAPH::played();
+  const Wire &wire = plan.wires[row];
+  const Node &source = plan.nodes[plan.sources[row]];
+  const RENDER::Wave &given = RENDER::carried()[plan.sources[row]];
+  if (RENDER::mute(given, source, sink)) return;
+  const Flag rooted = source.seat == Node::ROOT;
+  if (rooted && wire.out >= given.pours.size()) return;
+  auto &from = rooted ? given.pours[wire.out] : given.lanes;
+  auto &into = ::onto(wave, sink, wire.in);
+  if (plan.exits[row].root != NONE)
+    return RENDER::STAGE::left(plan.exits[row], from, into, pass.frames);
+  RENDER::GATHER::sum(from, into, pass.frames);
+}
+
 void brought(
-  RENDER::Wave &wave, const Node &sink, const Wire &wire, Whole from,
-  const RENDER::Pass &pass) {
+  RENDER::Wave &wave, const Node &sink, Whole row, const RENDER::Pass &pass) {
+  const Whole from = GRAPH::played().sources[row];
   if (from == NONE) return;
+  const Wire &wire = GRAPH::played().wires[row];
   const Node &source = GRAPH::played().nodes[from];
   const Whole kind = source.outs[wire.out].kind;
   const RENDER::Wave &given = RENDER::carried()[from];
   if (RENDER::deaf(wave, sink, kind)) return;
-  if (kind == KIND::AUDIO) {
-    if (RENDER::mute(given, source, sink)) return;
-    auto &into = ::onto(wave, sink, wire.in);
-    if (source.seat != Node::ROOT)
-      return RENDER::GATHER::sum(given.lanes, into, pass.frames);
-    if (wire.out < given.pours.size())
-      RENDER::GATHER::sum(given.pours[wire.out], into, pass.frames);
-    return;
-  }
+  if (kind == KIND::AUDIO) return ::sounded(wave, sink, row, pass);
   Vector<AUDIO::PLUGIN::Event> *into = ::heard(wave, sink, wire.in);
   if (into == nullptr) return;
   const Vector<AUDIO::PLUGIN::Event> &edges =
@@ -56,8 +66,7 @@ void SOUND::RENDER::GATHER::wired(
   Wave &wave, Whole node, const Node &sink, const Pass &pass) {
   const GRAPH::Plan &plan = GRAPH::played();
   if (node < plan.feeds.size())
-    for (const Whole wire : plan.feeds[node])
-      ::brought(wave, sink, plan.wires[wire], plan.sources[wire], pass);
+    for (const Whole wire : plan.feeds[node]) ::brought(wave, sink, wire, pass);
   CUTS::ended(wave, node);
 }
 

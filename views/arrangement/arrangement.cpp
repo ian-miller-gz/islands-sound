@@ -9,9 +9,21 @@
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../../transport.hpp"
+#include "../levels/levels.hpp"
 #include "../views.letters.hpp"
+#include "acts.internal.hpp"
 #include "arrangement.face.hpp"
 #include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
+#include "choice.internal.hpp"
+#include "grips.internal.hpp"
+#include "head.internal.hpp"
+#include "minimap.hpp"
+#include "notches.internal.hpp"
+#include "outtakes.hpp"
+#include "ruler.internal.hpp"
+#include "sketch.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,19 +37,19 @@ constexpr STRING::Hot PLATED = "plate";
 constexpr STRING::Hot LABELED = "label";
 constexpr STRING::Hot INKED = "boxlabel";
 constexpr STRING::Hot CHOSEN = "chosen";
-constexpr Float INSET = VIEWS::ARRANGEMENT::GRIP + VIEWS::ARRANGEMENT::INLAY;
 constexpr Float PAD = 4.0f;
 constexpr Float NAMED = 160.0f;
 constexpr Float ORIGIN = 0.0f;
 
-constexpr Float START = 0.2f;
+const CONSTANTS::Constant START{
+  "arrangement.zoom.first", "First arranger zoom", 0.2f, 0.02f, 4.0f};
 
 constexpr Float LEVEL = 1.0f;
 
 using VIEWS::ARRANGEMENT::Box;
 
-VIEWS::Sided<Vector<Box>> shown;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Vector<Box>> shown;
+VIEWS::Sided<Vector<String>> worn;
 VIEWS::Sided<Flag> parked;
 VIEWS::Sided<Flag> stated;
 
@@ -58,13 +70,38 @@ auto laid() -> Vector<Box> {
   return wanted;
 }
 
+auto inset() -> Float {
+  return VIEWS::ARRANGEMENT::GRIP + VIEWS::ARRANGEMENT::INLAY;
+}
+
 auto named(const Box &box) -> String {
   const Inventory &pool = INVENTORY::held();
-  const Vector<ARRANGEMENT::TRACK::LANE::Clip> spans =
+  const Vector<ARRANGEMENT::TRACK::LANE::Clip> &spans =
     TIMELINE::spans(box.track, box.lane);
   if (box.stock >= pool.stocks.size() || box.placement >= spans.size())
     return "?";
   return TIMELINE::called(pool, spans[box.placement]);
+}
+
+void dressed(GUI::Handle page, const String &id, Whole row) {
+  const Flag chosen = GUI::NGA::GET::selected(page, id.c_str());
+  const String plate = VIEWS::ARRANGEMENT::plated(::shown()[row].kind);
+  const String wanted = chosen ? plate + ::CHOSEN : plate;
+  if (::worn()[row] == wanted) return;
+  GUI::set(page, id.c_str(), GUI::Style{plate.c_str()});
+  if (chosen) GUI::set(page, id.c_str(), GUI::Style{::CHOSEN});
+  ::worn()[row] = wanted;
+}
+
+void lettered(GUI::Handle page, const String &id, Whole row, const Box &laid) {
+  const Box &box = ::shown()[row];
+  const Float room =
+    VIEWS::ARRANGEMENT::across(laid.frames) * VIEWS::ARRANGEMENT::scaled() -
+    ::inset() + ::LETTER * VIEWS::LETTERS::ADVANCE * ::HALF;
+  GUI::set(
+    page, (id + "." + ::LABELED).c_str(),
+    GUI::Text{VIEWS::LETTERS::cropped(
+      VIEWS::ARRANGEMENT::marked(box.stock, ::named(box)), room, ::LETTER)});
 }
 
 void bound() {
@@ -95,8 +132,8 @@ void restated() {
 
 void run() {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::reborn(::born())) {
-    ::shown().clear();
+  if (::shown.renewed()) {
+    ::worn().clear();
     ::parked() = VIEWS::ARRANGEMENT::regrow();
   }
   VIEWS::ARRANGEMENT::keeping();
@@ -113,12 +150,15 @@ void run() {
   VIEWS::ARRANGEMENT::chase();
   VIEWS::ARRANGEMENT::bands();
   VIEWS::ARRANGEMENT::names();
+  VIEWS::ARRANGEMENT::revealed();
   VIEWS::ARRANGEMENT::ruler();
   VIEWS::ARRANGEMENT::minimap();
   VIEWS::ARRANGEMENT::head();
   VIEWS::ARRANGEMENT::cover();
   VIEWS::ARRANGEMENT::snap();
   VIEWS::ARRANGEMENT::menu();
+  VIEWS::ARRANGEMENT::sung();
+  VIEWS::LEVELS::menu(page);
   VIEWS::ARRANGEMENT::keys();
   VIEWS::ARRANGEMENT::choose();
   VIEWS::ARRANGEMENT::added();
@@ -139,7 +179,8 @@ void run() {
     GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
     const String label = id + "." + ::LABELED;
     BOARDS::place(
-      page, id.c_str(), "label", label, {::INSET, ::PAD}, {::NAMED, ::LETTER});
+      page, id.c_str(), "label", label, {::inset(), ::PAD},
+      {::NAMED, ::LETTER});
     GUI::set(page, label.c_str(), GUI::Style{::INKED});
     GUI::set(page, label.c_str(), GUI::Size{::LETTER});
     GUI::set(page, label.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
@@ -148,10 +189,13 @@ void run() {
   }
   const Vector<Box> was = std::exchange(::shown(), wanted);
   VIEWS::ARRANGEMENT::kept(was, rows);
+  ::worn().resize(wanted.size());
+  const VIEWS::ARRANGEMENT::Sight seen = VIEWS::ARRANGEMENT::sight();
+  const Vector<Box> stand = VIEWS::ARRANGEMENT::drawn();
   for (Whole row = 0; row < wanted.size(); ++row) {
     const String id =
       GUI::SAC::SEAT::named(VIEWS::ARRANGEMENT::board().c_str(), row);
-    const Box laid = VIEWS::ARRANGEMENT::drawn(row);
+    const Box &laid = stand[row];
     GUI::set(
       page, id.c_str(),
       GUI::Position{
@@ -162,36 +206,28 @@ void run() {
       GUI::Extent{
         VIEWS::ARRANGEMENT::across(laid.frames),
         VIEWS::ARRANGEMENT::inlaid(laid.band)});
-    GUI::set(
-      page, id.c_str(),
-      GUI::Style{VIEWS::ARRANGEMENT::plated(wanted[row].kind).c_str()});
-    if (GUI::NGA::GET::selected(page, id.c_str()))
-      GUI::set(page, id.c_str(), GUI::Style{::CHOSEN});
-    GUI::set(
-      page, (id + "." + ::LABELED).c_str(),
-      GUI::Text{VIEWS::LETTERS::cropped(
-        ::named(wanted[row]),
-        VIEWS::ARRANGEMENT::across(laid.frames) * VIEWS::ARRANGEMENT::scaled() -
-          ::INSET + ::LETTER * VIEWS::LETTERS::ADVANCE * ::HALF,
-        ::LETTER)});
+    ::dressed(page, id, row);
+    if (VIEWS::ARRANGEMENT::within(seen, laid)) ::lettered(page, id, row, laid);
   }
+  VIEWS::ARRANGEMENT::dropped();
+  VIEWS::ARRANGEMENT::found();
   VIEWS::ARRANGEMENT::walk();
   VIEWS::ARRANGEMENT::navigated();
-  VIEWS::ARRANGEMENT::sketch();
-  VIEWS::ARRANGEMENT::notches();
-  VIEWS::ARRANGEMENT::ends();
+  VIEWS::ARRANGEMENT::sketch(stand);
+  VIEWS::ARRANGEMENT::notches(stand);
+  VIEWS::ARRANGEMENT::ends(stand);
   VIEWS::pointed(page, VIEWS::ARRANGEMENT::board(), true);
   VIEWS::ARRANGEMENT::outtakes();
   VIEWS::ARRANGEMENT::ghost();
 }
 
 void state(SHELL::Session &session) {
-  const String board = VIEWS::ARRANGEMENT::board();
-  session.print(std::format(
-    "arrangement boxes {} playhead {} grain {} pan {} zoom {}",
-    ::shown().size(), TRANSPORT::marker().position, VIEWS::ARRANGEMENT::GRAIN,
-    GUI::NGA::GET::pan(VIEWS::document(), board.c_str()).x,
-    GUI::NGA::GET::zoom(VIEWS::document(), board.c_str()).value));
+  const VIEWS::Axis axis = VIEWS::ARRANGEMENT::axis();
+  session.print(
+    std::format(
+      "arrangement boxes {} playhead {} grain {} pan {} zoom {}",
+      ::shown().size(), TRANSPORT::marker().position, axis.grain,
+      VIEWS::AXIS::west(axis), VIEWS::AXIS::scaled(axis)));
   VIEWS::ARRANGEMENT::snap(session);
   VIEWS::ARRANGEMENT::easel(session);
   VIEWS::ARRANGEMENT::ruler(session);
@@ -204,11 +240,12 @@ void state(SHELL::Session &session) {
   VIEWS::ARRANGEMENT::cover(session);
   VIEWS::ARRANGEMENT::sketch(session);
   for (Whole row = 0; row < ::shown().size(); ++row)
-    session.print(std::format(
-      "box {} track {} lane {} band {} stock {} at {} for {} wears {}", row,
-      ::shown()[row].track, ::shown()[row].lane, ::shown()[row].band,
-      ::named(::shown()[row]), ::shown()[row].at, ::shown()[row].frames,
-      VIEWS::ARRANGEMENT::plated(::shown()[row].kind)));
+    session.print(
+      std::format(
+        "box {} track {} lane {} band {} stock {} at {} for {} wears {}", row,
+        ::shown()[row].track, ::shown()[row].lane, ::shown()[row].band,
+        ::named(::shown()[row]), ::shown()[row].at, ::shown()[row].frames,
+        VIEWS::ARRANGEMENT::plated(::shown()[row].kind)));
 }
 
 }  // namespace
@@ -237,10 +274,6 @@ auto SOUND::VIEWS::ARRANGEMENT::board() -> String {
 
 auto SOUND::VIEWS::ARRANGEMENT::boxes() -> const Vector<Box> & {
   return ::shown();
-}
-
-auto SOUND::VIEWS::ARRANGEMENT::scaled() -> Float {
-  return GUI::NGA::GET::zoom(VIEWS::document(), board().c_str()).value;
 }
 
 auto SOUND::VIEWS::ARRANGEMENT::strip() -> String {

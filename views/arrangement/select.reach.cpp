@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 #include "select.internal.hpp"
 
 auto SOUND::VIEWS::ARRANGEMENT::MARQUEE::reached(

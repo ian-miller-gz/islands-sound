@@ -87,5 +87,6 @@ void SOUND::VIEWS::WIRED::SEAT::box(Whole index) {
     WIRED::subtitle(id, {AIR, CELL}, {WIDE - AIR * HALVED, CELL}, SMALL);
   ::ports(id, node, shift);
   if (WIRED::dotted(node)) ::dot(id);
-  if (GRAPH::offered(node.name) != nullptr) ::face(id);
+  if (node.seat != Node::ROOT && GRAPH::offered(node.name) != nullptr)
+    ::face(id);
 }

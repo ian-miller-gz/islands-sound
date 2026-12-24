@@ -38,7 +38,7 @@ void SOUND::VIEWS::ROLL::SYSTEMS::hung(
       page, child.c_str(),
       GUI::Position{
         one.from - pieces.front().from, one.top - pieces.front().top});
-    GUI::set(page, child.c_str(), GUI::Extent{one.to - one.from, run.deep});
+    GUI::set(page, child.c_str(), GUI::Extent{one.to - one.from, one.deep});
   }
   for (Whole piece = std::max(pieces.size(), ::LATER);
        GUI::GET::visibility(page, ::named(id, piece).c_str()); ++piece)

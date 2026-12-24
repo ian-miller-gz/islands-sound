@@ -5,6 +5,13 @@
 #include "../transport.hpp"
 #include "views.hpp"
 
+namespace SOUND::VIEWS {
+
+void marked(const String &map, Placed placed);
+void marked(SHELL::Session &session, const String &map, Placed placed);
+
+}  // namespace SOUND::VIEWS
+
 namespace SOUND::VIEWS::MINIMAP {
 
 constexpr STRING::Hot MARKS = "mark";

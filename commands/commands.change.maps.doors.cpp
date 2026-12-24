@@ -49,9 +49,7 @@ auto SOUND::COMMANDS::keyed(Whole at, Whole tonic, const String &scale)
     {.word = HISTORY::WORD::SCALE,
      .at = std::format("{}", at),
      .now = std::format("{} {}", tonic, scale)},
-    ::phrased(
-      HISTORY::WORD::SCALE, std::format("{} {}", SCORE::classed(tonic), scale),
-      at));
+    ::phrased(HISTORY::WORD::SCALE, SCORE::named(Key{at, tonic, scale}), at));
 }
 
 auto SOUND::COMMANDS::keyed(Whole at) -> Flag {

@@ -1,20 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../graph.hpp"
 #include "../kind.hpp"
 #include "../timeline.hpp"
 #include "commands.channel.hpp"
+#include "commands.counted.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr Whole TRACK = 1, LANE = 2, VALUE = 3;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto laned(Whole track, Whole lane) -> const ARRANGEMENT::TRACK::Lane * {
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
@@ -34,8 +30,8 @@ void SOUND::COMMANDS::channel(SHELL::Session &session) {
   const Vector<String> &said = session.arguments;
   if (said.size() <= ::LANE)
     return session.print("channel <track> <lane> [none|1-16]");
-  const Whole track = ::counted(said[::TRACK]);
-  const Whole lane = ::counted(said[::LANE]);
+  const Whole track = counted(said[::TRACK]);
+  const Whole lane = counted(said[::LANE]);
   const ARRANGEMENT::TRACK::Lane *held = ::laned(track, lane);
   if (held == nullptr) return session.print("channel refused: no such lane");
   if (said.size() > ::VALUE) {

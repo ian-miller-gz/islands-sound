@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include "../commands.hpp"
 #include "../graph.hpp"
 #include "../kind.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,7 +14,9 @@ auto claimed(const Node &node, const String &root) -> Flag {
 }
 
 void noted(Vector<Source> &sources, const Node &node, Whole out) {
-  const Source source = {node.name, node.seat == Node::ROOT ? out : NONE};
+  const Flag rooted = node.seat == Node::ROOT;
+  const Source source = {
+    node.name, rooted ? out : NONE, rooted ? node.name : node.claim};
   const auto same = [&](const Source &held) {
     return held.node == source.node && held.out == source.out;
   };
@@ -27,13 +29,16 @@ void whole(Vector<Source> &sources, const String &root) {
   if (stood == NONE) return;
   const Node &node = GRAPH::held().nodes[stood];
   for (Whole out = 0; out < node.outs.size(); ++out)
-    if (node.outs[out].kind == KIND::AUDIO) sources.push_back({root, out});
+    if (node.outs[out].kind == KIND::AUDIO)
+      sources.push_back({root, out, root});
 }
 
 }  // namespace
 
 auto SOUND::COMMANDS::leaving(const String &root) -> Vector<MASTER::Source> {
   const Graph &graph = GRAPH::held();
+  if (const String clock = GRAPH::clock(); GRAPH::claimed(clock) == root)
+    return {{.node = clock}};
   Vector<Source> sources;
   for (const Wire &wire : graph.wires) {
     const Whole from = GRAPH::at(wire.from), to = GRAPH::at(wire.to);

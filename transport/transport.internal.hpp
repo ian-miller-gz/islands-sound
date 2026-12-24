@@ -14,6 +14,7 @@ struct Reading {
   Whole counts = 0;
   Whole origin = 0;
   Flag rolling = false;
+  Whole made = 0;
 };
 
 auto torn() -> THREADS::Shared<Whole> &;
@@ -61,6 +62,7 @@ struct Clockwork {
   Whole counts = 0, left = 0, ticked = NONE;
   Whole origin = 0;
   Flag rolling = false;
+  Whole made = 0;
 };
 
 auto clockwork() -> Clockwork &;

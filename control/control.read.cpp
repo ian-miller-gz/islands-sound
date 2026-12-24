@@ -15,12 +15,11 @@ auto noted(const MIDI::Message &message) -> Flag {
 auto turned(
   CONTROL::Live &live, const MIDI::Message &message, const String &device)
   -> Flag {
-  if (live.taking)
-    live.take.dialled.push_back(
-      {.number = message.first,
-       .at = CONTROL::reached(live),
-       .value = Float(message.second) / Float(CONTROL::LOUDEST)});
-  return CONTROL::MAP::heard(message, device) || CONTROL::pedal(message);
+  const Flag mapped = CONTROL::MAP::heard(message, device);
+  if (!device.empty()) live.heard.back().mapped = mapped;
+  if (device.empty())
+    live.heard.push_back({.message = message, .mapped = mapped});
+  return mapped || CONTROL::pedal(message);
 }
 
 auto struck(CONTROL::Live &live, const MIDI::Message &message) -> Flag {
@@ -32,7 +31,6 @@ auto struck(CONTROL::Live &live, const MIDI::Message &message) -> Flag {
     .value = on ? Float(message.second) / Float(CONTROL::LOUDEST) : 0.0f};
   if (CONTROL::hold(edge)) return true;
   live.arrived.push_back({edge, CONTROL::arrival(message)});
-  CONTROL::capture(edge);
   return true;
 }
 

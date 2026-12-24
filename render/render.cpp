@@ -2,6 +2,7 @@
 #include "render.cuts.hpp"
 #include "render.internal.hpp"
 #include "render.plugged.hpp"
+#include "render.stage.hpp"
 
 namespace {
 using namespace SOUND;
@@ -44,6 +45,7 @@ auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
   pass.risen = WRAP::opened(walk, frames, pass.jumped);
   TAP::adopt();
   ::handed = 0;
+  STAGE::opened(pass);
   for (const Whole node : plan.order) {
     gather(node, pass);
     const Node &held = plan.nodes[node];
@@ -53,10 +55,7 @@ auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
     else
       plugged(node, frames);
   }
-  if (walk.start != NONE) TAP::fed(walk.start, frames);
+  STAGE::closed(frames);
+  if (walk.start != NONE) TAP::fed(walk, frames);
   return true;
-}
-
-auto SOUND::RENDER::block(Whole start, Whole frames) -> Flag {
-  return block(Walk{.start = start}, frames);
 }

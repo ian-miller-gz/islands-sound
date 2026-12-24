@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include "views.internal.hpp"
+#include "views.frame.hpp"
+#include "views.motion.hpp"
+#include "views.plates.hpp"
+#include "views.settings.colours.hpp"
+#include "views.offset.hpp"
 #include "views.settings.hpp"
 #include "views.settled.hpp"
 #include "views.trial.hpp"
@@ -50,7 +54,10 @@ void SOUND::VIEWS::settled() {
   ::own = KEPT::get(::OWNED) == ::OWN;
   ::wear(::own ? KEPT::get(::SHADED) : KEPT::get(::LAUNCHER, ::OWNED));
   ::worn = ::named(GUI::GET::theme());
+  COLOURS::settled();
   AUDIO::settled();
+  OFFSET::settled();
+  MOTION::settled();
 }
 
 void SOUND::VIEWS::remembered() {
@@ -69,4 +76,5 @@ void SOUND::VIEWS::settings(SHELL::Session &session) {
     std::format(
       "settings theme {} shade {} plate {}{}", ::own ? ::OWN : ::LAUNCHED,
       ::named(GUI::GET::theme()), VIEWS::asking() ? ::UP : ::DOWN, trial));
+  session.print(COLOURS::told());
 }

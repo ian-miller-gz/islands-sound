@@ -6,6 +6,8 @@
 
 namespace SOUND::STRETCH {
 
+constexpr Whole VERSION = 1;
+
 constexpr Whole WINDOW = 2048;
 constexpr Whole SEEK = 512;
 constexpr Whole JOIN = 480;
@@ -27,5 +29,7 @@ auto spliced(const Take &take, const Vector<Span> &spans, Halt halt = nullptr)
 auto resampled(
   const Vector<Float> &lane, Exact step, Whole frames, Halt halt = nullptr)
   -> Vector<Float>;
+
+auto rated(const Vector<Float> &lane, Whole from, Whole to) -> Vector<Float>;
 
 }  // namespace SOUND::STRETCH

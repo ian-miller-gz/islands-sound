@@ -56,12 +56,12 @@ void SOUND::VIEWS::WAVE::SHED::handles() {
 void SOUND::VIEWS::WAVE::handles() {
   const GUI::Handle page = document();
   if (scaled() <= ORIGIN) return;
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), seated.size(), window());
   if (seats != ::pool().stood) ::build(page, seats);
   for (Whole slot = seated.size(); slot < ::pool().stood; ++slot)
     GUI::set(page, handle(slot).c_str(), GUI::Visibility{false});
   for (Whole slot = 0; slot < seated.size() && slot < ::pool().stood; ++slot)
-    ::written(page, slot, landed(slot, seated[slot]));
+    ::written(page, slot, seated[slot]);
 }

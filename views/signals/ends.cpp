@@ -8,8 +8,7 @@
 namespace {
 using namespace SOUND;
 
-VIEWS::Sided<VIEWS::ENDS::Pool> pool;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<VIEWS::ENDS::Pool> pool;
 
 auto bed() -> VIEWS::ENDS::Bed {
   return {VIEWS::SIGNALS::board(),  VIEWS::SIGNALS::DEEP,
@@ -37,12 +36,12 @@ auto lined() -> Vector<VIEWS::ENDS::Line> {
 
 void SOUND::VIEWS::SIGNALS::ends() {
   const GUI::Handle page = document();
-  if (VIEWS::reborn(::born())) ::pool() = {};
+  ::pool.renewed();
   VIEWS::ENDS::lay(page, ::bed(), ::lined(), ::pool());
 }
 
 void SOUND::VIEWS::SIGNALS::SHED::ends() {
   const GUI::Handle page = document();
-  if (VIEWS::reborn(::born())) ::pool() = {};
+  ::pool.renewed();
   VIEWS::ENDS::bare(page, {VIEWS::SIGNALS::board()}, ::pool());
 }

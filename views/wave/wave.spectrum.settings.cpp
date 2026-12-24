@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <iterator>
 
+#include "../lane/lane.face.hpp"
 #include "wave.spectrum.hpp"
 
 namespace {
@@ -14,7 +15,7 @@ auto held(Float value, Float resting) -> Float {
 }  // namespace
 
 auto SOUND::VIEWS::WAVE::settings() -> SPECTRUM::Settings {
-  const LANE::Face &face = LANE::faced(laned());
+  const LANE::Face &face = LANE::seen(laned());
   const Flag sized = face.size < std::size(SPECTRUM::SIZES),
              scaled = face.scale < std::size(SPECTRUM::SCALES);
   return {

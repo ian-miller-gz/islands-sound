@@ -3,6 +3,7 @@
 
 #include "../../inventory.hpp"
 #include "../../text.hpp"
+#include "../views.refusals.hpp"
 #include "graph.browse.internal.hpp"
 
 namespace {
@@ -12,6 +13,7 @@ using namespace BROWSE;
 
 constexpr STRING::Hot TO = "→";
 constexpr STRING::Hot HEARD = "graph.browse.reading.wave";
+constexpr STRING::Hot SONG = "graph.browse.reading.song";
 constexpr STRING::Hot SECONDS = "{:.1f}";
 
 String kept;
@@ -24,13 +26,18 @@ auto counted(const String &filing) -> Whole {
 }
 
 auto reading(const INVENTORY::Heard &heard) -> String {
-  if (heard.refusal[0] != '\0') return heard.refusal;
+  if (heard.refusal[0] != '\0') return VIEWS::REFUSALS::said(heard.refusal);
   const String rate = heard.rate == RATE
                         ? std::to_string(RATE)
                         : std::format("{} {} {}", heard.rate, ::TO, RATE);
   return TEXT::fill(
     ::HEARD, heard.channels, rate,
     std::format(::SECONDS, Float(heard.frames) / Float(heard.rate)));
+}
+
+auto reading(const String &path) -> String {
+  return COMMANDS::SONG::named(path) ? TEXT::get(::SONG)
+                                     : ::reading(INVENTORY::heard(path));
 }
 
 auto listed(const String &filing) -> Vector<Offer> {
@@ -49,7 +56,7 @@ auto listed(const String &filing) -> Vector<Offer> {
       {.name = name,
        .from = FILES,
        .among = filing,
-       .reading = ::reading(INVENTORY::heard(path)),
+       .reading = ::reading(path),
        .path = path});
   }
   return rows;

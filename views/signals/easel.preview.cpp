@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <cmath>
 #include <format>
 
 #include "../../graph.hpp"
@@ -30,8 +31,9 @@ void SOUND::VIEWS::SIGNALS::preview(const GUI::SAC::STROKE::Gesture &gesture) {
   const Whole lane = laned();
   const String root = ::rooted();
   if (lane == NONE || root.empty()) return;
-  if (aimed(stamped(gesture.to.cell.across)).stock == NONE) return;
-  const Float value = delivered(valued(gesture.to.cell.down));
+  const Whole at = framed(gesture.to.at.x);
+  if (aimed(at).stock == NONE) return;
+  const Float value = delivered(figured(level(gesture.to.at.y)));
   if (::handing && ::indexed == number() && ::sounded == value) return;
   if (!GRAPH::hand(
         root, lane, {AUDIO::PLUGIN::Event::CONTROLLER, 0, number(), value}))
