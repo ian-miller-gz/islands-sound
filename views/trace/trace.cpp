@@ -36,8 +36,7 @@ auto tone(const GRAPH::TRACE::Step &step) -> Whole {
   return std::min(depth, COLOUR::TONES - 1);
 }
 
-void nodes(GUI::Handle page) {
-  const Vector<GRAPH::TRACE::Step> steps = TRACE::walked();
+void nodes(GUI::Handle page, const Vector<GRAPH::TRACE::Step> &steps) {
   GUI::set(page, TRACE::ROWS, GUI::Rows{steps.size()});
   GUI::set(page, TRACE::EMPTY, GUI::Visibility{::attended().empty()});
   const Whole first = GUI::GET::first(page, TRACE::ROWS);
@@ -82,8 +81,9 @@ void state(SHELL::Session &session) {
 
 void SOUND::VIEWS::TRACE::nodes() {
   const GUI::Handle page = document();
-  ::nodes(page);
-  aimed(page);
+  const Vector<GRAPH::TRACE::Step> steps = walked();
+  ::nodes(page, steps);
+  aimed(page, steps);
 }
 
 auto SOUND::VIEWS::TRACE::walked() -> Vector<GRAPH::TRACE::Step> {

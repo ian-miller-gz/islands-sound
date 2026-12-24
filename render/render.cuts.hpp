@@ -10,10 +10,4 @@ void owed();
 
 void ended(Wave &wave, Whole node);
 
-namespace GET {
-
-auto dropped() -> Whole;
-
-}  // namespace GET
-
 }  // namespace SOUND::RENDER::CUTS

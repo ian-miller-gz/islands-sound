@@ -3,13 +3,17 @@
 #include <cstdlib>
 #include <filesystem>
 
-#include "scan.hpp"
+#include "../session.hpp"
+#include "scan.internal.hpp"
 
 namespace {
 using namespace SOUND;
 using Path = std::filesystem::path;
 
+using PLUGIN::SCAN::Halt;
+
 constexpr STRING::Hot LISTED = "VST3_PATH";
+constexpr STRING::Hot STATED = "VST3_HOMES";
 
 namespace VARIABLE {
 constexpr STRING::Hot NONE = "";
@@ -45,43 +49,38 @@ constexpr Home HOMES[] = {
   {SR_WINDOWS, VARIABLE::LOCAL, PLACE::NONE, PLACE::PROGRAMS},
 };
 
-void standing(Vector<String> &roots, const Path &root) {
-  std::error_code error;
-  if (!std::filesystem::is_directory(root, error)) return;
-  const String held = root.string();
-  if (std::ranges::find(roots, held) == roots.end()) roots.push_back(held);
-}
-
-void homed(Vector<String> &roots, const Home &home) {
+void homed(Vector<String> &roots, const Home &home, const Halt &halted) {
   if (home.platform != SR_PLATFORM) return;
-  if (*home.variable == '\0') return ::standing(roots, home.path);
+  if (*home.variable == '\0')
+    return PLUGIN::SCAN::standing(roots, home.path, halted);
   STRING::Hot base = std::getenv(home.variable);
   if (base == nullptr) base = home.fallback;
-  if (*base != '\0') ::standing(roots, Path(base) / home.path);
+  if (*base != '\0')
+    PLUGIN::SCAN::standing(roots, (Path(base) / home.path).string(), halted);
+}
+
+void listed(Vector<String> &roots, STRING::Hot run, const Halt &halted) {
+  for (const String &entry :
+       SESSION::LISTS::split(run, PLUGIN::SCAN::SEPARATOR))
+    PLUGIN::SCAN::standing(roots, entry, halted);
 }
 
 }  // namespace
 
-auto SOUND::PLUGIN::SCAN::split(const String &run) -> Vector<String> {
-  Vector<String> entries;
-  for (size_t at = 0; at <= run.size();) {
-    const size_t end = std::min(run.find(SEPARATOR, at), run.size());
-    if (end > at) entries.push_back(run.substr(at, end - at));
-    at = end + 1;
-  }
-  return entries;
+void SOUND::PLUGIN::SCAN::standing(
+  Vector<String> &roots, const String &root, const Halt &halted) {
+  std::error_code error;
+  if (halted.load() || !std::filesystem::is_directory(root, error)) return;
+  if (std::ranges::find(roots, root) == roots.end()) roots.push_back(root);
 }
 
-auto SOUND::PLUGIN::SCAN::homes() -> Vector<String> {
+auto SOUND::PLUGIN::SCAN::homes(const Halt &halted) -> Vector<String> {
   Vector<String> roots;
-  if (STRING::Hot listed = std::getenv(::LISTED))
-    for (const String &entry : split(listed)) ::standing(roots, entry);
-  for (const Home &home : ::HOMES) ::homed(roots, home);
-  return roots;
-}
-
-auto SOUND::PLUGIN::SCAN::roots() -> Vector<String> {
-  Vector<String> roots = homes();
-  for (const String &root : own()) ::standing(roots, root);
+  if (STRING::Hot run = std::getenv(::LISTED)) ::listed(roots, run, halted);
+  if (STRING::Hot run = std::getenv(::STATED)) {
+    ::listed(roots, run, halted);
+    return roots;
+  }
+  for (const Home &home : ::HOMES) ::homed(roots, home, halted);
   return roots;
 }

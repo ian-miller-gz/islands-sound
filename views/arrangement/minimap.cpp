@@ -3,7 +3,7 @@
 
 #include <island/gui/nga.hpp>
 
-#include "../views.internal.hpp"
+#include "../views.minimap.hpp"
 #include "arrangement.face.hpp"
 #include "arrangement.internal.hpp"
 #include "minimap.hpp"
@@ -22,8 +22,7 @@ void derive(GUI::Handle page, const String &id, Float wide) {
   if (scale <= ::ORIGIN || wide <= ::ORIGIN) return;
   GUI::NGA::set(page, id.c_str(), GUI::NGA::Zoom{scale});
   if (!GUI::NGA::GET::stroked(page, id.c_str()).board.empty()) return;
-  const String board = VIEWS::ARRANGEMENT::board();
-  const Float centre = GUI::NGA::GET::pan(page, board.c_str()).x +
+  const Float centre = VIEWS::AXIS::west(VIEWS::ARRANGEMENT::axis()) +
                        VIEWS::ARRANGEMENT::window() * ::HALF;
   const Float west = std::max(
     -VIEWS::ARRANGEMENT::GUTTER / field, centre - wide / scale * ::HALF);

@@ -7,18 +7,13 @@ using namespace SOUND;
 using Lanes = Vector<Vector<AUDIO::PLUGIN::Sample>>;
 
 void played(Lanes &into, Whole node, Whole out, const RENDER::Pass &pass) {
-  const Vector<Vector<Float>> &laid = GRAPH::PLAN::laid(node, out);
+  const Vector<Excerpt> &laid = GRAPH::PLAN::laid(node, out);
+  if (laid.empty()) return;
   RENDER::Leg legs[RENDER::LEGS];
   const Whole count = RENDER::legs(pass.walk, pass.frames, legs);
   for (Whole leg = 0; leg < count; ++leg)
-    for (Whole channel = 0; channel < into.size() && channel < laid.size();
-         ++channel)
-      for (Whole frame = 0; frame < legs[leg].frames &&
-                            legs[leg].start + frame < laid[channel].size();
-           ++frame)
-        into[channel][legs[leg].offset + frame] +=
-          laid[channel][legs[leg].start + frame] *
-          RENDER::WRAP::gain(pass, legs[leg].start, frame, leg != 0);
+    for (Whole channel = 0; channel < into.size(); ++channel)
+      RENDER::laid(laid, channel, pass, legs[leg], leg != 0, into[channel]);
 }
 
 void sum(const Lanes &from, Lanes &into, Whole frames) {

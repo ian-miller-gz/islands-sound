@@ -3,6 +3,7 @@
 
 #include "../../control.hpp"
 #include "../../graph.hpp"
+#include "../../timeline.hpp"
 #include "params.bypass.hpp"
 #include "params.internal.hpp"
 
@@ -16,6 +17,16 @@ auto plug(const String &node) -> String {
   return stood == NONE ? String() : GRAPH::held().nodes[stood].plugin;
 }
 
+auto rooted() -> String {
+  const Whole track = VIEWS::ATTENTION::attended();
+  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
+  return track < tracks.size() ? tracks[track].root : String();
+}
+
+auto foreign(const Node &node, const String &root) -> Flag {
+  return !root.empty() && !node.claim.empty() && node.claim != root;
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::RACK::aimed() -> String {
@@ -24,11 +35,12 @@ auto SOUND::VIEWS::RACK::aimed() -> String {
 }
 
 auto SOUND::VIEWS::RACK::rows() -> Vector<Row> {
-  const String aim = aimed();
+  const String aim = aimed(), root = ::rooted();
   Vector<Row> wanted;
   for (const Node &node : GRAPH::held().nodes) {
-    if (!aim.empty() && node.name != aim) continue;
-    const Whole count = counted(node.name);
+    if (!aim.empty() ? node.name != aim : ::foreign(node, root)) continue;
+    if (node.seat == Node::ROOT) continue;
+    const Whole count = GRAPH::INSTANCE::parameters(node.name);
     if (aim.empty() && count > 0) wanted.push_back({node.name, NONE});
     for (Whole at = 0; at < count; ++at) wanted.push_back({node.name, at});
   }
@@ -58,6 +70,7 @@ auto SOUND::VIEWS::RACK::stated(const Row &row) -> String {
   const String lacking = head(row) ? VIEWS::lacking(row.node) : String();
   if (!lacking.empty()) return std::format("{} {}", named(row), lacking);
   if (head(row)) return named(row);
-  const String said = std::format("{} {}", named(row), shown(row));
-  return listed(row) ? said + " chooser" : said;
+  const Standing standing = read(row);
+  const String said = std::format("{} {}", named(row), standing.said);
+  return RIG::listed(standing.published) ? said + " chooser" : said;
 }

@@ -6,16 +6,14 @@
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
-#include "../views.internal.hpp"
+#include "../views.minimap.hpp"
 #include "lane.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot GROUND = "ink";
-constexpr STRING::Hot TRACED = "trace";
-constexpr Float LEDGE = 3.0f;
-constexpr Float HAIRLINE = 2.0f;
+constexpr STRING::Hot TRACED = "rulerink";
 constexpr Float HALF = 0.5f;
 constexpr Float ORIGIN = 0.0f;
 
@@ -25,11 +23,6 @@ auto ground() -> String { return VIEWS::LANE::map() + "." + ::GROUND; }
 
 auto dash(Whole line) -> String {
   return GUI::SAC::SEAT::named(::ground().c_str(), line);
-}
-
-auto folded(Float share, Float deep) -> Float {
-  return ::LEDGE +
-         share * std::max(::ORIGIN, deep - ::LEDGE * 2.0f - ::HAIRLINE);
 }
 
 void build(GUI::Handle page, Whole count) {
@@ -64,19 +57,6 @@ void derive(GUI::Handle page, const String &id, Float wide) {
       wall == GUI::Walls::NONE ? west : std::max(wall, west), ::ORIGIN});
 }
 
-void placed(
-  GUI::Handle page, const String &bed, Whole line, const VIEWS::Dash &dash,
-  Float scale, Float deep) {
-  const String mark = GUI::SAC::SEAT::named(bed.c_str(), line);
-  GUI::set(
-    page, mark.c_str(), GUI::Position{dash.at, ::folded(dash.deep, deep)});
-  GUI::set(
-    page, mark.c_str(),
-    GUI::Extent{
-      scale > ::ORIGIN ? std::max(dash.run, ::HAIRLINE / scale) : dash.run,
-      ::HAIRLINE});
-}
-
 }  // namespace
 
 void SOUND::VIEWS::LANE::SHED::minimap() {
@@ -91,30 +71,35 @@ void SOUND::VIEWS::LANE::minimap() {
   const GUI::Handle page = document();
   const String id = map();
   const GUI::Extent strip = GUI::GET::measured(page, id.c_str());
-  VIEWS::reborn(::pool());
-  strolled(page, id);
-  ::derive(page, id, strip.w);
+  const Flag reborn = VIEWS::reborn(::pool());
   const Overview read = faced()->overview();
+  if (read.scrolled != nullptr) {
+    fitted(page, id, read);
+  } else {
+    strolled(page, id);
+    ::derive(page, id, strip.w);
+  }
   const Whole seats = VIEWS::sized(::pool(), read.dashes.size(), windowed());
-  if (seats != ::pool().stood) ::build(page, seats);
+  const Flag fresh = reborn || seats != ::pool().stood;
+  if (fresh) ::build(page, seats);
   VIEWS::light(::pool(), ::dash, read.dashes.size());
-  const String bed = ::ground();
   const Float scale = GUI::NGA::GET::zoom(page, id.c_str()).value;
-  for (Whole line = 0; line < read.dashes.size(); ++line)
-    ::placed(page, bed, line, read.dashes[line], scale, strip.h);
+  dashed(page, ::ground(), read, scale, fresh);
   if (read.placed != nullptr) VIEWS::marked(id, read.placed);
-  slider();
+  if (read.scrolled == nullptr) slider();
 }
 
 void SOUND::VIEWS::LANE::minimap(SHELL::Session &session) {
   const GUI::Handle page = document();
   const String id = map();
-  session.print(std::format(
-    "minimap dashes {} reach {} ratio {:g}", ::pool().lit,
-    faced()->overview().reach, RATIO));
-  session.print(std::format(
-    "minimap zoom {:g} pan {:g}", GUI::NGA::GET::zoom(page, id.c_str()).value,
-    GUI::NGA::GET::pan(page, id.c_str()).x));
+  session.print(
+    std::format(
+      "minimap dashes {} reach {} ratio {:g}", ::pool().lit,
+      faced()->overview().reach, RATIO));
+  session.print(
+    std::format(
+      "minimap zoom {:g} pan {:g}", GUI::NGA::GET::zoom(page, id.c_str()).value,
+      GUI::NGA::GET::pan(page, id.c_str()).x));
   const Overview read = faced()->overview();
   if (read.placed != nullptr) VIEWS::marked(session, id, read.placed);
 }

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
 #include <sstream>
 
 #include "views.internal.hpp"
@@ -36,7 +35,7 @@ void seated(GUI::Handle page) {
   const Float top = VIEWS::SPLIT::top();
   ::laid(
     page, MAIN, {at.x + inset, at.y + top + inset},
-    {margin.w + inset, std::max(margin.h - top, 0.0f) + inset});
+    {margin.w + inset, margin.h + inset});
 }
 
 void grounded(GUI::Handle page) {

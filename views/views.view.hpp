@@ -5,14 +5,18 @@
 #include <island/gui/gui.hpp>
 #include <island/gui/nga.hpp>
 
+#include "../constants.hpp"
+
 namespace SOUND::VIEWS {
 
 namespace WHEEL {
-constexpr Float STEP = 1.1f;
+inline const CONSTANTS::Constant STEP{
+  "wheel.zoom", "Zoom per wheel notch", 1.1f, 1.01f, 1.5f};
 }  // namespace WHEEL
 
 struct Dash {
   Float at = 0.0f, run = 0.0f, deep = 0.0f;
+  auto operator==(const Dash &) const -> Bool = default;
 };
 
 using Placed = Float (*)(Whole frames);
@@ -21,10 +25,13 @@ struct Overview {
   Vector<Dash> dashes;
   Whole reach = 0;
   Placed placed = nullptr;
+  Float wide = 0.0f, from = 0.0f, to = 0.0f;
+  void (*scrolled)(Float at) = nullptr;
 };
 
 struct View {
   STRING::Hot name = "";
+  Whole place = 0;
   Flag panel = false;
   Flag opening = false;
 
@@ -63,6 +70,7 @@ struct View {
   void (*carried)(Whole region, const FIELDS::Map &facts) = nullptr;
 
   Flag (*spread)(const GUI::NGA::Wheel &turn) = nullptr;
+  void (*aimed)(const GUI::NGA::Wheel &turn) = nullptr;
 };
 
 }  // namespace SOUND::VIEWS

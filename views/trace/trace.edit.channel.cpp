@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <string>
 
-#include "../../commands.hpp"
 #include "../../kind.hpp"
 #include "../../text.hpp"
 #include "trace.edit.hpp"
@@ -54,12 +53,11 @@ auto SOUND::VIEWS::TRACE::EDIT::channelling(GUI::Handle page) -> Flag {
   GUI::set(page, ::LABEL, GUI::Visibility{shown});
   GUI::set(page, ::DOOR, GUI::Visibility{shown});
   const Whole row = VIEWS::MENU::taken(::DOOR);
-  if (row < ::rows().size())
-    COMMANDS::channel(sheet().track, sheet().lane, ::rows()[row]);
+  if (row < ::rows().size()) sheet().channel = row < BASE ? NONE : row - BASE;
   if (shown && GUI::GET::clicked(page, ::DOOR)) {
     VIEWS::MENU::raise(::shown(), ::DOOR, ::DOOR);
     VIEWS::MENU::tips(::tips());
   }
-  GUI::set(page, ::DOOR, GUI::Text{shown ? ::said(held()->channel) : String()});
+  GUI::set(page, ::DOOR, GUI::Text{shown ? ::said(sheet().channel) : String()});
   return row != NONE;
 }

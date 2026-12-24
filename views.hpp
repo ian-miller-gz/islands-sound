@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "views/developer/developer.hpp"
 #include "views/views.hpp"
 #include "views/views.attention.hpp"
 #include "views/views.crumbs.hpp"
 #include "views/views.hotkeys.hpp"
 #include "views/views.lit.hpp"
+#include "views/views.offset.hpp"
 #include "views/views.quantize.hpp"
 #include "views/views.recall.hpp"
 #include "views/views.routes.hpp"

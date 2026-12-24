@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include "../views.ends.hpp"
 #include "signals.plotted.hpp"
 
 namespace {
@@ -41,8 +42,7 @@ void repeated(
   const Inventory &pool = INVENTORY::held();
   if (span.stock >= pool.stocks.size()) return;
   const ::Loop loop = {
-    span.at, span.at + span.frames, span.from,
-    INVENTORY::length(pool.stocks[span.stock])};
+    span.at, span.at + span.frames, span.from, VIEWS::ENDS::length(span.stock)};
   if (loop.carried == 0) return;
   const Vector<SIGNALS::Point> first = SIGNALS::passed(span);
   Whole pass = 1;

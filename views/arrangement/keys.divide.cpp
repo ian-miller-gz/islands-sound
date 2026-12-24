@@ -2,7 +2,7 @@
 #include "../../commands.hpp"
 #include "../../transport.hpp"
 #include "../lane/lane.mark.hpp"
-#include "arrangement.internal.hpp"
+#include "choice.internal.hpp"
 #include "keys.internal.hpp"
 
 namespace {
@@ -10,7 +10,7 @@ using namespace SOUND;
 using Clip = ARRANGEMENT::TRACK::LANE::Clip;
 
 auto under(const VIEWS::LANE::Mark &mark, Whole at) -> Vector<Placement> {
-  const Vector<Clip> spans = TIMELINE::spans(mark.track, mark.lane);
+  const Vector<Clip> &spans = TIMELINE::spans(mark.track, mark.lane);
   for (Whole row = 0; row < spans.size(); ++row)
     if (at > spans[row].at && at < spans[row].at + spans[row].frames)
       return {{.track = mark.track, .lane = mark.lane, .placement = row}};

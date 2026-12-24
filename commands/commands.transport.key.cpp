@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "../commands.hpp"
 #include "../score.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
+#include "commands.transport.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,10 +17,9 @@ auto spelled(const Key &key) -> String {
   Whole degrees = 0;
   for (Whole pitch = 0; pitch < CLASSES; ++pitch)
     if (SCORE::degree(key, pitch) != NONE) ++degrees;
-  return degrees == 0 ? std::format("scale {}", ::RESTING)
-                      : std::format(
-                          "scale {} {} degrees {}", SCORE::classed(key.tonic),
-                          key.scale, degrees);
+  return degrees == 0
+           ? std::format("scale {}", ::RESTING)
+           : std::format("scale {} degrees {}", SCORE::named(key), degrees);
 }
 
 void listed(SHELL::Session &session) {
@@ -54,6 +54,7 @@ auto set(SHELL::Session &session, Whole at) -> Flag {
 void SOUND::COMMANDS::scale(SHELL::Session &session) {
   const Key none;
   const Asked ask = asked(session);
+  if (ask.placed && !numbered(session, ask.words + 1)) return;
   if (ask.off && ask.placed) {
     if (!keyed(ask.at)) {
       ::refused(session, std::format("no row at {}", ask.at));

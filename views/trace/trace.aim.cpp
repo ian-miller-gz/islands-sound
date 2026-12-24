@@ -11,11 +11,6 @@ namespace TRACE = SOUND::VIEWS::TRACE;
 
 String mirrored;
 
-auto taken(GUI::Handle page) -> Flag {
-  const Flag selected = GUI::GET::selected(page, TRACE::ROWS);
-  return GUI::GET::activated(page, TRACE::ROWS) || selected;
-}
-
 auto row(const Vector<GRAPH::TRACE::Step> &steps, const String &node) -> Whole {
   for (Whole at = 0; at < steps.size(); ++at)
     if (steps[at].node == node) return at;
@@ -24,12 +19,16 @@ auto row(const Vector<GRAPH::TRACE::Step> &steps, const String &node) -> Whole {
 
 }  // namespace
 
-void SOUND::VIEWS::TRACE::aimed(GUI::Handle page) {
-  const Vector<GRAPH::TRACE::Step> steps = walked();
+void SOUND::VIEWS::TRACE::aimed(
+  GUI::Handle page, const Vector<GRAPH::TRACE::Step> &steps) {
   const Whole cursor = GUI::GET::cursor(page, ROWS);
-  if (::taken(page) && cursor < steps.size()) {
+  const Flag opened = GUI::GET::activated(page, ROWS);
+  const Flag taken = GUI::GET::selected(page, ROWS) || opened;
+  if (taken && cursor < steps.size()) {
     ATTENTION::aim(ATTENTION::current(), steps[cursor].node);
     ::mirrored = steps[cursor].node;
+    WIRED::pick(page, ::mirrored);
+    if (opened) WIRED::open(::mirrored);
   }
   const String aim = ATTENTION::aimed(ATTENTION::current());
   if (aim == ::mirrored) return;

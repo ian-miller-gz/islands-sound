@@ -61,12 +61,6 @@ auto SOUND::SCORE::move(Score &score, Whole index, Whole at, Whole pitch)
   return write(score, carried);
 }
 
-auto SOUND::SCORE::land(Score &score, Whole index, Whole at, Whole pitch)
-  -> Whole {
-  const Vector<Whole> landed = land(score, {{index, at, pitch}});
-  return landed.empty() ? NONE : landed.front();
-}
-
 auto SOUND::SCORE::land(Score &score, const Vector<Landing> &set)
   -> Vector<Whole> {
   if (!::held(score, set)) return {};

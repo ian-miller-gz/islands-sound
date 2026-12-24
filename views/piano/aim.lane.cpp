@@ -2,7 +2,9 @@
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
-#include "piano.internal.hpp"
+#include "piano.aim.hpp"
+#include "piano.notice.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 

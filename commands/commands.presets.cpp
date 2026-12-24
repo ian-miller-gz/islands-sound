@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include "../commands.hpp"
 #include "../control.hpp"
 #include "../graph.hpp"
 #include "../history.hpp"
 #include "../session.hpp"
-#include "commands.internal.hpp"
+#include "commands.change.hpp"
 
 namespace {
 using namespace SOUND;
@@ -21,16 +22,29 @@ auto turned(const String &node, Whole parameter, Float value) -> Flag {
   const Address address = {.node = node, .parameter = parameter};
   if (::standing(address) == value) return false;
   CONTROL::SCRIPT::release(address);
-  if (!COMMANDS::dialled(node, parameter, value)) return false;
+  if (!COMMANDS::CHANGE::redialled(node, parameter, value)) return false;
   COMMANDS::overrule(node, parameter);
   return true;
+}
+
+auto resting(const String &node, Whole parameter) -> Float {
+  AUDIO::PLUGIN::Control published;
+  if (GRAPH::INSTANCE::described(node, parameter, published))
+    return published.resting;
+  return ::standing({.node = node, .parameter = parameter});
+}
+
+void whole(const String &node, Vector<Float> &values) {
+  for (Whole at = values.size(); at < GRAPH::INSTANCE::parameters(node); ++at)
+    values.push_back(::resting(node, at));
 }
 
 }  // namespace
 
 auto SOUND::COMMANDS::PRESETS::plug(const String &node) -> String {
   const Whole at = GRAPH::at(node);
-  if (at == NONE || GRAPH::offered(node) == nullptr) return {};
+  if (at == NONE || GRAPH::rooted(node) || GRAPH::offered(node) == nullptr)
+    return {};
   return GRAPH::held().nodes[at].plugin;
 }
 
@@ -55,22 +69,17 @@ auto SOUND::COMMANDS::PRESETS::write(
 
 auto SOUND::COMMANDS::PRESETS::reset(const String &node) -> Whole {
   Vector<Float> values;
-  for (Whole at = 0; at < GRAPH::INSTANCE::parameters(node); ++at) {
-    AUDIO::PLUGIN::Control published;
-    const Flag said = GRAPH::INSTANCE::described(node, at, published);
-    values.push_back(
-      said ? published.resting : ::standing({.node = node, .parameter = at}));
-  }
+  ::whole(node, values);
   return write(node, values, RESET);
 }
 
 auto SOUND::COMMANDS::PRESETS::keep(const String &node, const String &name)
-  -> STRING::Hot {
-  if (plug(node).empty()) return ABSENT;
-  const STRING::Hot unfit = COMMANDS::unfit(name);
-  if (unfit[0] != '\0') return unfit;
+  -> Answer {
+  if (plug(node).empty()) return {ABSENT, {}, false};
+  const Answer unfit = COMMANDS::unfit(name);
+  if (!unfit.done) return unfit;
   SESSION::PRESETS::keep(plug(node), name, read(node));
-  return "";
+  return {};
 }
 
 auto SOUND::COMMANDS::PRESETS::load(const String &node, const String &name)
@@ -78,6 +87,7 @@ auto SOUND::COMMANDS::PRESETS::load(const String &node, const String &name)
   Vector<Float> values;
   if (plug(node).empty()) return ABSENT;
   if (!SESSION::PRESETS::read(plug(node), name, values)) return UNKNOWN;
+  ::whole(node, values);
   write(node, values, LOAD);
   return "";
 }

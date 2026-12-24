@@ -7,14 +7,7 @@
 #include "../../transport.hpp"
 #include "signals.internal.hpp"
 
-auto SOUND::VIEWS::SIGNALS::window() -> Float {
-  const GUI::Handle page = document();
-  const String id = board();
-  return GUI::SAC::WINDOW::seen(
-           GUI::GET::measured(page, id.c_str()),
-           GUI::NGA::GET::zoom(page, id.c_str()))
-    .w;
-}
+auto SOUND::VIEWS::SIGNALS::window() -> Float { return AXIS::window(axis()); }
 
 auto SOUND::VIEWS::SIGNALS::least() -> GUI::Extent {
   const GUI::Extent seen = GUI::GET::measured(document(), board().c_str());
@@ -40,10 +33,6 @@ void SOUND::VIEWS::SIGNALS::chase() {
 }
 
 auto SOUND::VIEWS::SIGNALS::seen() -> Span {
-  const Float wide = window();
-  if (wide <= ORIGIN) return {};
-  const Float west = GUI::NGA::GET::pan(document(), board().c_str()).x;
-  const Float from = west > ORIGIN ? west : ORIGIN;
-  return {
-    NONE, Whole(from * Float(GRAIN)), Whole((from + wide) * Float(GRAIN))};
+  const SOUND::Span shown = AXIS::seen(axis());
+  return {NONE, shown.from, shown.to};
 }

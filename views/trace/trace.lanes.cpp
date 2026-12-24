@@ -3,7 +3,6 @@
 
 #include "../../commands.hpp"
 #include "../../kind.hpp"
-#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "trace.internal.hpp"
 
@@ -11,8 +10,6 @@ namespace {
 using namespace SOUND;
 namespace TRACE = SOUND::VIEWS::TRACE;
 
-constexpr STRING::Hot NAMED = "name";
-constexpr STRING::Hot KIND = "kind";
 constexpr STRING::Hot EDIT = "edit";
 constexpr STRING::Hot SHED = "shed";
 constexpr STRING::Hot KINDS = "trace.kind";
@@ -43,14 +40,8 @@ void rowed(GUI::Handle page, Whole track) {
     const String cell = std::format("{}.{}", TRACE::LANES, row);
     if (!GUI::GET::visibility(page, cell.c_str())) break;
     if (::acted(page, cell, track, first + row)) return;
-    GUI::set(
-      page, (cell + "." + ::NAMED).c_str(), GUI::Text{lanes[first + row].name});
-    const Whole kind = lanes[first + row].kind;
-    const Flag plain = KIND::spoken(kind) == lanes[first + row].name;
-    GUI::set(
-      page, (cell + "." + ::KIND).c_str(),
-      GUI::Text{plain ? String() : TEXT::get(KIND::shown(kind))});
     TRACE::routes(page, cell, track, first + row);
+    TRACE::named(page, cell, track, first + row);
     TRACE::rested(page, cell, lanes[first + row].kind);
   }
 }
@@ -62,6 +53,7 @@ auto SOUND::VIEWS::TRACE::adding() -> Whole { return ::adding; }
 void SOUND::VIEWS::TRACE::lanes() {
   const GUI::Handle page = document();
   const Whole track = attended();
+  GUI::set(page, EMPTY, GUI::Visibility{false});
   kinded(page, KINDED, ::KINDS, ::adding);
   if (track == NONE) {
     GUI::set(page, LANES, GUI::Rows{0});

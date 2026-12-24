@@ -4,6 +4,9 @@
 #include <island/gui/carry.hpp>
 
 #include "piano.acts.hpp"
+#include "piano.loose.hpp"
+#include "piano.notice.hpp"
+#include "piano.touch.hpp"
 
 void SOUND::VIEWS::ROLL::dropped(GUI::Handle page) {
   if (!GUI::SAC::CARRY::GET::carried(page).empty()) return;
@@ -11,6 +14,12 @@ void SOUND::VIEWS::ROLL::dropped(GUI::Handle page) {
   std::iota(slots.begin(), slots.end(), Whole{0});
   discard(slots);
   GUI::SAC::CARRY::follow(page, {});
+  if (!slots.empty()) GUI::set(page, NOTICE, GUI::Text{""});
+}
+
+void SOUND::VIEWS::ROLL::cut(GUI::Handle page) {
+  copy(page);
+  plucked(page);
 }
 
 auto SOUND::VIEWS::ROLL::rested(GUI::Handle page) -> Flag {

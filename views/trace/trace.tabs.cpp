@@ -69,13 +69,10 @@ void SOUND::VIEWS::TRACE::turned(GUI::Handle page) {
     ::dressed(page, ::TABS[row], row == ::faced);
   const Tab &tab = ::TABS[::faced];
   ::footed(page, tab);
-  GUI::set(page, EMPTY, GUI::Visibility{false});
   GUI::set(page, EMPTY, GUI::Text{TEXT::get(tab.empty)});
 }
 
 void SOUND::VIEWS::TRACE::read() { ::TABS[::faced].read(); }
-
-auto SOUND::VIEWS::TRACE::faced() -> Whole { return ::faced; }
 
 auto SOUND::VIEWS::TRACE::GET::list() -> STRING::Hot {
   return ::TABS[::faced].list;

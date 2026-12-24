@@ -3,6 +3,7 @@
 
 #include "../../history.hpp"
 #include "../../inventory.hpp"
+#include "piano.ledger.hpp"
 #include "piano.loudness.hpp"
 
 namespace {

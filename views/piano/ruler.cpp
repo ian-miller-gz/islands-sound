@@ -4,13 +4,16 @@
 #include <island/gui/ladder.hpp>
 
 #include "../views.ruler.hpp"
+#include "piano.bench.hpp"
 #include "piano.ruler.hpp"
+#include "piano.tape.hpp"
 
 namespace {
 using namespace SOUND;
 namespace RULER = SOUND::VIEWS::ROLL::RULER;
+namespace SYSTEMS = SOUND::VIEWS::ROLL::SYSTEMS;
 
-constexpr STRING::Hot CELL = "entry", TIP = "ruler";
+constexpr STRING::Hot CELL = "entry", OVERLAID = "pagecell", TIP = "ruler";
 constexpr STRING::Hot INK = "rulerink";
 
 void lettered(GUI::Handle page, const String &id) {
@@ -29,7 +32,9 @@ void build(RULER::Seat &seat, Whole count) {
   for (Whole at = seat.ticks.stood; at < count; ++at) {
     const String id = RULER::tick(seat.id, at);
     RULER::place(page, seat.id, "button", id, {}, {});
-    GUI::set(page, id.c_str(), GUI::Style{::CELL});
+    GUI::set(
+      page, id.c_str(),
+      GUI::Style{seat.id == VIEWS::ROLL::strip() ? ::CELL : ::OVERLAID});
     VIEWS::TOOLTIPS::note(page, id, ::TIP);
     const String mark = RULER::cell(id, RULER::MARKED);
     RULER::place(page, id, "panel", mark, {}, {});
@@ -58,7 +63,7 @@ void ruled(const RULER::Band &band, const GUI::SAC::LADDER::Rung &step) {
   ::lit(seat, dressed.size());
   RULER::dress(band, step, dressed);
   RULER::located(band, dressed);
-  RULER::capped(band);
+  if (!SYSTEMS::GET::wrapped()) RULER::capped(band);
   RULER::cells(band, step, dressed);
 }
 

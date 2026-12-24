@@ -3,6 +3,7 @@
 #include "../kind.hpp"
 #include "../score.hpp"
 #include "../shape.hpp"
+#include "stock.samples.hpp"
 
 namespace SOUND::EVENT {
 
@@ -46,7 +47,8 @@ struct Holdings {
 
 struct Take {
   String path;
-  Vector<Vector<Float>> lanes;
+  Samples lanes;
+  Flag cut = false;
 };
 
 struct Point {

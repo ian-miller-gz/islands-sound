@@ -13,8 +13,8 @@ auto on(const Wire &wire, const String &node, Side side, Whole port) -> Flag {
 }
 
 auto counted(
-  const Vector<Wire> &wires, const String &node, Side side,
-  Whole port) -> Whole {
+  const Vector<Wire> &wires, const String &node, Side side, Whole port)
+  -> Whole {
   Whole hanging = 0;
   for (const Wire &wire : wires)
     if (::on(wire, node, side, port)) hanging += 1;
@@ -79,10 +79,18 @@ void SOUND::GRAPH::shed(const String &gone) {
   standing().slack = kept;
 }
 
-auto SOUND::GRAPH::relax(const Wire &wire) -> Flag {
+auto SOUND::GRAPH::relax(const Wire &wire, Whole place) -> Flag {
   if (at(wire.from) == NONE || at(wire.to) == NONE) return false;
   if (::among(held().wires, wire) || ::among(held().slack, wire)) return false;
-  standing().slack.push_back(wire);
+  Vector<Wire> &slack = standing().slack;
+  const Whole seat = std::min(place, Whole(slack.size()));
+  slack.insert(slack.begin() + static_cast<Integer>(seat), wire);
+  stir();
+  return true;
+}
+
+auto SOUND::GRAPH::untie(const Wire &wire) -> Flag {
+  if (std::erase(standing().slack, wire) == 0) return false;
   stir();
   return true;
 }

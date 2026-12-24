@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "../../commands.hpp"
+#include "../../history.hpp"
 #include "../../timeline.hpp"
 #include "../views.keys.hpp"
 #include "tracks.internal.hpp"
@@ -34,16 +35,24 @@ void closed(GUI::Handle page) {
   ::about = NONE;
 }
 
+void dismissed(GUI::Handle page) {
+  const Flag made = TRACKS::making();
+  ::closed(page);
+  if (made) COMMANDS::undo();
+}
+
 void accepted(GUI::Handle page) {
   const ARRANGEMENT::Track *track = ::held();
   if (track == nullptr) return ::closed(page);
   const String name = GUI::GET::text(page, TRACKS::FIELD);
   const Flag bus = track->bus;
   const Whole worn = track->colour;
+  HISTORY::begin();
   if (!name.empty() && name != track->name)
     COMMANDS::named(::about, NONE, TRACKS::unique(name, ::about));
   if (::bussed != bus) COMMANDS::bussed(::about, ::bussed);
   if (::colour != worn) COMMANDS::coloured(::about, ::colour);
+  HISTORY::end();
   ::closed(page);
 }
 
@@ -80,6 +89,7 @@ void SOUND::VIEWS::TRACKS::edit(Whole track) {
   ::root = track < tracks.size() ? tracks[track].root : String();
   const ARRANGEMENT::Track *held = ::held();
   if (held == nullptr) return ::closed(page);
+  settled(::root);
   ::raised = held->name;
   GUI::set(page, FIELD, GUI::Text{held->name});
   ::bussed = held->bus;
@@ -102,9 +112,9 @@ void SOUND::VIEWS::TRACKS::editing() {
   if (::chosen(page)) return;
   if (GUI::GET::committed(page, FIELD)) return ::accepted(page);
   if (GUI::GET::clicked(page, ::ACCEPT)) return ::accepted(page);
-  if (GUI::GET::clicked(page, ::CANCEL)) return ::closed(page);
+  if (GUI::GET::clicked(page, ::CANCEL)) return ::dismissed(page);
   if (VIEWS::MENU::standing() || std::exchange(::fresh, false)) return;
-  if (VIEWS::escaped()) return ::closed(page);
+  if (VIEWS::escaped()) return ::dismissed(page);
   if (VIEWS::elsewhere(ROWS, SHEET)) ::accepted(page);
 }
 

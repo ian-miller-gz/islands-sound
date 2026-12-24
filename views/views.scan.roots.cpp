@@ -2,7 +2,6 @@
 #include <format>
 
 #include "../plugin.hpp"
-#include "views.internal.hpp"
 #include "views.scan.hpp"
 
 namespace {
@@ -48,7 +47,7 @@ void rowed(GUI::Handle page, const Vector<String> &rows, Whole homes) {
 
 void SOUND::VIEWS::SCAN::roots(GUI::Handle page) {
   ::added(page);
-  Vector<String> rows = PLUGIN::SCAN::homes();
+  Vector<String> rows = PLUGIN::SCAN::held().homes;
   const Whole homes = rows.size();
   const Vector<String> &own = PLUGIN::SCAN::own();
   rows.insert(rows.end(), own.begin(), own.end());

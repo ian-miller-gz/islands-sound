@@ -22,10 +22,11 @@ static_assert(std::size(NAMES) == ::ENDS);
 
 WAVE::Asked about;
 
+template <Whole END>
 auto published() -> AUDIO::PLUGIN::Control {
   return {
     .steps = ::SHAPES,
-    .labels = WAVE::worded(),
+    .labels = WAVE::worded(END),
     .least = WAVE::ORIGIN,
     .most = Float(::SHAPES)};
 }
@@ -33,13 +34,13 @@ auto published() -> AUDIO::PLUGIN::Control {
 auto asked(Whole end) -> WAVE::Asked { return {WAVE::chosen(), end}; }
 
 template <Whole END>
-auto read() -> Float {
+auto fetched() -> Float {
   return Float(WAVE::shapes(::asked(END)));
 }
 
 template <Whole END>
-void write(Float value) {
-  const Whole step = RIG::stepped(::published(), value);
+void stated(Float value) {
+  const Whole step = RIG::stepped(::published<END>(), value);
   if (step != WAVE::shapes(::asked(END))) WAVE::shaped(::asked(END), step);
 }
 
@@ -47,9 +48,9 @@ template <Whole END>
 auto source() -> RIG::Source {
   return {
     .name = ::NAMES[END],
-    .published = ::published,
-    .read = ::read<END>,
-    .write = ::write<END>};
+    .published = ::published<END>,
+    .read = ::fetched<END>,
+    .write = ::stated<END>};
 }
 
 void took(Whole end, const String &cell) {
@@ -69,9 +70,9 @@ void raised(GUI::Handle page, Whole end, const String &cell) {
   const GUI::Position at = GUI::GET::origin(page, door.c_str());
   const GUI::Extent size = GUI::GET::measured(page, door.c_str());
   VIEWS::MENU::raise(
-    WAVE::worded(), at.x, at.y + size.h + ::GAP, cell.c_str(),
+    WAVE::worded(end), at.x, at.y + size.h + ::GAP, cell.c_str(),
     WAVE::shapes(::about));
-  VIEWS::MENU::tips(WAVE::hinted());
+  VIEWS::MENU::tips(WAVE::hinted(end));
 }
 
 }  // namespace

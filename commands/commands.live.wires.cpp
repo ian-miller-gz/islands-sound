@@ -11,11 +11,6 @@
 namespace {
 using namespace SOUND;
 
-auto admits(const String &node, const MIDI::Message &message) -> Flag {
-  const Whole channel = COMMANDS::channel(node);
-  return channel == 0 || channel == message.channel + 1;
-}
-
 auto handed(
   const String &node, const CONTROL::Heard &heard, const COMMANDS::Edged &edged,
   Flag direct) -> Flag {
@@ -36,8 +31,7 @@ auto handed(
 auto delivered(
   const String &node, const CONTROL::Heard &heard, const COMMANDS::Edged &edged)
   -> Flag {
-  if (GRAPH::device(node) != heard.device) return false;
-  if (!::admits(node, heard.message)) return false;
+  if (!COMMANDS::admits(node, heard)) return false;
   const Flag direct =
     edged.kind == KIND::NOTES && COMMANDS::direct(heard.message);
   const Flag handed = ::handed(node, heard, edged, direct);
@@ -70,6 +64,13 @@ auto SOUND::COMMANDS::channel(const String &node) -> Whole {
   const Float held =
     sounded({.node = node, .parameter = MIDIIN::CHANNEL}).value;
   return std::min(Whole(std::max(held, 0.0f) + 0.5f), MIDIIN::CHANNELS);
+}
+
+auto SOUND::COMMANDS::admits(const String &node, const CONTROL::Heard &heard)
+  -> Flag {
+  if (GRAPH::device(node) != heard.device) return false;
+  const Whole held = channel(node);
+  return held == 0 || held == heard.message.channel + 1;
 }
 
 auto SOUND::COMMANDS::chosen(

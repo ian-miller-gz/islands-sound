@@ -38,3 +38,10 @@ auto SOUND::VIEWS::reborn(Pool &pool) -> Flag {
   pool.seen = 0.0f;
   return true;
 }
+
+auto SOUND::VIEWS::absent(Pool &pool) -> Flag {
+  reborn(pool);
+  if (pool.stood != 0) return false;
+  pool.stood = 1;
+  return true;
+}

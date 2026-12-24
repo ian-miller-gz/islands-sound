@@ -4,9 +4,11 @@
 #include <island/gui/nga.hpp>
 
 #include "../../transport.hpp"
+#include "../views.cycle.hpp"
 #include "../views.flags.internal.hpp"
-#include "piano.hands.hpp"
 #include "piano.ruler.hpp"
+#include "piano.spans.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;
@@ -19,6 +21,12 @@ auto pan() -> GUI::NGA::Pan {
 }
 
 auto head() -> Float { return RULER::top(SYSTEMS::GET::held(::pan().y)); }
+
+auto stood(Whole system, Whole pulse, Float west, Float scale)
+  -> GUI::Position {
+  const Float x = SYSTEMS::edged(system, pulse);
+  return {(x - west) * scale, RULER::top(system) - ::head()};
+}
 
 auto pulsed(Whole pulses) -> Whole {
   return ROLL::opened(VIEWS::framed(pulses));
@@ -43,8 +51,15 @@ auto SOUND::VIEWS::ROLL::RULER::at(const Band &band, Integer pulses) -> Float {
 
 auto SOUND::VIEWS::ROLL::RULER::banded(Float frames, Float west, Float scale)
   -> GUI::Position {
-  const SYSTEMS::Place place = SYSTEMS::placed(opened(Whole(frames)));
-  return {(place.x - west) * scale, top(place.system) - ::head()};
+  const Whole pulse = opened(Whole(frames));
+  return ::stood(SYSTEMS::placed(pulse).system, pulse, west, scale);
+}
+
+auto SOUND::VIEWS::ROLL::RULER::shut(Float frames, Float west, Float scale)
+  -> GUI::Position {
+  const Whole pulse = opened(Whole(frames));
+  const Whole last = pulse == 0 ? 0 : pulse - 1;
+  return ::stood(SYSTEMS::placed(last).system, pulse, west, scale);
 }
 
 auto SOUND::VIEWS::ROLL::RULER::unbanded(
@@ -52,7 +67,7 @@ auto SOUND::VIEWS::ROLL::RULER::unbanded(
   const GUI::Handle page = VIEWS::document();
   const Float north = GUI::GET::position(page, board().c_str()).y;
   const Float down = (point.y + ::head() - north) / scale + ::pan().y;
-  const Whole pulse = SYSTEMS::timed({point.x / scale + west, down});
+  const Whole pulse = SYSTEMS::bounded({point.x / scale + west, down});
   return TRANSPORT::snapped(pulse, HANDS::snapping());
 }
 
@@ -68,11 +83,11 @@ void SOUND::VIEWS::ROLL::RULER::washed(const Band &front) {
     for (SYSTEMS::Piece &piece : pieces)
       piece = {
         piece.system, (piece.from - west) * scaled(),
-        (piece.to - west) * scaled(), top(piece.system) + down};
+        (piece.to - west) * scaled(), top(piece.system) + down, VIEWS::BAND};
     const String id = ::span(front.id, at);
     const SYSTEMS::Piece &first = pieces.front();
     GUI::set(page, id.c_str(), GUI::Position{first.from, first.top});
     GUI::set(page, id.c_str(), GUI::Extent{first.to - first.from, VIEWS::BAND});
-    SYSTEMS::hung(page, id, pieces, {VIEWS::washed(at), VIEWS::BAND});
+    SYSTEMS::hung(page, id, pieces, {VIEWS::washed(at)});
   }
 }

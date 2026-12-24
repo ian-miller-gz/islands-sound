@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../graph.hpp"
@@ -9,10 +8,6 @@
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto rooted(Whole track) -> String {
   if (track >= TIMELINE::held().tracks.size()) return {};
@@ -41,8 +36,8 @@ auto switched(const String &said, Flag &on) -> Flag {
 void SOUND::COMMANDS::kind(SHELL::Session &session) {
   if (session.arguments.size() < 4)
     return session.print("kind <track> <lane> <kind>");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
+  const Whole track = counted(session.arguments[1]);
+  const Whole lane = counted(session.arguments[2]);
   const Whole kind = KIND::meant(session.arguments[3]);
   if (kind == NONE) return session.print("kind refused: no such kind");
   const STRING::Hot rest = KIND::GET::rest(kind);
@@ -56,8 +51,8 @@ void SOUND::COMMANDS::kind(SHELL::Session &session) {
 void SOUND::COMMANDS::admit(SHELL::Session &session) {
   if (session.arguments.size() < 3)
     return session.print("admit <track> <lane> [on|off]");
-  const Whole track = ::counted(session.arguments[1]);
-  const Whole lane = ::counted(session.arguments[2]);
+  const Whole track = counted(session.arguments[1]);
+  const Whole lane = counted(session.arguments[2]);
   if (
     track >= TIMELINE::held().tracks.size() ||
     lane >= TIMELINE::held().tracks[track].lanes.size())
@@ -75,8 +70,9 @@ void SOUND::COMMANDS::admit(SHELL::Session &session) {
 void SOUND::COMMANDS::bypass(SHELL::Session &session) {
   if (session.arguments.size() < 3)
     return session.print("bypass <node> <out> [on|off]");
+  if (!numbered(session, 2)) return;
   const String &node = session.arguments[1];
-  const Whole out = ::counted(session.arguments[2]);
+  const Whole out = counted(session.arguments[2]);
   if (!GRAPH::rooted(node))
     return session.print("bypass refused: no such root");
   Flag on = false;

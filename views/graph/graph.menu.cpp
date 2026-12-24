@@ -34,7 +34,8 @@ void hang(
     if (act.shown == nullptr || act.shown(subject)) {
       ::run.push_back(&act);
       rows.push_back(TEXT::get(act.label));
-      lines.push_back(VIEWS::TOOLTIPS::filled(act.label));
+      lines.push_back(
+        act.tip ? TEXT::get(act.tip) : VIEWS::TOOLTIPS::filled(act.label));
     }
   VIEWS::MENU::raise(rows, ask.x, ask.y, VIEWS::WIRED::WHOSE);
   VIEWS::MENU::tips(lines);

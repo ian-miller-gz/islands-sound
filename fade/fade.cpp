@@ -27,8 +27,3 @@ auto SOUND::FADE::gain(const Fade &fade, Whole along) -> Float {
   if (along >= fade.frames) return FULL;
   return shaped(fade.shape).gain(Float(along) / Float(fade.frames));
 }
-
-auto SOUND::FADE::gain(const Clip &clip, Whole offset) -> Float {
-  if (offset >= clip.frames) return FULL;
-  return gain(clip.in, offset) * gain(clip.out, clip.frames - offset);
-}

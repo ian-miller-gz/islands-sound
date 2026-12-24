@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../control.hpp"
@@ -7,17 +6,16 @@
 #include "../history.hpp"
 #include "../timeline.hpp"
 #include "../commands.hpp"
+#include "commands.history.hpp"
 #include "commands.hush.hpp"
-#include "commands.internal.hpp"
+#include "commands.tracks.hpp"
 
 namespace {
 using namespace SOUND;
 
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
+}  // namespace
 
-auto claim(const String &root) -> Graph {
+auto SOUND::COMMANDS::claimed(const String &root) -> Graph {
   Graph facts;
   if (!GRAPH::rooted(root)) return facts;
   facts.nodes.push_back(GRAPH::held().nodes[GRAPH::at(root)]);
@@ -32,8 +30,6 @@ auto claim(const String &root) -> Graph {
   return facts;
 }
 
-}  // namespace
-
 auto SOUND::COMMANDS::tracked(Whole track) -> String {
   const ARRANGEMENT::Track &held = TIMELINE::held().tracks[track];
   return std::format(
@@ -46,7 +42,7 @@ auto SOUND::COMMANDS::track(const String &name) -> Whole {
   return track(name, false);
 }
 
-auto SOUND::COMMANDS::track(const String &name, Flag routed) -> Whole {
+auto SOUND::COMMANDS::made(const String &name, Flag routed) -> Whole {
   const Whole index = TIMELINE::track(name);
   if (index == NONE) return NONE;
   const String node = root(index, "root");
@@ -54,9 +50,15 @@ auto SOUND::COMMANDS::track(const String &name, Flag routed) -> Whole {
   GRAPH::record(node);
   if (routed) COMMANDS::route(node);
   CONTROL::reseat(index, true);
+  return index;
+}
+
+auto SOUND::COMMANDS::track(const String &name, Flag routed) -> Whole {
+  const Whole index = made(name, routed);
+  if (index == NONE) return NONE;
   HISTORY::record(
     {.act = "track",
-     .graph = ::claim(node),
+     .graph = claimed(TIMELINE::held().tracks[index].root),
      .rows = {{.track = index, .row = TIMELINE::held().tracks[index]}}});
   return index;
 }
@@ -67,7 +69,7 @@ auto SOUND::COMMANDS::dropped(Whole track) -> Flag {
   Edit edit = {
     .act = "drop",
     .verb = Edit::REMOVED,
-    .graph = ::claim(root),
+    .graph = claimed(root),
     .changes = berthed(root),
     .rows = {{.track = track, .row = TIMELINE::held().tracks[track]}}};
   TIMELINE::drop(track);
@@ -87,7 +89,7 @@ void SOUND::COMMANDS::track(SHELL::Session &session) {
 void SOUND::COMMANDS::bus(SHELL::Session &session) {
   if (session.arguments.size() < 2)
     return session.print("bus <track> [on|off]");
-  const Whole track = ::counted(session.arguments[1]);
+  const Whole track = counted(session.arguments[1]);
   if (track >= TIMELINE::held().tracks.size())
     return session.print("bus refused: no such track");
   if (session.arguments.size() > 2) {
@@ -102,11 +104,11 @@ void SOUND::COMMANDS::bus(SHELL::Session &session) {
 void SOUND::COMMANDS::name(SHELL::Session &session) {
   if (session.arguments.size() < 3)
     return session.print("name <track> [<lane>] <name>");
-  const Whole track = ::counted(session.arguments[1]);
+  const Whole track = counted(session.arguments[1]);
   if (track >= TIMELINE::held().tracks.size())
     return session.print("name refused: no such track");
   if (session.arguments.size() > 3) {
-    const Whole lane = ::counted(session.arguments[2]);
+    const Whole lane = counted(session.arguments[2]);
     if (!named(track, lane, session.arguments[3]))
       return session.print("name refused: no lane, no name");
     return session.print(std::format(
@@ -121,7 +123,7 @@ void SOUND::COMMANDS::name(SHELL::Session &session) {
 
 void SOUND::COMMANDS::drop(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print("drop <track>");
-  if (!dropped(::counted(session.arguments[1])))
+  if (!dropped(counted(session.arguments[1])))
     return session.print("drop refused: no such track");
   session.print("dropped");
 }

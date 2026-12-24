@@ -35,36 +35,37 @@ constexpr Row<Whole> COUNTS[] = {
   {"scale", [](LANE::Face &one) -> Whole & { return one.scale; }},
   {"map", [](LANE::Face &one) -> Whole & { return one.map; }}};
 
-auto read(const FIELDS::Map &face, const String &key, String &value) -> Flag {
+auto fetched(const FIELDS::Map &face, const String &key, String &value)
+  -> Flag {
   return KEPT::text(face, key, value);
 }
 
 template <typename Type>
-auto read(const FIELDS::Map &face, const String &key, Type &value) -> Flag {
+auto fetched(const FIELDS::Map &face, const String &key, Type &value) -> Flag {
   return KEPT::number(face, key, value);
 }
 
 template <typename Type, Whole Size>
-void write(
+void stated(
   FIELDS::Map &face, Whole n, LANE::Face &one, const Row<Type> (&rows)[Size]) {
   for (const Row<Type> &row : rows)
     face[KEPT::join(::FACES, n, row.leaf)] = row.field(one);
 }
 
 template <typename Type, Whole Size>
-void read(
+void fetched(
   const FIELDS::Map &face, Whole n, LANE::Face &one,
   const Row<Type> (&rows)[Size]) {
   for (const Row<Type> &row : rows)
-    ::read(face, KEPT::join(::FACES, n, row.leaf), row.field(one));
+    ::fetched(face, KEPT::join(::FACES, n, row.leaf), row.field(one));
 }
 
 }  // namespace
 
 void SOUND::VIEWS::LANE::keep(FIELDS::Map &face, Whole n, Face &one) {
-  ::write(face, n, one, ::WORDS);
+  ::stated(face, n, one, ::WORDS);
   REALS::keep(face, n, one);
-  ::write(face, n, one, ::COUNTS);
+  ::stated(face, n, one, ::COUNTS);
   const String mapped = KEPT::join(::FACES, n, ::MAPPED);
   face[mapped] = one.mapped.size();
   for (Whole m = 0; m < one.mapped.size(); ++m)
@@ -73,9 +74,9 @@ void SOUND::VIEWS::LANE::keep(FIELDS::Map &face, Whole n, Face &one) {
 }
 
 void SOUND::VIEWS::LANE::restore(const FIELDS::Map &face, Whole n, Face &one) {
-  ::read(face, n, one, ::WORDS);
+  ::fetched(face, n, one, ::WORDS);
   REALS::restore(face, n, one);
-  ::read(face, n, one, ::COUNTS);
+  ::fetched(face, n, one, ::COUNTS);
   migrate(face, n, one);
   const String mapped = KEPT::join(::FACES, n, ::MAPPED);
   Whole count = 0;

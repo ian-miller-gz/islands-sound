@@ -18,6 +18,10 @@ constexpr STRING::Hot LOGIC = "logic";
 
 constexpr Whole NOTHING = static_cast<Whole>(-1);
 
+struct Pace {
+  Whole tempo = NOTHING, follow = NOTHING;
+};
+
 struct Offer {
   STRING::Hot name = "";
   STRING::Hot from = NATIVE;
@@ -28,10 +32,11 @@ struct Offer {
     void *instance, const AUDIO::PLUGIN::Event *events, Whole count,
     AUDIO::PLUGIN::Event *out, Whole room) -> Whole = nullptr;
   void (*listen)(void *instance) = nullptr;
-  auto (*bind)(void *instance, const String &device, Whole lane) -> Flag =
-                                                                      nullptr;
+  auto (*bind)(void *instance, const String &device, Whole lane)
+    -> Flag = nullptr;
   std::span<const PANEL::Run> panels = {};
   Flag clocked = false;
+  Pace pace = {};
   Whole needs = NOTHING;
 };
 

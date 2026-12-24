@@ -4,7 +4,9 @@
 #include "../../boards.hpp"
 #include "../../timeline.hpp"
 #include "../views.swatch.hpp"
+#include "arrangement.internal.hpp"
 #include "lanes.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,8 +16,7 @@ constexpr STRING::Hot DRESSED = "dress";
 constexpr STRING::Hot STRIPED = "stripe";
 constexpr Float STRIPE = 4.0f;
 
-VIEWS::Sided<Vector<String>> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 auto header(const String &id) -> String { return id + "." + ::HEADED; }
 
@@ -23,7 +24,7 @@ auto part(const String &id, STRING::Hot name) -> String {
   return ::header(id) + "." + name;
 }
 
-void heading(const String &id) {
+void hung(const String &id) {
   const GUI::Handle page = VIEWS::document();
   const String head = ::header(id);
   BOARDS::place(
@@ -37,18 +38,13 @@ void heading(const String &id) {
   const String stripe = ::part(id, ::STRIPED);
   BOARDS::place(page, head.c_str(), "panel", stripe, {}, {});
   GUI::set(page, stripe.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
+  VIEWS::ARRANGEMENT::naming(id);
 }
 
-void build(const Vector<VIEWS::ARRANGEMENT::Stand> &stands) {
+void dropped(const String &id) {
   const GUI::Handle page = VIEWS::document();
-  for (Whole row = stands.size(); row < ::stood().size(); ++row)
-    for (const String &part :
-         {::header(::stood()[row]), VIEWS::ARRANGEMENT::cell(::stood()[row])})
-      GUI::NODES::remove(page, part.c_str());
-  for (Whole row = ::stood().size(); row < stands.size(); ++row) {
-    ::heading(stands[row].id);
-    VIEWS::ARRANGEMENT::naming(stands[row].id);
-  }
+  for (const String &part : {::header(id), VIEWS::ARRANGEMENT::cell(id)})
+    GUI::NODES::remove(page, part.c_str());
 }
 
 void laid(const VIEWS::ARRANGEMENT::Stand &stand, Whole row) {
@@ -74,10 +70,7 @@ auto SOUND::VIEWS::ARRANGEMENT::ground(const String &id) -> String {
 }
 
 void SOUND::VIEWS::ARRANGEMENT::cells(const Vector<Stand> &stands) {
-  if (VIEWS::reborn(::born())) ::stood().clear();
-  if (stands.size() != ::stood().size()) ::build(stands);
-  ::stood().clear();
-  for (const Stand &stand : stands) ::stood().push_back(stand.id);
+  pooled(::pool(), stands.size(), {::hung, ::dropped});
   for (Whole row = 0; row < stands.size(); ++row) ::laid(stands[row], row);
   dress(stands);
   routes(stands);

@@ -5,6 +5,8 @@
 #include "../../boards.hpp"
 #include "../../kind.hpp"
 #include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
+#include "boxes.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,40 +16,56 @@ constexpr STRING::Hot WESTED = "endwest";
 constexpr STRING::Hot EASTED = "endeast";
 constexpr STRING::Hot GRIPPED = "grip";
 
-VIEWS::Sided<Vector<Flag>> stood;
-VIEWS::Sided<Whole> born;
+constexpr Float SLIM = 0.5f;
 
-void stand(GUI::Handle page, const String &id, Whole row) {
-  if (::stood()[row]) return;
-  for (const String &end : {id + "." + ::WESTED, id + "." + ::EASTED}) {
-    BOARDS::place(page, id.c_str(), "node", end, {}, {});
-    GUI::set(page, end.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
-  }
-  ::stood()[row] = true;
+struct Kept {
+  Flag hung = false, shown = false;
+  Whole kind = NONE;
+  Float wide = 0.0f, deep = 0.0f, across = 0.0f;
+  auto operator==(const Kept &) const -> Flag = default;
+};
+VIEWS::Lasting<Vector<Kept>> kept;
+
+void hung(GUI::Handle page, const String &id, const String &end) {
+  BOARDS::place(page, id.c_str(), "node", end, {}, {});
+  GUI::set(page, end.c_str(), GUI::Depth{VIEWS::ARRANGEMENT::RAISED});
 }
 
-void handed(GUI::Handle page, Whole row) {
+auto keyed(const Box &box) -> Kept {
+  if (!VIEWS::ARRANGEMENT::gripped(box.frames)) return {.hung = true};
+  return {
+    true,
+    true,
+    box.kind,
+    VIEWS::ARRANGEMENT::GRIP * ::SLIM / VIEWS::ARRANGEMENT::scaled(),
+    VIEWS::ARRANGEMENT::inlaid(box.band),
+    VIEWS::ARRANGEMENT::across(box.frames)};
+}
+
+void placed(
+  GUI::Handle page, const String &end, const Kept &now, const String &worn,
+  Float west) {
+  GUI::set(page, end.c_str(), GUI::Visibility{now.shown});
+  if (!now.shown) return;
+  GUI::set(page, end.c_str(), GUI::Style{worn.c_str()});
+  GUI::set(page, end.c_str(), GUI::Extent{now.wide, now.deep});
+  GUI::set(page, end.c_str(), GUI::Position{west, 0.0f});
+}
+
+void handed(GUI::Handle page, Whole row, const Box &box) {
+  const Kept now = ::keyed(box);
+  if (::kept()[row] == now) return;
   const String id =
     GUI::SAC::SEAT::named(VIEWS::ARRANGEMENT::board().c_str(), row);
-  const String west = id + "." + ::WESTED;
-  const String east = id + "." + ::EASTED;
-  ::stand(page, id, row);
-  const Box box = VIEWS::ARRANGEMENT::drawn(row);
-  const Flag shown = VIEWS::ARRANGEMENT::gripped(box.frames);
-  const Float wide = VIEWS::ARRANGEMENT::GRIP / VIEWS::ARRANGEMENT::scaled();
-  const Float deep = VIEWS::ARRANGEMENT::inlaid(box.band);
-  GUI::set(page, west.c_str(), GUI::Visibility{shown});
-  GUI::set(page, east.c_str(), GUI::Visibility{shown});
-  if (!shown) return;
-  const String worn = VIEWS::ARRANGEMENT::gripped(box);
-  for (const String &end : {west, east}) {
-    GUI::set(page, end.c_str(), GUI::Style{worn.c_str()});
-    GUI::set(page, end.c_str(), GUI::Extent{wide, deep});
+  const String west = id + "." + ::WESTED, east = id + "." + ::EASTED;
+  if (!::kept()[row].hung) {
+    ::hung(page, id, west);
+    ::hung(page, id, east);
   }
-  GUI::set(page, west.c_str(), GUI::Position{0.0f, 0.0f});
-  GUI::set(
-    page, east.c_str(),
-    GUI::Position{VIEWS::ARRANGEMENT::across(box.frames) - wide, 0.0f});
+  const String worn = VIEWS::ARRANGEMENT::gripped(box);
+  ::placed(page, west, now, worn, 0.0f);
+  ::placed(page, east, now, worn, now.across - now.wide);
+  ::kept()[row] = now;
 }
 
 }  // namespace
@@ -56,11 +74,11 @@ auto SOUND::VIEWS::ARRANGEMENT::gripped(const Box &box) -> String {
   return String(::GRIPPED) + KIND::spoken(box.kind);
 }
 
-void SOUND::VIEWS::ARRANGEMENT::ends() {
+void SOUND::VIEWS::ARRANGEMENT::ends(const Vector<Box> &stand) {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::reborn(::born())) ::stood().clear();
-  const Vector<Box> &laid = boxes();
-  if (::stood().size() > laid.size()) ::stood().resize(laid.size());
-  ::stood().resize(laid.size(), false);
-  for (Whole row = 0; row < laid.size(); ++row) ::handed(page, row);
+  ::kept.renewed();
+  ::kept().resize(stand.size());
+  const Sight seen = sight();
+  for (Whole row = 0; row < stand.size(); ++row)
+    if (within(seen, stand[row])) ::handed(page, row, stand[row]);
 }

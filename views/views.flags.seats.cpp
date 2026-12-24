@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "views.cycle.hpp"
 #include "views.flags.internal.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -10,15 +10,14 @@ namespace FLAGS = SOUND::VIEWS::FLAGS;
 
 constexpr STRING::Hot LOOPED = "cycleflag";
 constexpr STRING::Hot POSTED = "tagflag";
-constexpr STRING::Hot BOUND = "endflag";
+constexpr STRING::Hot PLANTED = "tagfaint";
 constexpr STRING::Hot PLATE = "panel";
 constexpr Float ABOVE = 2.0f;
 constexpr Flag WORDED = true;
 constexpr Flag BARE = false;
 constexpr STRING::Hot RULER = "ruler";
 
-VIEWS::Sided<Vector<FLAGS::Seat>> seats;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Vector<FLAGS::Seat>> seats;
 
 void place(
   const String &parent, const String &id, STRING::Hot kind, STRING::Hot dress) {
@@ -41,20 +40,15 @@ auto SOUND::VIEWS::FLAGS::named(
 }
 
 auto SOUND::VIEWS::FLAGS::seated(const String &strip) -> Seat & {
-  if (VIEWS::reborn(::born())) ::seats().clear();
+  ::seats.renewed();
   for (Seat &one : ::seats())
     if (one.strip == strip) return one;
-  for (STRING::Hot end : {VIEWS::OPENED, VIEWS::CLOSED})
-    VIEWS::hoist(
-      strip, named(strip, VIEWS::ENDS, end), ::BOUND, ::BARE,
-      named(::RULER, VIEWS::ENDS, end));
   ::seats().push_back(Seat{strip});
+  bounded(::seats().back());
   return ::seats().back();
 }
 
-auto SOUND::VIEWS::FLAGS::stood() -> const Vector<Seat> & {
-  return ::seats();
-}
+auto SOUND::VIEWS::FLAGS::stood() -> const Vector<Seat> & { return ::seats(); }
 
 void SOUND::VIEWS::FLAGS::loops(Seat &seat, Whole count) {
   const GUI::Handle page = VIEWS::document();
@@ -88,8 +82,8 @@ void SOUND::VIEWS::FLAGS::tags(Seat &seat, Whole count) {
   for (Whole at = seat.tags; at < count; ++at) {
     const String id = numbered(seat.strip, VIEWS::TAG, at);
     VIEWS::hoist(
-      seat.strip, id, ::POSTED, ::WORDED,
-      std::format("{}.{}", ::RULER, VIEWS::TAG));
+      seat.strip, id, seat.still ? ::PLANTED : ::POSTED, ::WORDED,
+      std::format("{}.{}", ::RULER, VIEWS::TAG), seat.still);
     VIEWS::field(id, id);
   }
   seat.tags = count;

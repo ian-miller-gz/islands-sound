@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "../lane/lane.face.hpp"
-#include "arrangement.internal.hpp"
+#include "../lane/lane.scope.hpp"
+#include "choice.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -18,8 +18,7 @@ struct Seen {
   Vector<Whole> rows;
 };
 
-VIEWS::Sided<Seen> seen;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Seen> seen;
 
 auto navigation() -> Where {
   const LANE::Mark mark = LANE::marked();
@@ -56,7 +55,7 @@ void handed(const Where &where, const Vector<Whole> &rows) {
 }  // namespace
 
 void SOUND::VIEWS::ARRANGEMENT::navigated() {
-  if (VIEWS::reborn(::born())) ::seen() = {};
+  ::seen.renewed();
   const ::Where where = ::navigation();
   Vector<Whole> rows = chosen();
   if (rows != ::seen().rows) {

@@ -6,7 +6,7 @@
 #include "piano.paper.hpp"
 
 void SOUND::VIEWS::ROLL::PAPER::state(SHELL::Session &session) {
-  if (!GET::staffed()) return;
+  if (!GET::staffed() || papered()) return;
   const Vector<GUI::SAC::LADDER::Mark> marks = GRID::dressed();
   Whole bars = 0, beats = 0;
   for (Whole at = 0; at < GRID::lit() && at < marks.size(); ++at)

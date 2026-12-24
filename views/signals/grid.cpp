@@ -2,8 +2,6 @@
 #include <format>
 
 #include <island/gui/ladder.hpp>
-#include <island/gui/nga.hpp>
-
 #include "../../boards.hpp"
 #include "../../transport.hpp"
 #include "signals.grid.hpp"
@@ -21,7 +19,8 @@ auto mark(Whole at) -> String {
 }
 
 auto span() -> Whole {
-  return VIEWS::WARP::stepped(VIEWS::SIGNALS::axis(VIEWS::SIGNALS::GRID::CROWD));
+  return VIEWS::WARP::stepped(
+    VIEWS::AXIS::warped(VIEWS::SIGNALS::axis(), VIEWS::SIGNALS::GRID::CROWD));
 }
 
 void build(Whole count) {
@@ -40,18 +39,16 @@ void build(Whole count) {
 }  // namespace
 
 auto SOUND::VIEWS::SIGNALS::beat() -> Whole {
-  return SCORE::framed(PULSES, TRANSPORT::held().tempos);
+  return TRANSPORT::framed(PULSES);
 }
 
 auto SOUND::VIEWS::SIGNALS::opening() -> TRANSPORT::Section {
-  const Float pan = axis(GRID::CROWD).pan;
   return VIEWS::standing(
-    TRANSPORT::sections(), pan <= 0.0f ? 0 : TRANSPORT::pulsed(Whole(pan)));
+    TRANSPORT::sections(), TRANSPORT::pulsed(AXIS::opened(axis())));
 }
 
 auto SOUND::VIEWS::SIGNALS::bar() -> Whole {
-  const Float pan = axis(GRID::CROWD).pan;
-  const SOUND::Span bar = WARP::barred(pan <= 0.0f ? 0 : Whole(pan));
+  const SOUND::Span bar = WARP::barred(AXIS::opened(axis()));
   return bar.to - bar.from;
 }
 

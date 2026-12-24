@@ -3,7 +3,9 @@
 
 #include "../../score.hpp"
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
 #include "piano.notation.hpp"
+#include "piano.rail.hpp"
 #include "piano.staff.hpp"
 
 namespace {

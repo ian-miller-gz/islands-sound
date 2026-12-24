@@ -1,20 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <charconv>
 #include <format>
 
+#include "../commands.hpp"
 #include "../plugin.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot LINE = "scan {} roots {} found {}";
+constexpr STRING::Hot LINE = "scan {} roots {} found {} {}";
 constexpr STRING::Hot ROOT = "root {} {}{}";
 constexpr STRING::Hot FOUND = "found {} {}{}";
 constexpr STRING::Hot REFUSED = "scan refused {}";
 constexpr STRING::Hot OWN = " own";
 constexpr STRING::Hot BUNDLED = " bundle";
 constexpr STRING::Hot PLAIN = "";
+constexpr STRING::Hot RUNNING = "running";
+constexpr STRING::Hot SETTLED = "settled";
 constexpr STRING::Hot SPACE = " ";
 constexpr Whole VERB = 1;
 constexpr Whole OBJECT = 2;
@@ -28,18 +29,15 @@ auto object(const SHELL::Session &session) -> String {
 }
 
 auto ran(const String &) -> Flag {
-  PLUGIN::SCAN::run();
+  PLUGIN::SCAN::ask();
   return true;
 }
 
 auto added(const String &path) -> Flag { return PLUGIN::SCAN::add(path); }
 
 auto dropped(const String &text) -> Flag {
-  Whole index = 0;
-  const auto [end, error] =
-    std::from_chars(text.data(), text.data() + text.size(), index);
-  return error == std::errc{} && end == text.data() + text.size() &&
-         PLUGIN::SCAN::drop(index);
+  const Whole index = COMMANDS::counted(text);
+  return index != NONE && PLUGIN::SCAN::drop(index);
 }
 
 struct Verb {
@@ -59,12 +57,15 @@ void rooted(
 void reported(SHELL::Session &session) {
   const PLUGIN::SCAN::Report &report = PLUGIN::SCAN::held();
   session.print(
-    std::format(::LINE, report.runs, report.roots.size(), report.found.size()));
-  ::rooted(session, PLUGIN::SCAN::homes(), ::PLAIN);
+    std::format(
+      ::LINE, report.runs, report.roots.size(), report.found.size(),
+      PLUGIN::SCAN::running() ? ::RUNNING : ::SETTLED));
+  ::rooted(session, PLUGIN::SCAN::held().homes, ::PLAIN);
   ::rooted(session, PLUGIN::SCAN::own(), ::OWN);
   for (const PLUGIN::SCAN::Found &one : report.found)
-    session.print(std::format(
-      ::FOUND, one.name, one.path, one.bundled ? ::BUNDLED : ::PLAIN));
+    session.print(
+      std::format(
+        ::FOUND, one.name, one.path, one.bundled ? ::BUNDLED : ::PLAIN));
 }
 
 }  // namespace

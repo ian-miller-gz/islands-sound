@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <charconv>
 #include <format>
 #include <sstream>
 
@@ -32,17 +31,14 @@ auto laned(const Where &found) -> const ARRANGEMENT::TRACK::Lane * {
   return found.lane < lanes.size() ? &lanes[found.lane] : nullptr;
 }
 
-auto read(const String &value, Whole &channel) -> Flag {
+auto fetched(const String &value, Whole &channel) -> Flag {
   if (value == ::ABSENT) {
     channel = NONE;
     return true;
   }
-  Whole counted = 0;
-  const char *end = value.data() + value.size();
-  const auto [stop, fault] = std::from_chars(value.data(), end, counted);
-  if (fault != std::errc() || stop != end) return false;
-  if (counted < ::FIRST || counted > KIND::CHANNELS) return false;
-  channel = counted - ::FIRST;
+  const Whole said = COMMANDS::counted(value);
+  if (said < ::FIRST || said > KIND::CHANNELS) return false;
+  channel = said - ::FIRST;
   return true;
 }
 
@@ -59,7 +55,7 @@ auto SOUND::COMMANDS::CHANGE::channelled(
   const Change &change, const String &value) -> Flag {
   const ::Where found = ::where(change);
   Whole channel = NONE;
-  if (!::read(value, channel)) return false;
+  if (!::fetched(value, channel)) return false;
   if (!TIMELINE::channel(found.track, found.lane, channel)) return false;
   GRAPH::channel(
     TIMELINE::held().tracks[found.track].root, found.lane, channel);

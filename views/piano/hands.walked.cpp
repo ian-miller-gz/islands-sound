@@ -4,7 +4,10 @@
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 
+#include "../../history.hpp"
 #include "piano.internal.hpp"
+#include "piano.loose.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;

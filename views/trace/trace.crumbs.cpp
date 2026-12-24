@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../inventory.hpp"
-#include "../../kind.hpp"
-#include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../arranger/arranger.face.hpp"
-#include "../lane/lane.face.hpp"
+#include "../lane/lane.mark.hpp"
 #include "../views.attention.hpp"
+#include "../views.automate.hpp"
 #include "trace.face.hpp"
 
 namespace {
@@ -34,10 +33,6 @@ auto marked(ATTENTION::Slot &one) -> Mark {
   return {};
 }
 
-auto named(const ARRANGEMENT::TRACK::Lane &lane) -> String {
-  return lane.name.empty() ? TEXT::get(KIND::shown(lane.kind)) : lane.name;
-}
-
 auto clipped(const ARRANGEMENT::Track &track, const Mark &mark) -> String {
   const Whole clip = mark.lane == NONE ? NONE : VIEWS::LANE::scoped(mark);
   if (clip == NONE || clip >= track.lanes[mark.lane].clips.size()) return {};
@@ -55,12 +50,18 @@ auto SOUND::VIEWS::TRACE::crumbs(Whole region) -> Vector<String> {
   Vector<String> parts = {tracks[track].name};
   const Mark mark = ::marked(one);
   if (mark.lane != NONE)
-    parts.push_back(::named(tracks[track].lanes[mark.lane]));
+    parts.push_back(AUTOMATE::titled(mark.track, mark.lane));
   const String clip = ::clipped(tracks[track], mark);
   if (!clip.empty()) parts.push_back(clip);
   const String node = ATTENTION::aimed(one);
-  if (!node.empty()) parts.push_back(node);
+  if (!node.empty()) parts.push_back(VIEWS::named(node));
   return parts;
+}
+
+auto SOUND::VIEWS::TRACE::aimed(Whole region) -> Whole {
+  const Whole count = crumbs(region).size();
+  const Flag stands = !ATTENTION::aimed(::slot(region)).empty();
+  return count == 0 || !stands ? NONE : count - 1;
 }
 
 void SOUND::VIEWS::TRACE::enter(Whole region, Whole crumb) {
@@ -77,6 +78,12 @@ void SOUND::VIEWS::TRACE::enter(Whole region, Whole crumb) {
   if (mark.lane == NONE || crumb > (clipped ? 2 : 1)) return;
   if (crumb == 1) unscope(region);
   ARRANGER::edit(region, track, mark.lane);
+}
+
+auto SOUND::VIEWS::TRACE::scoped(Whole region) -> Flag {
+  const Mark mark = ::marked(::slot(region));
+  return mark.lane != NONE &&
+         !::clipped(TIMELINE::held().tracks[mark.track], mark).empty();
 }
 
 void SOUND::VIEWS::TRACE::unscope(Whole region) {

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <format>
 
 #include "../../score.hpp"
+#include "../../transport.hpp"
 #include "../../text.hpp"
 #include "piano.heads.hpp"
 #include "piano.rows.hpp"
@@ -32,7 +32,8 @@ auto named(const Vector<Voice> &voices, Whole pitch) -> Flag {
 
 auto worded(Whole pitch) -> String {
   const ROLL::Drum *drum = ROLL::GET::drum(pitch);
-  return drum != nullptr ? TEXT::get(drum->name) : ROLL::spelled(pitch);
+  return drum != nullptr ? TEXT::get(drum->name)
+                         : SCORE::named(TRANSPORT::keyed(), pitch);
 }
 
 auto before(const STAFF::Line &one, const STAFF::Line &two) -> Flag {
@@ -53,10 +54,4 @@ auto SOUND::VIEWS::ROLL::STAFF::placed(
     if (!::named(voices, pitch)) ::line(staff, pitch, ::worded(pitch));
   std::ranges::stable_sort(staff.lines, ::before);
   return staff.lines;
-}
-
-auto SOUND::VIEWS::ROLL::spelled(Whole pitch) -> String {
-  return std::format(
-    "{}{}", SCORE::classed(pitch % CLASSES),
-    Integer(pitch / CLASSES) - ROWS::OCTAVE);
 }

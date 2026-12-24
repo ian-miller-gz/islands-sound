@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "../commands.hpp"
 #include "../session.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -26,14 +26,14 @@ auto named(const SHELL::Session &session) -> String {
 }
 
 auto kept(const String &act, const String &node, const String &name) -> String {
-  STRING::Hot refused = "";
+  String refused;
   if (act == "save")
-    refused = PRESETS::keep(node, name);
+    refused = PRESETS::keep(node, name).line;
   else if (act == "load")
     refused = PRESETS::load(node, name);
   else if (!PRESETS::drop(node, name))
     refused = PRESETS::UNKNOWN;
-  if (refused[0] != '\0')
+  if (!refused.empty())
     return std::format("preset {} refused: {}", act, refused);
   return std::format("preset {} {} {}", act, PRESETS::plug(node), name);
 }

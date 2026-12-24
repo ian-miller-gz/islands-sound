@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cstdlib>
 #include <format>
 #include <island/audio.hpp>
 #include <island/midi.hpp>
@@ -15,10 +14,6 @@
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto tailed(const SHELL::Session &session, Whole from) -> String {
   String device;
@@ -69,7 +64,7 @@ void SOUND::COMMANDS::surface(SHELL::Session &session) {
   if (session.arguments.size() < 4)
     return session.print(
       "surface <track> <input|output|midiout|midiin> <device ...>");
-  const Whole track = ::counted(session.arguments[1]);
+  const Whole track = counted(session.arguments[1]);
   if (track >= TIMELINE::held().tracks.size())
     return session.print("surface refused: no such track");
   const String root = TIMELINE::held().tracks[track].root;

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../text.hpp"
 #include "../views.menu.marked.hpp"
-#include "piano.internal.hpp"
+#include "piano.face.hpp"
+#include "piano.keys.hpp"
 
 namespace {
 using namespace SOUND;
@@ -18,7 +19,7 @@ void raise(const String &name, const Key &key, const ROWS::Gap &gap) {
   Vector<String> rows;
   Vector<Flag> ticks;
   for (Whole pitch = gap.high + 1; pitch-- > gap.low;) {
-    rows.push_back(ROWS::named(pitch));
+    rows.push_back(SCORE::named(key, pitch));
     ticks.push_back(ROWS::lane(pitch, key.at) != ROWS::OFF);
   }
   ::raised = key;

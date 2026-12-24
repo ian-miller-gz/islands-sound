@@ -9,26 +9,18 @@ namespace {
 using namespace SOUND;
 
 constexpr Exact PI = std::numbers::pi_v<Exact>;
-constexpr Exact CROSSINGS = 16.0;
 constexpr Exact UNIT = 1.0;
 constexpr Exact HALF = 0.5;
 constexpr Whole WATCH = 4096;
 
-auto kernel(Exact apart, Exact cutoff, Exact reach) -> Exact {
-  if (std::abs(apart) >= reach) return 0.0;
-  const Exact turned = ::PI * apart * cutoff;
-  const Exact sinc = turned == 0.0 ? ::UNIT : std::sin(turned) / turned;
-  return cutoff * sinc * (::HALF + ::HALF * std::cos(::PI * apart / reach));
-}
-
 auto sampled(const Vector<Float> &lane, Exact place, Exact cutoff) -> Float {
-  const Exact reach = ::CROSSINGS / cutoff;
+  const Exact reach = STRETCH::CROSSINGS / cutoff;
   const auto low = static_cast<Integer>(std::ceil(place - reach));
   const auto high = static_cast<Integer>(std::floor(place + reach));
   Exact sum = 0.0, weight = 0.0;
   for (Integer at = std::max<Integer>(low, 0);
        at <= high && at < static_cast<Integer>(lane.size()); ++at) {
-    const Exact gain = ::kernel(place - Exact(at), cutoff, reach);
+    const Exact gain = STRETCH::kernel(place - Exact(at), cutoff);
     sum += gain * Exact(lane[Whole(at)]);
     weight += gain;
   }
@@ -36,6 +28,14 @@ auto sampled(const Vector<Float> &lane, Exact place, Exact cutoff) -> Float {
 }
 
 }  // namespace
+
+auto SOUND::STRETCH::kernel(Exact apart, Exact cutoff) -> Exact {
+  const Exact reach = CROSSINGS / cutoff;
+  if (std::abs(apart) >= reach) return 0.0;
+  const Exact turned = ::PI * apart * cutoff;
+  const Exact sinc = turned == 0.0 ? ::UNIT : std::sin(turned) / turned;
+  return cutoff * sinc * (::HALF + ::HALF * std::cos(::PI * apart / reach));
+}
 
 auto SOUND::STRETCH::resampled(
   const Vector<Float> &lane, Exact step, Whole frames, Halt halt)

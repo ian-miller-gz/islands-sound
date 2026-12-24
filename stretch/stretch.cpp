@@ -16,7 +16,7 @@ constexpr Float FLOOR = 1.0e-6f;
 struct Laying {
   const Take *source = nullptr;
   Vector<Float> mono, hann, blend, weights;
-  Take out;
+  Vector<Vector<Float>> out;
   Integer last = 0;
 };
 
@@ -58,7 +58,7 @@ void lay(Laying &laying, Whole from, Integer at) {
   const Take &source = *laying.source;
   for (Whole lane = 0; lane < source.lanes.size(); ++lane)
     for (Whole step = 0; step < WINDOW; ++step)
-      laying.out.lanes[lane][from + step] +=
+      laying.out[lane][from + step] +=
         laying.hann[step] * ::drawn(source.lanes[lane], at + Integer(step));
   for (Whole step = 0; step < WINDOW; ++step) {
     laying.blend[from + step] +=
@@ -68,19 +68,18 @@ void lay(Laying &laying, Whole from, Integer at) {
 }
 
 auto settled(Laying &laying, Whole total) -> Take {
-  for (Vector<Float> &lane : laying.out.lanes) {
+  for (Vector<Float> &lane : laying.out) {
     for (Whole at = 0; at < total; ++at)
       lane[at] =
         laying.weights[at] > FLOOR ? lane[at] / laying.weights[at] : 0.0f;
     lane.resize(total);
   }
-  return std::move(laying.out);
+  return {laying.source->path, std::move(laying.out)};
 }
 
 }  // namespace
 
-auto SOUND::STRETCH::scaled(const Take &take, Float scale, Halt halt)
-  -> Take {
+auto SOUND::STRETCH::scaled(const Take &take, Float scale, Halt halt) -> Take {
   const Whole frames = length(take);
   const Whole total = Whole(std::lround(std::max(Float(frames) * scale, 0.0f)));
   const Vector<Float> blank(total + WINDOW, 0.0f);
@@ -90,7 +89,7 @@ auto SOUND::STRETCH::scaled(const Take &take, Float scale, Halt halt)
     .hann = ::hann(),
     .blend = blank,
     .weights = blank,
-    .out = {take.path, {take.lanes.size(), blank}},
+    .out = {take.lanes.size(), blank},
     .last = frames > WINDOW ? Integer(frames - WINDOW) : 0};
   for (Whole from = 0, index = 0; from < total && !halted(halt);
        from += HOP, ++index)

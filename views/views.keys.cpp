@@ -4,7 +4,7 @@
 #include <island/input.hpp>
 
 #include "../graph.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 #include "views.raised.hpp"
 
 namespace {
@@ -17,6 +17,7 @@ Flag drained = false;
 Flag spent = false;
 Flag deaf = false;
 Flag hot = false;
+Flag barred = false;
 
 auto real(const VIEWS::Chord &chord) -> Flag {
   if (chord.action != INPUT::KEYS::HOTKEY || chord.control || chord.shift)
@@ -35,7 +36,7 @@ auto noted(const INPUT::KEYS::Event &key) -> Flag {
 }  // namespace
 
 auto SOUND::VIEWS::chorded(const Chord &chord) -> Flag {
-  if (::deaf || WINDOWS::hushed() || ::noted(::held)) return false;
+  if (::deaf || ::barred || WINDOWS::hushed() || ::noted(::held)) return false;
   if (RAISED::up() && !RAISED::owned(chord)) return false;
   if (::real(chord)) {
     ::hot = true;
@@ -55,10 +56,12 @@ void SOUND::VIEWS::polled() {
   ::deaf = false;
   ::hot = false;
   latched(::held);
+  const WINDOWS::Stand stand(WINDOWS::fronted());
+  ::barred = RAISED::listed();
 }
 
 auto SOUND::VIEWS::struck() -> INPUT::KEYS::Event {
-  if (::deaf || WINDOWS::hushed() || ::noted(::held)) return {};
+  if (::deaf || ::barred || WINDOWS::hushed() || ::noted(::held)) return {};
   if (RAISED::up() && !RAISED::owned(::held)) return {};
   if (std::exchange(::drained, true)) return {};
   return ::held;

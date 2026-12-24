@@ -18,11 +18,17 @@ void show(STRING::Hot stem, Flag on);
 
 void lay(GUI::Handle page);
 
+void widen(GUI::Handle page, Float width);
+
 void seat();
+
+void settle();
 
 void place(GUI::Position at);
 
 void dock(Flag on);
+
+void fold(Flag on);
 
 void hold(GUI::Handle page);
 
@@ -49,6 +55,12 @@ namespace SOUND::VIEWS::TOOLS::GET {
 
 auto place() -> GUI::Position;
 
+auto stand() -> GUI::Position;
+
 auto docked() -> Flag;
+
+auto folded() -> Flag;
+
+auto creased() -> Flag;
 
 }  // namespace SOUND::VIEWS::TOOLS::GET

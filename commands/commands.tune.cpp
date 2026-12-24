@@ -21,11 +21,6 @@ constexpr STRING::Hot UNUSAGE = "untune <track> <lane> <placement>";
 constexpr STRING::Hot LINE = "tuned {} tunes {}";
 constexpr STRING::Hot CLEARED = "untuned {}";
 constexpr Whole WORDS = 4;
-constexpr Integer BASE = 10;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
 
 void tune(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
@@ -33,9 +28,10 @@ void tune(SHELL::Session &session) {
   const Float strength = words.size() > ::WORDS
                            ? std::strtof(words[::WORDS].c_str(), nullptr)
                            : TIMELINE::TUNE::STRENGTH;
-  const Whole placement = ::counted(words[3]);
+  const Whole placement = COMMANDS::counted(words[3]);
   const Whole tunes = COMMANDS::tuned(
-    ::counted(words[1]), ::counted(words[2]), placement, strength);
+    COMMANDS::counted(words[1]), COMMANDS::counted(words[2]), placement,
+    strength);
   if (tunes == NONE) return session.print("tune refused: no placement");
   session.print(std::format(::LINE, placement, tunes));
 }
@@ -43,8 +39,9 @@ void tune(SHELL::Session &session) {
 void untune(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
   if (words.size() < ::WORDS) return session.print(::UNUSAGE);
-  const Whole placement = ::counted(words[3]);
-  if (!COMMANDS::untuned(::counted(words[1]), ::counted(words[2]), placement))
+  const Whole placement = COMMANDS::counted(words[3]);
+  if (!COMMANDS::untuned(
+        COMMANDS::counted(words[1]), COMMANDS::counted(words[2]), placement))
     return session.print("untune refused: no tunes");
   session.print(std::format(::CLEARED, placement));
 }

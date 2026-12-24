@@ -2,7 +2,7 @@
 #include <format>
 
 #include "../history.hpp"
-#include "commands.internal.hpp"
+#include "commands.history.hpp"
 
 namespace {
 using namespace SOUND;

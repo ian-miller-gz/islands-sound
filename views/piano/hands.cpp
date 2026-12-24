@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../../history.hpp"
 #include "piano.acts.hpp"
+#include "piano.handed.hpp"
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
+#include "piano.touch.hpp"
 
 namespace {
 using namespace SOUND;
@@ -11,8 +15,8 @@ Flag pulling = false;
 void pulled(GUI::Handle page, Flag free) {
   const Vector<VIEWS::ROLL::Pip> &drawn = VIEWS::ROLL::plates();
   Flag moving = false;
-  for (Whole row = 0; row < drawn.size() && free; ++row) {
-    if (drawn[row].index == NONE) continue;
+  for (const Whole row : free ? HANDS::handed() : Vector<Whole>{}) {
+    if (row >= drawn.size() || drawn[row].index == NONE) continue;
     if (!GUI::GET::moved(page, HANDS::handle(row).c_str())) continue;
     if (!::pulling) {
       HISTORY::begin();
@@ -31,7 +35,7 @@ void pulled(GUI::Handle page, Flag free) {
 
 void SOUND::VIEWS::ROLL::hands() {
   const GUI::Handle page = document();
-  const Flag rested = ROLL::drawn();
+  const Flag rested = ROLL::MODE::held() != ROLL::MODE::SELECT;
   HANDS::sense(page);
   ::pulled(page, !rested);
   if (rested) return HANDS::grip(page, plates());

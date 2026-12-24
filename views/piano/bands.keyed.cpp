@@ -4,6 +4,7 @@
 #include "../../score.hpp"
 #include "../../transport.hpp"
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
 
 namespace {
 using namespace SOUND;
@@ -27,8 +28,7 @@ auto dark(Whole pitch) -> Flag {
 }
 
 auto spoken(const Key &key) -> String {
-  if (!::standing(key)) return String(::OFF);
-  return std::format("{} {}", SCORE::classed(key.tonic), key.scale);
+  return ::standing(key) ? SCORE::named(key) : String(::OFF);
 }
 
 }  // namespace

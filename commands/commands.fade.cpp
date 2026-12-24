@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 #include <iterator>
 
 #include "../fade.hpp"
 #include "../timeline.hpp"
+#include "commands.counted.hpp"
 #include "commands.offer.hpp"
 #include "commands.retouch.hpp"
 
@@ -18,10 +18,6 @@ constexpr STRING::Hot USAGE =
   "fade <track> <lane> <placement> in|out <frames> [shape]";
 constexpr STRING::Hot LINE = "faded {} {} {} {}";
 constexpr Whole SHAPED = 6;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto ended(const String &word) -> const FADE::End * {
   for (const FADE::End &end : FADE::ENDS)
@@ -48,8 +44,10 @@ auto faded(Clip span, const FADE::End &end, Whole frames, Whole shape) -> Clip {
 void fade(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
   if (words.size() < ::SHAPED) return session.print(::USAGE);
-  const Whole track = ::counted(words[1]), lane = ::counted(words[2]),
-              placement = ::counted(words[3]);
+  if (!COMMANDS::numbered(session, 5)) return;
+  const Whole track = COMMANDS::counted(words[1]),
+              lane = COMMANDS::counted(words[2]),
+              placement = COMMANDS::counted(words[3]);
   const Vector<Clip> spans = TIMELINE::spans(track, lane);
   if (placement >= spans.size())
     return session.print("fade refused: no placement");
@@ -59,7 +57,8 @@ void fade(SHELL::Session &session) {
                         ? ::shape(words[::SHAPED])
                         : (spans[placement].*end->fade).shape;
   if (shape == NONE) return session.print("fade refused: no shape");
-  const Clip now = ::faded(spans[placement], *end, ::counted(words[5]), shape);
+  const Clip now =
+    ::faded(spans[placement], *end, COMMANDS::counted(words[5]), shape);
   if (!COMMANDS::retouch(track, lane, placement, now, FADE::WORD))
     return session.print("fade refused");
   const Fade &laid = now.*end->fade;

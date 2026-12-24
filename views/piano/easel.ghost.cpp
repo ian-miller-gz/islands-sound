@@ -55,7 +55,7 @@ void SOUND::VIEWS::ROLL::EASEL::ghost(GUI::Handle page, Flag drawing) {
     return ::shown(page, trace, false);
   }
   if (!trace.stood) ::stand(page, trace);
-  const Box box = boxed(pip);
+  const Box box = papered() ? Box{} : boxed(pip);
   if (box != trace.box) {
     GUI::set(page, ::named().c_str(), box.at);
     GUI::set(page, ::named().c_str(), box.size);
@@ -70,6 +70,11 @@ void SOUND::VIEWS::ROLL::EASEL::ghost(SHELL::Session &session) {
   if (!trace.shown) return session.print(::OFF);
   session.print(
     std::format(::LINE, trace.pip.pitch, trace.pip.at, trace.pip.length));
+}
+
+auto SOUND::VIEWS::ROLL::EASEL::hinted() -> Pip {
+  const Trace &trace = ::traces();
+  return trace.shown ? trace.pip : Pip{};
 }
 
 void SOUND::VIEWS::ROLL::SHED::pencil() {

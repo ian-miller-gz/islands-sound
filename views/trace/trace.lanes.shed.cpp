@@ -3,6 +3,7 @@
 #include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.ask.hpp"
+#include "../views.automate.hpp"
 #include "trace.internal.hpp"
 
 namespace {
@@ -31,12 +32,12 @@ auto SOUND::VIEWS::TRACE::shed(Whole track, Whole lane) -> Flag {
   if (clips == 0) return COMMANDS::unlaned(track, lane);
   ::doomed = {lane, TIMELINE::held().tracks[track].root, held.name};
   VIEWS::ASK::raise(
-    ::DOOMED,
-    {TEXT::get(::HEAD),
-     TEXT::fill(
-       ::NOTE, held.name, clips, clips == 1 ? String() : TEXT::get(::PLURAL)),
-     {::DELETES, ::CANCELS},
-     true});
+    ::DOOMED, {TEXT::get(::HEAD),
+               TEXT::fill(
+                 ::NOTE, VIEWS::AUTOMATE::titled(track, lane), clips,
+                 clips == 1 ? String() : TEXT::get(::PLURAL)),
+               {::DELETES, ::CANCELS},
+               true});
   return false;
 }
 

@@ -30,7 +30,7 @@ void SOUND::VIEWS::ROLL::SYSTEMS::systems(SHELL::Session &session) {
     session.print(
       std::format(
         ::LINE, system, table[system].first, ::ended(table[system].last),
-        table[system].top, table[system].deep, table[system].wide));
+        table[system].north, table[system].deep, table[system].wide));
   const Float down = GUI::NGA::GET::pan(document(), board().c_str()).y;
   session.print(std::format(::PAGE, down, GET::deep()));
 }

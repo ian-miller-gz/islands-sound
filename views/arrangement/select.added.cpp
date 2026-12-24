@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include "arrangement.internal.hpp"
+#include "../views.hpp"
+#include "choice.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;

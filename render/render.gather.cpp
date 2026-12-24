@@ -2,6 +2,7 @@
 #include "../kind.hpp"
 #include "render.gather.hpp"
 #include "render.plan.hpp"
+#include "render.stage.hpp"
 
 namespace {
 using namespace SOUND;
@@ -42,12 +43,15 @@ void SOUND::RENDER::gather(Whole node, const Pass &pass) {
   Wave &wave = carried()[node];
   ::silence(wave.lanes, pass.frames);
   ::apart(wave.ins, kept(held), pass.frames);
-  wave.events.clear();
   if (held.seat == Node::ROOT) rooted(node, pass);
   if (held.quiet && held.seat == Node::ROOT) return wave.pours.clear();
-  own(wave, node, pass);
+  if (held.seat != Node::ROOT) {
+    wave.events.clear();
+    own(wave, node, pass);
+  }
   GATHER::wired(wave, node, held, pass);
   GATHER::heard(wave, node);
+  STAGE::played(wave, node, pass.frames);
   ordered(wave.events);
   if (held.seat != Node::ROOT) return;
   for (Vector<AUDIO::PLUGIN::Event> &out : wave.outs) ordered(out);

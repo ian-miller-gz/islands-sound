@@ -63,3 +63,7 @@ auto SOUND::VIEWS::MENU::keyed(GUI::Handle page, STRING::Hot list) -> Whole {
   park(page, cell);
   return GUI::GET::first(page, list) + n;
 }
+
+auto SOUND::VIEWS::MENU::summoned(GUI::Handle page) -> Flag {
+  return GUI::GET::editing(page).empty() && VIEWS::chorded(::KEYED);
+}

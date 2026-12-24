@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../commands.hpp"
@@ -9,16 +8,11 @@ namespace {
 using namespace SOUND;
 
 constexpr Whole ARGUMENTS = 5;
-constexpr Integer BASE = 10;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
 
 auto parsed(const Vector<String> &arguments) -> Wire {
   return {
-    arguments[1], ::counted(arguments[2]), arguments[3],
-    ::counted(arguments[4])};
+    arguments[1], COMMANDS::counted(arguments[2]), arguments[3],
+    COMMANDS::counted(arguments[4])};
 }
 
 }  // namespace
@@ -26,6 +20,7 @@ auto parsed(const Vector<String> &arguments) -> Wire {
 void SOUND::COMMANDS::wire(SHELL::Session &session) {
   if (session.arguments.size() < ::ARGUMENTS)
     return session.print("wire <from> <out> <to> <in>");
+  if (!numbered(session, 2) || !numbered(session, 4)) return;
   const Wire wire = ::parsed(session.arguments);
   const STRING::Hot refused = joined(wire);
   if (refused[0] != '\0')
@@ -36,6 +31,7 @@ void SOUND::COMMANDS::wire(SHELL::Session &session) {
 void SOUND::COMMANDS::unwire(SHELL::Session &session) {
   if (session.arguments.size() < ::ARGUMENTS)
     return session.print("unwire <from> <out> <to> <in>");
+  if (!numbered(session, 2) || !numbered(session, 4)) return;
   const Wire wire = ::parsed(session.arguments);
   if (!parted({wire})) return session.print("unwire refused: no such wire");
   session.print(

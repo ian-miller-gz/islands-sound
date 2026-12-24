@@ -7,6 +7,8 @@
 namespace SOUND::VIEWS {
 
 void polled();
+
+void tipped();
 auto struck() -> INPUT::KEYS::Event;
 void listen(Flag on);
 auto listening() -> Flag;
@@ -23,6 +25,7 @@ auto escaped() -> Flag;
 
 void latched(const INPUT::KEYS::Event &key);
 auto lasted() -> Flag;
+auto undoing(const INPUT::KEYS::Event &key) -> Flag;
 auto journaled(const INPUT::KEYS::Event &key) -> Flag;
 
 auto folded(Whole code) -> Whole;

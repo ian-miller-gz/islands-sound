@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/input.hpp>
 
+#include "../lane/lane.face.hpp"
 #include "../views.hotkeys.hpp"
 #include "../views.quantize.hpp"
 #include "wave.internal.hpp"
@@ -23,7 +24,7 @@ auto folded(Whole code) -> Whole {
 
 auto snapping(const KEYS::Event &key) -> Flag {
   return key.action == KEYS::TEXT && !key.control && !key.shift &&
-         ::folded(key.codepoint) == ::SNAP;
+         ::folded(key.codepoint) == ::SNAP && !VIEWS::lasted();
 }
 
 }  // namespace
@@ -34,5 +35,5 @@ void SOUND::VIEWS::WAVE::keyed() {
   const LANE::Mark mark = laned();
   const Whole row = chosen();
   if (mark.lane == NONE || row == NONE) return;
-  VIEWS::quantized(mark.track, mark.lane, row, LANE::faced(mark).sense);
+  VIEWS::quantized(mark.track, mark.lane, row, LANE::seen(mark).sense);
 }

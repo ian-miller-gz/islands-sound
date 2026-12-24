@@ -66,7 +66,7 @@ void took(GUI::Handle page, const TO::Aim &aim) {
   const Vector<TO::Row> rows = TO::rows(aim);
   const Whole row = GUI::GET::cursor(page, TO::LIST);
   if (row >= rows.size()) return;
-  const STRING::Hot note = std::visit(
+  const String note = std::visit(
     [&](const auto &each) { return TO::pressed(aim, each); }, rows[row]);
   GUI::set(page, EDIT::NOTE, GUI::Text{note});
 }

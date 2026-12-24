@@ -60,11 +60,13 @@ auto SOUND::TIMELINE::roll(
     for (Whole lane = 0; lane < track.lanes.size(); ++lane) {
       const ARRANGEMENT::TRACK::Lane &stood = track.lanes[lane];
       if (stood.kind != KIND::NOTES) continue;
-      for (const ARRANGEMENT::TRACK::LANE::Clip &span : stood.clips)
-        if (span.stock < pool.stocks.size())
+      for (Whole clip = 0; clip < stood.clips.size(); ++clip) {
+        const ARRANGEMENT::TRACK::LANE::Clip &span = stood.clips[clip];
+        if (span.stock < pool.stocks.size() && sounds({index, lane, clip}))
           ::sounded(
             run, pool.stocks[span.stock], index, track.root, lane, span, from,
             until, tempos);
+      }
     }
   }
   std::stable_sort(run.begin(), run.end(), ::sooner);

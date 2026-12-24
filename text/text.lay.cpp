@@ -9,7 +9,8 @@ using namespace SOUND;
 auto shown(const String &key) -> Flag {
   const TEXT::Entry &entry = TEXT::held().entries.at(key);
   const Flag named = entry.kind == TEXT::NAME || entry.kind == TEXT::TOOLTIP;
-  return named && entry.string.find(TEXT::HOLE) == String::npos;
+  return named && !entry.string.empty() &&
+         entry.string.find(TEXT::HOLE) == String::npos;
 }
 
 auto laid(GUI::Handle page) -> Flag {

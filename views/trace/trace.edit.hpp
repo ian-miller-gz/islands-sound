@@ -13,10 +13,13 @@ constexpr STRING::Hot SHUT = "trace.edit.admit.shut";
 
 struct Sheet {
   Whole track = NONE, lane = NONE;
+  String called;
   Flag admitting = false;
   Whole kind = KIND::AUDIO;
   Flag fresh = false;
   Force force;
+  Whole channel = NONE;
+  Map<String, Flag> wired;
 };
 
 auto sheet() -> Sheet &;
@@ -42,6 +45,8 @@ auto spoken(Whole channel) -> String;
 auto channelling(GUI::Handle page) -> Flag;
 
 void routed(GUI::Handle page);
+
+void rewired();
 
 auto forcing(GUI::Handle page) -> Flag;
 

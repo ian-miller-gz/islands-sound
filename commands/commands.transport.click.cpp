@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
+#include "../commands.hpp"
 #include "../render.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,9 +24,9 @@ void SOUND::COMMANDS::click(SHELL::Session &session) {
 }
 
 void SOUND::COMMANDS::count(SHELL::Session &session) {
+  if (!numbered(session, 1)) return;
   if (session.arguments.size() > 1)
-    TRANSPORT::CLICK::count(
-      std::strtoul(session.arguments[1].c_str(), nullptr, 10));
+    TRANSPORT::CLICK::count(counted(session.arguments[1]));
   session.print(std::format(
     "countin {} {}", TRANSPORT::CLICK::counted(),
     TRANSPORT::marker().counting ? "counting" : "idle"));

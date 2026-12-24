@@ -65,5 +65,5 @@ void SOUND::VIEWS::SIGNALS::traced(
   GUI::set(page, id.c_str(), ::ends(rows, row));
   GUI::set(page, id.c_str(), ::shaped(rows[row]));
   const Flag bowing = closed(rows, row) != NONE;
-  GUI::set(page, id.c_str(), GUI::Bend{bowing ? bowed(row) : 0.0f});
+  GUI::set(page, id.c_str(), GUI::Bend{bowing ? bowed(rows, row) : 0.0f});
 }

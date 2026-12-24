@@ -7,9 +7,10 @@ namespace SOUND::VIEWS::SIGNALS::EASEL {
 
 auto drawing() -> Flag;
 
-auto standing() -> Whole;
+auto shape() -> Whole;
 
 void doors();
+void doors(SHELL::Session &session);
 
 void stand(GUI::Handle page);
 

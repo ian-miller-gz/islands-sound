@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cstdlib>
 #include <format>
 
+#include "../../commands.hpp"
 #include "../../control.hpp"
 #include "../../graph.hpp"
 #include "params.internal.hpp"
@@ -11,25 +11,21 @@
 namespace {
 using namespace SOUND;
 
-constexpr Whole BASE = 10;
 constexpr Whole SAID = 3;
 constexpr Whole CHANNELED = 4;
 constexpr Whole DEVICED = 5;
 constexpr Whole FIRST = 0;
 
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
-
-auto row(const SHELL::Session &session) -> VIEWS::RACK::Row {
+auto row(const SHELL::Session &session) -> Address {
   return {
-    .node = session.arguments[1], .parameter = ::counted(session.arguments[2])};
+    .node = session.arguments[1],
+    .parameter = COMMANDS::counted(session.arguments[2])};
 }
 
 void arm(SHELL::Session &session) {
   if (session.arguments.size() < ::SAID)
     return session.print("arm <node> <parameter>");
-  const Address address = VIEWS::RACK::addressed(::row(session));
+  const Address address = ::row(session);
   const STRING::Hot why = GRAPH::vetted(address.node, address.parameter);
   if (why[0] != '\0') return session.print(std::format("arm refused: {}", why));
   CONTROL::MAP::arm(address);
@@ -40,10 +36,9 @@ void arm(SHELL::Session &session) {
 void disarm(SHELL::Session &session) {
   if (session.arguments.size() < ::SAID)
     return session.print("disarm <node> <parameter>");
-  const VIEWS::RACK::Row held = ::row(session);
-  const Address address = VIEWS::RACK::addressed(held);
+  const Address address = ::row(session);
   if (
-    !VIEWS::RACK::listening(held) &&
+    !VIEWS::RACK::listening(address) &&
     CONTROL::MAP::bound(address).number == NONE)
     return session.print("disarm refused: unbound");
   CONTROL::MAP::disarm(address);
@@ -54,13 +49,14 @@ void disarm(SHELL::Session &session) {
 void twist(SHELL::Session &session) {
   if (session.arguments.size() < ::SAID)
     return session.print("twist <number> <value> [channel] [device]");
+  if (!COMMANDS::numbered(session, 1, 3)) return;
   const Whole number =
-    std::min(::counted(session.arguments[1]), CONTROL::LOUDEST);
+    std::min(COMMANDS::counted(session.arguments[1]), CONTROL::LOUDEST);
   const Whole value =
-    std::min(::counted(session.arguments[2]), CONTROL::LOUDEST);
+    std::min(COMMANDS::counted(session.arguments[2]), CONTROL::LOUDEST);
   const Whole channel = session.arguments.size() < ::CHANNELED
                           ? ::FIRST
-                          : ::counted(session.arguments[3]);
+                          : COMMANDS::counted(session.arguments[3]);
   CONTROL::read(
     MIDI::Message{
       .kind = MIDI::Message::CONTROL,

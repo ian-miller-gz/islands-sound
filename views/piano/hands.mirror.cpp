@@ -40,7 +40,7 @@ void wrote(const Vector<Landing> &landings, STRING::Hot act) {
 }  // namespace
 
 void SOUND::VIEWS::ROLL::inverted(GUI::Handle page) {
-  const Vector<Pip> pips = seated(page);
+  const Vector<Pip> pips = once(seated(page));
   if (pips.empty()) return;
   const ::Bounds range = ::pitched(pips);
   Vector<Landing> landings;
@@ -50,7 +50,7 @@ void SOUND::VIEWS::ROLL::inverted(GUI::Handle page) {
 }
 
 void SOUND::VIEWS::ROLL::reversed(GUI::Handle page) {
-  const Vector<Pip> pips = seated(page);
+  const Vector<Pip> pips = once(seated(page));
   if (pips.empty()) return;
   const ::Bounds span = ::timed(pips);
   Vector<Landing> landings;

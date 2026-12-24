@@ -4,7 +4,8 @@
 
 #include <island/gui/nga.hpp>
 
-#include "../views.internal.hpp"
+#include "../views.flags.hpp"
+#include "piano.grid.hpp"
 #include "piano.ruler.hpp"
 
 namespace {
@@ -15,8 +16,8 @@ namespace SYSTEMS = SOUND::VIEWS::ROLL::SYSTEMS;
 
 constexpr STRING::Hot RULERS = "rulers";
 constexpr STRING::Hot PANEL = "panel";
-constexpr STRING::Hot DRESS = "ruler";
-constexpr Float ORIGIN = 0.0f;
+constexpr STRING::Hot DRESS = "clear";
+constexpr Float ORIGIN = 0.0f, UNDER = 40.0f;
 
 VIEWS::Sided<VIEWS::Pool> pool;
 
@@ -67,10 +68,7 @@ auto SOUND::VIEWS::ROLL::RULER::top(Whole system) -> Float {
   const GUI::Handle page = VIEWS::document();
   const Float north = GUI::GET::position(page, board().c_str()).y;
   const Float down = ::pan().y;
-  const Float laid =
-    north + (SYSTEMS::GET::systems()[system].top - down) * scaled();
-  if (system != SYSTEMS::GET::held(down)) return laid;
-  return std::max(laid, ::ORIGIN);
+  return north + (SYSTEMS::GET::systems()[system].north - down) * scaled();
 }
 
 auto SOUND::VIEWS::ROLL::RULER::bands() -> Vector<Band> {
@@ -92,5 +90,7 @@ void SOUND::VIEWS::ROLL::RULER::shown(Flag wrapped) {
   const GUI::Handle page = VIEWS::document();
   GUI::set(page, overlay().c_str(), GUI::Visibility{wrapped});
   GUI::set(page, strip().c_str(), GUI::Visibility{!wrapped});
+  const Float top = wrapped ? ::ORIGIN : ::UNDER;
+  GUI::set(page, board().c_str(), GUI::Position{::ORIGIN, top});
   if (wrapped) VIEWS::furled(strip());
 }

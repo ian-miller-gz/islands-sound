@@ -7,8 +7,11 @@ namespace SOUND::VIEWS::DECK {
 void tempo(GUI::Handle page);
 
 void read(GUI::Handle page);
+auto timed() -> Flag;
 
 void click(GUI::Handle page);
+
+void fit(GUI::Handle page);
 
 void play();
 void halt();

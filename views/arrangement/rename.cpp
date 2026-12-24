@@ -7,6 +7,7 @@
 #include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "arrangement.internal.hpp"
+#include "boxes.internal.hpp"
 #include "keys.internal.hpp"
 
 namespace {
@@ -84,7 +85,7 @@ void SOUND::VIEWS::ARRANGEMENT::rename(GUI::Handle page, Whole row) {
   if (!::label.empty()) ::lowered(page);
   const Box &box = boxes()[row];
   const Vector<SOUND::ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> spans =
+  const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> &spans =
     TIMELINE::spans(box.track, box.lane);
   if (box.track >= tracks.size() || box.placement >= spans.size()) return;
   const String name = TIMELINE::called(INVENTORY::held(), spans[box.placement]);

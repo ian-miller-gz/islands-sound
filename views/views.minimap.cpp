@@ -3,7 +3,7 @@
 
 #include "../boards.hpp"
 #include "../transport.hpp"
-#include "views.internal.hpp"
+#include "views.cycle.hpp"
 #include "views.minimap.hpp"
 
 namespace {
@@ -14,7 +14,7 @@ constexpr STRING::Hot TAGGED = "tagflag";
 constexpr STRING::Hot LOOPED = "cycle";
 constexpr STRING::Hot CYCLED = "cycleflag";
 constexpr STRING::Hot ENDED = "endflag";
-constexpr STRING::Hot MARKED = "selected";
+constexpr STRING::Hot MARKED = "playhead";
 constexpr STRING::Hot PLATE = "panel";
 constexpr Float RAISED = 1.0f;
 
@@ -26,8 +26,7 @@ struct Seat {
   Flag stood = false;
 };
 
-VIEWS::Sided<Vector<Seat>> seats;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Vector<Seat>> seats;
 
 void place(const String &map, const String &id, STRING::Hot dress) {
   const GUI::Handle page = VIEWS::document();
@@ -47,7 +46,7 @@ void looped(const String &mark) {
 }
 
 auto seated(const String &map) -> Seat & {
-  if (VIEWS::reborn(::born())) ::seats().clear();
+  ::seats.renewed();
   for (Seat &one : ::seats())
     if (one.map == map) return one;
   ::seats().push_back(Seat{map});

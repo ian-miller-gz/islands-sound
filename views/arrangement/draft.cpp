@@ -2,8 +2,11 @@
 #include <algorithm>
 
 #include "../../timeline.hpp"
+#include "arrangement.internal.hpp"
 #include "draft.internal.hpp"
 #include "grips.internal.hpp"
+#include "ruler.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -17,13 +20,8 @@ constexpr Float ORIGIN = 0.0f;
 
 auto SOUND::VIEWS::ARRANGEMENT::DRAFT::pulled(
   const GUI::SAC::STROKE::Gesture &gesture, Whole step, Flag settle) -> Run {
-  const Float west =
-    std::max(::ORIGIN, std::min(gesture.from.at.x, gesture.to.at.x));
-  const Float east =
-    std::max(::ORIGIN, std::max(gesture.from.at.x, gesture.to.at.x));
-  const Float grain = Float(GRAIN);
-  const Whole opens = Whole(west * grain);
-  const Whole closes = Whole(east * grain);
+  const Whole opens = framed(std::min(gesture.from.at.x, gesture.to.at.x));
+  const Whole closes = framed(std::max(gesture.from.at.x, gesture.to.at.x));
   if (step == 0 || !settle) return {opens, closes};
   return {floored(opens), ceiled(closes)};
 }

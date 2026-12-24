@@ -9,11 +9,13 @@ constexpr STRING::Hot ROWS = "trace.rows";
 constexpr STRING::Hot LANES = "trace.lanes";
 constexpr STRING::Hot CLIPS = "trace.clips";
 
-auto faced() -> Whole;
-
 auto crumbs(Whole region) -> Vector<String>;
 
 void enter(Whole region, Whole crumb);
+
+auto aimed(Whole region) -> Whole;
+
+auto scoped(Whole region) -> Flag;
 
 void unscope(Whole region);
 

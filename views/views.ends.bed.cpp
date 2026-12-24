@@ -29,7 +29,8 @@ void SOUND::VIEWS::ENDS::spread(
   const String id = ::bedded(bed, row);
   const Float at = placed(bed, line);
   const Float wide = line.room - at;
-  const Flag looped = line.length > 0 && wide > 0.0f;
+  const Flag looped =
+    line.length > 0 && wide > 0.0f && bed.read == nullptr;
   GUI::set(page, id.c_str(), GUI::Visibility{looped});
   if (!looped) return;
   GUI::set(page, id.c_str(), GUI::Position{at + headed(bed) * ::HALF, ::NORTH});

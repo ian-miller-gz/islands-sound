@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../inventory.hpp"
 #include "piano.seams.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 using namespace SOUND;

@@ -59,7 +59,11 @@ void taken(GUI::Handle page) {
   if (GUI::GET::clicked(page, TOGGLE)) loosened() = !loosened();
   GUI::set(page, TOGGLE, GUI::Style{loosened() ? PLAIN : MARKED});
   if (typed(page, LENGTH))
-    GUI::set(page, LENGTH, GUI::Value{meant(page, LENGTH)});
+    GUI::set(
+      page, LENGTH,
+      GUI::Value{RUNGS::counted(
+        GUI::GET::text(page, LENGTH), bench().snap,
+        GUI::GET::value(page, LENGTH))});
   if (typed(page, LOUD)) GUI::set(page, LOUD, GUI::Value{meant(page, LOUD)});
 }
 
@@ -68,12 +72,11 @@ void taken(GUI::Handle page) {
 void dials() {
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();
-  shaped(page);
-  taken(page);
+  shaped(page), taken(page);
   KEPT::sync(page);
   const Bench held = bench();
   read(page, SNAP, rung(Whole(KEPT::values().snap)).name);
-  read(page, LENGTH, std::format("{}", held.length));
+  read(page, LENGTH, RUNGS::lasting(held.snap * held.length));
   read(page, LOUD, std::format("{:.0f}", held.loud));
 }
 

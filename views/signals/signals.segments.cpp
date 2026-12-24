@@ -31,8 +31,8 @@ void build(Whole count) {
   VIEWS::built(::pool(), count);
 }
 
-auto bent(Whole row) -> String {
-  const Float bend = VIEWS::SIGNALS::bowed(row);
+auto bent(const Vector<VIEWS::SIGNALS::Point> &rows, Whole row) -> String {
+  const Float bend = VIEWS::SIGNALS::bowed(rows, row);
   return bend == 0.0f ? String() : std::format(" bend {:g}", bend);
 }
 
@@ -52,7 +52,7 @@ void SOUND::VIEWS::SIGNALS::SHED::segments() {
 
 void SOUND::VIEWS::SIGNALS::segments() {
   const GUI::Handle page = document();
-  const Vector<Point> &rows = shown();
+  const Vector<Point> rows = drawn();
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), rows.size(), window());
   if (seats != ::pool().stood) ::build(seats);
@@ -65,14 +65,15 @@ void SOUND::VIEWS::SIGNALS::segments() {
     GUI::set(page, id.c_str(), GUI::Style{skin.c_str()});
     GUI::set(page, id.c_str(), GUI::Border{weight});
   }
-  handles();
+  handles(rows);
 }
 
 void SOUND::VIEWS::SIGNALS::segments(SHELL::Session &session) {
-  const Vector<Point> &rows = shown();
+  const Vector<Point> rows = drawn();
   for (Whole row = 0; row < rows.size(); ++row)
-    session.print(std::format(
-      "segment {} at {} until {} shape {}{}", row, rows[row].at,
-      rows[row].until, SHAPE::spoken(rows[row].shape), ::bent(row)));
+    session.print(
+      std::format(
+        "segment {} at {} until {} shape {}{}", row, rows[row].at,
+        rows[row].until, SHAPE::spoken(rows[row].shape), ::bent(rows, row)));
   chosen(session);
 }

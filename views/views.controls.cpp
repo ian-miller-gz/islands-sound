@@ -57,8 +57,6 @@ auto SOUND::VIEWS::GET::split(const View &unit) -> Flag {
   return one.split != nullptr && one.split();
 }
 
-auto SOUND::VIEWS::zoom(Float factor) -> Flag { return zoom(factor, factor); }
-
 auto SOUND::VIEWS::zoom(Float across, Float down) -> Flag {
   const View *unit = SPLIT::aimed();
   const SPLIT::Turn turn(SPLIT::turned());

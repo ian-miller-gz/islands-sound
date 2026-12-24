@@ -14,12 +14,12 @@ constexpr STRING::Hot LEAD = "params.map.rows.channel";
 constexpr Whole COUNTED = 1;
 constexpr Float LETTER = 13.0f;
 
-auto tuned(Whole channel) -> String {
+}  // namespace
+
+auto SOUND::VIEWS::RACK::tuned(Whole channel) -> String {
   return channel == NONE ? String(MIDIIN::ANY)
                          : std::to_string(channel + ::COUNTED);
 }
-
-}  // namespace
 
 void SOUND::VIEWS::RACK::stamp(
   GUI::Handle page, const String &row, const CONTROL::MAP::Binding &binding) {
@@ -30,5 +30,5 @@ void SOUND::VIEWS::RACK::stamp(
       binding.device, GUI::GET::extent(page, id.c_str()).w, ::LETTER)});
   GUI::set(
     page, (row + ::CHANNEL).c_str(),
-    GUI::Text{TEXT::fill(::LEAD, ::tuned(binding.channel))});
+    GUI::Text{TEXT::fill(::LEAD, tuned(binding.channel))});
 }

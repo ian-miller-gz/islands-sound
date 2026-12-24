@@ -2,7 +2,7 @@
 #include <island/gui/window.hpp>
 
 #include "../transport.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 
 namespace {
 using namespace SOUND;
@@ -10,7 +10,7 @@ using namespace SOUND;
 constexpr Float HAIR = 0.0f;
 
 Flag chasing = true;
-Flag seeking = false;
+Flag seeking = false, strayed = false;
 Flag within = false;
 
 }  // namespace
@@ -19,11 +19,19 @@ auto SOUND::VIEWS::chasing() -> Flag { return ::chasing; }
 
 void SOUND::VIEWS::chasing(Flag on) {
   if (on) ::seeking = true;
+  ::strayed = false;
   ::chasing = on;
 }
 
 void SOUND::VIEWS::wandered() {
-  if (TRANSPORT::marker().playing) ::chasing = false;
+  if (!TRANSPORT::marker().playing) return;
+  ::strayed = ::strayed || ::chasing;
+  ::chasing = false;
+}
+
+void SOUND::VIEWS::resumed() {
+  if (::strayed) ::chasing = true;
+  ::strayed = false;
 }
 
 auto SOUND::VIEWS::chased(Float pan, Float at, Float seen) -> Float {

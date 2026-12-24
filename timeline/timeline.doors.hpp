@@ -18,8 +18,8 @@ struct Laid {
   Whole track = NONE;
   String root;
   Whole lane = 0;
-  Whole at = 0;
-  Vector<Vector<Float>> lanes;
+  Whole at = 0, frames = 0;
+  Vector<Excerpt> excerpts;
 };
 
 struct Dialled {
@@ -97,7 +97,8 @@ auto ended() -> Whole;
 auto called(const Inventory &pool, const ARRANGEMENT::TRACK::LANE::Clip &clip)
   -> String;
 
-auto spans(Whole track, Whole lane) -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
+auto spans(Whole track, Whole lane)
+  -> const Vector<ARRANGEMENT::TRACK::LANE::Clip> &;
 
 auto covered(Whole track, Whole lane, Whole at)
   -> ARRANGEMENT::TRACK::LANE::Clip;
@@ -110,20 +111,29 @@ auto bump(
 auto restore(Whole track, Whole lane, Whole outtake, Whole at, Whole frames = 0)
   -> Whole;
 
-void spare(Whole track, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &clip);
+void spare(
+  Whole track, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &clip,
+  Whole seat = NONE);
 void unspare(
-  Whole track, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &clip);
+  Whole track, Whole lane, const ARRANGEMENT::TRACK::LANE::Clip &clip,
+  Whole seat = NONE);
 
 auto roll(
   const Inventory &pool, Whole from, Whole frames, const Vector<Tempo> &tempos,
   const Vector<String> &claims) -> Vector<Sounding>;
 
+void parted(Vector<Sounding> &run);
+
 auto lay(
-  const Inventory &pool, Whole from, Whole frames,
-  const Vector<String> &claims) -> Vector<Laid>;
+  const Inventory &pool, Whole from, Whole frames, const Vector<String> &claims)
+  -> Vector<Laid>;
 
 auto sounded(const Inventory &pool, const ARRANGEMENT::TRACK::LANE::Clip &clip)
   -> Vector<Vector<Float>>;
+
+auto sounded(
+  const Inventory &pool, const Vector<ARRANGEMENT::TRACK::LANE::Clip> &clips,
+  Whole clip) -> Vector<Vector<Float>>;
 
 auto send(
   const Inventory &pool, Whole from, Whole frames, Whole grain,
@@ -145,8 +155,8 @@ auto guarded() -> Whole;
 auto musical(Whole kind) -> Flag;
 
 auto crossed(
-  Whole frame, const Vector<Tempo> &stood,
-  const Vector<Tempo> &stands) -> Whole;
+  Whole frame, const Vector<Tempo> &stood, const Vector<Tempo> &stands)
+  -> Whole;
 
 auto carried(
   const ARRANGEMENT::TRACK::LANE::Clip &clip, Whole offset,
@@ -154,14 +164,14 @@ auto carried(
 
 auto ruling() -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
 
-auto shelved(Whole track, Whole lane)
-  -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
+auto shelved(Whole track, Whole lane) -> Vector<ARRANGEMENT::TRACK::LANE::Clip>;
 
 void relay(const Vector<Tempo> &stood, const Vector<Tempo> &stands);
 
 auto restate(
   Whole track, Whole lane, Whole placement,
-  const ARRANGEMENT::TRACK::LANE::Clip &clip, Flag shelved = false) -> Flag;
+  const ARRANGEMENT::TRACK::LANE::Clip &from,
+  const ARRANGEMENT::TRACK::LANE::Clip &to, Flag shelved = false) -> Flag;
 
 void close();
 

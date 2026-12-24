@@ -11,6 +11,8 @@ constexpr Whole SUMMON = ',';
 
 constexpr Chord SUMMONED = {.code = SUMMON, .control = true};
 
+void raise();
+
 }  // namespace SOUND::VIEWS::SETTINGS
 
 namespace SOUND::VIEWS::KEPT {
@@ -35,6 +37,12 @@ void turned(GUI::Handle page);
 
 }  // namespace SOUND::VIEWS::TABS
 
+namespace SOUND::VIEWS::DEVELOPED {
+
+void turned(GUI::Handle page);
+
+}  // namespace SOUND::VIEWS::DEVELOPED
+
 namespace SOUND::VIEWS::AUDIO {
 
 void settled();
@@ -43,4 +51,22 @@ void stood(GUI::Handle page);
 
 void turned(GUI::Handle page);
 
+namespace DEVICES {
+
+void settled();
+
+void turned(GUI::Handle page);
+
+}  // namespace DEVICES
+
 }  // namespace SOUND::VIEWS::AUDIO
+
+namespace SOUND::VIEWS::STORAGE {
+
+void settled();
+
+void stood(GUI::Handle page);
+
+void turned(GUI::Handle page);
+
+}  // namespace SOUND::VIEWS::STORAGE

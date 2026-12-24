@@ -20,12 +20,12 @@ constexpr Flag WALKED = true;
 constexpr Flag SIDLED = false;
 constexpr Float HAIR = 2.0f;
 constexpr Whole GRAIN = 100;
-constexpr Float CROWD = 240.0f;
+const CONSTANTS::Constant CROWD{
+  "graph.grid.room", "Graph grid spacing", 240.0f, 40.0f, 960.0f};
 constexpr Whole THINNER = 2;
 constexpr Float NOWHERE = 0.0f;
 
-Map<GUI::Handle, Whole> stood;
-Map<GUI::Handle, Whole> born;
+Map<GUI::Handle, VIEWS::Pool> pools;
 
 auto mark(STRING::Hot way, Whole at) -> String {
   return std::format("{}.{}.{}.{}", VIEWS::WIRED::board(), ::STEM, way, at);
@@ -39,7 +39,7 @@ void lay(
   Flag walked, const Vector<GUI::SAC::LADDER::Mark> &marks, Float cross,
   GUI::Extent size) {
   const GUI::Handle page = VIEWS::document();
-  for (Whole tick = 0; tick < ::stood[page]; ++tick) {
+  for (Whole tick = 0; tick < ::pools[page].stood; ++tick) {
     const String id = ::mark(walked ? ::DOWN : ::ACROSS, tick);
     const Float place = Float(marks[tick].at);
     GUI::set(
@@ -54,15 +54,15 @@ void lay(
 void build(Whole count) {
   const GUI::Handle page = VIEWS::document();
   const String board = VIEWS::WIRED::board();
-  for (Whole at = count; at < ::stood[page]; ++at) {
+  for (Whole at = count; at < ::pools[page].stood; ++at) {
     GUI::NODES::remove(page, ::mark(::ACROSS, at).c_str());
     GUI::NODES::remove(page, ::mark(::DOWN, at).c_str());
   }
-  for (Whole at = ::stood[page]; at < count; ++at) {
+  for (Whole at = ::pools[page].stood; at < count; ++at) {
     BOARDS::place(page, board.c_str(), "panel", ::mark(::ACROSS, at), {}, {});
     BOARDS::place(page, board.c_str(), "panel", ::mark(::DOWN, at), {}, {});
   }
-  ::stood[page] = count;
+  VIEWS::built(::pools[page], count);
 }
 
 }  // namespace
@@ -72,7 +72,7 @@ void SOUND::VIEWS::WIRED::grid() {
   const String board = WIRED::board();
   const GUI::Extent view = WIRED::window();
   const Float scale = GUI::NGA::GET::zoom(page, board.c_str()).value;
-  if (VIEWS::reborn(::born[page])) ::stood[page] = 0;
+  VIEWS::reborn(::pools[page]);
   if (view.w <= ::NOWHERE || view.h <= ::NOWHERE) {
     ::build(0);
     return;
@@ -85,7 +85,7 @@ void SOUND::VIEWS::WIRED::grid() {
     GUI::SAC::LADDER::dress({wide}, wide * ::THINNER, pan.x, reach);
   const Vector<GUI::SAC::LADDER::Mark> walked =
     GUI::SAC::LADDER::dress({wide}, wide * ::THINNER, pan.y, reach);
-  if (sidled.size() != ::stood[page]) ::build(sidled.size());
+  if (sidled.size() != ::pools[page].stood) ::build(sidled.size());
   ::lay(::SIDLED, sidled, pan.y, {::HAIR, view.h});
   ::lay(::WALKED, walked, pan.x, {view.w, ::HAIR});
 }

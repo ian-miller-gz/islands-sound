@@ -3,7 +3,11 @@
 
 #include <island/gui/seat.hpp>
 
+#include "../../text.hpp"
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
+#include "piano.notice.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 using namespace SOUND;
@@ -63,7 +67,7 @@ auto SOUND::VIEWS::ROLL::HANDS::carried(const Hold &hold, Whole row, Pip &pip)
 auto SOUND::VIEWS::ROLL::HANDS::shift(
   const Vector<GUI::SAC::CARRY::Drop> &landings, const Hold &hold,
   const GUI::SAC::CARRY::Drop &hand) -> Shift {
-  Shift taken = shifted(hold.pip, hand);
+  Shift taken = shifted(hold.row, hold.pip, hand);
   Vector<Pip> seated;
   for (const GUI::SAC::CARRY::Drop &landing : landings) {
     Pip pip;

@@ -3,8 +3,7 @@
 #include <span>
 
 #include "views.controls.hpp"
-#include "views.split.regions.hpp"
-#include "views.tools.hpp"
+#include "views.tools.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -55,10 +54,17 @@ auto wears(const Row *row, STRING::Hot id) -> Flag {
 }
 
 void turn(GUI::Handle page, const Row *row) {
-  GUI::set(page, VIEWS::TOOLS::PALETTE, GUI::Visibility{row != nullptr});
+  GUI::set(
+    page, VIEWS::TOOLS::PALETTE,
+    GUI::Visibility{row != nullptr && !VIEWS::TOOLS::GET::folded()});
   for (const Row &each : ::ROWS)
     for (STRING::Hot id : each.worn)
       GUI::set(page, id, GUI::Visibility{::wears(row, id)});
+}
+
+auto full(GUI::Handle page) -> Float {
+  const Row *row = ::shown().row;
+  return row == nullptr ? 0.0f : GUI::GET::extent(page, row->set).h;
 }
 
 }  // namespace
@@ -79,10 +85,11 @@ void SOUND::VIEWS::TOOLS::lay(GUI::Handle page) {
   const ::Row *row = ::chosen();
   if (reborn(held.born) || !held.known || row != held.row) ::turn(page, row);
   held = {row, held.born, true};
-  if (row == nullptr) return;
-  const GUI::Extent body = GUI::GET::extent(page, PALETTE);
-  const GUI::Extent tools = GUI::GET::extent(page, row->set);
-  if (body.h != tools.h) GUI::set(page, PALETTE, GUI::Extent{body.w, tools.h});
+  if (row != nullptr) widen(page, GUI::GET::extent(page, row->set).w);
+}
+
+auto SOUND::VIEWS::TOOLS::deep(GUI::Handle page) -> Float {
+  return GET::folded() ? 0.0f : ::full(page);
 }
 
 void SOUND::VIEWS::TOOLS::show(STRING::Hot stem, Flag on) {

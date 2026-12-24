@@ -35,9 +35,9 @@ auto ringing(
   const Vector<MASTER::Source> &sources, Whole from, Whole frames,
   Vector<Vector<Float>> &lanes) -> Flag {
   for (Whole room = 0; room < COMMANDS::TAIL::ROOMS; ++room) {
-    const Whole span = frames + COMMANDS::TAIL::room(room);
+    const Whole span = frames + COMMANDS::TAIL::room(room, false);
     if (!MASTER::bounce(sources, from, span, lanes)) return false;
-    if (COMMANDS::TAIL::rung(lanes, frames, room)) return true;
+    if (COMMANDS::TAIL::rung(lanes, frames, room, false)) return true;
   }
   return true;
 }
@@ -50,15 +50,17 @@ auto bounded() -> Flag {
 
 auto SOUND::COMMANDS::TAIL::bounded() -> Flag { return ::bounded(); }
 
-auto SOUND::COMMANDS::TAIL::room(Whole index) -> Whole {
-  return ::bounded() ? 0 : ::ROOMS[std::min(index, TAIL::ROOMS - 1)];
+auto SOUND::COMMANDS::TAIL::room(Whole index, Flag bounded) -> Whole {
+  return bounded ? 0 : ::ROOMS[std::min(index, TAIL::ROOMS - 1)];
 }
 
 auto SOUND::COMMANDS::TAIL::rung(
-  Vector<Vector<Float>> &lanes, Whole frames, Whole index) -> Flag {
-  if (::bounded()) return true;
+  Vector<Vector<Float>> &lanes, Whole frames, Whole index, Flag bounded)
+  -> Flag {
+  if (bounded) return true;
   const Whole last = ::audible(lanes, frames);
-  if (last + ::PAD >= frames + room(index)) return index + 1 >= TAIL::ROOMS;
+  if (last + ::PAD >= frames + room(index, false))
+    return index + 1 >= TAIL::ROOMS;
   ::cut(lanes, last == frames ? frames : last + ::PAD);
   return true;
 }
@@ -72,8 +74,8 @@ auto SOUND::COMMANDS::spanned() -> Span {
 }
 
 auto SOUND::COMMANDS::bounced(
-  const Vector<MASTER::Source> &sources, Span span, Vector<Vector<Float>> &lanes)
-  -> Flag {
+  const Vector<MASTER::Source> &sources, Span span,
+  Vector<Vector<Float>> &lanes) -> Flag {
   const Whole frames = span.to - span.from;
   if (::bounded()) return MASTER::bounce(sources, span.from, frames, lanes);
   return ::ringing(sources, span.from, frames, lanes);

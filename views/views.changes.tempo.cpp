@@ -15,7 +15,7 @@ constexpr STRING::Hot FORM = "told.changes.tempo";
 
 Flag dialling = false;
 
-auto read(const String &run, Float &value) -> Flag {
+auto fetched(const String &run, Float &value) -> Flag {
   const char *end = run.data() + run.size();
   const auto [last, fault] = std::from_chars(run.data(), end, value);
   return fault == std::errc() && last == end;
@@ -28,6 +28,12 @@ void turned(Whole at, Float tempo) {
 }
 
 }  // namespace
+
+auto SOUND::VIEWS::CHANGES::parsed(const String &run, Tempo &row) -> Flag {
+  if (::fetched(run, row.tempo)) return true;
+  unread(run, ::FORM);
+  return false;
+}
 
 auto SOUND::VIEWS::CHANGES::worded(const Tempo &row) -> String {
   return std::format("{:g}", row.tempo);
@@ -52,12 +58,10 @@ auto SOUND::VIEWS::CHANGES::taken(
     return true;
   }
   if (!GUI::GET::committed(page, id.c_str())) return false;
-  Float tempo = row.tempo;
+  Tempo typed = row;
   const String run = GUI::GET::text(page, id.c_str());
-  if (::read(run, tempo))
-    COMMANDS::paced(row.at, bounded(tempo));
-  else
-    unread(::KIND, run, ::FORM);
+  if (parsed(run, typed) && run != worded(row))
+    COMMANDS::paced(row.at, bounded(typed.tempo));
   GUI::edit(page, "");
   return true;
 }

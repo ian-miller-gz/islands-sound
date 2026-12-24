@@ -1,68 +1,91 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "../piano.internal.hpp"
-#include "../piano.modes.hpp"
-#include "../piano.rows.hpp"
 #include "systems.hpp"
+
+#include <algorithm>
+#include <utility>
+
+#include "../piano.rows.hpp"
+#include "../sheet/sheet.hpp"
 
 namespace {
 using namespace SOUND;
 namespace ROLL = SOUND::VIEWS::ROLL;
+namespace SHEET = SOUND::VIEWS::ROLL::SHEET;
 namespace SYSTEMS = SOUND::VIEWS::ROLL::SYSTEMS;
 
-constexpr Whole SINGLE = 1;
+constexpr Float ORIGIN = 0.0f;
 
 struct Drawing {
   Float deep = 0.0f, density = 0.0f;
-  Flag staffed = false, pitched = false;
+  Flag papered = false;
+  Whole made = 0;
   auto operator==(const Drawing &) const -> Bool = default;
 };
 
 struct Table {
   Vector<SYSTEMS::System> systems;
-  SYSTEMS::Page page;
+  Drawing drawing;
 };
 
 VIEWS::Sided<Table> tables;
 
 auto drawing() -> Drawing {
-  return {
-    ROLL::ROWS::deep(), ROLL::GET::density(), ROLL::GET::staffed(),
-    ROLL::GET::pitched()};
+  if (ROLL::papered())
+    return {::ORIGIN, ::ORIGIN, true, SHEET::GET::sheet().made};
+  return {ROLL::ROWS::deep(), ROLL::GET::density()};
 }
 
-auto drawn(const SYSTEMS::Page &page) -> Drawing {
-  return {page.deep, page.density, page.staffed, page.pitched};
+auto lined(const Drawing &drawing) -> Vector<SYSTEMS::System> {
+  return {{0, NONE, ::ORIGIN, drawing.deep, ROLL::across(ROLL::REACH)}};
+}
+
+auto stacked(const SHEET::Sheet &sheet) -> Vector<SYSTEMS::System> {
+  Vector<SYSTEMS::System> table;
+  for (const SHEET::Row &row : sheet.rows) {
+    const SHEET::Bar &last = sheet.bars[row.last - 1];
+    table.push_back(
+      {sheet.bars[row.first].at, last.at + last.length, row.top, row.deep,
+       sheet.source.wide, row.north, row.size});
+  }
+  return table;
+}
+
+void relaid(Table &table, const Drawing &drawing) {
+  table.systems =
+    drawing.papered ? ::stacked(SHEET::GET::sheet()) : ::lined(drawing);
+  table.drawing = drawing;
 }
 
 }  // namespace
 
 void SOUND::VIEWS::ROLL::SYSTEMS::laid() {
   Table &table = ::tables();
-  Page page = paged();
-  if (!table.systems.empty() && page == table.page) return;
-  table.systems = broken(page);
-  table.page = std::move(page);
+  if (papered()) SHEET::engrave();
+  const Drawing now = ::drawing();
+  if (!table.systems.empty() && now == table.drawing) return void(regained());
+  const Flag stood = !table.systems.empty();
+  const Rest rest =
+    stood ? rested(table.systems, table.drawing.papered) : Rest{};
+  ::relaid(table, now);
+  if (!regained() && stood && now.papered) rested(table.systems, rest);
 }
 
 auto SOUND::VIEWS::ROLL::SYSTEMS::GET::systems() -> const Vector<System> & {
-  const Table &table = ::tables();
-  if (table.systems.empty() || !(::drawn(table.page) == ::drawing())) laid();
-  return ::tables().systems;
+  Table &table = ::tables();
+  const Drawing now = ::drawing();
+  if (table.systems.empty() || !(table.drawing == now)) ::relaid(table, now);
+  return table.systems;
 }
 
 auto SOUND::VIEWS::ROLL::SYSTEMS::GET::held(Float y) -> Whole {
   const Vector<System> &table = systems();
-  Whole held = 0;
-  for (Whole system = 1; system < table.size(); ++system)
-    if (table[system].top <= y) held = system;
-  return held;
+  const auto next = std::ranges::upper_bound(table, y, {}, &System::north);
+  return next == table.begin() ? 0 : Whole(next - table.begin()) - 1;
 }
 
 auto SOUND::VIEWS::ROLL::SYSTEMS::GET::deep() -> Float {
   const System &last = systems().back();
-  return last.top + last.deep;
+  return last.north + last.deep;
 }
 
-auto SOUND::VIEWS::ROLL::SYSTEMS::GET::wrapped() -> Flag {
-  return systems().size() > ::SINGLE;
-}
+auto SOUND::VIEWS::ROLL::SYSTEMS::GET::wrapped() -> Flag { return papered(); }

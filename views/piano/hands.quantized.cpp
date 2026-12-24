@@ -3,8 +3,12 @@
 
 #include "../../history.hpp"
 #include "../../inventory.hpp"
+#include "../../text.hpp"
 #include "piano.acts.hpp"
+#include "piano.bench.hpp"
 #include "piano.hands.hpp"
+#include "piano.ledger.hpp"
+#include "piano.notice.hpp"
 
 namespace {
 using namespace SOUND;
@@ -60,14 +64,14 @@ void SOUND::VIEWS::ROLL::ended(GUI::Handle page) {
   if (grid == 0) return;
   Whole moved = 0;
   HISTORY::begin();
-  for (const Pip &pip : seated(page)) moved += ::ended(pip, grid) ? 1 : 0;
+  for (const Pip &pip : once(seated(page))) moved += ::ended(pip, grid) ? 1 : 0;
   HISTORY::end();
   said(moved == 0 ? TEXT::get(::RESTED) : String());
 }
 
 void SOUND::VIEWS::ROLL::quantized(GUI::Handle page) {
   const Whole grid = bench().snap;
-  const Vector<Pip> pips = seated(page);
+  const Vector<Pip> pips = once(seated(page));
   if (grid == 0 || pips.empty()) return;
   Vector<Landing> landings;
   for (const Pip &pip : pips) {

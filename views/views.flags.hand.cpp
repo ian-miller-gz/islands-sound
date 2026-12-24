@@ -2,16 +2,15 @@
 #include "../commands.hpp"
 #include "../history.hpp"
 #include "../transport.hpp"
-#include "views.flags.hpp"
-#include "views.internal.hpp"
+#include "views.flags.internal.hpp"
+#include "views.pull.hpp"
 
 namespace {
 using namespace SOUND;
 
-VIEWS::Sided<String> carrying;
+VIEWS::Lasting<String> carrying;
 VIEWS::Sided<String> seating;
 VIEWS::Sided<String> dragging;
-VIEWS::Sided<Whole> born;
 
 void arced(const String &strip, Flag moving) {
   if (moving && ::dragging().empty()) {
@@ -29,14 +28,16 @@ auto landed(
   return fold(VIEWS::planted(strip, post.id, post.closing), west, scale);
 }
 
-void pressing(const Vector<VIEWS::Post> &standing) {
+void pressing(const String &strip, const Vector<VIEWS::Post> &standing) {
   const GUI::Handle page = VIEWS::document();
   if (!GUI::GET::pressed(page)) return;
   VIEWS::carried().clear();
   for (const GUI::Event &event : GUI::GET::events(page))
     for (const VIEWS::Post &post : standing)
-      if (event.kind == GUI::Event::PRESSED && post.id == String(event.id))
+      if (event.kind == GUI::Event::PRESSED && post.id == String(event.id)) {
         VIEWS::carried() = post.id;
+        VIEWS::FLAGS::take(strip, post);
+      }
 }
 
 auto text(const VIEWS::Post &post) -> const String & {
@@ -73,10 +74,10 @@ auto SOUND::VIEWS::carried() -> String & { return ::carrying(); }
 void SOUND::VIEWS::handled(
   const String &strip, Float west, Float scale, Unfold unfold) {
   const GUI::Handle page = document();
-  if (reborn(::born())) ::carrying().clear();
+  ::carrying.renewed();
   const Vector<Post> standing = posts(strip);
   const String editing = String(GUI::GET::editing(page));
-  ::pressing(standing);
+  ::pressing(strip, standing);
   Whole taken = NONE;
   for (Whole at = 0; at < standing.size(); ++at) {
     ::worded(standing[at]);
@@ -85,8 +86,12 @@ void SOUND::VIEWS::handled(
   }
   ::seating() = editing;
   ::arced(strip, taken != NONE);
-  if (taken == NONE) return offered(standing);
+  if (taken == NONE) {
+    FLAGS::follow(strip, standing, west, scale, unfold);
+    return offered(standing);
+  }
   ::carrying().clear();
+  if (PULL::abandoned(standing[taken].id)) return;
   VIEWS::dropped(
     standing[taken], ::landed(strip, standing[taken], west, scale, unfold));
 }

@@ -5,6 +5,7 @@
 #include "piano.hands.hpp"
 #include "piano.loudness.hpp"
 #include "piano.notation.hpp"
+#include "sheet/sheet.page.hpp"
 #include "systems/systems.hpp"
 
 namespace {
@@ -24,6 +25,8 @@ constexpr STRING::Hot SPREAD =
   "reads or sets staff spacing: density [<factor>]";
 constexpr STRING::Hot LAYOUT = "systems";
 constexpr STRING::Hot LAID = "lists page systems: systems";
+constexpr STRING::Hot SHEET = "sheet";
+constexpr STRING::Hot WRITTEN = "lists notes as the page writes them: sheet";
 constexpr STRING::Hot SYSTEM = "loudness system {}";
 constexpr STRING::Hot CHOSEN = "chosen";
 constexpr STRING::Hot CHOICE = "counts chosen notes, states span: chosen";
@@ -47,5 +50,6 @@ auto SOUND::VIEWS::ROLL::words() -> Vector<SHELL::Command> {
     {::NOTATION, ::DRAWN, VIEWS::ROLL::draw},
     {::DENSITY, ::SPREAD, VIEWS::ROLL::density},
     {::LAYOUT, ::LAID, VIEWS::ROLL::SYSTEMS::systems},
+    {::SHEET, ::WRITTEN, VIEWS::ROLL::SHEET::sheet},
     {::CHOSEN, ::CHOICE, VIEWS::ROLL::HANDS::span}};
 }

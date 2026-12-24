@@ -50,6 +50,7 @@ auto SOUND::GRAPH::stands() -> Vector<Stand *> & { return ::seated; }
 
 auto SOUND::GRAPH::renew(Whole at) -> Stand & {
   Stand &fresh = slot(*::seated[at]);
+  ::seated[at]->lent = ::wiring.nodes[at].seat == Node::ROOT;
   retire(*::seated[at]);
   ::seated[at] = &fresh;
   PLAN::owe();

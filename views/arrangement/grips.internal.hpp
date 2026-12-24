@@ -2,10 +2,13 @@
 #pragma once
 #include <island/gui/stroke.hpp>
 
+#include "../../history.hpp"
 #include "../../timeline.hpp"
-#include "arrangement.internal.hpp"
+#include "boxes.internal.hpp"
 
 namespace SOUND::VIEWS::ARRANGEMENT {
+
+void grips();
 
 constexpr STRING::Hot MOVED = "move";
 constexpr STRING::Hot SHAPED = "shape";
@@ -20,10 +23,10 @@ struct Carry {
   Box cut;
 };
 
-auto framed(Float across) -> Whole;
-
 auto clip(const Box &cut, const Box &was)
   -> SOUND::ARRANGEMENT::TRACK::LANE::Clip;
+
+auto trimmed(const Box &box, Integer by) -> Whole;
 
 void relaid(Vector<Carry> moved);
 
@@ -38,12 +41,12 @@ auto claimed(const GUI::SAC::STROKE::Gesture &gesture) -> Claim;
 auto gripped(const GUI::SAC::STROKE::Gesture &gesture) -> Flag;
 
 auto landing(
-  const Claim &claim, const GUI::SAC::STROKE::Gesture &gesture,
-  Flag settle) -> Box;
+  const Claim &claim, const GUI::SAC::STROKE::Gesture &gesture, Flag settle)
+  -> Box;
 
 auto travelled(
-  const Claim &claim, const GUI::SAC::STROKE::Gesture &gesture,
-  Flag settle) -> Vector<Carry>;
+  const Claim &claim, const GUI::SAC::STROKE::Gesture &gesture, Flag settle)
+  -> Vector<Carry>;
 
 auto crowded(const Vector<Carry> &carried) -> Flag;
 

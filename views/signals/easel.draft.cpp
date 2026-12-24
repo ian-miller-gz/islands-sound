@@ -1,85 +1,71 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+#include <limits>
+
 #include "../../history.hpp"
-#include "../../shape.hpp"
 #include "easel.draft.hpp"
 
 namespace {
 using namespace SOUND;
+using VIEWS::SIGNALS::Aim;
+using VIEWS::SIGNALS::Point;
+using VIEWS::SIGNALS::DRAFT::Node;
 
-Vector<VIEWS::SIGNALS::Point> drafting;
-Flag spanning = false;
+constexpr Float FAR = std::numeric_limits<Float>::max();
+
+Vector<Node> drafting;
+Whole first = NONE;
 Flag arced = false;
-
-auto owned(Whole at) -> Whole {
-  for (Whole row = 0; row < ::drafting.size(); ++row)
-    if (::drafting[row].at == at) return row;
-  return NONE;
-}
 
 auto claimed(Whole at) -> Whole {
   const Whole stood = VIEWS::SIGNALS::aimed(at).stock;
   if (stood != NONE) return stood;
-  if (!::drafting.empty()) {
-    const VIEWS::SIGNALS::Aim first =
-      VIEWS::SIGNALS::aimed(::drafting.front().at);
-    if (VIEWS::SIGNALS::extended(first, at))
-      return VIEWS::SIGNALS::aimed(at).stock;
-  }
+  const Aim opened = ::first == NONE ? Aim{} : VIEWS::SIGNALS::aimed(::first);
+  if (VIEWS::SIGNALS::extended(opened, at))
+    return VIEWS::SIGNALS::aimed(at).stock;
   return VIEWS::SIGNALS::claimed(at).stock;
 }
 
-void lay(const GUI::SAC::STROKE::Cell &cell) {
-  VIEWS::SIGNALS::DRAFT::lay(
-    cell.across, VIEWS::SIGNALS::valued(cell.down), SHAPE::LINE);
-}
+auto sooner(const Node &node, Whole at) -> Flag { return node.point.at < at; }
 
 }  // namespace
 
-auto SOUND::VIEWS::SIGNALS::DRAFT::points() -> Vector<Point> & {
+auto SOUND::VIEWS::SIGNALS::DRAFT::nodes() -> Vector<Node> & {
   return ::drafting;
 }
 
-auto SOUND::VIEWS::SIGNALS::DRAFT::spanning() -> Flag & { return ::spanning; }
-
-void SOUND::VIEWS::SIGNALS::DRAFT::lay(
-  Integer across, Float value, Whole shape) {
-  const Whole at = stamped(across);
-  if (!::arced) {
-    HISTORY::begin();
-    ::arced = true;
-  }
+auto SOUND::VIEWS::SIGNALS::DRAFT::seated(Whole at) -> Node * {
+  const auto slot =
+    std::lower_bound(::drafting.begin(), ::drafting.end(), at, ::sooner);
+  if (slot != ::drafting.end() && slot->point.at == at) return &*slot;
+  if (!::arced) HISTORY::begin();
+  ::arced = true;
   const Whole stock = ::claimed(at);
-  if (stock == NONE) return;
-  const Whole row = ::owned(at);
-  if (row == NONE)
-    return ::drafting.push_back({stock, NONE, at, at + grain(), value, shape});
-  ::drafting[row].value = value;
-  ::drafting[row].shape = shape;
-}
-
-auto SOUND::VIEWS::SIGNALS::DRAFT::standing(Whole at) -> Whole {
-  const Aim aim = aimed(at);
-  if (aim.stock == NONE) return SHAPE::HOLD;
-  const Whole held = covered(aim.stock, inside(aim, at));
-  return held == NONE ? Whole(SHAPE::HOLD) : row(aim.stock, held).shape;
-}
-
-auto SOUND::VIEWS::SIGNALS::stamped(Integer across) -> Whole {
-  return across <= 0 ? 0 : Whole(across) * grain();
+  if (stock == NONE) return nullptr;
+  if (::first == NONE) ::first = at;
+  return &*::drafting.insert(
+    slot, {.point = {.stock = stock, .at = at}, .off = ::FAR});
 }
 
 void SOUND::VIEWS::SIGNALS::begun() {
   ::drafting.clear();
-  ::spanning = false;
+  ::first = NONE;
   if (!::arced) return;
   ::arced = false;
   HISTORY::end();
 }
 
-void SOUND::VIEWS::SIGNALS::drawn(const Vector<GUI::SAC::STROKE::Cell> &cells) {
-  for (const GUI::SAC::STROKE::Cell &cell : cells) ::lay(cell);
-}
-
 void SOUND::VIEWS::SIGNALS::drafted(Vector<Point> &wanted) {
-  wanted.insert(wanted.end(), ::drafting.begin(), ::drafting.end());
+  const Vector<Point> drawn = DRAFT::laid();
+  if (drawn.empty()) return;
+  const Whole opens = drawn.front().at, closes = drawn.back().at;
+  std::erase_if(wanted, [&](const Point &point) {
+    return point.at >= opens && point.at <= closes;
+  });
+  for (Point &point : wanted)
+    if (point.at < opens && point.until > opens) point.until = opens;
+  const auto after = std::find_if(
+    wanted.begin(), wanted.end(),
+    [&](const Point &point) { return point.at > closes; });
+  wanted.insert(after, drawn.begin(), drawn.end());
 }

@@ -14,6 +14,7 @@ constexpr STRING::Hot ENTRY = "signals.events.entry";
 constexpr STRING::Hot NOTICE = "signals.notice";
 constexpr STRING::Hot PANEL = "signals";
 constexpr VIEWS::Chord DELETES = {.action = INPUT::KEYS::DELETE};
+constexpr VIEWS::Chord ERASES = {.action = INPUT::KEYS::ERASE};
 
 struct Entry {
   Flag open = false;
@@ -39,7 +40,8 @@ void committed(GUI::Handle page) {
 void erased(GUI::Handle page) {
   const Vector<STRING::Cold> ids =
     GUI::NGA::GET::selections(page, EVENTS::STRIP);
-  if (ids.empty() || !VIEWS::chorded(::DELETES)) return;
+  if (ids.empty()) return;
+  if (!VIEWS::chorded(::DELETES) && !VIEWS::chorded(::ERASES)) return;
   const Vector<EVENTS::Mark> marks = EVENTS::gathered();
   HISTORY::begin();
   for (const STRING::Cold &id : ids) {

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../commands.hpp"
+#include "../text.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
+#include "views.letters.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot LABEL = "session.name";
-constexpr STRING::Hot UNNAMED = "unnamed";
+constexpr STRING::Hot UNNAMED = "session.unnamed";
 constexpr STRING::Hot UNSAVED = "• ";
 constexpr STRING::Hot MORE = "…";
-constexpr Whole LONGEST = 11;
 
 }  // namespace
 
@@ -21,11 +21,16 @@ auto SOUND::VIEWS::FILE::fitted(const String &name, Whole longest) -> String {
   return at < name.size() ? name.substr(0, at) + ::MORE : name;
 }
 
+auto SOUND::VIEWS::FILE::trimmed(const String &name) -> String {
+  const Whole from = name.find_first_not_of(' ');
+  if (from == String::npos) return {};
+  return name.substr(from, name.find_last_not_of(' ') - from + 1);
+}
+
 void SOUND::VIEWS::FILE::named() {
   const String &held = SESSION::held().name;
-  const String name =
-    fitted(held.empty() ? String(::UNNAMED) : held, ::LONGEST);
-  GUI::set(
+  const String name = held.empty() ? TEXT::get(::UNNAMED) : held;
+  LETTERS::fit(
     document(), ::LABEL,
-    GUI::Text{(COMMANDS::dirty() ? String(::UNSAVED) : String()) + name});
+    (COMMANDS::dirty() ? String(::UNSAVED) : String()) + name);
 }

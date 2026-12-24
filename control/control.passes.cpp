@@ -6,16 +6,28 @@
 namespace {
 using namespace SOUND;
 
+void opened(Whole elapsed, Whole at) {
+  CONTROL::note({.kind = CONTROL::Entry::PASSED, .number = at, .at = elapsed});
+}
+
+void reached(Whole elapsed) {
+  CONTROL::note(
+    {.kind = CONTROL::Entry::REACHED,
+     .number = CONTROL::standing().tended,
+     .at = elapsed,
+     .value = Float(CONTROL::standing().lag)});
+}
+
 void wrapped(CONTROL::Live &live, const CONTROL::Clock &clock, Whole rounds) {
   const Whole span = clock.to - clock.from;
   const Whole stood = std::clamp(live.position, clock.from, clock.to);
-  live.elapsed += clock.to - stood;
+  Whole elapsed = live.take.frames + clock.to - stood;
   for (Whole round = 0; round < rounds; ++round) {
-    live.take.passes.push_back({live.elapsed, clock.from});
-    if (round + 1 < rounds) live.elapsed += span;
+    ::opened(elapsed, clock.from);
+    if (round + 1 < rounds) elapsed += span;
   }
   const Whole into = std::clamp(clock.position, clock.from, clock.to);
-  live.elapsed += into - clock.from;
+  ::reached(elapsed + into - clock.from);
 }
 
 }  // namespace
@@ -24,11 +36,14 @@ void SOUND::CONTROL::clocked(Live &live, const Clock &clock) {
   const Whole rounds = clock.wraps - live.wraps;
   if (rounds != 0 && clock.to > clock.from)
     return ::wrapped(live, clock, rounds);
-  if (clock.position >= live.position) {
-    live.elapsed += clock.position - live.position;
-    return;
-  }
-  live.take.passes.push_back({live.elapsed, clock.position});
+  if (clock.position >= live.position)
+    return ::reached(live.take.frames + clock.position - live.position);
+  ::opened(live.take.frames, clock.position);
+}
+
+auto SOUND::CONTROL::moved(Whole at, Integer by) -> Whole {
+  if (by < 0) return at + Whole(-by);
+  return at > Whole(by) ? at - Whole(by) : 0;
 }
 
 auto SOUND::CONTROL::passed(const Take &take, Whole elapsed) -> Whole {

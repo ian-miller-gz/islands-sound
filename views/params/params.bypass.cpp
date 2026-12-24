@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../commands.hpp"
 #include "../../graph.hpp"
-#include "../views.letters.hpp"
+#include "../views.glyphs.hpp"
 #include "params.bypass.hpp"
+#include "params.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -12,7 +13,9 @@ struct Look {
   STRING::Hot mark, ink, title;
 };
 
-constexpr Look LOOKS[] = {{"●", "muted", "ink"}, {"○", "waiting", "waiting"}};
+constexpr Look LOOKS[] = {
+  {VIEWS::GLYPH::POWER, "muted", "ink"},
+  {VIEWS::GLYPH::RESTED, "waiting", "waiting"}};
 
 constexpr STRING::Hot AIMED = "params.aimed";
 constexpr STRING::Hot SWITCH = "params.bypass";
@@ -37,25 +40,21 @@ void flip(const RACK::Row &row) {
 
 }  // namespace
 
-void SOUND::VIEWS::RACK::bypass(
-  GUI::Handle page, const String &cell, const Row &row) {
+auto SOUND::VIEWS::RACK::bypass(
+  GUI::Handle page, const String &cell, const Row &row) -> Float {
   const String id = cell + "." + RIG::BYPASSED, head = cell + "." + HEADED;
   const String part = String(RIG::PATTERN) + "." + RIG::BYPASSED;
-  const String name = String(RIG::PATTERN) + "." + HEADED;
   const Look &look = ::LOOKS[bypassed(row)];
   GUI::set(page, head.c_str(), GUI::Style{look.ink});
   GUI::set(page, id.c_str(), GUI::Visibility{::switched(row)});
-  if (!::switched(row)) return;
+  if (!::switched(row)) return 0.0f;
   if (GUI::GET::clicked(page, id.c_str())) ::flip(row);
   const Float east = GUI::GET::measured(page, cell.c_str()).w -
                      GUI::GET::extent(page, part.c_str()).w - RIG::AIR;
   const Float y = GUI::GET::position(page, part.c_str()).y;
   GUI::set(page, id.c_str(), GUI::Position{east, y});
   GUI::set(page, id.c_str(), GUI::Text{look.mark});
-  const Float room = east - GUI::GET::position(page, name.c_str()).x - RIG::AIR;
-  const Float letter = GUI::GET::size(page, name.c_str());
-  const String text = LETTERS::cropped(headed(row), room, letter);
-  GUI::set(page, head.c_str(), GUI::Text{text});
+  return east;
 }
 
 void SOUND::VIEWS::RACK::toggle(Whole n) { ::flip(::at(n)); }

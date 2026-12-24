@@ -2,10 +2,16 @@
 #include <island/gui/carry.hpp>
 #include <island/gui/seat.hpp>
 
+#include <algorithm>
+
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../score.hpp"
 #include "piano.acts.hpp"
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
+#include "piano.ledger.hpp"
+#include "piano.loose.hpp"
 
 namespace {
 using namespace SOUND;
@@ -54,8 +60,10 @@ void fell(
       ? hold.crossing
       : Integer(INVENTORY::held().stocks[pip.stock].score.notes[pip.index].at) -
           Integer(pip.at);
-  ::grouped(falls, pip.stock)
-    .push_back({pip.index, HANDS::moved(landed, crossing), pitch});
+  Vector<SCORE::Landing> &set = ::grouped(falls, pip.stock);
+  if (std::ranges::find(set, pip.index, &SCORE::Landing::index) != set.end())
+    return;
+  set.push_back({pip.index, HANDS::moved(landed, crossing), pitch});
 }
 
 void wrote(const ::Fall &fall) {
@@ -81,8 +89,9 @@ void SOUND::VIEWS::ROLL::HANDS::drop(GUI::Handle page) {
   const Shift shift = HANDS::shift(landings, hold, *hand);
   Vector<::Fall> falls;
   Vector<Fallen> fallen;
+  ::fell(falls, fallen, hold, shift, *hand);
   for (const Drop &landing : landings)
-    ::fell(falls, fallen, hold, shift, landing);
+    if (&landing != hand) ::fell(falls, fallen, hold, shift, landing);
   if (shift.at == 0 && shift.rows == 0 && fallen.empty()) return;
   HISTORY::begin();
   for (const ::Fall &fall : falls) ::wrote(fall);

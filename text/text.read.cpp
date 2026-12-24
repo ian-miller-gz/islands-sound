@@ -17,22 +17,27 @@ auto kinded(const String &spelled) -> Whole {
 
 auto parsed(const String &line) -> TEXT::Entry {
   const Whole first = line.find(::GAP);
-  const Whole second = line.find(::GAP, first + 1);
-  if (first == 0 || second == String::npos) return {};
-  return {
-    ::kinded(line.substr(first + 1, second - first - 1)),
-    line.substr(second + 1)};
+  if (first == 0 || first == String::npos) return {};
+  const Whole second = std::min(line.find(::GAP, first + 1), line.size());
+  const String string =
+    second == line.size() ? String() : line.substr(second + 1);
+  return {::kinded(line.substr(first + 1, second - first - 1)), string};
+}
+
+auto valid(const TEXT::Entry &entry) -> Flag {
+  if (entry.kind == TEXT::NONE) return false;
+  return entry.kind == TEXT::TOOLTIP || !entry.string.empty();
 }
 
 void entered(TEXT::Catalogue &held, const String &line) {
   if (line.empty()) return;
   const TEXT::Entry entry = ::parsed(line);
-  if (entry.kind == TEXT::NONE || entry.string.empty())
+  if (!::valid(entry))
     return TEXT::logger().error(std::format("text malformed {}", line));
   const String key = line.substr(0, line.find(::GAP));
   if (held.entries.contains(key))
     return TEXT::logger().error(std::format("text twice {}", key));
-  held.entries[key] = entry;
+  held.entries[key] = {entry.kind, entry.string, entry.string};
   held.keys.push_back(key);
 }
 

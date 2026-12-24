@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../graph.hpp"
 #include "../kind.hpp"
+#include "../render.hpp"
 #include "../text.hpp"
 #include "../timeline.hpp"
 #include "views.routes.hpp"
@@ -24,6 +25,8 @@ auto SOUND::VIEWS::routed(Whole track, Whole lane) -> Route {
     route.channel = TEXT::fill(::CHANNEL, channel + ::FIRST);
   for (const GRAPH::Destination &each : GRAPH::destinations(root, lane))
     (each.wired ? route.wires : route.holders).push_back(named(each.node));
-  route.lost = route.holders.empty() && route.wires.empty();
+  const Flag mapped = GRAPH::at(tracks[track].lanes[lane].map) != NONE;
+  route.lost = route.holders.empty() && route.wires.empty() && !mapped &&
+               !RENDER::pedalled(track, lane);
   return route;
 }

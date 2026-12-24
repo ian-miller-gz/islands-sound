@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../commands.hpp"
 #include "../graph.hpp"
 #include "../kind.hpp"
-#include "commands.internal.hpp"
+#include "commands.tracks.hpp"
 
 namespace {
 using namespace SOUND;

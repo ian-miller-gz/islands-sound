@@ -13,13 +13,12 @@ struct Seen {
   Flag known = false;
 };
 
-VIEWS::Sided<Seen> seen;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Seen> seen;
 
 }  // namespace
 
 void SOUND::VIEWS::ARRANGER::follow() {
-  if (VIEWS::reborn(::born())) ::seen() = {};
+  ::seen.renewed();
   const LANE::Mark mark = LANE::marked();
   const ::Seen was = std::exchange(::seen(), {mark, true});
   if (!was.known || mark == was.mark) return;

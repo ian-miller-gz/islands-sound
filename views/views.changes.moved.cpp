@@ -13,6 +13,7 @@ using namespace SOUND;
 
 constexpr STRING::Hot MOVED = "move";
 constexpr STRING::Hot REFUSED = "told.changes.refused";
+constexpr STRING::Hot KIND = "changes.kind";
 constexpr STRING::Hot SAID = "{} from {} to {}";
 constexpr STRING::Hot HELD = "told.changes.held";
 constexpr STRING::Hot FIGURE = "{:g}";
@@ -21,7 +22,8 @@ constexpr STRING::Hot UNREAD = "told.changes.unread";
 }  // namespace
 
 auto SOUND::VIEWS::CHANGES::refused(STRING::Hot kind) -> Flag {
-  TOLD::say(TEXT::fill(::REFUSED, kind, kind));
+  TOLD::say(
+    TEXT::fill(::REFUSED, TEXT::get(std::format("{}.{}", ::KIND, kind))));
   return false;
 }
 
@@ -38,17 +40,10 @@ auto SOUND::VIEWS::CHANGES::lifted(Whole at, Whole frame) -> Whole {
 
 auto SOUND::VIEWS::CHANGES::bounded(Float tempo) -> Float {
   const Float held = std::clamp(tempo, TRANSPORT::SLOWEST, TRANSPORT::FASTEST);
-  if (held != tempo)
-    TOLD::say(
-      TEXT::fill(
-        ::HELD, std::format(::FIGURE, tempo),
-        std::format(::FIGURE, TRANSPORT::SLOWEST),
-        std::format(::FIGURE, TRANSPORT::FASTEST),
-        std::format(::FIGURE, held)));
+  if (held != tempo) TOLD::say(TEXT::fill(::HELD, std::format(::FIGURE, held)));
   return held;
 }
 
-void SOUND::VIEWS::CHANGES::unread(
-  STRING::Hot kind, const String &run, STRING::Hot form) {
-  TOLD::say(TEXT::fill(::UNREAD, kind, run, TEXT::get(form)));
+void SOUND::VIEWS::CHANGES::unread(const String &run, STRING::Hot form) {
+  TOLD::say(TEXT::fill(::UNREAD, run, TEXT::get(form)));
 }

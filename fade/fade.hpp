@@ -53,6 +53,4 @@ auto held(Integer frames, Whole room) -> Whole;
 
 auto gain(const Fade &fade, Whole along) -> Float;
 
-auto gain(const Clip &clip, Whole offset) -> Float;
-
 }  // namespace SOUND::FADE

@@ -16,13 +16,8 @@ constexpr Float GHOST = 0.35f, ACCENT = 0.9f;
 
 constexpr STRING::Hot PARENTHESES = "\U0001D156", STRESS = "\U0001D17B";
 constexpr Float MIDDLE = ROLL::HALF * ROLL::SPACE;
-constexpr Float FULL = ROLL::SPACE * ROLL::STAFF::SCALE;
 constexpr Float OUTSIDE = MIDDLE + ROLL::SPACE, FLUSH = 0.0f;
 constexpr Float WAYS[] = {1.0f, -1.0f};
-
-struct Scale {
-  Float wide = 0.0f, tall = 0.0f, aside = 0.0f;
-};
 
 auto worn(GUI::Handle page, const String &id, STRING::Hot text, Flag shown)
   -> Flag {
@@ -33,17 +28,9 @@ auto worn(GUI::Handle page, const String &id, STRING::Hot text, Flag shown)
 }
 
 void seat(
-  GUI::Handle page, const String &id, const HEADS::Child &child, Scale scale,
-  Float lift) {
-  GUI::set(
-    page, id.c_str(),
-    GUI::Position{
-      ::MIDDLE - (::MIDDLE - child.at.x) * scale.wide + scale.aside,
-      ::MIDDLE - (::MIDDLE - child.at.y - lift) * scale.tall});
-  GUI::set(
-    page, id.c_str(),
-    GUI::Extent{child.size.w * scale.wide, child.size.h * scale.tall});
-  GUI::set(page, id.c_str(), GUI::Size{child.letter * scale.wide});
+  GUI::Handle page, const String &id, const HEADS::Child &child, Float lift) {
+  GUI::set(page, id.c_str(), GUI::Position{child.at.x, child.at.y + lift});
+  GUI::set(page, id.c_str(), child.size);
 }
 
 auto lift(Whole pitch) -> Float {
@@ -64,15 +51,13 @@ auto SOUND::VIEWS::ROLL::HEADS::banded(const Pip &pip) -> Whole {
 }
 
 void SOUND::VIEWS::ROLL::HEADS::stressed(
-  GUI::Handle page, Whole row, const Worn &now, Float aside) {
+  GUI::Handle page, Whole row, const Worn &now) {
   const Flag struck = now.notation == PERCUSSION;
   const Flag plain = String(ROLL::headed(now.pitch)) == ROLL::PLAIN;
   const String ghost = named(row, GHOST), accent = named(row, ACCENT);
   const Flag soft =
     ::worn(page, ghost, ::PARENTHESES, struck && plain && now.loud == SOFT);
   const Flag loud = ::worn(page, accent, ::STRESS, struck && now.loud == LOUD);
-  const Float side = now.side / ::FULL;
-  const Scale scale = {side, side, aside};
-  if (soft) ::seat(page, ghost, GHOST, scale, ::FLUSH);
-  if (loud) ::seat(page, accent, ACCENT, scale, ::lift(now.pitch));
+  if (soft) ::seat(page, ghost, GHOST, ::FLUSH);
+  if (loud) ::seat(page, accent, ACCENT, ::lift(now.pitch));
 }

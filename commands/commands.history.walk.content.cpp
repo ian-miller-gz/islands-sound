@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../history.hpp"
 #include "../inventory.hpp"
-#include "commands.internal.hpp"
+#include "commands.history.hpp"
 
 namespace {
 using namespace SOUND;

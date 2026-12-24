@@ -3,6 +3,8 @@
 #include <format>
 
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
+#include "piano.rail.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,12 +27,13 @@ auto hex(GFX::Color color) -> String {
 void said(SHELL::Session &session, const String &id, const String &dress) {
   const GUI::Handle page = VIEWS::document();
   const String label = id + "." + ::LABELED;
-  session.print(std::format(
-    "dress {} {} fill {} hover {} press {} ink {}", id, dress,
-    ::hex(GUI::GET::color(page, id.c_str())),
-    ::hex(GUI::GET::hover(page, id.c_str())),
-    ::hex(GUI::GET::press(page, id.c_str())),
-    ::hex(GUI::GET::color(page, label.c_str()))));
+  session.print(
+    std::format(
+      "dress {} {} fill {} hover {} press {} ink {}", id, dress,
+      ::hex(GUI::GET::color(page, id.c_str())),
+      ::hex(GUI::GET::hover(page, id.c_str())),
+      ::hex(GUI::GET::press(page, id.c_str())),
+      ::hex(GUI::GET::color(page, label.c_str()))));
 }
 
 }  // namespace

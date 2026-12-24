@@ -9,17 +9,10 @@ using namespace SOUND;
 
 Vector<Value> tier;
 
-auto stood(const Address &address) -> Value * {
-  const auto found = std::ranges::find_if(::tier, [&](const Value &value) {
-    return CONTROL::same(value.address, address);
-  });
-  return found == ::tier.end() ? nullptr : &*found;
-}
-
 }  // namespace
 
 void SOUND::CONTROL::SCRIPT::hold(const Address &address, Float value) {
-  Value *stood = ::stood(address);
+  Value *stood = found(::tier, address);
   if (stood != nullptr) {
     stood->value = value;
     return;
@@ -29,11 +22,11 @@ void SOUND::CONTROL::SCRIPT::hold(const Address &address, Float value) {
 }
 
 auto SOUND::CONTROL::SCRIPT::holding(const Address &address) -> Flag {
-  return ::stood(address) != nullptr;
+  return found(::tier, address) != nullptr;
 }
 
 auto SOUND::CONTROL::SCRIPT::held(const Address &address) -> Float {
-  const Value *stood = ::stood(address);
+  const Value *stood = found(::tier, address);
   return stood == nullptr ? 0.0f : stood->value;
 }
 

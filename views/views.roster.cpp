@@ -33,6 +33,7 @@ auto SOUND::VIEWS::offer(const View &unit) -> Flag {
   std::sort(
     ::registered.begin(), ::registered.end(),
     [](const View &one, const View &two) {
+      if (one.place != two.place) return one.place < two.place;
       return String(one.name) < String(two.name);
     });
   ::up.assign(::registered.size(), false);

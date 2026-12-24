@@ -3,15 +3,16 @@
 #include <format>
 #include <sstream>
 
+#include "../commands.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
+#include "commands.change.hpp"
 
 namespace {
 using namespace SOUND;
 
 auto placed(const Change &change) -> Whole {
-  return Whole(std::strtoul(change.at.c_str(), nullptr, 10));
+  return COMMANDS::counted(change.at);
 }
 
 auto written(Whole at, const String &value) -> Flag {
@@ -57,8 +58,7 @@ auto SOUND::COMMANDS::CHANGE::metred(const Change &change, const String &value)
   const auto slash = value.find('/');
   if (slash == String::npos) return false;
   TRANSPORT::metre(
-    at, Whole(std::strtoul(value.c_str(), nullptr, 10)),
-    Whole(std::strtoul(value.c_str() + slash + 1, nullptr, 10)));
+    at, counted(value.substr(0, slash)), counted(value.substr(slash + 1)));
   return true;
 }
 

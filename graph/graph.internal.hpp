@@ -10,7 +10,7 @@ namespace SOUND::GRAPH {
 
 struct Run {
   Vector<AUDIO::PLUGIN::Event> developed;
-  Vector<Vector<Float>> laid;
+  Vector<Excerpt> laid;
 };
 
 struct Tape {
@@ -34,6 +34,7 @@ struct Stand {
   Whole born = 0;
   Whole shaped = NONE;
   void *kept = nullptr;
+  Flag lent = false;
 };
 
 auto standing() -> Graph &;

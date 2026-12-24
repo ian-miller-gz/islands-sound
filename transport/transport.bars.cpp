@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+#include <format>
 
 #include "transport.internal.hpp"
 
@@ -8,6 +9,7 @@ using namespace SOUND;
 
 constexpr Whole WHOLE = 4;
 constexpr Whole FIRST = 1;
+constexpr Whole MINUTE = 60;
 
 auto standing(Whole pulse) -> TRANSPORT::Section {
   const Vector<TRANSPORT::Section> cuts = TRANSPORT::sections();
@@ -43,6 +45,10 @@ auto SOUND::TRANSPORT::framed(Whole pulses) -> Whole {
 
 auto SOUND::TRANSPORT::pulsed(Whole frames) -> Whole {
   return SCORE::pulsed(frames, held().tempos);
+}
+
+auto SOUND::TRANSPORT::clocked(Whole seconds) -> String {
+  return std::format("{}:{:02}", seconds / ::MINUTE, seconds % ::MINUTE);
 }
 
 auto SOUND::TRANSPORT::placed(Whole pulse) -> Place {

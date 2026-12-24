@@ -15,11 +15,7 @@ auto centre(Integer place) -> Float {
   return (Float(place - STAFF::top()) + ROLL::HALF) * ROLL::STEP;
 }
 
-auto tonal() -> GUI::Extent {
-  if (!ROLL::GET::pitched()) return {::ORIGIN, ROLL::ROWS::deep()};
-  const Float top = ::centre(STAFF::LINES[0]);
-  return {top, ::centre(std::rbegin(STAFF::LINES)[0]) - top};
-}
+auto tonal() -> GUI::Extent { return {::ORIGIN, ROLL::ROWS::deep()}; }
 
 auto percussion() -> GUI::Extent {
   const Vector<Integer> rules = STAFF::GET::rules();

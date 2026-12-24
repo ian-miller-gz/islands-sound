@@ -29,10 +29,11 @@ void SOUND::VIEWS::SIGNALS::placed(GUI::Handle page) {
   const Float wide = VIEWS::SIGNALS::wide();
   const Float deep = VIEWS::SIGNALS::deep();
   const Vector<Point> &laid = shown();
+  const Flag carried = carrying(page);
   for (Whole row = 0; row < laid.size(); ++row) {
     const String id = GUI::SAC::SEAT::named(field.c_str(), row);
     GUI::set(page, id.c_str(), GUI::Style{skins[held.contains(row)].c_str()});
-    if (GUI::SAC::CARRY::GET::dragged(page, id.c_str())) continue;
+    if (carried && GUI::SAC::CARRY::GET::dragged(page, id.c_str())) continue;
     GUI::set(
       page, id.c_str(),
       GUI::Position{

@@ -8,22 +8,19 @@
 
 namespace {
 
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
-
 }  // namespace
 
 void SOUND::COMMANDS::note(SHELL::Session &session) {
   if (session.arguments.size() < 7)
     return session.print("note <node> <out> <at> <pitch> <velocity> <length>");
+  if (!numbered(session, 2, 3) || !numbered(session, 6)) return;
   const String &node = session.arguments[1];
-  const Whole out = ::counted(session.arguments[2]);
-  const Whole at = ::counted(session.arguments[3]);
-  const Whole pitch = ::counted(session.arguments[4]);
+  const Whole out = counted(session.arguments[2]);
+  const Whole at = counted(session.arguments[3]);
+  const Whole pitch = counted(session.arguments[4]);
   const Float velocity = std::strtof(session.arguments[5].c_str(), nullptr);
   if (!GRAPH::develop(
-        node, out, at, pitch, velocity, ::counted(session.arguments[6])))
+        node, out, at, pitch, velocity, counted(session.arguments[6])))
     return session.print("no such root, out");
   GRAPH::sort();
   session.print(std::format(
@@ -34,10 +31,11 @@ void SOUND::COMMANDS::note(SHELL::Session &session) {
 void SOUND::COMMANDS::turn(SHELL::Session &session) {
   if (session.arguments.size() < 6)
     return session.print("turn <node> <out> <at> <number> <value>");
+  if (!numbered(session, 2, 3)) return;
   const String &node = session.arguments[1];
-  const Whole out = ::counted(session.arguments[2]);
-  const Whole at = ::counted(session.arguments[3]);
-  const Whole number = ::counted(session.arguments[4]);
+  const Whole out = counted(session.arguments[2]);
+  const Whole at = counted(session.arguments[3]);
+  const Whole number = counted(session.arguments[4]);
   const Float value = std::strtof(session.arguments[5].c_str(), nullptr);
   if (!GRAPH::develop(
         node, out, {AUDIO::PLUGIN::Event::CONTROLLER, at, number, value}))
@@ -50,16 +48,17 @@ void SOUND::COMMANDS::turn(SHELL::Session &session) {
 void SOUND::COMMANDS::bounce(SHELL::Session &session) {
   if (session.arguments.size() < 2)
     return session.print("bounce <frames> [from] [step]");
+  if (!numbered(session, 1, 2)) return;
   MASTER::Tally tally;
   const Whole from =
-    session.arguments.size() > 2 ? ::counted(session.arguments[2]) : 0;
-  if (!MASTER::bounce(from, ::counted(session.arguments[1]), tally))
+    session.arguments.size() > 2 ? counted(session.arguments[2]) : 0;
+  if (!MASTER::bounce(from, counted(session.arguments[1]), tally))
     return session.print("bounce refused: graph cycle");
   session.print(
     std::format(
-    "bounced {} frames {:.3f} s {} Hz {} channels notes {} digest {:08x}{}",
+    "bounced {} frames {:.3f} s {} Hz {} channels events {} digest {:08x}{}",
     tally.frames, Float(tally.frames) / Float(tally.rate), tally.rate,
-    tally.channels, tally.notes, tally.digest,
+    tally.channels, tally.events, tally.digest,
     from == 0 ? String() : std::format(" from {}", from)) +
     (session.arguments.size() > 3 ? std::format(" step {:.4f}", tally.step)
                                   : String()));

@@ -1,28 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cmath>
 
 #include "timeline.derived.hpp"
 #include "timeline.internal.hpp"
+#include "timeline.excerpts.hpp"
+#include "timeline.ratio.hpp"
 
 namespace {
 using namespace SOUND;
-
-void copied(
-  Vector<TIMELINE::Laid> &run, const Take &take, Whole track,
-  const String &root, Whole lane, Whole at, Whole reads, Whole length) {
-  TIMELINE::Laid stretch = {
-    .track = track, .root = root, .lane = lane, .at = at, .lanes = {}};
-  for (const Vector<Float> &channel : take.lanes)
-    stretch.lanes.push_back(
-      {channel.begin() + reads, channel.begin() + reads + length});
-  run.push_back(std::move(stretch));
-}
-
-auto offset(const ARRANGEMENT::TRACK::LANE::Clip &span) -> Whole {
-  if (span.ratio == ARRANGEMENT::TRACK::LANE::Clip{}.ratio) return span.from;
-  return Whole(std::lround(std::max(Float(span.from) * span.ratio, 0.0f)));
-}
 
 void stretched(
   Vector<TIMELINE::Laid> &run, Whole track, const String &root, Whole lane,
@@ -35,14 +20,22 @@ void stretched(
   if (carried == 0) return;
   const Whole ends = std::min(span.at + span.frames, until);
   for (Whole begins = std::max(span.at, from); begins < ends;) {
-    const Whole reads =
-      TIMELINE::wrapped(::offset(span), begins - span.at, carried);
+    const Whole reads = TIMELINE::wrapped(
+      TIMELINE::RATIO::lasting(span, span.from), begins - span.at, carried);
     const Whole length = std::min(ends - begins, carried - reads);
-    ::copied(run, take, track, root, lane, begins - from, reads, length);
-    TIMELINE::fade(run.back(), span, begins - span.at);
-    TIMELINE::guard(
-      run.back(), span, {begins - span.at, reads, carried}, guards);
+    run.push_back(
+      {track, root, lane, begins - from, length,
+       TIMELINE::excerpts(
+         take, span, {begins - span.at, reads, carried}, guards, length)});
     begins += length;
+  }
+}
+
+void appended(Vector<Vector<Float>> &lanes, const Excerpt &excerpt) {
+  for (Whole lane = 0; lane < lanes.size() && lane < excerpt.lanes.size();
+       ++lane) {
+    const auto from = excerpt.lanes[lane].begin() + excerpt.from;
+    lanes[lane].insert(lanes[lane].end(), from, from + excerpt.frames);
   }
 }
 
@@ -50,27 +43,43 @@ auto sooner(const TIMELINE::Laid &one, const TIMELINE::Laid &two) -> Flag {
   return one.at < two.at;
 }
 
-}  // namespace
-
-auto SOUND::TIMELINE::sounded(
-  const Inventory &pool,
-  const ARRANGEMENT::TRACK::LANE::Clip &clip) -> Vector<Vector<Float>> {
+auto heard(
+  const Inventory &pool, const ARRANGEMENT::TRACK::LANE::Clip &clip,
+  const TIMELINE::Guarded &ends) -> Vector<Vector<Float>> {
   if (clip.stock >= pool.stocks.size()) return {};
-  Vector<Laid> run;
-  ::stretched(run, NONE, {}, 0, clip, clip.at, clip.at + clip.frames, {});
+  Vector<TIMELINE::Laid> run;
+  ::stretched(run, NONE, {}, 0, clip, clip.at, clip.at + clip.frames, ends);
   if (run.empty()) return {};
-  Vector<Vector<Float>> lanes(run.front().lanes.size());
-  for (const Laid &part : run)
-    for (Whole lane = 0; lane < lanes.size() && lane < part.lanes.size();
-         ++lane)
-      lanes[lane].insert(
-        lanes[lane].end(), part.lanes[lane].begin(), part.lanes[lane].end());
+  Vector<Vector<Float>> lanes(run.front().excerpts.front().lanes.size());
+  for (const TIMELINE::Laid &part : run)
+    for (const Excerpt &excerpt : part.excerpts) ::appended(lanes, excerpt);
   return lanes;
 }
 
+}  // namespace
+
+auto SOUND::TIMELINE::sounded(
+  const Inventory &pool, const ARRANGEMENT::TRACK::LANE::Clip &clip)
+  -> Vector<Vector<Float>> {
+  return ::heard(pool, clip, {});
+}
+
+auto SOUND::TIMELINE::sounded(
+  const Inventory &pool, const Vector<ARRANGEMENT::TRACK::LANE::Clip> &clips,
+  Whole clip) -> Vector<Vector<Float>> {
+  const ARRANGEMENT::TRACK::LANE::Clip &own = clips[clip];
+  Flag first = true, last = true;
+  for (const ARRANGEMENT::TRACK::LANE::Clip &one : clips) {
+    first = first && own.at <= one.at;
+    last = last && own.at + own.frames >= one.at + one.frames;
+  }
+  const Guarded ends = guarded(clips, clip);
+  return ::heard(pool, own, {ends.head && !first, ends.tail && !last});
+}
+
 auto SOUND::TIMELINE::lay(
-  const Inventory &pool, Whole from, Whole frames,
-  const Vector<String> &claims) -> Vector<Laid> {
+  const Inventory &pool, Whole from, Whole frames, const Vector<String> &claims)
+  -> Vector<Laid> {
   Vector<Laid> run;
   const Whole until = from + frames;
   for (Whole index = 0; index < held().tracks.size(); ++index) {
@@ -80,7 +89,9 @@ auto SOUND::TIMELINE::lay(
       const ARRANGEMENT::TRACK::Lane &stood = track.lanes[lane];
       if (stood.kind != KIND::AUDIO) continue;
       for (Whole clip = 0; clip < stood.clips.size(); ++clip)
-        if (stood.clips[clip].stock < pool.stocks.size())
+        if (
+          stood.clips[clip].stock < pool.stocks.size() &&
+          sounds({index, lane, clip}))
           ::stretched(
             run, index, track.root, lane, stood.clips[clip], from, until,
             guarded(stood.clips, clip));

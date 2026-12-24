@@ -19,10 +19,9 @@ struct Face {
   Float units = 0.0f;
 };
 
-auto drawn(Float spaces) -> Float;
-
 auto drawn(Across weight) -> Float;
 auto drawn(Down weight) -> Float;
+
 auto drawn(Face weight) -> Float;
 
 auto hair() -> Float;

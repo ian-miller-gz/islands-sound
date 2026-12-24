@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "views.attention.hpp"
 #include "views.internal.hpp"
+#include "views.kept.hpp"
 #include "views.split.hpp"
 #include "views.tools.hpp"
 

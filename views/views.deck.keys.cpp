@@ -6,7 +6,6 @@
 #include "views.ask.hpp"
 #include "views.deck.tempo.hpp"
 #include "views.hotkeys.hpp"
-#include "views.internal.hpp"
 #include "views.raised.hpp"
 
 namespace {
@@ -41,7 +40,7 @@ Flag typing = false, gripped = false;
 
 auto aside() -> Flag {
   return ::typing || VIEWS::RAISED::up() || VIEWS::ASK::busy() ||
-         VIEWS::MENU::standing();
+         VIEWS::RAISED::listed();
 }
 
 auto spoken(const VIEWS::Chord &chord) -> Flag {

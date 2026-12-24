@@ -40,7 +40,7 @@ auto found() -> LANE::Face * {
   return nullptr;
 }
 
-void read(LANE::Face &one, Whole kind) {
+void fetched(LANE::Face &one, Whole kind) {
   const GUI::Handle page = VIEWS::document();
   const String id = LANE::field(kind);
   one.pan = GUI::NGA::GET::pan(page, id.c_str());
@@ -48,7 +48,7 @@ void read(LANE::Face &one, Whole kind) {
   if (kind != KIND::NOTES) one.number = VIEWS::SIGNALS::number();
 }
 
-void write(const LANE::Face &one, Whole kind) {
+void stated(const LANE::Face &one, Whole kind) {
   if (one.zoom.value <= LANE::UNSEEN) return;
   const GUI::Handle page = VIEWS::document();
   const String id = LANE::field(kind);
@@ -73,8 +73,8 @@ void SOUND::VIEWS::LANE::record() {
   Face *one = ::found();
   if (one == nullptr) return;
   if (fresh || ::arrived(VIEWS::document()))
-    return ::write(*one, ::held().kind);
-  ::read(*one, ::held().kind);
+    return ::stated(*one, ::held().kind);
+  ::fetched(*one, ::held().kind);
 }
 
 void SOUND::VIEWS::LANE::forget() { ::held = VIEWS::Sided<::Held>{}; }
@@ -94,6 +94,6 @@ void SOUND::VIEWS::LANE::swap(Whole kind) {
   if (one.key() == ::held().track && one.lane == ::held().lane) return;
   ::cleared(::held().kind);
   ::held() = {one.key(), one.lane, mark.kind};
-  ::write(one, mark.kind);
+  ::stated(one, mark.kind);
   ::cleared(mark.kind);
 }

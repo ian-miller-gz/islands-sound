@@ -2,7 +2,7 @@
 #include <algorithm>
 
 #include "../fade.hpp"
-#include "timeline.internal.hpp"
+#include "timeline.excerpts.hpp"
 
 namespace {
 using namespace SOUND;
@@ -27,10 +27,11 @@ void faded(Vector<Float> &lane, Whole offset, const Fade &fade, Ramp ramp) {
 }  // namespace
 
 void SOUND::TIMELINE::fade(
-  Laid &stretch, const ARRANGEMENT::TRACK::LANE::Clip &span, Whole offset) {
+  Vector<Vector<Float>> &lanes, const ARRANGEMENT::TRACK::LANE::Clip &span,
+  Whole offset) {
   const Whole frames = span.frames;
   const Whole out = std::min(span.out.frames, frames);
-  for (Vector<Float> &lane : stretch.lanes) {
+  for (Vector<Float> &lane : lanes) {
     if (span.in.frames != 0)
       ::faded(lane, offset, span.in, {.until = span.in.frames});
     if (out != 0)

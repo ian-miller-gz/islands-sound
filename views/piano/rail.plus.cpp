@@ -3,6 +3,8 @@
 
 #include "../../boards.hpp"
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
+#include "piano.rail.hpp"
 
 namespace {
 using namespace SOUND;

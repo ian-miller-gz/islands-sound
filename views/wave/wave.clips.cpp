@@ -59,9 +59,8 @@ void dressed(GUI::Handle page, const String &id, Whole at, Flag stretched) {
 
 void written(GUI::Handle page, Whole at, const WAVE::Clip &clip, Float deep) {
   const String id = ::plate(at);
-  const WAVE::Clip laid = WAVE::landed(at, clip);
-  ::dressed(page, id, at, ::stretched(laid));
-  const Float run = Float(laid.frames);
+  ::dressed(page, id, at, ::stretched(clip));
+  const Float run = Float(clip.frames);
   GUI::set(page, id.c_str(), GUI::Position{Float(clip.at), WAVE::ORIGIN});
   GUI::set(page, id.c_str(), GUI::Extent{run, deep});
   const String line = ::zero(id);
@@ -80,7 +79,7 @@ void SOUND::VIEWS::WAVE::SHED::clips() {
 
 void SOUND::VIEWS::WAVE::clips() {
   const GUI::Handle page = document();
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), seated.size(), window());
   if (seats != ::pool().stood) ::build(page, seats);
@@ -91,7 +90,7 @@ void SOUND::VIEWS::WAVE::clips() {
 }
 
 void SOUND::VIEWS::WAVE::clips(SHELL::Session &session) {
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   for (Whole at = 0; at < seated.size(); ++at)
     session.print(
       std::format(

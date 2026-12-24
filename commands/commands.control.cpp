@@ -3,9 +3,10 @@
 #include <cstdlib>
 #include <format>
 
+#include "../commands.hpp"
 #include "../control.hpp"
 #include "../timeline.hpp"
-#include "commands.internal.hpp"
+#include "commands.control.hpp"
 
 namespace {
 using namespace SOUND;
@@ -13,10 +14,6 @@ using namespace SOUND;
 constexpr STRING::Hot ON = "on";
 constexpr STRING::Hot OFF = "off";
 constexpr Whole ONCE = 1;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 }  // namespace
 
@@ -36,20 +33,22 @@ auto SOUND::COMMANDS::reeled() -> String {
 }
 
 void SOUND::COMMANDS::beat(SHELL::Session &session) {
+  if (!numbered(session, 1)) return;
   const Whole times =
-    session.arguments.size() > 1 ? ::counted(session.arguments[1]) : ::ONCE;
+    session.arguments.size() > 1 ? counted(session.arguments[1]) : ::ONCE;
   for (Whole tended = 0; tended < times; ++tended) tend();
   session.print(std::format("beat {}", times));
 }
 
 void SOUND::COMMANDS::drive(SHELL::Session &session) {
+  if (!numbered(session, 1, 2)) return;
   if (session.arguments.size() > 1) {
-    const Whole track = ::counted(session.arguments[1]);
+    const Whole track = counted(session.arguments[1]);
     if (track >= TIMELINE::held().tracks.size())
       return session.print("drive refused: no such track");
     const Whole lanes = TIMELINE::held().tracks[track].lanes.size();
     const Whole lane =
-      session.arguments.size() > 2 ? ::counted(session.arguments[2]) : NONE;
+      session.arguments.size() > 2 ? counted(session.arguments[2]) : NONE;
     if (lane != NONE && lane >= lanes)
       return session.print("drive refused: no such lane");
     CONTROL::drive(track, lane);
@@ -61,8 +60,9 @@ void SOUND::COMMANDS::drive(SHELL::Session &session) {
 void SOUND::COMMANDS::hear(SHELL::Session &session) {
   if (session.arguments.size() < 2)
     return session.print("hear <frames> [level]");
+  if (!numbered(session, 1)) return;
   tend();
-  const Whole frames = ::counted(session.arguments[1]);
+  const Whole frames = counted(session.arguments[1]);
   const Float level = session.arguments.size() > 2
                         ? std::strtof(session.arguments[2].c_str(), nullptr)
                         : 1.0f;

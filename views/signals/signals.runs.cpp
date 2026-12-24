@@ -11,7 +11,7 @@ using Run = VIEWS::SIGNALS::Run;
 auto turned(const Stock &held, Whole index) -> Row {
   if (index >= held.turns.size()) return {};
   const Turn &move = held.turns[index];
-  return {move.at, move.value, move.shape};
+  return {move.at, move.value, move.shape, move.bend};
 }
 
 auto chosen(const Stock &held, Whole index) -> Row {
@@ -39,7 +39,8 @@ auto turn(Whole stock, const Row &laid) -> Flag {
     stock, {.at = laid.at,
             .number = VIEWS::SIGNALS::number(),
             .value = laid.value,
-            .shape = laid.shape});
+            .shape = laid.shape,
+            .bend = laid.bend});
 }
 
 auto choose(Whole stock, const Row &laid) -> Flag {

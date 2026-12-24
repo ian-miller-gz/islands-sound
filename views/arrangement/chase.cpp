@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "arrangement.internal.hpp"
+#include "head.internal.hpp"
 
 void SOUND::VIEWS::ARRANGEMENT::chase() {
   const GUI::Handle page = document();

@@ -6,6 +6,7 @@
 #include <island/gui/nga.hpp>
 
 #include "piano.loudness.hpp"
+#include "piano.notes.hpp"
 #include "piano.weights.hpp"
 
 namespace {

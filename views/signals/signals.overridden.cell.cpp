@@ -19,8 +19,7 @@ constexpr Float WIDTH = 26.0f;
 constexpr Float WHOLE = 100.0f;
 constexpr Whole FIGURES = 2;
 
-VIEWS::Sided<Flag> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 auto id() -> String { return VIEWS::SIGNALS::column() + "." + ::STEM; }
 
@@ -31,7 +30,6 @@ void seat(GUI::Handle page) {
     {::WIDTH, ::LETTER});
   GUI::set(page, cell.c_str(), GUI::Style{::INK});
   GUI::set(page, cell.c_str(), GUI::Size{::LETTER});
-  ::stood() = true;
 }
 
 }  // namespace
@@ -41,17 +39,16 @@ auto SOUND::VIEWS::SIGNALS::reading(Float value) -> String {
 }
 
 void SOUND::VIEWS::SIGNALS::SHED::restore() {
-  if (VIEWS::reborn(::born())) ::stood() = false;
-  if (!::stood()) return;
+  VIEWS::reborn(::pool());
+  if (::pool().stood == 0) return;
   BOARDS::drop(document(), ::id());
-  ::stood() = false;
+  VIEWS::built(::pool(), 0);
 }
 
 void SOUND::VIEWS::SIGNALS::read(Flag on) {
   const GUI::Handle page = document();
   const String cell = ::id();
-  if (VIEWS::reborn(::born())) ::stood() = false;
-  if (!::stood()) ::seat(page);
+  if (VIEWS::absent(::pool())) ::seat(page);
   GUI::set(page, cell.c_str(), GUI::Visibility{on});
   if (!on) return;
   const Float value = sounded();

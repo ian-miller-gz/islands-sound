@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../graph.hpp"
-#include "views.internal.hpp"
 #include "views.kept.hpp"
 #include "views.split.internal.hpp"
 

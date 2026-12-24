@@ -2,10 +2,11 @@
 #include <algorithm>
 #include <format>
 
+#include "../commands.hpp"
 #include "../control.hpp"
 #include "../graph.hpp"
 #include "../history.hpp"
-#include "commands.internal.hpp"
+#include "commands.history.hpp"
 
 namespace {
 
@@ -16,9 +17,11 @@ SOUND::Edit shed;
 auto SOUND::COMMANDS::unseated(const String &node, Edit &edit) -> Flag {
   const Vector<Node> stood = GRAPH::held().nodes;
   if (!GRAPH::unseat(node, edit.swept)) return false;
+  Vector<Placed> places;
   for (Whole place = 0; place < stood.size(); ++place)
     if (std::ranges::contains(edit.swept, stood[place].name))
-      edit.kept.places.push_back({stood[place].name, place});
+      places.push_back({stood[place].name, place});
+  HISTORY::placed(edit.kept.places, places);
   const Holdings kept = CONTROL::settle(edit.swept);
   edit.kept.values.insert(
     edit.kept.values.end(), kept.values.begin(), kept.values.end());

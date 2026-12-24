@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <charconv>
 #include <format>
 
 #include "../control.hpp"
@@ -10,13 +9,6 @@
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  Whole value = NONE;
-  const char *end = token.data() + token.size();
-  const std::from_chars_result read = std::from_chars(token.data(), end, value);
-  return read.ec == std::errc() && read.ptr == end ? value : NONE;
-}
 
 auto rooted(const String &root) -> Whole {
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
@@ -50,7 +42,7 @@ auto SOUND::COMMANDS::CHANGE::ordered(const Change &change) -> String {
 
 auto SOUND::COMMANDS::CHANGE::ordered(const Change &change, const String &value)
   -> Flag {
-  const Whole from = ::rooted(change.at), to = ::counted(value);
+  const Whole from = ::rooted(change.at), to = COMMANDS::counted(value);
   if (!TIMELINE::reorder(from, to)) return false;
   CONTROL::carry(from, to);
   ::attended(from, to);
@@ -70,8 +62,8 @@ auto SOUND::COMMANDS::ordered(Whole from, Whole to) -> Flag {
 
 void SOUND::COMMANDS::order(SHELL::Session &session) {
   if (session.arguments.size() < 3) return session.print("order <track> <row>");
-  const Whole from = ::counted(session.arguments[1]);
-  const Whole to = ::counted(session.arguments[2]);
+  const Whole from = COMMANDS::counted(session.arguments[1]);
+  const Whole to = COMMANDS::counted(session.arguments[2]);
   if (!ordered(from, to))
     return session.print("order refused: no track, no row");
   session.print(tracked(to));

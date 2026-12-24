@@ -40,12 +40,12 @@ auto published() -> AUDIO::PLUGIN::Control {
 }
 
 template <Whole At>
-auto read() -> Float {
+auto fetched() -> Float {
   return WAVE::settings().*(::ROWS[At].held);
 }
 
 template <Whole At>
-void write(Float value) {
+void stated(Float value) {
   LANE::faced(WAVE::laned()).*(::ROWS[At].field) =
     std::clamp(value, ::ROWS[At].least, ::ROWS[At].most);
 }
@@ -55,8 +55,8 @@ auto source() -> RIG::Source {
   return {
     .name = ::ROWS[At].name,
     .published = ::published<At>,
-    .read = ::read<At>,
-    .write = ::write<At>};
+    .read = ::fetched<At>,
+    .write = ::stated<At>};
 }
 
 }  // namespace

@@ -2,13 +2,16 @@
 #pragma once
 #include <common.hpp>
 
+#include "../../constants.hpp"
+
 namespace SOUND::VIEWS::ROLL {
 
 constexpr Whole GRAIN = 24;
 constexpr Float HALF = 0.5f;
 
 namespace DENSITY {
-constexpr Float RESTING = 4.0f;
+inline const CONSTANTS::Constant RESTING{
+  "piano.density", "First roll spacing", 4.0f, 1.0f, 16.0f};
 constexpr Float LEAST = 1.0f;
 constexpr Float MOST = 16.0f;
 }  // namespace DENSITY

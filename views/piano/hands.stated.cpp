@@ -3,7 +3,8 @@
 
 #include "../../history.hpp"
 #include "../../inventory.hpp"
-#include "piano.internal.hpp"
+#include "piano.ledger.hpp"
+#include "piano.spans.hpp"
 
 void SOUND::VIEWS::ROLL::took(Whole stock) {
   const Inventory &pool = INVENTORY::held();

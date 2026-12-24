@@ -3,6 +3,7 @@
 
 #include "../arrangement/arrangement.face.hpp"
 #include "../lane/lane.face.hpp"
+#include "../lane/lane.kept.hpp"
 #include "../views.split.hpp"
 #include "arranger.internal.hpp"
 

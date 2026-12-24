@@ -82,7 +82,7 @@ void SOUND::VIEWS::WAVE::SHED::grips() {
 void SOUND::VIEWS::WAVE::grips() {
   const GUI::Handle page = document();
   if (scaled() <= ORIGIN) return;
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   VIEWS::reborn(::pool());
   const Whole wanted = seated.size() * ::ENDS;
   const Whole seats = VIEWS::sized(::pool(), wanted, window());

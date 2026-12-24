@@ -13,7 +13,7 @@ auto rendered(Whole from, Whole frames, Flag cycling, Each each) -> Flag {
   if (RENDER::VOICE::lent()) return false;
   const Flag stood = RENDER::VOICE::standing();
   RENDER::VOICE::drop();
-  MASTER::readied();
+  MASTER::readied(from);
   Flag whole = true;
   Whole at = from;
   for (Whole made = 0; whole && made < frames; made += RENDER::BLOCK) {
@@ -41,17 +41,13 @@ auto SOUND::MASTER::bounce(
   });
 }
 
-auto SOUND::MASTER::bounce(Whole frames, Tally &out) -> Flag {
-  return bounce(0, frames, out);
-}
-
 auto SOUND::MASTER::bounce(Whole from, Whole frames, Tally &out) -> Flag {
   RENDER::TALLY::clear();
   const String clock = GRAPH::clock();
   out = {.frames = frames};
   Folding folding;
   const Flag whole = ::rendered(from, frames, true, [&](Whole, Whole span) {
-    out.notes += RENDER::delivered();
+    out.events += RENDER::delivered();
     fold(folding, out, RENDER::sounded(clock), span);
   });
   out.digest = folding.digest;
@@ -65,21 +61,24 @@ void SOUND::MASTER::gathered(
     const Vector<Vector<AUDIO::PLUGIN::Sample>> &sounded =
       source.out == NONE ? RENDER::sounded(source.node)
                          : RENDER::poured(source.node, source.out);
+    const Vector<Vector<Float>> &gains = RENDER::staged(source.stage);
     if (lanes.size() < sounded.size()) lanes.resize(sounded.size());
     for (Whole lane = 0; lane < sounded.size(); ++lane) {
       if (lanes[lane].size() < made + span)
         lanes[lane].resize(made + span, 0.0f);
       for (Whole frame = 0; frame < span && frame < sounded[lane].size();
            ++frame)
-        lanes[lane][made + frame] += sounded[lane][frame];
+        lanes[lane][made + frame] +=
+          gains.empty() ? sounded[lane][frame]
+                        : sounded[lane][frame] * gains[lane][frame];
     }
   }
 }
 
-void SOUND::MASTER::readied() {
+void SOUND::MASTER::readied(Whole from) {
   GRAPH::flush();
   RENDER::plan();
   GRAPH::rest();
-  RENDER::restore();
+  RENDER::restore(from);
   RENDER::forget();
 }

@@ -7,7 +7,10 @@
 #include "../../text.hpp"
 #include "../../timeline.hpp"
 #include "../views.ask.hpp"
+#include "bands.internal.hpp"
 #include "grips.internal.hpp"
+#include "ruler.internal.hpp"
+#include "stroke.internal.hpp"
 
 namespace {
 using namespace SOUND;

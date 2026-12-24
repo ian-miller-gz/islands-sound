@@ -35,6 +35,7 @@ void SOUND::TRANSPORT::advance(Whole frames) {
     works.position = want.mark;
   }
   const Flag holding = ::held(works, want, frames);
+  works.made += frames;
   works.taken = want;
   works.taken.playing = want.playing && !holding;
   works.started = works.position;
@@ -48,7 +49,8 @@ void SOUND::TRANSPORT::advance(Whole frames) {
   }
   works.mirror.publish(
     {works.position, works.locates, works.wraps,
-     holding ? works.counts - 1 : works.counts, works.origin, works.rolling});
+     holding ? works.counts - 1 : works.counts, works.origin, works.rolling,
+     works.made});
 }
 
 auto SOUND::TRANSPORT::counting() -> Whole { return clockwork().ticked; }
@@ -61,6 +63,8 @@ auto SOUND::TRANSPORT::block() -> const Statement & {
 
 auto SOUND::TRANSPORT::started() -> Whole { return clockwork().started; }
 
+auto SOUND::TRANSPORT::made() -> Whole { return clockwork().made; }
+
 auto SOUND::TRANSPORT::marker() -> Marker {
   const Clockwork &works = clockwork();
   const Reading seen = clockwork().mirror.read();
@@ -69,5 +73,5 @@ auto SOUND::TRANSPORT::marker() -> Marker {
   return {
     position, works.want.playing, works.want.locates, seen.wraps,
     works.want.playing && seen.counts != works.want.click.counts,
-    reached && seen.rolling ? seen.origin : position};
+    reached && seen.rolling ? seen.origin : position, seen.made};
 }

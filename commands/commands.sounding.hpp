@@ -10,6 +10,9 @@ namespace SOUND::COMMANDS {
 void sounding(SHELL::Session &session);
 
 auto sounded(const Address &address) -> CONTROL::Sounded;
+auto sounded(const Address &address, Whole at) -> CONTROL::Sounded;
+
+auto offered(const Address &address, Whole at) -> CONTROL::Offer;
 
 void overrule(const String &node, Whole parameter);
 

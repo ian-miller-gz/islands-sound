@@ -6,7 +6,7 @@
 #include "../score.hpp"
 #include "../text.hpp"
 #include "views.ask.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 
 namespace {
 using namespace SOUND;
@@ -66,6 +66,14 @@ void SOUND::VIEWS::ASK::raise(STRING::Hot whose, const Plate &plate) {
 auto SOUND::VIEWS::ASK::taken(STRING::Hot whose) -> Whole {
   if (::up || ::claim != whose) return NONE;
   return std::exchange(::answer, NONE);
+}
+
+void SOUND::VIEWS::ASK::lower(STRING::Hot whose) {
+  if (::claim == whose) ::up = false;
+}
+
+auto SOUND::VIEWS::ASK::claimed(STRING::Hot whose) -> Flag {
+  return ::claim == whose;
 }
 
 auto SOUND::VIEWS::ASK::standing() -> Flag { return ::up; }

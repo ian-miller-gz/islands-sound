@@ -5,7 +5,9 @@
 #include "../../timeline.hpp"
 #include "../../transport.hpp"
 #include "../lane/lane.mark.hpp"
-#include "piano.internal.hpp"
+#include "../views.kinds.hpp"
+#include "piano.aim.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 using namespace SOUND;
@@ -73,10 +75,8 @@ auto SOUND::VIEWS::ROLL::claimed(Whole track, Whole pulse) -> Aim {
   Whole closes = SCORE::framed(pulse - pulse % bar + bar, tempos);
   ::trimmed(track, lane, at, opens, closes);
   if (closes <= opens) return {};
-  const Whole stock = INVENTORY::add(
-    std::format(
-      "{}{}", KIND::spoken(KIND::NOTES), INVENTORY::held().stocks.size()),
-    KIND::NOTES);
+  const Whole stock =
+    INVENTORY::add(VIEWS::KINDS::fresh(KIND::NOTES), KIND::NOTES);
   if (stock == NONE) return {};
   INVENTORY::length(
     stock, SCORE::pulsed(closes, tempos) - SCORE::pulsed(opens, tempos));
@@ -94,6 +94,7 @@ auto SOUND::VIEWS::ROLL::aimed(Whole at) -> Aim {
 void SOUND::VIEWS::ROLL::aimed(SHELL::Session &session) {
   const Aim aim = aimed();
   if (aim.stock == NONE) return session.print("aims nothing");
-  session.print(std::format(
-    "aims stock {} from {} opens {}", aim.stock, aim.from, aim.opens));
+  session.print(
+    std::format(
+      "aims stock {} from {} opens {}", aim.stock, aim.from, aim.opens));
 }

@@ -6,13 +6,15 @@
 namespace {
 
 SOUND::Touched held;
-Whole counted = 0;
+Whole counted = 0, landed = 0;
 Whole all = 0;
 Vector<Whole> stirs;
 
 }  // namespace
 
 auto SOUND::INVENTORY::counted() -> Whole { return ::counted; }
+
+auto SOUND::INVENTORY::landed() -> Whole { return ::landed; }
 
 auto SOUND::INVENTORY::stirred(Whole stock) -> Whole {
   return stock < ::stirs.size() ? std::max(::stirs[stock], ::all) : ::all;
@@ -39,6 +41,7 @@ void SOUND::INVENTORY::stir(Whole stock) {
 
 void SOUND::INVENTORY::derived(Whole stock) {
   ++::counted;
+  ++::landed;
   Vector<Whole> &stocks = ::held.stocks;
   if (std::find(stocks.begin(), stocks.end(), stock) == stocks.end())
     stocks.push_back(stock);

@@ -9,6 +9,7 @@
 #include "../../timeline.hpp"
 #include "../views.curves.hpp"
 #include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 #include "sketch.fades.hpp"
 
 namespace {
@@ -20,8 +21,7 @@ constexpr STRING::Hot INK = "fadeline";
 constexpr STRING::Hot KIND = "stroke";
 constexpr STRING::Hot LINE = "fade {} {} shape {} bend {:g}";
 
-VIEWS::Sided<Vector<Flag>> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Lasting<Vector<Flag>> stood;
 
 auto boxed(Whole row) -> String {
   return GUI::SAC::SEAT::named(VIEWS::ARRANGEMENT::board().c_str(), row);
@@ -32,6 +32,7 @@ auto named(const String &box, const FADE::End &end) -> String {
 }
 
 auto clip(const Box &box) -> FADE::Clip {
+  if (const FADE::Clip *held = VIEWS::ARRANGEMENT::handed(box)) return *held;
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   if (box.track >= tracks.size()) return {};
   const Vector<ARRANGEMENT::TRACK::Lane> &lanes = tracks[box.track].lanes;
@@ -64,8 +65,7 @@ void written(
     page, id, {{edge, deep}, end.east ? -run : run, deep, fade.shape, weight});
 }
 
-void shaded(GUI::Handle page, Whole row) {
-  const Box box = VIEWS::ARRANGEMENT::drawn(row);
+void shaded(GUI::Handle page, Whole row, const Box &box) {
   FADE::Clip span = ::clip(VIEWS::ARRANGEMENT::boxes()[row]);
   span.frames = box.frames;
   if (span.in.frames == 0 && span.out.frames == 0 && !::stood()[row]) return;
@@ -79,11 +79,13 @@ void shaded(GUI::Handle page, Whole row) {
 
 }  // namespace
 
-void SOUND::VIEWS::ARRANGEMENT::fades() {
+void SOUND::VIEWS::ARRANGEMENT::fades(const Vector<Box> &stand) {
   const GUI::Handle page = VIEWS::document();
-  if (VIEWS::reborn(::born())) ::stood().clear();
-  ::stood().resize(boxes().size(), false);
-  for (Whole row = 0; row < ::stood().size(); ++row) ::shaded(page, row);
+  ::stood.renewed();
+  ::stood().resize(stand.size(), false);
+  const Sight seen = sight();
+  for (Whole row = 0; row < stand.size(); ++row)
+    if (within(seen, stand[row])) ::shaded(page, row, stand[row]);
 }
 
 void SOUND::VIEWS::ARRANGEMENT::fades(SHELL::Session &session) {
@@ -92,9 +94,10 @@ void SOUND::VIEWS::ARRANGEMENT::fades(SHELL::Session &session) {
     for (const FADE::End &end : FADE::ENDS) {
       const String id = ::named(::boxed(row), end);
       if (!::stood()[row] || !GUI::GET::visibility(page, id.c_str())) continue;
-      session.print(std::format(
-        ::LINE, row, end.word,
-        VIEWS::spoken(GUI::GET::shape(page, id.c_str()).run),
-        GUI::GET::bend(page, id.c_str())));
+      session.print(
+        std::format(
+          ::LINE, row, end.word,
+          VIEWS::spoken(GUI::GET::shape(page, id.c_str()).run),
+          GUI::GET::bend(page, id.c_str())));
     }
 }

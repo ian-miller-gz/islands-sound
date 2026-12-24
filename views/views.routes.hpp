@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "views.glyphs.hpp"
 #include "views.hpp"
 
 namespace SOUND::VIEWS {
 
-constexpr STRING::Hot WARNING = "⚠";
+constexpr STRING::Hot WARNING = GLYPH::WARNING;
 
 struct Route {
   String channel;

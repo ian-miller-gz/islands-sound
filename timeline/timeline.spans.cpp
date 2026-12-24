@@ -2,10 +2,11 @@
 #include "timeline.doors.hpp"
 
 auto SOUND::TIMELINE::spans(Whole track, Whole lane)
-  -> Vector<ARRANGEMENT::TRACK::LANE::Clip> {
-  if (track >= held().tracks.size()) return {};
+  -> const Vector<ARRANGEMENT::TRACK::LANE::Clip> & {
+  static const Vector<ARRANGEMENT::TRACK::LANE::Clip> none;
+  if (track >= held().tracks.size()) return none;
   const Vector<ARRANGEMENT::TRACK::Lane> &lanes = held().tracks[track].lanes;
-  if (lane >= lanes.size()) return {};
+  if (lane >= lanes.size()) return none;
   return lanes[lane].clips;
 }
 

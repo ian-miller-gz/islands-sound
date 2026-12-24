@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "views.attention.hpp"
 #include "views.crumbs.hpp"
+#include "views.frame.hpp"
 #include "views.internal.hpp"
 #include "views.lit.hpp"
 #include "views.split.hpp"
@@ -32,6 +33,18 @@ void SOUND::VIEWS::show() {
       sheet(), icon(units[row].name),
       row == chosen() ? SPLIT::mark(SPLIT::UPPER) : PLAIN);
   }
+}
+
+auto SOUND::VIEWS::choose(const String &name) -> Flag {
+  const Vector<View> &units = registry();
+  for (Whole row = 0; row < units.size(); ++row)
+    if (name == units[row].name && !units[row].panel) {
+      SPLIT::focus(SPLIT::UPPER);
+      chosen() = row;
+      show();
+      return true;
+    }
+  return false;
 }
 
 void SOUND::VIEWS::doors() {

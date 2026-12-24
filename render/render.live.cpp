@@ -2,6 +2,7 @@
 #include <algorithm>
 
 #include "../control.hpp"
+#include "../journal.hpp"
 #include "render.live.hpp"
 #include "render.voice.internal.hpp"
 
@@ -58,6 +59,8 @@ void SOUND::RENDER::LIVE::drain(Whole frames) {
   std::ranges::fill(::pressed, false);
   const Whole count = MIDI::drain(::messages, ROOM);
   for (Whole at = 0; at < count; ++at) {
+    const Message &one = ::messages[at];
+    JOURNAL::strike({one.arrived, one.kind, one.first, one.second});
     if (::stale(::messages[at])) continue;
     const auto kind =
       std::ranges::find(::KINDS, ::messages[at].kind, &Kind::kind);

@@ -42,6 +42,7 @@ struct Wire {
   Whole out = 0;
   String to;
   Whole in = 0;
+  auto operator==(const Wire &) const -> Flag = default;
 };
 
 enum class Side { IN, OUT };

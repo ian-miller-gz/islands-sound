@@ -10,7 +10,11 @@ void bend();
 
 void bow(Whole row, Float bend);
 
-auto bowed(Whole row) -> Float;
+auto bowed(const Vector<Point> &rows, Whole row) -> Float;
+
+auto carrying(GUI::Handle page) -> Flag;
+
+auto drawn() -> Vector<Point>;
 
 auto held() -> Whole;
 
@@ -26,7 +30,7 @@ auto weight(GUI::Handle page) -> Float;
 void repeats(GUI::Handle page);
 void repeats(SHELL::Session &session);
 
-void handles();
+void handles(const Vector<Point> &rows);
 
 auto handle(Whole row) -> String;
 
@@ -44,6 +48,16 @@ auto middle(const Vector<Point> &rows, Whole row, GUI::Extent size)
   -> GUI::Position;
 
 void chosen(SHELL::Session &session);
+
+struct Leaving {
+  Whole stock = NONE, index = NONE;
+};
+
+auto joined(const Vector<Whole> &rows) -> Vector<Leaving>;
+
+auto wearing(const Vector<Leaving> &segments, Whole shape) -> Whole;
+
+void reshape(const Vector<Leaving> &segments, Whole shape);
 
 void placed(GUI::Handle page);
 

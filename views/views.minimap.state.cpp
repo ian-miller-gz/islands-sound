@@ -2,7 +2,7 @@
 #include <format>
 
 #include "../transport.hpp"
-#include "views.internal.hpp"
+#include "views.minimap.hpp"
 
 namespace {
 using namespace SOUND;

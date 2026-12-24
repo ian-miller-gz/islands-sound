@@ -10,6 +10,7 @@ struct Act {
   STRING::Hot label = "";
   void (*act)(const String &node) = nullptr;
   auto (*shown)(const String &node) -> Flag = nullptr;
+  STRING::Hot tip = nullptr;
 };
 
 auto plugs() -> std::span<const Act>;

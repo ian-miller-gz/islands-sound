@@ -15,6 +15,24 @@ auto RATIO::covered(const Clip &clip) -> Whole {
   return Whole(std::lround(Float(clip.frames) / clip.ratio));
 }
 
+auto RATIO::lasting(const Clip &clip, Whole frames) -> Whole {
+  if (clip.ratio == Clip{}.ratio) return frames;
+  return Whole(std::lround(std::max(Float(frames) * clip.ratio, 0.0f)));
+}
+
+auto RATIO::advanced(const Clip &clip, Whole carried, Integer by) -> Whole {
+  Integer opens = Integer(lasting(clip, clip.from)) + by;
+  const Flag round = opens < 0;
+  if (round) {
+    const Integer cycle = Integer(lasting(clip, carried));
+    if (cycle == 0) return 0;
+    opens = (opens % cycle + cycle) % cycle;
+  }
+  if (clip.ratio == Clip{}.ratio) return Whole(opens);
+  const Whole from = Whole(std::llround(double(opens) / double(clip.ratio)));
+  return round && from >= carried ? 0 : from;
+}
+
 auto RATIO::stretched(const Clip &clip, Float percent) -> Clip {
   Clip now = clip;
   const Whole source = covered(clip);

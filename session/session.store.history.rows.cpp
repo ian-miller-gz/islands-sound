@@ -99,5 +99,5 @@ auto SOUND::SESSION::edited(
   return ::placed(tag, line, edit) || ::headed(tag, line, edit) ||
          ::worded(tag, line, edit) || ::parted(tag, line, edit) ||
          rowed(tag, line, edit) || content(tag, line, edit) ||
-         kept(tag, line, edit);
+         kept(tag, line, edit) || strung(tag, line, edit);
 }

@@ -51,12 +51,12 @@ void SOUND::VIEWS::WAVE::SHED::reading() {
 void SOUND::VIEWS::WAVE::say() {
   const GUI::Handle page = document();
   if (scaled() <= ORIGIN) return;
-  const Vector<Clip> seated = placed();
-  const Whole row = held();
-  const Flag stands = row < seated.size();
+  const Vector<Clip> seated = drawn();
+  const Whole row = held().row;
+  const Flag stands = stretching() && row < seated.size();
   VIEWS::reborn(::pool());
   if (stands && ::pool().stood == 0) ::build(page, 1);
   if (::pool().stood == 0) return;
   GUI::set(page, ::reading().c_str(), GUI::Visibility{stands});
-  if (stands) ::written(page, landed(row, seated[row]));
+  if (stands) ::written(page, seated[row]);
 }

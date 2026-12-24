@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
-#include "params.internal.hpp"
+#include "params.row.hpp"
 
 namespace SOUND::VIEWS::RACK {
 

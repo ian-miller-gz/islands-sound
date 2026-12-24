@@ -1,23 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/nga.hpp>
-
-#include "../views.internal.hpp"
+#include "../views.cycle.hpp"
 #include "wave.internal.hpp"
 
 namespace {
 using namespace SOUND;
 
-auto west() -> Float {
-  return GUI::NGA::GET::pan(VIEWS::document(), VIEWS::WAVE::board().c_str()).x;
-}
-
 auto placed(Whole frames) -> Float {
-  return (Float(frames) - ::west()) * VIEWS::WAVE::scaled();
+  return VIEWS::AXIS::placed(VIEWS::WAVE::axis(), frames);
 }
 
 auto pulsed(Float place) -> Whole {
-  const Float across = place / VIEWS::WAVE::scaled() + ::west();
-  return VIEWS::pulsed(across <= 0.0f ? 0 : Whole(across));
+  return VIEWS::pulsed(VIEWS::AXIS::reached(VIEWS::WAVE::axis(), place));
 }
 
 }  // namespace

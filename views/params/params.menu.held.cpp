@@ -9,7 +9,7 @@ namespace RACK = SOUND::VIEWS::RACK;
 auto address(Whole n) -> Address {
   const Vector<RACK::Row> rows = RACK::rows();
   if (n >= rows.size() || RACK::head(rows[n])) return {};
-  return RACK::addressed(rows[n]);
+  return rows[n];
 }
 
 }  // namespace

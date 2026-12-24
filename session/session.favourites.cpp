@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
+#include <utility>
 
 #include "session.doors.hpp"
+#include "session.lists.hpp"
 
 namespace {
 using namespace SOUND;
@@ -11,35 +13,12 @@ constexpr STRING::Hot FIELD = "plugins";
 constexpr char APART = '\n';
 
 Vector<String> kept;
-Flag read = false;
-
-auto split(const String &joined) -> Vector<String> {
-  Vector<String> names;
-  for (Whole from = 0; from < joined.size();) {
-    const Whole at = std::min(joined.find(::APART, from), joined.size());
-    if (at > from) names.push_back(joined.substr(from, at - from));
-    from = at + 1;
-  }
-  return names;
-}
+Flag known = false;
 
 auto held() -> Vector<String> & {
-  if (::read) return ::kept;
-  ::read = true;
-  FIELDS::Map row;
-  if (!SESSION::settled(::KEY, row)) return ::kept;
-  const auto at = row.find(::FIELD);
-  if (at == row.end()) return ::kept;
-  if (const String *joined = std::get_if<String>(&at->second))
-    ::kept = ::split(*joined);
+  if (!std::exchange(::known, true))
+    ::kept = SESSION::LISTS::kept(::KEY, ::FIELD, ::APART);
   return ::kept;
-}
-
-void written() {
-  String joined;
-  for (const String &name : ::kept)
-    joined += (joined.empty() ? String() : String(1, ::APART)) + name;
-  SESSION::settle(::KEY, FIELDS::Map{{::FIELD, FIELDS::Value{joined}}});
 }
 
 }  // namespace
@@ -54,6 +33,6 @@ auto SOUND::SESSION::favour(const String &plugin, Flag on) -> Flag {
     names.push_back(plugin);
   else
     names.erase(at);
-  ::written();
+  LISTS::keep(::KEY, ::FIELD, names, ::APART);
   return true;
 }

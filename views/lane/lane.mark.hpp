@@ -23,11 +23,17 @@ void paged(Whole kind);
 
 auto editable(Whole kind) -> Flag;
 
+auto records(Whole kind) -> Flag;
+
 using Mark = SOUND::VIEWS::ATTENTION::Mark;
 
 void mark(Whole track, Whole lane);
 
 auto marked() -> Mark;
+
+void join(Whole track, Whole lane);
+
+auto selected() -> Vector<Mark>;
 
 auto edited(Whole kind) -> Mark;
 

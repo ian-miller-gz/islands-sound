@@ -38,7 +38,7 @@ void viewed(GUI::Handle page) {
   if (GUI::GET::measured(page, EVENTS::STRIP).w != run)
     GUI::set(page, EVENTS::STRIP, GUI::Extent{run, ::DEEP});
   const Float across = SIGNALS::scaled();
-  const Float x = GUI::NGA::GET::pan(page, board.c_str()).x;
+  const Float x = VIEWS::AXIS::west(SIGNALS::axis());
   const GUI::NGA::Zoom zoom = GUI::NGA::GET::zoom(page, EVENTS::STRIP);
   if (zoom.value != across || zoom.down != ::FLAT)
     GUI::NGA::set(page, EVENTS::STRIP, GUI::NGA::Zoom{across, ::FLAT});

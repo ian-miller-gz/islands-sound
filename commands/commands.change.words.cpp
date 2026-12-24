@@ -4,7 +4,7 @@
 
 #include "../graph.hpp"
 #include "../timeline.hpp"
-#include "commands.internal.hpp"
+#include "commands.change.hpp"
 
 namespace {
 using namespace SOUND;

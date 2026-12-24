@@ -14,18 +14,12 @@ auto within(Float tempo) -> Float {
 
 }  // namespace
 
-void SOUND::TRANSPORT::pace(Float tempo) { pace(0, tempo); }
-
 void SOUND::TRANSPORT::pace(Whole at, Float tempo) {
   SCORE::placed(::setting().tempos, Tempo{at, ::within(tempo)});
 }
 
 void SOUND::TRANSPORT::metre(Whole at, Whole numerator, Whole denominator) {
   SCORE::placed(::setting().metres, Metre{at, numerator, denominator});
-}
-
-void SOUND::TRANSPORT::key(Whole tonic, const String &scale) {
-  key(0, tonic, scale);
 }
 
 void SOUND::TRANSPORT::key(Whole at, Whole tonic, const String &scale) {
@@ -50,8 +44,6 @@ auto SOUND::TRANSPORT::paced(Whole at) -> Float {
   return SCORE::paced(::setting().tempos, at);
 }
 
-auto SOUND::TRANSPORT::metred() -> Metre { return metred(0); }
-
 auto SOUND::TRANSPORT::metred(Whole at) -> Metre {
   return SCORE::metred(::setting().metres, at);
 }
@@ -60,11 +52,4 @@ auto SOUND::TRANSPORT::keyed() -> Key { return keyed(0); }
 
 auto SOUND::TRANSPORT::keyed(Whole at) -> Key {
   return SCORE::keyed(::setting().keys, at);
-}
-
-auto SOUND::TRANSPORT::bar() -> Whole { return bar(0); }
-
-auto SOUND::TRANSPORT::bar(Whole at) -> Whole {
-  const Metre metre = metred(at);
-  return SCORE::framed(beaten(metre), paced(at)) * metre.numerator;
 }

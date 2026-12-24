@@ -30,10 +30,6 @@ auto SOUND::SCORE::metred(const Vector<Metre> &metres, Whole at) -> Metre {
   return ::standing(metres, at);
 }
 
-auto SOUND::SCORE::keyed(const Vector<Key> &keys) -> Key {
-  return keyed(keys, 0);
-}
-
 auto SOUND::SCORE::keyed(const Vector<Key> &keys, Whole at) -> Key {
   return ::standing(keys, at);
 }

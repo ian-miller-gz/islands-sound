@@ -19,8 +19,7 @@ constexpr Float FINEST = 0.0f;
 constexpr Whole LEAST = 1;
 constexpr GUI::Dial::Graphic LETTERED = GUI::Dial::NONE;
 
-VIEWS::WINDOWS::Each<Flag> stood;
-VIEWS::WINDOWS::Each<Whole> born;
+VIEWS::WINDOWS::Each<VIEWS::Pool> pool;
 
 auto rung(Whole index) -> Whole {
   return PULSES * ::WHOLE / ::RUNGS[std::min(index, ::CLIMBED)];
@@ -40,16 +39,11 @@ auto climbed(Whole denominator) -> Float {
   return Float(nearest);
 }
 
-auto pulsed() -> Whole { return ::rung(Whole(VIEWS::SIGNALS::KEPT::snap())); }
-
 void shaped(GUI::Handle page) {
-  if (VIEWS::reborn(::born())) ::stood() = false;
   GUI::set(
     page, ::SNAP,
     GUI::Dial{::FINEST, Float(::CLIMBED), ::BEAT, ::CLIMBED, ::LETTERED});
-  if (::stood()) return;
-  VIEWS::SIGNALS::KEPT::forget();
-  ::stood() = true;
+  if (VIEWS::absent(::pool())) VIEWS::SIGNALS::KEPT::forget();
 }
 
 void taken(GUI::Handle page) {
@@ -72,20 +66,28 @@ void SOUND::VIEWS::SIGNALS::bench() {
   if (GUI::GET::editing(page) == ::SNAP) return;
   GUI::set(
     page, ::SNAP,
-    GUI::Text{std::format("1/{}", PULSES * ::WHOLE / ::pulsed())});
+    GUI::Text{std::format("1/{}", PULSES * ::WHOLE / division())});
+}
+
+auto SOUND::VIEWS::SIGNALS::division() -> Whole {
+  return ::rung(Whole(KEPT::snap()));
 }
 
 auto SOUND::VIEWS::SIGNALS::grain() -> Whole {
-  const Whole frames = SCORE::framed(::pulsed(), TRANSPORT::held().tempos);
+  const Whole frames = TRANSPORT::framed(division());
   return frames > ::LEAST ? frames : ::LEAST;
 }
 
+auto SOUND::VIEWS::SIGNALS::stamped(Integer across) -> Whole {
+  return across <= 0 ? 0 : Whole(across) * grain();
+}
+
 auto SOUND::VIEWS::SIGNALS::settled(Whole frames) -> Whole {
-  return WARP::snapped(frames, ::pulsed());
+  return WARP::snapped(frames, division());
 }
 
 void SOUND::VIEWS::SIGNALS::bench(SHELL::Session &session) {
   session.print(
     std::format(
-      "bench rung 1/{} grain {}", PULSES * ::WHOLE / ::pulsed(), grain()));
+      "bench rung 1/{} grain {}", PULSES * ::WHOLE / division(), grain()));
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../text.hpp"
-#include "arrangement.internal.hpp"
+#include "../views.hpp"
+#include "bands.internal.hpp"
+#include "boxes.internal.hpp"
 
 namespace {
 

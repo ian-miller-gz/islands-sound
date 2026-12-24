@@ -6,6 +6,7 @@
 #include "graph.browse.favourites.hpp"
 #include "graph.keys.hpp"
 #include "graph.panel.hpp"
+#include "graph.pick.hpp"
 
 namespace {
 using namespace SOUND;
@@ -42,6 +43,7 @@ void SOUND::VIEWS::WIRED::raise(Flag on) {
 void SOUND::VIEWS::WIRED::raise(const String &filing) {
   const GUI::Handle page = TOOLS::page();
   BROWSE::seat(page, true);
+  if (!browsing()) unpick(VIEWS::document());
   ::filing[page] = filing;
   BROWSE::forget();
   GUI::set(page, BROWSE::PANEL, GUI::Visibility{true});

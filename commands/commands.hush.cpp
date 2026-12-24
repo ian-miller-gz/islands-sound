@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <charconv>
 #include <format>
 
 #include "../timeline.hpp"
 #include "commands.hush.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,20 +12,13 @@ struct Sought {
   String said;
 };
 
-auto counted(const String &token) -> Whole {
-  Whole value = NONE;
-  const char *end = token.data() + token.size();
-  const std::from_chars_result read = std::from_chars(token.data(), end, value);
-  return read.ec == std::errc() && read.ptr == end ? value : NONE;
-}
-
 auto sought(const SHELL::Session &session) -> Sought {
   Sought asked;
   const Vector<String> &given = session.arguments;
-  if (given.size() > 1) asked.track = ::counted(given[1]);
+  if (given.size() > 1) asked.track = COMMANDS::counted(given[1]);
   Whole next = 2;
-  if (given.size() > next && ::counted(given[next]) != NONE)
-    asked.lane = ::counted(given[next++]);
+  if (given.size() > next && COMMANDS::counted(given[next]) != NONE)
+    asked.lane = COMMANDS::counted(given[next++]);
   if (given.size() > next) asked.said = given[next];
   return asked;
 }

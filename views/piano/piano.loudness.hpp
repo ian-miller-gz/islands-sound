@@ -32,7 +32,10 @@ struct Stem {
   Float across = 0.0f;
 };
 
-auto gathered() -> Vector<Stem>;
+auto gathered() -> const Vector<Stem> &;
+
+auto moved(GUI::Handle page) -> Flag;
+void cleared();
 
 void seat(GUI::Handle page, const Vector<Stem> &stems);
 
@@ -104,6 +107,7 @@ namespace GET {
 auto system() -> Whole;
 auto opened() -> Flag;
 auto grasp() -> Whole;
+auto held() -> Flag;
 auto wheeled() -> Whole;
 auto turning() -> Whole;
 }  // namespace GET

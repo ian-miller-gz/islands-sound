@@ -84,5 +84,6 @@ auto SOUND::INVENTORY::choose(Whole stock, const Choice &choice) -> Flag {
 
 void SOUND::INVENTORY::close() {
   ::pool = {};
+  HOUSING::close();
   stir();
 }

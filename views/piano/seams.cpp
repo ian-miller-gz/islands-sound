@@ -8,15 +8,15 @@
 #include "../../boards.hpp"
 #include "../../timeline.hpp"
 #include "../views.attention.hpp"
+#include "piano.aim.hpp"
 #include "piano.seams.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 using namespace SOUND;
 using VIEWS::ROLL::SEAMS::Seam;
 
-VIEWS::Sided<Whole> stood;
-VIEWS::Sided<Whole> edged;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<Whole> stood, edged, born;
 
 auto attended() -> Whole {
   const Whole track = VIEWS::ATTENTION::attended();
@@ -52,17 +52,9 @@ auto seamed() -> Vector<::Seam> {
       closes < east.at ? closes + (east.at - closes) / 2 : east.at;
     seams.push_back(
       {rows[next - 1], rows[next], VIEWS::ROLL::opened(between),
-       closes >= east.at,
        closes >= east.at && VIEWS::ROLL::SEAMS::lined(west, east)});
   }
   return seams;
-}
-
-auto flushed(const Vector<::Seam> &seams) -> Vector<Whole> {
-  Vector<Whole> pulses;
-  for (const ::Seam &seam : seams)
-    if (seam.flush && !seam.lined) pulses.push_back(seam.at);
-  return pulses;
 }
 
 auto pressed(GUI::Handle page, const Vector<::Seam> &seams) -> Flag {
@@ -91,19 +83,21 @@ void SOUND::VIEWS::ROLL::SHED::seams() {
 }
 
 void SOUND::VIEWS::ROLL::seams() {
+  if (papered() && !MODE::editing()) return SHED::seams();
   const GUI::Handle page = document();
   if (VIEWS::reborn(::born())) ::stood() = ::edged() = 0;
-  const Vector<::Seam> seams = ::seamed();
+  const Vector<::Seam> seams = MODE::editing() ? ::seamed() : Vector<::Seam>();
   if (::pressed(page, seams)) return;
-  VIEWS::ROLL::SEAMS::lined(page, ::flushed(seams), ::edged());
-  SEAMS::crossed(page, ::bed(), seams, ::stood());
+  VIEWS::ROLL::SEAMS::lined(page, ::edged());
+  SEAMS::buttoned(page, ::bed(), seams, ::stood());
 }
 
 void SOUND::VIEWS::ROLL::seams(SHELL::Session &session) {
   const Vector<::Seam> seams = ::seamed();
   session.print(std::format("seams {}", seams.size()));
   for (Whole seam = 0; seam < seams.size(); ++seam)
-    session.print(std::format(
-      "seam {} between {} {} at {}", seam, seams[seam].west, seams[seam].east,
-      seams[seam].at));
+    session.print(
+      std::format(
+        "seam {} between {} {} at {}", seam, seams[seam].west, seams[seam].east,
+        seams[seam].at));
 }

@@ -5,11 +5,18 @@
 #include <island/gui/nga.hpp>
 
 #include "../../boards.hpp"
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../score.hpp"
+#include "../../text.hpp"
 #include "../../transport.hpp"
-#include "piano.internal.hpp"
+#include "piano.aim.hpp"
+#include "piano.bench.hpp"
+#include "piano.keys.hpp"
+#include "piano.ledger.hpp"
 #include "piano.notation.hpp"
+#include "piano.notice.hpp"
+#include "piano.rail.hpp"
 
 namespace {
 using namespace SOUND;
@@ -20,6 +27,7 @@ constexpr Float LETTER = 12.0f;
 constexpr Float INSET = 6.0f, PAD = 1.0f;
 constexpr Float ORIGIN = 0.0f;
 constexpr STRING::Hot ADRIFT = "piano.notice.adrift", WROTE = "write";
+constexpr STRING::Hot LANELESS = "piano.notice.laneless";
 
 VIEWS::Sided<Whole> stood;
 VIEWS::Sided<Whole> born;
@@ -35,6 +43,11 @@ auto cell(const String &id) -> String { return id + "." + ::LABELED; }
 
 void said(GUI::Handle page, const String &text) {
   GUI::set(page, VIEWS::ROLL::NOTICE, GUI::Text{text});
+}
+
+auto unaimed() -> String {
+  const Whole lane = VIEWS::ROLL::laned(VIEWS::ATTENTION::attended());
+  return TEXT::get(lane == NONE ? ::LANELESS : ::ADRIFT);
 }
 
 void redress(GUI::Handle page, Whole section, const Key &key) {
@@ -115,7 +128,7 @@ void wrote(GUI::Handle page, Whole pitch) {
   const Whole pulse =
     VIEWS::ROLL::laid(VIEWS::ROLL::marked(), bench.free ? 0 : bench.snap);
   const VIEWS::ROLL::Aim aim = VIEWS::ROLL::claimed(pulse);
-  if (aim.stock == NONE) return ::said(page, TEXT::get(ADRIFT));
+  if (aim.stock == NONE) return ::said(page, ::unaimed());
   Score score = INVENTORY::held().stocks[aim.stock].score;
   const Whole at = VIEWS::ROLL::inside(aim, pulse);
   const Whole length =

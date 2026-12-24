@@ -2,18 +2,14 @@
 #include <cstdlib>
 #include <format>
 
+#include "../commands.hpp"
 #include "../inventory.hpp"
 #include "../kind.hpp"
 #include "../score.hpp"
 #include "../shape.hpp"
-#include "commands.internal.hpp"
 
 namespace {
 using namespace SOUND;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, 10);
-}
 
 auto valued(const String &token) -> Float {
   return std::strtof(token.c_str(), nullptr);
@@ -32,10 +28,11 @@ void wrote(Whole index) {
 void noted(SHELL::Session &session, Whole index) {
   if (session.arguments.size() < 6)
     return session.print("author <stock> <pitch> <at> <length> <velocity>");
+  if (!COMMANDS::numbered(session, 2, 3)) return;
   const Note note = {
-    .pitch = ::counted(session.arguments[2]),
-    .at = ::counted(session.arguments[3]),
-    .length = ::counted(session.arguments[4]),
+    .pitch = COMMANDS::counted(session.arguments[2]),
+    .at = COMMANDS::counted(session.arguments[3]),
+    .length = COMMANDS::counted(session.arguments[4]),
     .velocity = ::valued(session.arguments[5])};
   Score score = INVENTORY::held().stocks[index].score;
   const Whole landed = SCORE::write(score, note);
@@ -50,13 +47,14 @@ void noted(SHELL::Session &session, Whole index) {
 void turned(SHELL::Session &session, Whole index) {
   if (session.arguments.size() < 5)
     return session.print("author <stock> <number> <at> <value> [<shape>]");
+  if (!COMMANDS::numbered(session, 2, 2)) return;
   const Flag stated = session.arguments.size() > 5;
   const Whole shape =
     stated ? SHAPE::meant(session.arguments[5]) : Whole(SHAPE::HOLD);
   if (shape == NONE) return session.print("author refused: no such shape");
   const Turn move = {
-    .at = ::counted(session.arguments[3]),
-    .number = ::counted(session.arguments[2]),
+    .at = COMMANDS::counted(session.arguments[3]),
+    .number = COMMANDS::counted(session.arguments[2]),
     .value = ::valued(session.arguments[4]),
     .shape = shape};
   ::taken(index);
@@ -72,9 +70,10 @@ void turned(SHELL::Session &session, Whole index) {
 void chosen(SHELL::Session &session, Whole index) {
   if (session.arguments.size() < 4)
     return session.print("author <stock> <program> <at>");
+  if (!COMMANDS::numbered(session, 2, 2)) return;
   const Choice choice = {
-    .at = ::counted(session.arguments[3]),
-    .program = ::counted(session.arguments[2])};
+    .at = COMMANDS::counted(session.arguments[3]),
+    .program = COMMANDS::counted(session.arguments[2])};
   ::taken(index);
   INVENTORY::choose(index, choice);
   ::wrote(index);
@@ -87,7 +86,7 @@ void chosen(SHELL::Session &session, Whole index) {
 
 void SOUND::COMMANDS::author(SHELL::Session &session) {
   if (session.arguments.size() < 2) return session.print("author <stock> ...");
-  const Whole index = ::counted(session.arguments[1]);
+  const Whole index = counted(session.arguments[1]);
   if (index >= INVENTORY::held().stocks.size())
     return session.print("author refused: no such stock");
   const Whole kind = INVENTORY::held().stocks[index].kind;

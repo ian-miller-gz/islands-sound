@@ -1,43 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include "../../graph.hpp"
-#include "params.panels.hpp"
+#include "params.bands.hpp"
 
 namespace {
 using namespace SOUND;
 namespace RACK = SOUND::VIEWS::RACK;
-using PLUGIN::PANEL::Panel;
-
-struct Group {
-  Panel panel;
-  Vector<Whole> rows, runs;
-};
-
-struct Worn {
-  Panel panel = PLUGIN::PANEL::PLAIN;
-  Whole run = NONE;
-};
-
-auto worn(const RACK::Row &row) -> Worn {
-  const PLUGIN::Offer *offer = GRAPH::offered(row.node);
-  if (offer == nullptr) return {};
-  Whole past = 0;
-  for (Whole run = 0; run < offer->panels.size(); ++run)
-    if (row.parameter < (past += offer->panels[run].rows))
-      return {offer->panels[run].panel, run};
-  return {};
-}
-
-void gather(Vector<Group> &groups, const RACK::Row &row, Whole at) {
-  const Worn worn = ::worn(row);
-  for (Group &group : groups)
-    if (String(group.panel.title) == worn.panel.title) {
-      group.rows.push_back(at);
-      return group.runs.push_back(worn.run);
-    }
-  groups.push_back({worn.panel, {at}, {worn.run}});
-}
+using RACK::Group;
 
 auto broken(const Group &group, Whole from, Whole fit) -> Whole {
   Whole until = std::min(from + fit, group.rows.size());
@@ -85,7 +54,7 @@ auto SOUND::VIEWS::RACK::bands(const Vector<Row> &wanted, Whole abreast)
     if (head(row))
       bands.push_back({.cells = {at}});
     else
-      ::gather(groups, row, at);
+      gather(groups, row, at);
   }
   ::flush(bands, groups, abreast);
   return bands;

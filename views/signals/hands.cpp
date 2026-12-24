@@ -4,6 +4,7 @@
 #include <island/gui/seat.hpp>
 
 #include "../../inventory.hpp"
+#include "../views.pull.hpp"
 #include "signals.bend.hpp"
 
 namespace {
@@ -24,6 +25,7 @@ auto plate(Whole row) -> String {
 void grabbed(GUI::Handle page) {
   const STRING::Cold box = GUI::SAC::CARRY::GET::carried(page);
   if (box.empty()) return (void)(::holding = {});
+  VIEWS::PULL::stand(VIEWS::SIGNALS::board());
   if (::holding.row != NONE) return;
   const String board = VIEWS::SIGNALS::board();
   const Whole row = GUI::SAC::SEAT::row(String(box), board.c_str());
@@ -37,7 +39,8 @@ void dropped(GUI::Handle page) {
   if (GUI::SAC::CARRY::GET::dropped(page).empty()) return;
   const ::Hold hold = ::holding;
   ::holding = {};
-  if (hold.row == NONE) return;
+  if (hold.row == NONE || VIEWS::PULL::abandoned(VIEWS::SIGNALS::board()))
+    return;
   VIEWS::SIGNALS::land(page, hold.point, hold.row);
 }
 

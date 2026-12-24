@@ -13,6 +13,9 @@ constexpr STRING::Hot OVERRIDE = "o";
 constexpr STRING::Hot KEPT = "kv";
 constexpr STRING::Hot OVERKEPT = "ko";
 constexpr STRING::Hot PLACED = "kp";
+constexpr STRING::Hot STRUNG = "kw";
+constexpr STRING::Hot LOOSE = "kl";
+constexpr STRING::Hot ONTO = "kt";
 
 }  // namespace
 
@@ -52,7 +55,25 @@ auto SOUND::SESSION::kept(const Edit &edit) -> String {
       value.address.parameter, value.value, value.address.node);
   for (const Placed &one : edit.kept.places)
     text += std::format("{} {} {}\n", ::PLACED, one.place, one.node);
+  for (const Strung &one : edit.strung)
+    text += std::format(
+      "{} {} {} {} {}\n{} {}\n", one.loose ? ::LOOSE : ::STRUNG, one.place,
+      one.wire.out, one.wire.in, one.wire.from, ::ONTO, one.wire.to);
   return text;
+}
+
+auto SOUND::SESSION::strung(
+  const String &tag, std::istringstream &line, Edit &edit) -> Flag {
+  if (tag == ::STRUNG || tag == ::LOOSE) {
+    Strung one = {.loose = tag == ::LOOSE};
+    line >> one.place >> one.wire.out >> one.wire.in;
+    one.wire.from = rest(line);
+    edit.strung.push_back(one);
+    return true;
+  }
+  if (tag != ::ONTO || edit.strung.empty()) return false;
+  edit.strung.back().wire.to = rest(line);
+  return true;
 }
 
 auto SOUND::SESSION::kept(

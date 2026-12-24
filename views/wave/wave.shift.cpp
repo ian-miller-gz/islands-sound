@@ -63,7 +63,7 @@ void SOUND::VIEWS::WAVE::shifts() {
   const GUI::Handle page = document();
   const Float scale = scaled();
   if (scale <= ORIGIN) return;
-  const Vector<Clip> seated = placed();
+  const Vector<Clip> seated = drawn();
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), seated.size(), window());
   if (seats != ::pool().stood) ::build(page, seats);

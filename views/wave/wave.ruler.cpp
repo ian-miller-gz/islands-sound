@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
 #include "../../transport.hpp"
-#include "../views.internal.hpp"
+#include "../views.cycle.hpp"
 #include "../views.marks.hpp"
+#include "../views.ruler.hpp"
 #include "wave.internal.hpp"
 
 namespace {
@@ -56,14 +55,13 @@ void written(
   GUI::Handle page, Whole at, const Vector<GUI::SAC::LADDER::Mark> &dressed,
   Whole step) {
   const Float scale = WAVE::scaled();
-  const Float west = GUI::NGA::GET::pan(page, WAVE::board().c_str()).x;
   const Float deep = GUI::GET::measured(page, WAVE::strip().c_str()).h;
   const String id = ::tick(at);
   const Whole frames = Whole(dressed[at].at);
   const Float run = Float(VIEWS::spanned(dressed, at, step)) * scale;
   GUI::set(
     page, id.c_str(),
-    GUI::Position{(Float(frames) - west) * scale, WAVE::ORIGIN});
+    GUI::Position{VIEWS::AXIS::placed(WAVE::axis(), frames), WAVE::ORIGIN});
   GUI::set(page, id.c_str(), GUI::Extent{run, deep});
   GUI::set(page, (id + "." + ::HAIRLINE).c_str(), GUI::Extent{::HAIR, deep});
   GUI::set(page, (id + "." + ::WORD).c_str(), GUI::Text{dressed[at].label});

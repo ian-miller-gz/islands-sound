@@ -6,7 +6,9 @@ namespace SOUND::VIEWS::RACK {
 
 constexpr STRING::Hot GROUPED = "group";
 
-void group(GUI::Handle page, const String &cell, const Row &row);
+auto group(GUI::Handle page, const String &cell, const Row &row) -> Float;
+
+void group(GUI::Handle page);
 
 void grouped(const Row &row, Whole pick);
 

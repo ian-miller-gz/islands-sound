@@ -3,10 +3,9 @@
 #include <format>
 
 #include "../../commands.hpp"
-#include "../../history.hpp"
-#include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
+#include "choice.internal.hpp"
 #include "grips.internal.hpp"
 #include "tracks.internal.hpp"
 
@@ -26,22 +25,6 @@ auto standing(const Vector<Carry> &moved) -> Vector<Placement> {
   return stood;
 }
 
-auto joined(Vector<Placement> into, const Vector<Placement> &from)
-  -> Vector<Placement> {
-  into.insert(into.end(), from.begin(), from.end());
-  return into;
-}
-
-auto lifted(Vector<Placement> gone) -> Vector<Placement> {
-  std::sort(gone.begin(), gone.end(), [](const auto &one, const auto &two) {
-    return one.placement < two.placement;
-  });
-  for (Whole back = gone.size(); back > 0; --back)
-    TIMELINE::lift(
-      gone[back - 1].track, gone[back - 1].lane, gone[back - 1].placement);
-  return gone;
-}
-
 auto landed(const Vector<Carry> &moved) -> Vector<Placement> {
   const Vector<Box> &laid = VIEWS::ARRANGEMENT::boxes();
   Vector<Placement> landing;
@@ -50,16 +33,6 @@ auto landed(const Vector<Carry> &moved) -> Vector<Placement> {
       {carry.cut.track, carry.cut.lane, NONE,
        VIEWS::ARRANGEMENT::clip(carry.cut, laid[carry.row])});
   return landing;
-}
-
-auto placed(Vector<Placement> landing) -> Vector<Placement> {
-  Vector<Placement> placed;
-  for (Placement &one : landing) {
-    one.placement =
-      TIMELINE::place(INVENTORY::held(), one.track, one.lane, one.span);
-    if (one.placement != NONE) placed.push_back(one);
-  }
-  return placed;
 }
 
 auto phrased(const Vector<Carry> &moved) -> String {
@@ -76,17 +49,8 @@ auto phrased(const Vector<Carry> &moved) -> String {
 auto SOUND::VIEWS::ARRANGEMENT::lodged(
   STRING::Hot act, const String &said, const Vector<Placement> &landing,
   const Vector<Placement> &stood) -> Vector<Placement> {
-  HISTORY::begin();
-  HISTORY::said(said);
-  const COMMANDS::SPLIT::Yield yield = COMMANDS::SPLIT::yielded(landing, stood);
-  const Vector<Placement> gone = ::lifted(::joined(stood, yield.lifted));
-  if (!gone.empty())
-    HISTORY::record(
-      {.act = String(act), .verb = Edit::REMOVED, .placements = gone});
-  const Vector<Placement> kept = ::placed(yield.kept);
-  const Vector<Placement> placed = ::placed(landing);
-  HISTORY::record({.act = String(act), .placements = ::joined(kept, placed)});
-  HISTORY::end();
+  const Vector<Placement> placed =
+    COMMANDS::SPLIT::lodged(act, said, landing, stood);
   Vector<Whole> rows;
   for (const Placement &one : placed)
     rows.push_back(rowed(one.track, one.lane, one.placement));

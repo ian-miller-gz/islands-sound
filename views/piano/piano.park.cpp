@@ -6,7 +6,9 @@
 
 #include "../views.split.regions.hpp"
 #include "piano.internal.hpp"
+#include "piano.notes.hpp"
 #include "piano.paper.hpp"
+#include "piano.park.hpp"
 
 namespace {
 using namespace SOUND;
@@ -41,7 +43,7 @@ auto noted() -> Float {
 }  // namespace
 
 void SOUND::VIEWS::ROLL::park() {
-  if (GET::staffed() && GET::pitched()) owe();
+  if (papered()) owe();
   ::rested() = {-margin() / scaled(), ::ORIGIN};
   ::stamped() = VIEWS::panned();
   GUI::NGA::set(document(), board().c_str(), ::rested());
@@ -58,7 +60,7 @@ void SOUND::VIEWS::ROLL::rest() {
 }
 
 void SOUND::VIEWS::ROLL::settle() {
-  if (!std::exchange(::pending(), false)) return;
+  if (!std::exchange(::pending(), false) || papered()) return;
   const Float middle = ::noted();
   if (middle == ROWS::OFF) return;
   const Float tall = window().h;

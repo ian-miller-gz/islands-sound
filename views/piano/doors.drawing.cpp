@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include "piano.internal.hpp"
 #include "piano.notation.hpp"
 
 namespace {
@@ -10,10 +9,32 @@ using namespace SOUND;
 constexpr STRING::Hot LINE = "bench presentation {}";
 constexpr STRING::Hot REFUSED = "notation [grid|staff|percussion|kit]";
 
+struct Held {
+  Flag on = false;
+  Whole drawing = 0;
+};
+
+VIEWS::Sided<Held> held;
+
+auto fetched() -> Whole {
+  return VIEWS::ROLL::clamp(VIEWS::ROLL::seen().drawing);
+}
+
 }  // namespace
 
+auto SOUND::VIEWS::ROLL::pin(Flag on) -> Flag {
+  const Flag stood = ::held().on;
+  ::held() = {on, on ? ::fetched() : 0};
+  return stood;
+}
+
+void SOUND::VIEWS::ROLL::drawn(Whole drawing) {
+  faced().drawing = drawing;
+  if (::held().on) pin(true);
+}
+
 auto SOUND::VIEWS::ROLL::GET::drawing() -> Whole {
-  return clamp(faced().drawing);
+  return ::held().on ? ::held().drawing : ::fetched();
 }
 
 auto SOUND::VIEWS::ROLL::GET::notation() -> Whole {
@@ -41,7 +62,7 @@ void SOUND::VIEWS::ROLL::draw(SHELL::Session &session) {
   if (session.arguments.size() > 1) {
     const Whole drawing = ROLL::find(session.arguments[1]);
     if (drawing == NONE) return session.print(::REFUSED);
-    faced().drawing = drawing;
+    drawn(drawing);
   }
   notate(session);
 }

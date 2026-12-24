@@ -6,7 +6,9 @@
 
 #include "../../transport.hpp"
 #include "../views.ruler.hpp"
+#include "piano.bench.hpp"
 #include "piano.ruler.hpp"
+#include "piano.tape.hpp"
 
 namespace {
 using namespace SOUND;
@@ -55,6 +57,7 @@ auto west() -> Float {
 }  // namespace
 
 auto SOUND::VIEWS::ROLL::RULER::rung() -> GUI::SAC::LADDER::Rung {
+  if (papered()) return {opening().beat, ::BEATS, ::barred};
   return GUI::SAC::LADDER::climb(
     ::ladder(opening()), scaled() / grain(), CROWD);
 }
@@ -64,12 +67,14 @@ auto SOUND::VIEWS::ROLL::sections() -> Vector<TRANSPORT::Section> {
 }
 
 auto SOUND::VIEWS::ROLL::opening() -> TRANSPORT::Section {
-  const Float pan = ::west() * grain();
+  const Float pan =
+    papered() ? Float(SYSTEMS::GET::seen().from) : ::west() * grain();
   return VIEWS::standing(sections(), pan <= 0.0f ? 0 : Whole(pan));
 }
 
 auto SOUND::VIEWS::ROLL::RULER::marks(const Band &band)
   -> Vector<GUI::SAC::LADDER::Mark> {
+  if (papered()) return paced(band);
   return VIEWS::dressed(
     sections(), ::ladder, scaled() / grain(), CROWD, band.from, band.seen);
 }

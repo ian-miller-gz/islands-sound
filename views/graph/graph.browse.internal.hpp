@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 
+#include "../../commands.hpp"
 #include "../../kind.hpp"
 #include "graph.internal.hpp"
 
@@ -95,7 +96,9 @@ void sought(GUI::Handle page);
 void seat(GUI::Handle page, Flag on);
 void took(GUI::Handle page, const Vector<Offer> &rows);
 
-auto land(const String &path) -> String;
+void entered(Whole row);
+auto echoed(Whole row) -> Flag;
+auto land(const String &path) -> COMMANDS::Answer;
 auto words() -> Vector<SHELL::Command>;
 
 }  // namespace SOUND::VIEWS::WIRED::BROWSE

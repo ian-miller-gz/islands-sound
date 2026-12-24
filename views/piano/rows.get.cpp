@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "piano.internal.hpp"
 #include "piano.rows.get.hpp"
 
 auto SOUND::VIEWS::ROLL::ROWS::lane(Whole pitch, Whole at) -> Float {

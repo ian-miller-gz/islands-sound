@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../graph.hpp"
 #include "../script.hpp"
+#include "commands.change.hpp"
 #include "commands.internal.hpp"
 #include "commands.script.hpp"
 

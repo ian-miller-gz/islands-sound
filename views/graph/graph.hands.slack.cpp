@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
 #include "../../graph.hpp"
+#include "../../history.hpp"
 #include "graph.internal.hpp"
 
 namespace {
@@ -24,11 +27,30 @@ auto toggled(const String &node, Side side, Whole port) -> Flag {
   return true;
 }
 
+auto missed(const Vector<Wire> &from, const Vector<Wire> &stand)
+  -> Vector<Wire> {
+  Vector<Wire> gone;
+  for (const Wire &wire : from)
+    if (!std::ranges::contains(stand, wire)) gone.push_back(wire);
+  return gone;
+}
+
+void recorded(const Vector<Wire> &stood) {
+  const Vector<Wire> &wires = GRAPH::held().wires;
+  const Vector<Wire> hung = ::missed(stood, wires);
+  HISTORY::record(
+    {.act = hung.empty() ? "wire" : "unwire",
+     .verb = Edit::CHANGED,
+     .graph = {.wires = ::missed(wires, stood), .slack = hung},
+     .parted = {.wires = hung}});
+}
+
 }  // namespace
 
 auto SOUND::VIEWS::WIRED::pinned() -> Flag {
   const GUI::Handle page = document();
   Flag taken = false;
+  const Vector<Wire> stood = GRAPH::held().wires;
   const Vector<Node> &nodes = GRAPH::held().nodes;
   for (Whole row = 0; row < nodes.size(); ++row) {
     for (Whole port = 0; port < nodes[row].ins.size(); ++port)
@@ -38,5 +60,6 @@ auto SOUND::VIEWS::WIRED::pinned() -> Flag {
       if (::clicked(page, row, Side::OUT, port))
         taken |= ::toggled(nodes[row].name, Side::OUT, port);
   }
+  if (taken) ::recorded(stood);
   return taken;
 }

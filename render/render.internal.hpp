@@ -19,6 +19,9 @@ struct Wave {
   Whole restored = 0;
   Tally tally;
   Whole fed = NONE;
+  Vector<Vector<Float>> gains;
+  Vector<Vector<Float>> sent;
+  Flag turned = false;
   HUSH::Rest rest;
 };
 
@@ -40,6 +43,10 @@ struct Leg {
 constexpr Whole LEGS = 2;
 
 auto legs(const Walk &walk, Whole frames, Leg (&out)[LEGS]) -> Whole;
+
+void laid(
+  const Vector<Excerpt> &excerpts, Whole channel, const Pass &pass,
+  const Leg &leg, Flag round, Vector<AUDIO::PLUGIN::Sample> &into);
 
 constexpr Whole EVENTS = 1024;
 
@@ -137,9 +144,15 @@ auto shifted() -> Flag;
 
 auto overridden(const TIMELINE::Sent &edge) -> Flag;
 
+auto sustained(
+  Vector<TIMELINE::Sounding> notes, const Vector<TIMELINE::Sent> &turns,
+  Whole ends) -> Vector<TIMELINE::Sounding>;
+
 void rested(const Vector<String> &claims);
 
 void rest();
+
+void released();
 
 auto threaded() -> Whole &;
 
@@ -148,7 +161,8 @@ auto moved() -> Whole;
 namespace TAP {
 
 void adopt();
-void fed(Whole start, Whole frames);
+
+void fed(const Walk &walk, Whole frames);
 
 }  // namespace TAP
 

@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
-#include "views.internal.hpp"
+#include "developer/developer.hpp"
 #include "views.raised.hpp"
 #include "views.settings.hpp"
 #include "views.split.regions.hpp"
-#include "views.tools.hpp"
 
 namespace {
 using namespace SOUND;
@@ -23,8 +22,11 @@ constexpr Plate PLATES[] = {
   {"scan.ask"},
   {"file.ask"},
   {"shelf.ask"},
+  {"files.ask"},
   {"preset.ask"},
+  {"sing.ask"},
   {"recovery.ask"},
+  {"left.ask"},
   {"ask"}};
 
 GUI::Handle held = GUI::NONE;
@@ -50,8 +52,7 @@ auto owning(const Struck &struck) -> Flag {
 }
 
 auto wanted() -> GUI::Handle {
-  if (SOUND::VIEWS::RAISED::up()) return VIEWS::WINDOWS::face();
-  return VIEWS::TOOLS::over() ? VIEWS::TOOLS::page() : GUI::NONE;
+  return SOUND::VIEWS::RAISED::up() ? VIEWS::WINDOWS::face() : GUI::NONE;
 }
 
 auto pressing() -> Flag {
@@ -75,6 +76,10 @@ auto SOUND::VIEWS::RAISED::owned(const INPUT::KEYS::Event &key) -> Flag {
 }
 
 void SOUND::VIEWS::RAISED::hold() {
+  if (DEVELOPER::hold()) {
+    ::held = GUI::NONE;
+    return;
+  }
   const GUI::Handle now = ::wanted();
   if (now == ::held) return;
   if (!up() && ::pressing()) return;

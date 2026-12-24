@@ -51,7 +51,7 @@ constexpr Case CASES[] = {
   {::wrapped, ::cycled},
   {::playing, ::onward}};
 
-auto read(const Marker &marker) -> Vector<Read> {
+auto fetched(const Marker &marker) -> Vector<Read> {
   for (const Case &row : ::CASES)
     if (row.meets(marker)) return row.reads(marker);
   return {};
@@ -83,7 +83,7 @@ void SOUND::COMMANDS::fire() {
   GATED::sweep();
   const Marker marker = TRANSPORT::marker();
   if (marker.playing && !::window.open) GATED::forget();
-  const Vector<Read> reads = ::read(marker);
+  const Vector<Read> reads = ::fetched(marker);
   ::window = {marker.position, marker.locates, marker.playing};
   for (const Read &span : reads)
     for (const TIMELINE::Crossed &crossed :

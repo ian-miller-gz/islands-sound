@@ -6,6 +6,7 @@
 
 #include "../../transport.hpp"
 #include "piano.grid.hpp"
+#include "piano.tape.hpp"
 
 namespace {
 using namespace SOUND;

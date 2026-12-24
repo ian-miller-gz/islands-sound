@@ -3,6 +3,8 @@
 
 #include "../../timeline.hpp"
 #include "../views.warp.hpp"
+#include "bands.internal.hpp"
+#include "choice.internal.hpp"
 #include "grips.internal.hpp"
 
 namespace {
@@ -52,7 +54,7 @@ auto followed(const Box &mate, Integer bands, Integer travel) -> Box {
 
 auto SOUND::VIEWS::ARRANGEMENT::clip(const Box &cut, const Box &was)
   -> SOUND::ARRANGEMENT::TRACK::LANE::Clip {
-  const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> spans =
+  const Vector<SOUND::ARRANGEMENT::TRACK::LANE::Clip> &spans =
     TIMELINE::spans(was.track, was.lane);
   SOUND::ARRANGEMENT::TRACK::LANE::Clip span = {.stock = cut.stock};
   if (was.placement < spans.size()) span = spans[was.placement];

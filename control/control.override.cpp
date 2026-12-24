@@ -9,12 +9,6 @@ using namespace SOUND;
 
 Vector<String> moved;
 
-auto stood(const Address &address) -> Value * {
-  for (Value &value : CONTROL::values())
-    if (CONTROL::same(value.address, address)) return &value;
-  return nullptr;
-}
-
 void mark(Value &value, Flag on) {
   if (value.overridden == on) return;
   value.overridden = on;
@@ -24,12 +18,12 @@ void mark(Value &value, Flag on) {
 }  // namespace
 
 void SOUND::CONTROL::overrule(const Address &address) {
-  Value *value = ::stood(address);
+  Value *value = found(values(), address);
   if (value != nullptr) ::mark(*value, true);
 }
 
 auto SOUND::CONTROL::overridden(const Address &address) -> Flag {
-  const Value *value = ::stood(address);
+  const Value *value = found(values(), address);
   return value != nullptr && value->overridden;
 }
 
@@ -41,7 +35,7 @@ auto SOUND::CONTROL::overrides() -> Vector<Address> {
 }
 
 void SOUND::CONTROL::restore(const Address &address) {
-  Value *value = ::stood(address);
+  Value *value = found(values(), address);
   if (value != nullptr) ::mark(*value, false);
 }
 

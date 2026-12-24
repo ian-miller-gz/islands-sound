@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "views.internal.hpp"
+#include "views.reborn.hpp"
 
 namespace {
 using namespace SOUND;

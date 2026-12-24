@@ -6,6 +6,7 @@
 
 #include "../onset.hpp"
 #include "../timeline.hpp"
+#include "commands.counted.hpp"
 #include "commands.offer.hpp"
 
 namespace {
@@ -18,12 +19,7 @@ constexpr STRING::Hot USAGE = "onsets <track> <lane> <placement> [sense]";
 constexpr STRING::Hot COUNT = "onsets {}";
 constexpr STRING::Hot LINE = "onset {} at {}";
 constexpr Whole WORDS = 4;
-constexpr Integer BASE = 10;
 constexpr Float LEAST = 0.0f, MOST = 1.0f;
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
 
 auto sensed(const Vector<String> &words, Float &value) -> Flag {
   if (words.size() <= ::WORDS) return true;
@@ -44,8 +40,8 @@ void onsets(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
   if (words.size() < ::WORDS) return session.print(::USAGE);
   const Vector<Clip> spans =
-    TIMELINE::spans(::counted(words[1]), ::counted(words[2]));
-  const Whole placement = ::counted(words[3]);
+    TIMELINE::spans(COMMANDS::counted(words[1]), COMMANDS::counted(words[2]));
+  const Whole placement = COMMANDS::counted(words[3]);
   if (placement >= spans.size())
     return session.print("onsets refused: no placement");
   Float sense = ONSET::RESTING;

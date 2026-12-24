@@ -4,7 +4,6 @@
 
 #include <island/gui/tip.hpp>
 
-#include "views.internal.hpp"
 #include "views.menu.internal.hpp"
 
 namespace {

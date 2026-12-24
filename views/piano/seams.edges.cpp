@@ -1,45 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <algorithm>
-
 #include <island/gui/seat.hpp>
 
 #include "../../boards.hpp"
-#include "piano.internal.hpp"
+#include "piano.seams.hpp"
+#include "piano.spans.hpp"
+#include "piano.washes.hpp"
 
 namespace {
 using namespace SOUND;
 
-constexpr STRING::Hot INKED = "seamline";
+constexpr STRING::Hot INKED = "seamline", FAINT = "seamfaint";
 constexpr Float NORTH = 0.0f;
-constexpr Float HALF = 0.5f;
 constexpr Float STILL = 0.0f;
+
+VIEWS::Sided<STRING::Hot> dressed;
 
 struct Hair {
   Float x = 0.0f, y = 0.0f, h = 0.0f;
 };
 
-auto flushed(const Vector<Whole> &flush, Whole at) -> Flag {
-  return std::find(flush.begin(), flush.end(), at) != flush.end();
-}
-
-void haired(Vector<::Hair> &hairs, Whole pulses, Flag parted, Float scale) {
-  const VIEWS::ROLL::SYSTEMS::Place at = VIEWS::ROLL::SYSTEMS::placed(pulses);
-  const Float deep = VIEWS::ROLL::ROWS::deep();
-  if (!parted) return hairs.push_back({at.x, at.y + ::NORTH, deep});
-  const Float mark = VIEWS::ROLL::SEAMS::MARK / scale;
-  const Float top = deep * ::HALF - mark * ::HALF;
-  hairs.push_back({at.x, at.y + ::NORTH, top});
-  hairs.push_back({at.x, at.y + top + mark, deep - top - mark});
-}
-
-auto haired(const Vector<Whole> &flush) -> Vector<::Hair> {
-  const Vector<VIEWS::ROLL::Span> lit = VIEWS::ROLL::spans();
-  const Float scale =
-    VIEWS::ROLL::scaled() > ::STILL ? VIEWS::ROLL::scaled() : 1.0f;
+auto haired() -> Vector<::Hair> {
   Vector<::Hair> hairs;
-  for (const VIEWS::ROLL::Span &span : lit) {
-    ::haired(hairs, span.opens, ::flushed(flush, span.opens), scale);
-    ::haired(hairs, span.closes, ::flushed(flush, span.closes), scale);
+  for (const VIEWS::ROLL::Span &span : VIEWS::ROLL::spans()) {
+    const Vector<VIEWS::ROLL::SYSTEMS::Piece> pieces =
+      VIEWS::ROLL::SYSTEMS::cut(span.opens, span.closes);
+    const VIEWS::ROLL::SYSTEMS::Piece &west = pieces.front();
+    const VIEWS::ROLL::SYSTEMS::Piece &east = pieces.back();
+    hairs.push_back({west.from, west.top, west.deep});
+    hairs.push_back({east.to, east.top, east.deep});
   }
   return hairs;
 }
@@ -75,14 +63,20 @@ void SOUND::VIEWS::ROLL::SEAMS::bared(
   stood = 0;
 }
 
-void SOUND::VIEWS::ROLL::SEAMS::lined(
-  GUI::Handle page, const Vector<Whole> &flush, Whole &stood) {
+void SOUND::VIEWS::ROLL::SEAMS::lined(GUI::Handle page, Whole &stood) {
   const String bed = VIEWS::ROLL::board() + "." + SEAMS::EDGE;
-  const Vector<::Hair> hairs = ::haired(flush);
-  built(page, bed, hairs.size(), stood, "stroke", ::INKED);
+  const Vector<::Hair> hairs = ::haired();
+  const Flag editing = MODE::editing();
+  const STRING::Hot dress = editing ? ::INKED : ::FAINT;
+  const Flag worn = stood == hairs.size() && ::dressed() == dress;
+  built(page, bed, hairs.size(), stood, "stroke", dress);
+  ::dressed() = dress;
+  if (hairs.empty()) return;
+  GUI::set(page, bed.c_str(), GUI::Depth{editing ? ROLL::OVER : ::NORTH});
   const Float weight = ::weight(page);
   for (Whole hair = 0; hair < hairs.size(); ++hair) {
     const String id = GUI::SAC::SEAT::named(bed.c_str(), hair);
+    if (!worn) GUI::set(page, id.c_str(), GUI::Style{dress});
     GUI::set(page, id.c_str(), GUI::Position{hairs[hair].x, hairs[hair].y});
     GUI::set(page, id.c_str(), GUI::Ends{{::NORTH, hairs[hair].h}});
     GUI::set(page, id.c_str(), GUI::Border{weight});

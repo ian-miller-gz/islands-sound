@@ -2,13 +2,15 @@
 #include <algorithm>
 
 #include "../../inventory.hpp"
+#include "../views.pull.hpp"
 #include "signals.bend.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot BENT = "bend";
-constexpr Float BOW = 30.0f;
+const CONSTANTS::Constant BOW{
+  "signals.bend.pull", "Pull per unit of bend", 30.0f, 5.0f, 200.0f};
 constexpr Float LIMIT = 4.0f;
 
 struct Hold {
@@ -22,6 +24,12 @@ auto bent(Whole row, Float travel) -> Float {
     VIEWS::SIGNALS::shown()[row].bend + travel / ::BOW, -::LIMIT, ::LIMIT);
 }
 
+void pulled(Whole row, const String &id, Float travel) {
+  VIEWS::PULL::stand(id);
+  if (VIEWS::PULL::abandoned(id)) return VIEWS::SIGNALS::unseat(row);
+  ::holding = {row, ::bent(row, travel)};
+}
+
 }  // namespace
 
 void SOUND::VIEWS::SIGNALS::bend() {
@@ -33,9 +41,9 @@ void SOUND::VIEWS::SIGNALS::bend() {
     const String id = handle(row);
     if (GUI::GET::moved(page, id.c_str())) {
       unseat(row);
-      bow(row, ::bent(row, travel));
+      if (!PULL::abandoned(id)) bow(row, ::bent(row, travel));
     } else if (travel != 0.0f)
-      ::holding = {row, ::bent(row, travel)};
+      ::pulled(row, id, travel);
   }
 }
 
@@ -52,7 +60,7 @@ void SOUND::VIEWS::SIGNALS::bow(Whole row, Float bend) {
 
 auto SOUND::VIEWS::SIGNALS::held() -> Whole { return ::holding.row; }
 
-auto SOUND::VIEWS::SIGNALS::bowed(Whole row) -> Float {
-  if (row == ::holding.row) return ::holding.bend;
-  return row < shown().size() ? shown()[row].bend : 0.0f;
+auto SOUND::VIEWS::SIGNALS::bowed(const Vector<Point> &rows, Whole row)
+  -> Float {
+  return row == ::holding.row ? ::holding.bend : rows[row].bend;
 }

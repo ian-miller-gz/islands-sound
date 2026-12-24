@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 #include <filesystem>
+#include <utility>
 
 #include "../session.hpp"
 #include "scan.hpp"
@@ -13,26 +14,16 @@ constexpr STRING::Hot KEY = "scan.roots";
 constexpr STRING::Hot FIELD = "roots";
 
 Vector<String> roots;
-Flag read = false;
+Flag known = false;
 
 auto taken() -> Vector<String> & {
-  if (::read) return ::roots;
-  ::read = true;
-  FIELDS::Map row;
-  if (!SESSION::settled(::KEY, row)) return ::roots;
-  const auto at = row.find(::FIELD);
-  if (at == row.end()) return ::roots;
-  if (const String *joined = std::get_if<String>(&at->second))
-    ::roots = PLUGIN::SCAN::split(*joined);
+  if (!std::exchange(::known, true))
+    ::roots = SESSION::LISTS::kept(::KEY, ::FIELD, PLUGIN::SCAN::SEPARATOR);
   return ::roots;
 }
 
 void kept() {
-  String joined;
-  for (const String &root : ::roots)
-    joined +=
-      (joined.empty() ? String() : String(1, PLUGIN::SCAN::SEPARATOR)) + root;
-  SESSION::settle(::KEY, FIELDS::Map{{::FIELD, FIELDS::Value{joined}}});
+  SESSION::LISTS::keep(::KEY, ::FIELD, ::roots, PLUGIN::SCAN::SEPARATOR);
 }
 
 auto normal(const String &path) -> String {
@@ -40,6 +31,12 @@ auto normal(const String &path) -> String {
   Path held = std::filesystem::absolute(path, error).lexically_normal();
   if (!held.has_filename()) held = held.parent_path();
   return held.string();
+}
+
+auto listed(const String &root) -> Flag {
+  const Vector<String> &homes = PLUGIN::SCAN::held().homes;
+  return std::ranges::find(homes, root) != homes.end() ||
+         std::ranges::find(::taken(), root) != ::taken().end();
 }
 
 }  // namespace
@@ -50,11 +47,11 @@ auto SOUND::PLUGIN::SCAN::add(const String &path) -> Flag {
   if (path.empty()) return false;
   const String root = ::normal(path);
   std::error_code error;
-  if (!std::filesystem::is_directory(root, error)) return false;
-  const Vector<String> held = roots();
-  if (std::ranges::find(held, root) != held.end()) return false;
+  if (::listed(root) || !std::filesystem::is_directory(root, error))
+    return false;
   ::taken().push_back(root);
   ::kept();
+  ask();
   return true;
 }
 
@@ -63,5 +60,6 @@ auto SOUND::PLUGIN::SCAN::drop(Whole index) -> Flag {
   if (index >= held.size()) return false;
   held.erase(held.begin() + static_cast<Integer>(index));
   ::kept();
+  ask();
   return true;
 }

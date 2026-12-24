@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../commands.hpp"
 #include "../history.hpp"
 #include "../kind.hpp"
 #include "../timeline.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
 #include "commands.landed.hpp"
 
 namespace {
@@ -23,8 +23,8 @@ auto SOUND::COMMANDS::restored(Whole track, Whole lane, Whole outtake, Whole at)
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
   if (track >= tracks.size() || lane >= tracks[track].lanes.size())
     return false;
-  const Vector<ARRANGEMENT::TRACK::LANE::Clip> &kept =
-    tracks[track].lanes[lane].outtakes;
+  const Vector<ARRANGEMENT::TRACK::LANE::Clip> kept =
+    LANDED::outtakes(track, lane);
   if (outtake >= kept.size()) return false;
   const ARRANGEMENT::TRACK::LANE::Clip shelved = kept[outtake];
   const Whole frames = tracks[track].lanes[lane].kind == KIND::NOTES
@@ -34,11 +34,12 @@ auto SOUND::COMMANDS::restored(Whole track, Whole lane, Whole outtake, Whole at)
   if (placement == NONE) return false;
   HISTORY::record(
     {.act = LANDED::RESTORED,
-     .placements = {
-       {.track = track,
-        .lane = lane,
-        .placement = placement,
-        .span = TIMELINE::held().tracks[track].lanes[lane].clips[placement],
-        .was = shelved}}});
+     .placements =
+       {{.track = track,
+         .lane = lane,
+         .placement = placement,
+         .span = TIMELINE::held().tracks[track].lanes[lane].clips[placement],
+         .was = shelved}},
+     .shelved = LANDED::shelved(track, lane, kept)});
   return true;
 }

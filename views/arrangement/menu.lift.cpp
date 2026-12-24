@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../../history.hpp"
 #include "../../timeline.hpp"
-#include "arrangement.internal.hpp"
+#include "acts.internal.hpp"
+#include "choice.internal.hpp"
 
 auto SOUND::VIEWS::ARRANGEMENT::lift(Whole track, Whole lane, Whole placement)
   -> Flag {

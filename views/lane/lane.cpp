@@ -7,7 +7,6 @@
 #include "../piano/piano.face.hpp"
 #include "../signals/signals.face.hpp"
 #include "../wave/wave.face.hpp"
-#include "lane.face.hpp"
 #include "lane.internal.hpp"
 
 namespace {

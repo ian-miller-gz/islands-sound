@@ -21,19 +21,15 @@ struct Held {
 
 VIEWS::Sided<Held> held;
 VIEWS::WINDOWS::Each<VIEWS::TOOLS::Shown> shown;
-VIEWS::WINDOWS::Each<Flag> stood;
-VIEWS::WINDOWS::Each<Whole> born;
+VIEWS::WINDOWS::Each<VIEWS::Pool> pool;
 
 void shaped(GUI::Handle page) {
-  if (VIEWS::reborn(::born())) ::stood() = false;
   GUI::set(
     page, ::NUMBER,
     GUI::Dial{
       ::LEAST, Float(VIEWS::SIGNALS::FULL), ::RESTING, VIEWS::SIGNALS::FULL,
       ::LETTERED});
-  if (::stood()) return;
-  ::shown().known = false;
-  ::stood() = true;
+  if (VIEWS::absent(::pool())) ::shown().known = false;
 }
 
 void taken(GUI::Handle page) {

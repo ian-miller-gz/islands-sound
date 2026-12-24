@@ -3,9 +3,14 @@
 
 #include "../../inventory.hpp"
 #include "../../score.hpp"
+#include "../../text.hpp"
 #include "../../transport.hpp"
 #include "piano.acts.hpp"
+#include "piano.bench.hpp"
 #include "piano.hands.hpp"
+#include "piano.loose.hpp"
+#include "piano.notice.hpp"
+#include "piano.spans.hpp"
 
 namespace {
 using namespace SOUND;
@@ -30,6 +35,8 @@ auto octaved(Whole pitch, Integer octaves) -> Whole {
 auto pitched(const ROLL::Pip &pip, const ROLL::Step &step) -> Whole {
   if (step.octaves != 0) return ::octaved(pip.pitch, step.octaves);
   if (step.rows == 0) return pip.pitch;
+  if (ROLL::papered() && ROLL::GET::pitched())
+    return ROLL::HANDS::semitoned(pip, step);
   const Whole pitch = ROLL::HANDS::raised(pip, -step.rows, pip.at);
   return pitch == pip.pitch ? NONE : pitch;
 }
@@ -82,7 +89,7 @@ void SOUND::VIEWS::ROLL::moved(GUI::Handle page, const Step &step) {
   Vector<Pip> pips;
   loosed(pips);
   const Flag floating = !pips.empty();
-  if (!floating) pips = seated(page);
+  if (!floating) pips = once(seated(page));
   Vector<Landing> landings;
   if (pips.empty()) return;
   if (!::planned(pips, step, landings)) return said(TEXT::get(WALLED));

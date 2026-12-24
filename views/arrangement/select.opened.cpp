@@ -3,10 +3,11 @@
 
 #include <island/gui/seat.hpp>
 
-#include "../lane/lane.face.hpp"
+#include "../lane/lane.scope.hpp"
 #include "arrangement.face.hpp"
 #include "arrangement.internal.hpp"
 #include "arrangement.opened.hpp"
+#include "boxes.internal.hpp"
 #include "tracks.internal.hpp"
 
 namespace {

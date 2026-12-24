@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../kind.hpp"
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
+#include "../views.kinds.hpp"
 #include "signals.plotted.hpp"
 
 namespace {
@@ -47,9 +46,7 @@ auto SOUND::VIEWS::SIGNALS::claimed(Whole at) -> Aim {
   if (track == NONE || lane == NONE || !LANE::GET::admitted(at)) return {};
   if (!::barred(at, opens, closes)) return {};
   const Address address = addressed();
-  const Whole stock = INVENTORY::add(
-    std::format("{}{}", KIND::spoken(kind), INVENTORY::held().stocks.size()),
-    kind);
+  const Whole stock = INVENTORY::add(VIEWS::KINDS::fresh(kind), kind);
   if (stock == NONE) return {};
   INVENTORY::aim(stock, address);
   INVENTORY::length(stock, closes - opens);

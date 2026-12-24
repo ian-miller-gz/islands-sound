@@ -2,7 +2,7 @@
 #pragma once
 #include "../../kind.hpp"
 #include "../../score.hpp"
-#include "../lane/lane.face.hpp"
+#include "../lane/lane.mark.hpp"
 #include "../views.hpp"
 #include "../views.tools.hpp"
 #include "arranger.face.hpp"

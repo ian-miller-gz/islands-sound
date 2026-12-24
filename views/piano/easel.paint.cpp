@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../score.hpp"
+#include "../../text.hpp"
+#include "piano.aim.hpp"
+#include "piano.bench.hpp"
 #include "piano.easel.hpp"
+#include "piano.keys.hpp"
+#include "piano.ledger.hpp"
+#include "piano.notice.hpp"
 
 namespace {
 using namespace SOUND;
@@ -9,7 +16,7 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 namespace EASEL = SOUND::VIEWS::ROLL::EASEL;
 using EASEL::Cell;
 
-constexpr STRING::Hot ADRIFT = "piano.notice.adrift";
+constexpr STRING::Hot ADRIFT = "piano.notice.outside";
 
 Cell last;
 Flag written = false;
@@ -56,6 +63,10 @@ void SOUND::VIEWS::ROLL::EASEL::said(GUI::Handle page, const String &text) {
 
 auto SOUND::VIEWS::ROLL::EASEL::celled(const GUI::SAC::STROKE::Cell &cell)
   -> Cell {
+  if (papered())
+    return paged(
+      {(Float(cell.across) + HALF) * narrow(),
+       (Float(cell.down) + HALF) * shallow()});
   const Whole span = grained();
   const SYSTEMS::Piece piece = SYSTEMS::cut(0, span).front();
   const GUI::Position point = {

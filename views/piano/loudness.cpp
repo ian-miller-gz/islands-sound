@@ -3,7 +3,6 @@
 
 #include <island/gui/nga.hpp>
 
-#include "../views.internal.hpp"
 #include "piano.acts.hpp"
 #include "piano.loudness.hpp"
 #include "piano.notation.hpp"
@@ -60,10 +59,10 @@ void SOUND::VIEWS::ROLL::loudness() {
   LOUDNESS::edge(page, open);
   if (!open) return LOUDNESS::bare(page);
   ::viewed(page);
-  const Vector<LOUDNESS::Stem> stems = LOUDNESS::gathered();
+  const Vector<LOUDNESS::Stem> &stems = LOUDNESS::gathered();
   LOUDNESS::stroke(page, stems);
   LOUDNESS::wheel(page, stems);
-  LOUDNESS::seat(page, stems);
+  if (LOUDNESS::moved(page)) LOUDNESS::seat(page, stems);
   LOUDNESS::value(page, stems);
 }
 
@@ -84,7 +83,7 @@ void SOUND::VIEWS::ROLL::loudness(SHELL::Session &session) {
 }
 
 auto SOUND::VIEWS::ROLL::LOUDNESS::GET::opened() -> Flag {
-  return ROLL::faced().loudness == ::SHOWN;
+  return ROLL::seen().loudness == ::SHOWN;
 }
 
 void SOUND::VIEWS::ROLL::LOUDNESS::toggle() {

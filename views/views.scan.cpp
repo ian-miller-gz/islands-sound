@@ -3,7 +3,8 @@
 
 #include "../plugin.hpp"
 #include "../text.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
+#include "views.plates.hpp"
 #include "views.scan.hpp"
 
 namespace {
@@ -17,20 +18,22 @@ constexpr STRING::Hot NOTE = "scan.note";
 constexpr STRING::Hot ROWS = "scan.rows";
 constexpr STRING::Hot NAMED = "name";
 constexpr STRING::Hot PATHED = "path";
-constexpr STRING::Hot UNSCANNED = "scan.note.unscanned";
+constexpr STRING::Hot FIRST = "scan.note.first";
+constexpr STRING::Hot AGAIN = "scan.note.again";
 constexpr STRING::Hot SUMMED = "scan.note.summed";
 
 void raised(GUI::Handle page, Flag on) {
   GUI::set(page, ::ASK, GUI::Visibility{on});
 }
 
+auto said(const PLUGIN::SCAN::Report &report) -> String {
+  if (!report.known) return TEXT::get(::FIRST);
+  const STRING::Hot key = PLUGIN::SCAN::running() ? ::AGAIN : ::SUMMED;
+  return TEXT::fill(key, report.roots.size(), report.found.size());
+}
+
 void worded(GUI::Handle page, const PLUGIN::SCAN::Report &report) {
-  GUI::set(
-    page, ::NOTE,
-    GUI::Text{
-      report.runs == 0
-        ? TEXT::get(::UNSCANNED)
-        : TEXT::fill(::SUMMED, report.roots.size(), report.found.size())});
+  GUI::set(page, ::NOTE, GUI::Text{::said(report)});
 }
 
 void rowed(GUI::Handle page, const PLUGIN::SCAN::Report &report) {
@@ -54,7 +57,8 @@ void SOUND::VIEWS::scan() {
   if (GUI::GET::clicked(page, ::DOOR)) return ::raised(page, !standing);
   if (!standing) return;
   VIEWS::SCAN::roots(page);
-  if (GUI::GET::clicked(page, ::TAKE)) PLUGIN::SCAN::run();
+  if (GUI::GET::clicked(page, ::TAKE) && !PLUGIN::SCAN::running())
+    PLUGIN::SCAN::ask();
   ::worded(page, PLUGIN::SCAN::held());
   ::rowed(page, PLUGIN::SCAN::held());
   if (GUI::GET::clicked(page, ::CLOSE) || VIEWS::escaped())

@@ -2,6 +2,7 @@
 #include "../../score.hpp"
 #include "../../transport.hpp"
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
 
 auto SOUND::VIEWS::ROLL::degreed(Whole pitch, Whole at) -> Whole {
   if (GET::notation() == PERCUSSION || ROWS::folded()) return pitch;

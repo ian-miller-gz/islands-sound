@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../text.hpp"
+#include "views.frame.hpp"
 #include "views.hotkeys.hpp"
-#include "views.internal.hpp"
+#include "views.motion.hpp"
+#include "views.plates.hpp"
+#include "views.settings.colours.hpp"
 #include "views.settings.hpp"
 #include "views.trial.hpp"
 #include "views.windows.internal.hpp"
@@ -14,12 +17,13 @@ constexpr STRING::Hot ASK = "settings.ask";
 constexpr STRING::Hot OWN = "settings.own";
 constexpr STRING::Hot SHADE = "settings.shade";
 constexpr STRING::Hot CLOSE = "settings.close";
-constexpr STRING::Hot LIT = "loose";
-constexpr STRING::Hot PLAIN = "place";
 constexpr STRING::Hot FOLLOWS = "settings.own.follows";
 constexpr STRING::Hot OWNS = "settings.own.owns";
 constexpr STRING::Hot LIGHT = "settings.shade.light";
 constexpr STRING::Hot DARK = "settings.shade.dark";
+constexpr STRING::Hot NOTE = "settings.theme.note";
+constexpr STRING::Hot NOTED = "settings.theme.note.owns";
+constexpr STRING::Hot FOLLOWED = "settings.theme.note.follows";
 constexpr STRING::Hot SUMMONS = "settings";
 
 [[maybe_unused]] const Flag listed = VIEWS::HOTKEYS::take(
@@ -30,7 +34,8 @@ Flag flipping = false;
 
 void raised(GUI::Handle page, Flag on) {
   GUI::set(page, ::ASK, GUI::Visibility{on});
-  if (on) VIEWS::TABS::paged(page, VIEWS::TABS::THEME);
+  if (on) return VIEWS::TABS::paged(page, VIEWS::TABS::THEME);
+  VIEWS::COLOURS::keep();
 }
 
 void summoned(GUI::Handle page, Flag on) {
@@ -41,7 +46,7 @@ void summoned(GUI::Handle page, Flag on) {
 void worded(GUI::Handle page) {
   const Flag own = VIEWS::owned();
   GUI::set(page, ::OWN, GUI::Text{TEXT::get(own ? ::OWNS : ::FOLLOWS)});
-  GUI::set(page, ::OWN, GUI::Style{own ? ::LIT : ::PLAIN});
+  GUI::set(page, ::NOTE, GUI::Text{TEXT::get(own ? ::NOTED : ::FOLLOWED)});
   GUI::set(
     page, ::SHADE,
     GUI::Text{TEXT::get(GUI::GET::theme() == GUI::DARK ? ::DARK : ::LIGHT)});
@@ -75,6 +80,8 @@ void SOUND::VIEWS::dressed() {
   remembered();
 }
 
+void SOUND::VIEWS::SETTINGS::raise() { ::summoned(document(), true); }
+
 auto SOUND::VIEWS::asking() -> Flag {
   return GUI::GET::visibility(document(), ::ASK);
 }
@@ -88,6 +95,7 @@ void SOUND::VIEWS::settings() {
   if (!standing) return;
   ::pressed(page);
   ::worded(page);
+  VIEWS::MOTION::turned(page);
   VIEWS::TABS::turned(page);
   if (GUI::GET::clicked(page, ::CLOSE) || VIEWS::escaped())
     ::raised(page, false);

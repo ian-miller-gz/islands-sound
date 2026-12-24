@@ -4,14 +4,16 @@
 #include <island/gui/nga.hpp>
 
 #include "../../transport.hpp"
-#include "../views.internal.hpp"
+#include "../views.cycle.hpp"
+#include "piano.bench.hpp"
 #include "piano.ruler.hpp"
+#include "piano.tape.hpp"
 
 namespace {
 using namespace SOUND;
 namespace RULER = SOUND::VIEWS::ROLL::RULER;
 
-constexpr STRING::Hot CELL = "entry";
+constexpr STRING::Hot CELL = "entry", OVERLAID = "pagecell";
 constexpr Float OVER = 1.0f;
 
 auto cell(const String &band, Whole at) -> String {
@@ -30,7 +32,9 @@ void build(RULER::Seat &seat, Whole count) {
   for (Whole at = seat.cells; at < count; ++at) {
     const String id = ::cell(seat.id, at);
     GUI::NODES::create(page, seat.id.c_str(), "button", id.c_str());
-    GUI::set(page, id.c_str(), GUI::Style{::CELL});
+    GUI::set(
+      page, id.c_str(),
+      GUI::Style{seat.id == VIEWS::ROLL::strip() ? ::CELL : ::OVERLAID});
     GUI::set(page, id.c_str(), GUI::Depth{::OVER});
   }
   seat.cells = count;
@@ -70,7 +74,9 @@ void SOUND::VIEWS::ROLL::RULER::cells(
 
 void SOUND::VIEWS::ROLL::RULER::asked(
   const Band &band, const GUI::SAC::LADDER::Rung &step) {
-  VIEWS::asked(band.id, marks(band), step.span, ::pulsed, VIEWS::OFFER::ROLL);
+  if (MODE::editing() && !papered())
+    VIEWS::asked(
+      band.id, marks(band), step.span, ::pulsed, VIEWS::OFFER::ARRANGEMENT);
   VIEWS::CHANGES::lay(tape(band));
 }
 

@@ -4,9 +4,10 @@
 
 #include "../../timeline.hpp"
 #include "../lane/lane.mark.hpp"
-#include "arrangement.internal.hpp"
+#include "choice.internal.hpp"
 #include "grips.internal.hpp"
 #include "lanes.internal.hpp"
+#include "stroke.internal.hpp"
 #include "tracks.internal.hpp"
 
 namespace {
@@ -34,6 +35,7 @@ void marked(const GUI::SAC::STROKE::Gesture &gesture) {
   if (
     seat.track >= tracks.size() || seat.lane >= tracks[seat.track].lanes.size())
     return;
+  if (gesture.shift) return VIEWS::LANE::join(seat.track, seat.lane);
   VIEWS::LANE::mark(seat.track, seat.lane);
   VIEWS::LANE::unscope(VIEWS::LANE::marked());
   VIEWS::ATTENTION::viewed().clip = NONE;
@@ -55,6 +57,6 @@ void SOUND::VIEWS::ARRANGEMENT::choose() {
   second(gesture);
   const Whole track = ::chose(gesture);
   if (track == NONE) return;
-  GUI::set(page, VIEWS::TRACKS::ROWS, GUI::Cursor{track});
+  if (!gesture.shift) GUI::set(page, VIEWS::TRACKS::ROWS, GUI::Cursor{track});
   ::marked(gesture);
 }

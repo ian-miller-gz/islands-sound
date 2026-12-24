@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "commands.aim.hpp"
+#include "commands.change.hpp"
+#include "commands.change.laid.hpp"
 #include "commands.channel.hpp"
 #include "commands.colour.hpp"
 #include "commands.events.hpp"

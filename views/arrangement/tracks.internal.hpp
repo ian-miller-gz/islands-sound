@@ -12,6 +12,8 @@ constexpr STRING::Hot FIELD = "tracks.edit.name";
 
 void edit(Whole track);
 
+void menu(GUI::Handle page);
+
 auto unique(const String &name, Whole self) -> String;
 
 auto master(Whole track) -> Flag;
@@ -29,6 +31,12 @@ void ordering(GUI::Handle page);
 auto ordering() -> String;
 
 void made(GUI::Handle page);
+
+void make(GUI::Handle page);
+auto making() -> Flag;
+void steadied(GUI::Handle page);
+void settled();
+void settled(const String &root);
 
 void editing();
 void editing(SHELL::Session &session);

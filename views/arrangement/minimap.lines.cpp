@@ -7,9 +7,8 @@
 
 #include "../../boards.hpp"
 #include "../../timeline.hpp"
-#include "../views.internal.hpp"
+#include "../views.hpp"
 #include "../views.swatch.hpp"
-#include "arrangement.internal.hpp"
 #include "minimap.hpp"
 #include "minimap.laid.hpp"
 

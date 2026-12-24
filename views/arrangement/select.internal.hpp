@@ -2,7 +2,7 @@
 #pragma once
 #include <island/gui/stroke.hpp>
 
-#include "arrangement.internal.hpp"
+#include "boxes.internal.hpp"
 
 namespace SOUND::VIEWS::ARRANGEMENT::MARQUEE {
 

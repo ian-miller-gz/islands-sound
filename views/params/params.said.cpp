@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
+#include "../../commands.hpp"
 #include "params.panels.hpp"
 
 namespace {
@@ -9,7 +9,6 @@ using namespace SOUND;
 namespace RACK = SOUND::VIEWS::RACK;
 
 constexpr STRING::Hot HEAD = "head";
-constexpr Whole BASE = 10;
 
 auto said(const RACK::Band &band) -> String {
   String run = band.dress == nullptr ? String(::HEAD) : String(band.dress);
@@ -30,7 +29,8 @@ void SOUND::VIEWS::RACK::panels(SHELL::Session &session) {
 }
 
 void SOUND::VIEWS::RACK::abreast(SHELL::Session &session) {
+  if (!COMMANDS::numbered(session, 1)) return;
   if (session.arguments.size() > 1)
-    pin(std::strtoul(session.arguments[1].c_str(), nullptr, ::BASE));
+    pin(COMMANDS::counted(session.arguments[1]));
   session.print(std::format("abreast {}", planned(VIEWS::document()).abreast));
 }

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
+#include "../commands.hpp"
 #include "../graph.hpp"
 #include "../render.hpp"
-#include "../session.hpp"
 #include "../script.hpp"
 #include "../timeline.hpp"
 #include "commands.channel.hpp"
-#include "commands.internal.hpp"
+#include "commands.held.hpp"
 
 using namespace SOUND;
 
@@ -71,6 +71,7 @@ void redrawn(SHELL::Session &session, const Graph &plan) {
     else
       GRAPH::hookup(wire.from, wire.out, wire.to, wire.in);
   }
+  for (const Wire &wire : plan.slack) GRAPH::relax(wire);
 }
 
 void reclaimed(const Graph &plan) {

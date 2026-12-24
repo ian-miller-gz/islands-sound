@@ -5,7 +5,7 @@
 #include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 
 namespace {
 using namespace SOUND;
@@ -39,17 +39,17 @@ void opened(GUI::Handle page) {
 }
 
 auto landed(GUI::Handle page, const String &name) -> Flag {
-  const String said = COMMANDS::save(name);
-  VIEWS::TOLD::say(said);
-  if (FILE::refused(said)) return ::seat(page, said), false;
+  const COMMANDS::Answer told = COMMANDS::save(name);
+  VIEWS::TOLD::say(told.notice);
+  if (!told.done) return ::seat(page, told.notice), false;
   FILE::sheet(false);
   return true;
 }
 
 auto kept(GUI::Handle page) -> Flag {
-  const String name = GUI::GET::text(page, ::NAME);
-  const STRING::Hot unfit = COMMANDS::unfit(name);
-  if (unfit[0] != '\0') return ::seat(page, unfit), false;
+  const String name = FILE::trimmed(GUI::GET::text(page, ::NAME));
+  const COMMANDS::Answer fit = COMMANDS::unfit(name);
+  if (!fit.done) return ::seat(page, fit.notice), false;
   const Flag own = name == SESSION::held().name;
   if (!SESSION::exists(name) || (own && !SESSION::stale(name)))
     return ::landed(page, name);
@@ -72,7 +72,7 @@ auto SOUND::VIEWS::FILE::sheeted() -> Flag { return ::up; }
 void SOUND::VIEWS::FILE::save() {
   const String name = SESSION::held().name;
   if (name.empty() || SESSION::stale(name)) return sheet(true);
-  TOLD::say(COMMANDS::save(name));
+  TOLD::say(COMMANDS::save(name).notice);
 }
 
 auto SOUND::VIEWS::FILE::asked() -> Flag {

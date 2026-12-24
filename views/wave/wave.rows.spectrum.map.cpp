@@ -20,39 +20,37 @@ constexpr STRING::Hot LABELS[] = {"menu.map.warm", "menu.map.grey"};
 constexpr Whole STEPS = std::size(LABELS) - 1;
 static_assert(std::size(LABELS) == std::size(WAVE::PREFIXES));
 
-auto labels() -> Vector<String> {
-  return TEXT::GET::strings(::LABELS);
-}
+auto labels() -> Vector<String> { return TEXT::GET::strings(::LABELS); }
 
 auto published() -> AUDIO::PLUGIN::Control {
   return {.steps = ::STEPS, .labels = ::labels(), .most = Float(::STEPS)};
 }
 
-auto read() -> Float { return Float(WAVE::map()); }
+auto fetched() -> Float { return Float(WAVE::map()); }
 
-void write(Float value) {
+void stated(Float value) {
   LANE::faced(WAVE::laned()).map = RIG::stepped(::published(), value);
 }
 
 }  // namespace
 
 auto SOUND::VIEWS::WAVE::map() -> Whole {
-  return std::min(LANE::faced(laned()).map, ::STEPS);
+  return std::min(LANE::seen(laned()).map, ::STEPS);
 }
 
 auto SOUND::VIEWS::WAVE::LEGEND::chooser() -> RIG::Source {
   return {
     .name = ::NAME,
     .published = ::published,
-    .read = ::read,
-    .write = ::write,
+    .read = ::fetched,
+    .write = ::stated,
     .choice = true};
 }
 
 void SOUND::VIEWS::WAVE::LEGEND::door(GUI::Handle page, Whole row) {
   const String cell = std::format("{}.{}", ROWS, row);
   const Whole taken = VIEWS::MENU::taken(cell.c_str());
-  if (taken != NONE) ::write(Float(taken));
+  if (taken != NONE) ::stated(Float(taken));
   if (!GUI::GET::visibility(page, cell.c_str())) return;
   const String door = cell + "." + RIG::STEPPED;
   GUI::set(page, door.c_str(), GUI::Visibility{true});

@@ -5,7 +5,7 @@
 #include "../text.hpp"
 #include "views.ask.hpp"
 #include "views.file.hpp"
-#include "views.internal.hpp"
+#include "views.hpp"
 
 namespace {
 using namespace SOUND;
@@ -40,7 +40,7 @@ auto pressed(GUI::Handle page, const String &cell, const String &name) -> Flag {
 
 void SOUND::VIEWS::FILE::rowed(const Vector<String> &names) {
   const GUI::Handle page = document();
-  if (ASK::taken(::DROP) == 0) relisted(COMMANDS::erase(::doomed));
+  if (ASK::taken(::DROP) == 0) relisted(COMMANDS::erase(::doomed).notice);
   const Whole first = GUI::GET::first(page, ::ROWS);
   for (Whole row = 0; first + row < names.size(); ++row) {
     const String cell = std::format("{}.{}", ::ROWS, row);

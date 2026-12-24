@@ -3,7 +3,6 @@
 
 #include "../commands.hpp"
 #include "views.hotkeys.hpp"
-#include "views.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -36,6 +35,10 @@ auto SOUND::VIEWS::matched(const Chord &chord, const INPUT::KEYS::Event &key)
   -> Flag {
   return key.action == chord.action && folded(key.codepoint) == chord.code &&
          key.control == chord.control && key.shift == chord.shift;
+}
+
+auto SOUND::VIEWS::undoing(const INPUT::KEYS::Event &key) -> Flag {
+  return matched(::JOURNALS[0].chord, key);
 }
 
 auto SOUND::VIEWS::journaled(const INPUT::KEYS::Event &key) -> Flag {

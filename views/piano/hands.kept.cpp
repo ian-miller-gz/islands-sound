@@ -3,7 +3,10 @@
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
 
+#include "piano.acts.hpp"
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
+#include "piano.keys.hpp"
 
 namespace {
 using namespace SOUND;
@@ -53,4 +56,15 @@ void SOUND::VIEWS::ROLL::HANDS::restated(
   for (Whole row = 0; row < marks.size(); ++row)
     GUI::NGA::set(
       page, ::plate(row).c_str(), GUI::NGA::Selected{Flag(marks[row])});
+}
+
+auto SOUND::VIEWS::ROLL::HANDS::semitoned(const Pip &pip, const Step &step)
+  -> Whole {
+  const Integer way = step.rows < 0 ? -1 : 1;
+  Integer wanted = Integer(pip.pitch) + step.rows;
+  while (wanted >= 0 && wanted <= Integer(HIGHEST)) {
+    if (degreed(Whole(wanted), pip.at) == Whole(wanted)) return Whole(wanted);
+    wanted += way;
+  }
+  return NONE;
 }

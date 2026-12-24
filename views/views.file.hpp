@@ -6,9 +6,11 @@
 
 namespace SOUND::VIEWS::FILE {
 
-enum Intent : Whole { NOTHING, FRESH, OPEN, QUIT };
+enum Intent : Whole { NOTHING, FRESH, OPEN, QUIT, FOUND };
 
 void ask(Intent intent, const String &name = String());
+
+auto asking() -> Flag;
 
 void guard(Flag saved);
 
@@ -20,9 +22,19 @@ auto sheeted() -> Flag;
 auto shelved() -> Flag;
 auto listed() -> Whole;
 
-auto asked() -> Flag;
+void import();
+void imported();
 
-auto refused(const String &said) -> Flag;
+namespace SONG {
+
+void found();
+void leave();
+
+void frame();
+
+}  // namespace SONG
+
+auto asked() -> Flag;
 
 void shelve();
 void shelf();
@@ -35,6 +47,8 @@ void rowed(const Vector<String> &names);
 void relisted(const String &note);
 
 void named();
+
+auto trimmed(const String &name) -> String;
 
 auto fitted(const String &name, Whole longest) -> String;
 

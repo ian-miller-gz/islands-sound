@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <island/gui/nga.hpp>
 #include <island/gui/playhead.hpp>
 
 #include "../../boards.hpp"
 #include "../../transport.hpp"
 #include "arrangement.internal.hpp"
+#include "head.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,8 +14,7 @@ constexpr STRING::Hot MARKED = "playhead";
 constexpr Float HAIR = 2.0f;
 constexpr Float NORTH = 0.0f;
 
-VIEWS::Sided<Flag> stood;
-VIEWS::Sided<Whole> born;
+VIEWS::Sided<VIEWS::Pool> pool;
 
 auto blade() -> String { return VIEWS::ARRANGEMENT::board() + "." + ::HEAD; }
 
@@ -24,16 +23,17 @@ auto blade() -> String { return VIEWS::ARRANGEMENT::board() + "." + ::HEAD; }
 void SOUND::VIEWS::ARRANGEMENT::head() {
   const GUI::Handle page = document();
   const String id = ::blade();
-  if (VIEWS::reborn(::born())) ::stood() = false;
-  if (!::stood()) {
+  if (VIEWS::absent(::pool())) {
     BOARDS::place(page, board().c_str(), "panel", id, {}, {::HAIR, MARGIN});
     GUI::set(page, id.c_str(), GUI::Style{::MARKED});
     GUI::set(page, id.c_str(), GUI::Depth{BLADE});
-    ::stood() = true;
   }
-  const Float scale = GUI::NGA::GET::zoom(page, board().c_str()).value;
+  const Float scale = scaled();
   const GUI::SAC::PLAYHEAD::Mark mark =
     GUI::SAC::PLAYHEAD::blade(across(VIEWS::clock()), scale, ::HAIR);
+  const Flag clear = !gutter(across(VIEWS::clock()) + ::HAIR / scale);
+  if (GUI::GET::visibility(page, id.c_str()) != clear)
+    GUI::set(page, id.c_str(), GUI::Visibility{clear});
   GUI::set(page, id.c_str(), GUI::Position{mark.at, ::NORTH});
   GUI::set(page, id.c_str(), GUI::Extent{mark.wide, deep()});
 }

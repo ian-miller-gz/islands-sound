@@ -24,4 +24,5 @@ void SOUND::VIEWS::TRACKS::lowered(GUI::Handle page) {
   GUI::set(page, SHEET, GUI::Visibility{false});
   if (GUI::GET::editing(page) == FIELD) GUI::edit(page, "");
   if (VIEWS::MENU::standing()) VIEWS::MENU::lower();
+  settled();
 }

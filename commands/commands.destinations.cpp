@@ -1,22 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
 #include "../graph.hpp"
 #include "../timeline.hpp"
+#include "commands.counted.hpp"
 #include "commands.destinations.hpp"
 
 namespace {
 using namespace SOUND;
 
 constexpr Whole TRACK = 1, LANE = 2;
-constexpr Integer BASE = 10;
 constexpr STRING::Hot WIRED = "wired";
 constexpr STRING::Hot HEARD = "heard";
-
-auto counted(const String &token) -> Whole {
-  return std::strtoul(token.c_str(), nullptr, ::BASE);
-}
 
 auto rooted(Whole track, Whole lane) -> String {
   const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
@@ -30,7 +25,7 @@ void SOUND::COMMANDS::destinations(SHELL::Session &session) {
   const Vector<String> &said = session.arguments;
   if (said.size() <= ::LANE)
     return session.print("destinations <track> <lane>");
-  const Whole track = ::counted(said[::TRACK]), lane = ::counted(said[::LANE]);
+  const Whole track = counted(said[::TRACK]), lane = counted(said[::LANE]);
   const String root = ::rooted(track, lane);
   if (root.empty()) return session.print("destinations refused: no such lane");
   const Vector<GRAPH::Destination> reached = GRAPH::destinations(root, lane);

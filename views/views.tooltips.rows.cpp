@@ -17,8 +17,7 @@ struct List {
 struct Cell {
   String name, line;
 };
-
-constexpr Flag LINED = true, BARE = false, COLUMNED = true, SHOWN = true;
+constexpr Flag LINED = true, BARE = false, COLUMNED = true;
 constexpr STRING::Hot COLUMNS[] = {"c1", "c2", "c3"};
 
 constexpr List LISTS[] = {
@@ -35,19 +34,25 @@ constexpr List LISTS[] = {
   {"params.rows", "rig", LINED, COLUMNED},
   {"params.map.rows", "bindrow"},
   {"params.choices.rows", ""},
+  {"automate.rows", ""},
   {"export.rows", "exportrow"},
   {"scan.roots", "", BARE},
   {"scan.rows", "", BARE},
   {"shelf.rows", "shelfrow"},
+  {"files.rows", ""},
+  {"settings.outputs", ""},
+  {"settings.inputs", ""},
   {"preset.rows", "presetrow"},
+  {"sing.rows", ""},
   {"settings.keys", "", BARE},
   {"split.keys", "", BARE}};
 
 Map<String, Vector<Cell>> known;
+Flag again = false;
 
 auto cells(STRING::Hot pattern) -> const Vector<Cell> & {
-  const auto found = ::known.find(pattern);
-  if (found != ::known.end()) return found->second;
+  if (const auto found = ::known.find(pattern); found != ::known.end())
+    return found->second;
   const String head = String(pattern) + ".", tail = GUI::TIP::HINT;
   Vector<Cell> &held = ::known[pattern];
   for (const String &key : TEXT::GET::keys(TEXT::TOOLTIP)) {
@@ -60,8 +65,10 @@ auto cells(STRING::Hot pattern) -> const Vector<Cell> & {
 
 void noted(GUI::Handle page, const String &id, const String &line, Flag shown) {
   const Flag held = !GUI::TIP::GET::note(page, id.c_str()).empty();
-  if (shown && !held && !line.empty()) GUI::TIP::note(page, id.c_str(), line);
-  if (!shown && held) GUI::TIP::note(page, id.c_str(), String());
+  if (shown && (!held || ::again) && !line.empty())
+    GUI::TIP::note(page, id.c_str(), line);
+  if (held && (!shown || (::again && line.empty())))
+    GUI::TIP::note(page, id.c_str(), String());
 }
 
 void noted(GUI::Handle page, const String &base, const Vector<Cell> &cells) {
@@ -79,15 +86,15 @@ void noted(GUI::Handle page, const List &list) {
   const Vector<Cell> &cells = ::cells(list.pattern);
   const Whole first = GUI::GET::first(page, list.list);
   const Whole count = GUI::GET::rows(page, list.list);
-  const Whole window = GUI::GET::window(page, list.list);
-  for (Whole row = 0; row < window && first + row < count; ++row) {
+  for (Whole row = 0; first + row < count; ++row) {
     const String id = std::format("{}.{}", list.list, row);
     if (!GUI::GET::visibility(page, id.c_str())) break;
-    ::noted(page, id, line, ::SHOWN);
+    const Flag whole =
+      !cells.empty() || GUI::TIP::GET::notes(page, id + ".").empty();
+    if (list.lined || !whole) ::noted(page, id, line, whole);
     ::noted(page, id, cells);
-    if (!list.columned) continue;
     for (STRING::Hot column : ::COLUMNS)
-      ::noted(page, id + "." + column, cells);
+      if (list.columned) ::noted(page, id + "." + column, cells);
   }
 }
 
@@ -96,4 +103,12 @@ void noted(GUI::Handle page, const List &list) {
 void SOUND::VIEWS::TOOLTIPS::rows(GUI::Handle page) {
   if (page == GUI::NONE) return;
   for (const ::List &list : ::LISTS) ::noted(page, list);
+}
+
+void SOUND::VIEWS::TOOLTIPS::relay(GUI::Handle page) {
+  ::known.clear();
+  ::again = true;
+  rows(page);
+  ::again = false;
+  lay(page);
 }

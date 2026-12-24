@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 #include <format>
+#include <functional>
 
 #include <island/gui/nga.hpp>
 #include <island/gui/seat.hpp>
@@ -16,6 +17,7 @@ constexpr STRING::Hot SAID = "points chosen {}";
 
 struct Node {
   Whole stock = NONE, index = NONE;
+  auto operator<=>(const Node &) const = default;
 };
 
 auto gathered(const Vector<Whole> &rows) -> Vector<::Node> {
@@ -26,10 +28,9 @@ auto gathered(const Vector<Whole> &rows) -> Vector<::Node> {
     if (drawn[row].stock >= INVENTORY::held().stocks.size()) continue;
     nodes.push_back({drawn[row].stock, drawn[row].index});
   }
-  std::sort(
-    nodes.begin(), nodes.end(), [](const ::Node &one, const ::Node &other) {
-      return one.index > other.index;
-    });
+  std::ranges::sort(nodes, std::ranges::greater{});
+  const auto again = std::ranges::unique(nodes);
+  nodes.erase(again.begin(), again.end());
   return nodes;
 }
 

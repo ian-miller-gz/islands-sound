@@ -14,6 +14,15 @@ namespace {
 
 Whole voice = AUDIO::OUTPUT::NONE;
 Flag loaned = false;
+String wanted;
+
+auto routed(const Node &node) -> AUDIO::OUTPUT::Device {
+  const String &name = node.device.empty() ? wanted : node.device;
+  if (!name.empty())
+    for (const AUDIO::OUTPUT::Device &row : AUDIO::OUTPUT::GET::devices())
+      if (row.name == name) return row;
+  return {.name = node.device};
+}
 
 }  // namespace
 }  // namespace SOUND::RENDER::VOICE
@@ -36,13 +45,14 @@ void SOUND::RENDER::VOICE::claim() {
   clock = GRAPH::clock();
   if (clock.empty()) return;
   const Node &node = GRAPH::held().nodes[GRAPH::at(clock)];
-  width = CHANNELS;
-  for (const AUDIO::OUTPUT::Device &row : AUDIO::OUTPUT::GET::devices())
-    if (!node.device.empty() && row.name == node.device && row.channels != 0)
-      width = std::min(row.channels, AUDIO::LANES);
+  const AUDIO::OUTPUT::Device row = routed(node);
+  width = row.channels != 0 ? std::min(row.channels, AUDIO::LANES) : CHANNELS;
   lane = std::min(node.lane, width - 1);
-  granted = AUDIO::GET::report().granted;
-  voice = AUDIO::OUTPUT::create(RATE, width, node.device, pulled, nullptr);
+  const AUDIO::Report report = AUDIO::GET::report();
+  granted = report.granted;
+  ahead = report.rate == 0 ? granted : granted * RATE / report.rate;
+  PACE::clear(line);
+  voice = AUDIO::OUTPUT::create(RATE, width, row.name, pulled, nullptr);
 }
 
 void SOUND::RENDER::VOICE::drop() {
@@ -50,6 +60,14 @@ void SOUND::RENDER::VOICE::drop() {
   AUDIO::OUTPUT::remove(voice);
   voice = AUDIO::OUTPUT::NONE;
   TRANSPORT::detach();
+}
+
+void SOUND::RENDER::VOICE::prefer(const String &device) {
+  if (device == wanted) return;
+  wanted = device;
+  if (!standing()) return;
+  drop();
+  claim();
 }
 
 auto SOUND::RENDER::VOICE::buffer(Whole frames) -> Status {

@@ -6,6 +6,7 @@
 #include <island/gui/seat.hpp>
 
 #include "piano.hands.hpp"
+#include "piano.internal.hpp"
 
 namespace {
 using namespace SOUND;

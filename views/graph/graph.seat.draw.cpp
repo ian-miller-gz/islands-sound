@@ -13,27 +13,25 @@ using namespace SOUND::VIEWS::WIRED::SEAT;
 Map<GUI::Handle, Whole> shown, drawn, stirred;
 Map<GUI::Handle, String> pictured;
 Map<GUI::Handle, Whole> born;
-Map<GUI::Handle, Vector<Vector<GRAPH::Hearing>>> heard;
+using Heard = Vector<Vector<GRAPH::Hearing>>;
+Map<GUI::Handle, Heard> heard;
 Map<GUI::Handle, VIEWS::ATTENTION::Mark> marks;
 
-auto hearings() -> Vector<Vector<GRAPH::Hearing>> {
-  return GRAPH::heard(GRAPH::held().nodes, GRAPH::held().wires);
-}
-
-auto reseated(GUI::Handle page, Flag again, const String &track) -> Flag {
+auto reseated(
+  GUI::Handle page, Flag again, const String &track, const Heard &hearings)
+  -> Flag {
   return again || GRAPH::held().nodes.size() != ::shown[page] ||
          GRAPH::held().wires.size() != ::drawn[page] ||
          track != ::pictured[page] || GRAPH::counted() != ::stirred[page] ||
-         ::hearings() != ::heard[page] ||
-         VIEWS::WIRED::marked() != ::marks[page];
+         hearings != ::heard[page] || VIEWS::WIRED::marked() != ::marks[page];
 }
 
-void keep(GUI::Handle page, const String &track) {
+void keep(GUI::Handle page, const String &track, Heard hearings) {
   ::shown[page] = GRAPH::held().nodes.size();
   ::drawn[page] = GRAPH::held().wires.size();
   ::pictured[page] = track;
   ::stirred[page] = GRAPH::counted();
-  ::heard[page] = ::hearings();
+  ::heard[page] = std::move(hearings);
   ::marks[page] = VIEWS::WIRED::marked();
 }
 
@@ -72,10 +70,11 @@ void SOUND::VIEWS::WIRED::draw() {
   const Vector<Seen> seen = picture();
   const String track = steering();
   const Flag renewed = VIEWS::reborn(::born[page]);
-  const Flag moved = ::reseated(page, again, track);
+  ::Heard hearings = GRAPH::heard(GRAPH::held().nodes, GRAPH::held().wires);
+  const Flag moved = ::reseated(page, again, track, hearings);
   if (moved || renewed)
     SEAT::build(GRAPH::held().nodes.size(), seen, ::shown[page]);
-  ::keep(page, track);
+  ::keep(page, track, std::move(hearings));
   ::wear(page, seen);
   bound();
   follow(moved);

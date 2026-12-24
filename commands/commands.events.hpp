@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
-#include "commands.internal.hpp"
+#include "../commands.hpp"
 
 namespace SOUND::HISTORY::WORD {
 constexpr STRING::Hot EVENT = "event";

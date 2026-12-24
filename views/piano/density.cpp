@@ -8,6 +8,7 @@
 
 #include "piano.internal.hpp"
 #include "piano.notation.hpp"
+#include "piano.park.hpp"
 
 namespace {
 using namespace SOUND;
@@ -35,7 +36,7 @@ auto factor(const String &token) -> Float {
 
 auto SOUND::VIEWS::ROLL::GET::density() -> Float {
   if (!staffed()) return ::GRID;
-  const Float kept = faced().density;
+  const Float kept = seen().density;
   return kept == LANE::UNSET ? DENSITY::RESTING : ::clamped(kept);
 }
 
@@ -44,6 +45,7 @@ auto SOUND::VIEWS::ROLL::spread(const GUI::NGA::Wheel &turn) -> Flag {
   const Float was = GET::density();
   faced().density = ::clamped(was * std::pow(VIEWS::WHEEL::STEP, turn.turns));
   const Float by = GET::density() / was;
+  if (papered()) return true;
   bound();
   const GUI::Handle page = VIEWS::document();
   const GUI::NGA::Pan pan = GUI::NGA::GET::pan(page, board().c_str());

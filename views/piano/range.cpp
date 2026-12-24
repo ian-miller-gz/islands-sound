@@ -8,6 +8,8 @@
 #include "../views.flags.hpp"
 #include "piano.internal.hpp"
 #include "piano.paper.hpp"
+#include "piano.spans.hpp"
+#include "piano.washes.hpp"
 
 namespace {
 using namespace SOUND;
@@ -19,9 +21,8 @@ constexpr STRING::Hot INKED = "rangename";
 constexpr Float LETTER = 14.0f;
 constexpr Float INSET = 5.0f;
 constexpr Float PAD = 3.0f;
-constexpr Float UNDER = VIEWS::HOIST + PAD;
+auto under() -> Float { return VIEWS::HOIST + PAD; }
 constexpr Float NAMED = 180.0f;
-constexpr Float NORTH = 0.0f;
 
 VIEWS::Sided<Whole> stood;
 VIEWS::Sided<Whole> born;
@@ -53,7 +54,8 @@ void build(GUI::Handle page, Whole count) {
     GUI::set(page, id.c_str(), GUI::Depth{VIEWS::ROLL::LIT});
     const String name = id + "." + ::LETTERED;
     BOARDS::place(
-      page, id.c_str(), "label", name, {::INSET, ::UNDER}, {::NAMED, ::LETTER});
+      page, id.c_str(), "label", name, {::INSET, ::under()},
+      {::NAMED, ::LETTER});
     GUI::set(page, name.c_str(), GUI::Style{::INKED});
     GUI::set(page, name.c_str(), GUI::Size{::LETTER});
     GUI::set(page, name.c_str(), GUI::Depth{VIEWS::ROLL::CREST});
@@ -74,23 +76,24 @@ void SOUND::VIEWS::ROLL::SHED::range() {
 }
 
 void SOUND::VIEWS::ROLL::range() {
+  if (papered() && !MODE::editing()) return SHED::range();
   const GUI::Handle page = document();
   const Vector<Span> lit = spans();
   if (VIEWS::reborn(::born())) ::stood() = 0;
   if (lit.size() != ::stood()) ::build(page, lit.size());
   const String bed = ::ground();
+  const Float under = papered() ? ::under() / scaled() : ::under();
   for (Whole span = 0; span < lit.size(); ++span) {
     const String id = GUI::SAC::SEAT::named(bed.c_str(), span);
     const Vector<SYSTEMS::Piece> pieces =
       SYSTEMS::cut(lit[span].opens, lit[span].closes);
     const SYSTEMS::Piece &piece = pieces.front();
-    GUI::set(page, id.c_str(), GUI::Position{piece.from, piece.top + ::NORTH});
-    GUI::set(
-      page, id.c_str(), GUI::Extent{piece.to - piece.from, ROWS::deep()});
-    SYSTEMS::hung(page, id, pieces, {::GROUND, ROWS::deep()});
+    GUI::set(page, id.c_str(), GUI::Position{piece.from, piece.top});
+    GUI::set(page, id.c_str(), GUI::Extent{piece.to - piece.from, piece.deep});
+    SYSTEMS::hung(page, id, pieces, {::GROUND});
     const String name = id + "." + ::LETTERED;
     GUI::set(page, name.c_str(), GUI::Text{lit[span].name});
-    GUI::set(page, name.c_str(), GUI::Position{::held(lit[span]), ::UNDER});
+    GUI::set(page, name.c_str(), GUI::Position{::held(lit[span]), under});
   }
   PAPER::range({bed, lit.size(), ::GROUND});
 }

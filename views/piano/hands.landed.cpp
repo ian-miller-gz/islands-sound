@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <set>
+
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../score.hpp"
 #include "piano.acts.hpp"
+#include "piano.ledger.hpp"
 
 namespace {
 using namespace SOUND;
@@ -29,6 +33,7 @@ auto noted(const ROLL::Pip &pip) -> const Note * {
 void wrote(const ::Fall &fall, STRING::Hot act, Vector<ROLL::Pip> &following) {
   Score score = INVENTORY::held().stocks[fall.stock].score;
   const Vector<Whole> landed = SCORE::land(score, fall.landings);
+  if (landed.empty()) return;
   VIEWS::ROLL::took(fall.stock);
   INVENTORY::score(fall.stock, score);
   HISTORY::wrote(act, fall.stock, INVENTORY::held().stocks[fall.stock]);
@@ -45,6 +50,14 @@ auto SOUND::VIEWS::ROLL::seated(GUI::Handle page) -> Vector<Pip> {
     if (row < drawn.size() && ::noted(drawn[row]) != nullptr)
       pips.push_back(drawn[row]);
   return pips;
+}
+
+auto SOUND::VIEWS::ROLL::once(const Vector<Pip> &pips) -> Vector<Pip> {
+  std::set<std::pair<Whole, Whole>> met;
+  Vector<Pip> kept;
+  for (const Pip &pip : pips)
+    if (met.emplace(pip.stock, pip.index).second) kept.push_back(pip);
+  return kept;
 }
 
 void SOUND::VIEWS::ROLL::landed(

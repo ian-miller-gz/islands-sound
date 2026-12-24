@@ -32,7 +32,7 @@ auto key(Whole n, STRING::Hot leaf) -> String {
   return KEPT::join(::MAP, n, leaf);
 }
 
-auto read(const FIELDS::Map &face, Whole n, Binding &binding) -> Flag {
+auto fetched(const FIELDS::Map &face, Whole n, Binding &binding) -> Flag {
   return KEPT::text(face, ::key(n, ::NODE), binding.address.node) &&
          KEPT::number(face, ::key(n, ::PARAMETER), binding.address.parameter) &&
          KEPT::number(face, ::key(n, ::NUMBER), binding.number) &&
@@ -74,7 +74,7 @@ void SOUND::VIEWS::RACK::restore(const FIELDS::Map &face) {
   ::skipped.clear();
   for (Whole n = 0; n < count; ++n) {
     Binding binding;
-    if (!::read(face, n, binding)) continue;
+    if (!::fetched(face, n, binding)) continue;
     binding.pickup = ::picked(face, n);
     KEPT::text(face, ::key(n, ::DEVICE), binding.device);
     (::standing(binding) ? bindings : ::skipped).push_back(binding);
@@ -84,7 +84,8 @@ void SOUND::VIEWS::RACK::restore(const FIELDS::Map &face) {
 
 void SOUND::VIEWS::RACK::skipped(SHELL::Session &session) {
   for (const Binding &binding : ::skipped)
-    session.print(std::format(
-      "skipped {} {} cc {}", binding.address.node, binding.address.parameter,
-      binding.number));
+    session.print(
+      std::format(
+        "skipped {} {} cc {}", binding.address.node, binding.address.parameter,
+        binding.number));
 }

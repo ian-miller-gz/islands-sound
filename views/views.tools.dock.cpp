@@ -11,7 +11,8 @@ using VIEWS::SPLIT::MAIN;
 
 constexpr STRING::Hot DOCK = "tools.dock";
 constexpr STRING::Hot LIT = "selected";
-constexpr Float AIR = 8.0f;
+const CONSTANTS::Constant AIR{
+  "tools.dock.gap", "Gap beside docked tools", 8.0f, 0.0f, 40.0f};
 constexpr Float FLUSH = 0.0f;
 constexpr STRING::Hot ROWS[] = {
   MAIN,
@@ -32,7 +33,7 @@ struct Field {
 
 VIEWS::WINDOWS::Each<Field> fields;
 
-void read(GUI::Handle page) {
+void fetched(GUI::Handle page) {
   ::Field &field = ::fields();
   for (Whole row = 0; row < ::COUNT; ++row)
     field.margins[row] = GUI::GET::extent(page, ::ROWS[row]).w;
@@ -70,9 +71,16 @@ void SOUND::VIEWS::TOOLS::dock(Flag on) {
   ::fields().laid = false;
 }
 
+void SOUND::VIEWS::TOOLS::widen(GUI::Handle page, Float width) {
+  if (GUI::GET::extent(page, PALETTE).w == width) return;
+  for (STRING::Hot id : {PALETTE, HANDLE})
+    GUI::set(page, id, GUI::Extent{width, GUI::GET::extent(page, id).h});
+  ::fields().laid = false;
+}
+
 void SOUND::VIEWS::TOOLS::hold(GUI::Handle page) {
   ::Field &field = ::fields();
-  if (reborn(field.born) || !field.known) ::read(page);
+  if (reborn(field.born) || !field.known) ::fetched(page);
   if (GUI::GET::clicked(page, ::DOCK)) dock(!field.docked);
   if (!field.laid) ::laid(page);
   if (!field.docked) return;

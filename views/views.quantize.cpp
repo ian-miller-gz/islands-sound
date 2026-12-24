@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "../commands.hpp"
 #include "views.quantize.hpp"
 
 namespace {
@@ -14,11 +13,11 @@ auto SOUND::VIEWS::GRID::state(Reader reader) -> Flag {
   return true;
 }
 
-auto SOUND::VIEWS::GET::grid() -> Whole {
-  return ::reader == nullptr ? 0 : ::reader();
+auto SOUND::VIEWS::GET::grid() -> COMMANDS::Grid {
+  return ::reader == nullptr ? COMMANDS::Grid{} : ::reader();
 }
 
-auto SOUND::VIEWS::quantized(
-  Whole track, Whole lane, Whole placement, Float sense) -> Whole {
-  return COMMANDS::quantized(track, lane, placement, GET::grid(), sense);
+void SOUND::VIEWS::quantized(
+  Whole track, Whole lane, Whole placement, Float sense) {
+  COMMANDS::AWAIT::quantize({track, lane, placement}, GET::grid(), sense);
 }

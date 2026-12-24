@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <cstdlib>
 #include <format>
 
+#include "../commands.hpp"
 #include "../transport.hpp"
-#include "commands.internal.hpp"
+#include "commands.transport.hpp"
 
 namespace {
 using namespace SOUND;
@@ -18,9 +18,10 @@ void refused(SHELL::Session &session, const String &what) {
 auto split(const String &word, Metre &row) -> Flag {
   const auto slash = word.find('/');
   if (slash == String::npos) return false;
-  row.numerator = Whole(std::strtoul(word.c_str(), nullptr, 10));
-  row.denominator = Whole(std::strtoul(word.c_str() + slash + 1, nullptr, 10));
-  return row.numerator > 0 && row.denominator > 0;
+  row.numerator = COMMANDS::counted(word.substr(0, slash));
+  row.denominator = COMMANDS::counted(word.substr(slash + 1));
+  return row.numerator > 0 && row.numerator != NONE && row.denominator > 0 &&
+         row.denominator != NONE;
 }
 
 void listed(SHELL::Session &session) {
@@ -34,8 +35,7 @@ void listed(SHELL::Session &session) {
 auto SOUND::COMMANDS::asked(const SHELL::Session &session) -> Asked {
   Asked ask{.words = Whole(session.arguments.size())};
   if (ask.words > 2 && session.arguments[ask.words - 2] == ::PLACE) {
-    ask.at = Whole(
-      std::strtoul(session.arguments[ask.words - 1].c_str(), nullptr, 10));
+    ask.at = counted(session.arguments[ask.words - 1]);
     ask.placed = true;
     ask.words -= 2;
   }
@@ -45,6 +45,7 @@ auto SOUND::COMMANDS::asked(const SHELL::Session &session) -> Asked {
 
 void SOUND::COMMANDS::metre(SHELL::Session &session) {
   const Asked ask = asked(session);
+  if (ask.placed && !numbered(session, ask.words + 1)) return;
   Metre row{ask.at};
   if (ask.off && !metred(ask.at))
     return ::refused(session, std::format("no row at {}", ask.at));

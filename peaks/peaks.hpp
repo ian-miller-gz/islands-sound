@@ -4,7 +4,8 @@
 
 namespace SOUND::PEAKS {
 
-constexpr Whole GRAIN = 256;
+constexpr Whole GRAIN = 64;
+constexpr Whole STEP = 16;
 
 struct Peak {
   Float least = 0.0f, most = 0.0f;
@@ -13,12 +14,18 @@ struct Peak {
 };
 
 struct Level {
-  Vector<Peak> grains;
+  Vector<Vector<Peak>> tiers;
 };
 
 auto level(const Take &take) -> Level;
 
 auto peak(const Take &take, const Level &level, Whole from, Whole frames)
+  -> Peak;
+
+auto exact(const Take &take, const Level &level, Whole from, Whole frames)
+  -> Peak;
+
+auto joined(const Peak &one, Whole first, const Peak &two, Whole second)
   -> Peak;
 
 namespace GET {

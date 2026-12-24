@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
+
 #include "timeline.internal.hpp"
 
 namespace {
@@ -19,14 +21,20 @@ auto same(const Clip &one, const Clip &two) -> Flag {
 
 }  // namespace
 
-void SOUND::TIMELINE::spare(Whole track, Whole lane, const Clip &clip) {
-  if (Vector<Clip> *held = ::outtakes(track, lane); held != nullptr)
-    held->push_back(clip);
-}
-
-void SOUND::TIMELINE::unspare(Whole track, Whole lane, const Clip &clip) {
+void SOUND::TIMELINE::spare(
+  Whole track, Whole lane, const Clip &clip, Whole seat) {
   Vector<Clip> *held = ::outtakes(track, lane);
   if (held == nullptr) return;
+  const Whole at = std::min(seat, Whole(held->size()));
+  held->insert(held->begin() + Integer(at), clip);
+}
+
+void SOUND::TIMELINE::unspare(
+  Whole track, Whole lane, const Clip &clip, Whole seat) {
+  Vector<Clip> *held = ::outtakes(track, lane);
+  if (held == nullptr) return;
+  if (seat < held->size() && ::same((*held)[seat], clip))
+    return (void)held->erase(held->begin() + Integer(seat));
   for (Whole at = held->size(); at > 0; --at)
     if (::same((*held)[at - 1], clip))
       return (void)held->erase(held->begin() + Integer(at - 1));

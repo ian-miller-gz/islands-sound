@@ -6,8 +6,8 @@
 #include "../score.hpp"
 #include "trace/trace.face.hpp"
 #include "views.crumbs.hpp"
-#include "views.internal.hpp"
 #include "views.letters.hpp"
+#include "views.tooltips.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,18 +16,22 @@ constexpr Whole DOORS = 4;
 constexpr Float LETTER = 13.0f;
 constexpr Float HALVED = 2.0f;
 constexpr STRING::Hot CUT = "…";
+constexpr STRING::Hot AIMED = "views.crumbs.3";
 
-auto said(Whole region) -> Vector<String> {
-  if (VIEWS::CRUMBS::read(region).empty()) return {};
-  Vector<String> parts = VIEWS::TRACE::crumbs(region);
+auto apart(Vector<String> parts) -> Vector<String> {
   for (Whole part = 0; part + 1 < parts.size(); ++part)
     parts[part] += VIEWS::CRUMBS::APART;
   return parts;
 }
 
-auto fitted(const Vector<String> &parts, Float room) -> Vector<String> {
+auto joined(const Vector<String> &parts) -> String {
   String whole;
   for (const String &part : parts) whole += part;
+  return whole;
+}
+
+auto fitted(const Vector<String> &parts, Float room) -> Vector<String> {
+  const String whole = ::joined(parts);
   const String line = VIEWS::LETTERS::cropped(whole, room, ::LETTER);
   if (line == whole) return parts;
   if (line.empty()) return {};
@@ -58,12 +62,14 @@ void seated(
 }  // namespace
 
 void SOUND::VIEWS::CRUMBS::doors(
-  GUI::Handle page, STRING::Hot strip, Whole region) {
-  const Vector<String> parts = ::said(region);
-  const Float room = GUI::GET::measured(page, strip).w -
-                     ::HALVED * GUI::GET::pad(page, strip);
+  GUI::Handle page, STRING::Hot strip, const Vector<String> &crumbs,
+  Whole region) {
+  const Vector<String> parts = ::apart(crumbs);
+  const Float room =
+    GUI::GET::measured(page, strip).w - ::HALVED * GUI::GET::pad(page, strip);
   const Vector<String> texts = ::fitted(parts, room);
-  const String whole = texts == parts ? String() : CRUMBS::read(region);
+  const String whole = texts == parts ? String() : ::joined(parts);
+  const Whole aimed = TRACE::aimed(region);
   const GUI::Position base = GUI::GET::position(page, strip);
   const Float deep = GUI::GET::extent(page, strip).h;
   Float run = 0.0f;
@@ -74,7 +80,8 @@ void SOUND::VIEWS::CRUMBS::doors(
     GUI::set(page, id.c_str(), GUI::Visibility{part < texts.size()});
     if (part >= texts.size()) continue;
     ::seated(page, id, texts[part], {at, base.y}, deep);
-    GUI::TIP::note(page, id.c_str(), whole);
+    const Flag told = whole.empty() && part == aimed;
+    GUI::TIP::note(page, id.c_str(), told ? TOOLTIPS::filled(::AIMED) : whole);
     at += ::wide(texts[part]);
     if (GUI::GET::clicked(page, id.c_str())) TRACE::enter(region, part);
   }

@@ -2,6 +2,7 @@
 #include <island/gui/nga.hpp>
 
 #include "arrangement.internal.hpp"
+#include "minimap.hpp"
 
 namespace {
 using namespace SOUND;
@@ -25,7 +26,7 @@ void SOUND::VIEWS::ARRANGEMENT::slider() {
   const Float wide = window();
   if (scale <= ::ORIGIN || wide <= ::ORIGIN) return;
   const Float west = GUI::NGA::GET::pan(page, over.c_str()).x;
-  const Float field = GUI::NGA::GET::pan(page, board().c_str()).x;
+  const Float field = AXIS::west(axis());
   const Float deep = GUI::GET::measured(page, over.c_str()).h;
   GUI::set(page, id.c_str(), GUI::Position{(field - west) * scale, ::ORIGIN});
   GUI::set(page, id.c_str(), GUI::Extent{wide * scale, deep});

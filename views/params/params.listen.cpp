@@ -21,7 +21,6 @@ constexpr STRING::Hot NOTICE = "params.notice";
 constexpr STRING::Hot CLOSE = "params.listen.close";
 constexpr STRING::Hot CANCEL = "params.listen.cancel";
 constexpr STRING::Hot HEARD = "params.listen.held.heard";
-constexpr Whole COUNTED = 1;
 constexpr STRING::Hot LISTENING = "listening";
 constexpr STRING::Hot REFUSED = "refused";
 constexpr STRING::Hot DEAF = "params.notice.deaf";
@@ -37,15 +36,13 @@ constexpr auto LOOKS = std::to_array<Look>(
 
 auto named(const Address &listen) -> String {
   if (listen.node.empty()) return {};
-  return std::format(
-    "{} {}", VIEWS::named(listen.node),
-    RACK::titled({listen.node, listen.parameter}));
+  return std::format("{} {}", VIEWS::named(listen.node), RACK::titled(listen));
 }
 
 auto held(const Address &listen) -> String {
   const CONTROL::MAP::Binding binding = CONTROL::MAP::bound(listen);
   if (listen.node.empty() || binding.number == NONE) return {};
-  return TEXT::fill(::HEARD, binding.number, binding.channel + ::COUNTED);
+  return TEXT::fill(::HEARD, binding.number, RACK::tuned(binding.channel));
 }
 
 auto shown(const Address &listen) -> Flag {
@@ -53,7 +50,7 @@ auto shown(const Address &listen) -> Flag {
 }
 
 auto warned(const Address &listen) -> Flag {
-  return ::shown(listen) && RACK::deaf({listen.node, listen.parameter});
+  return ::shown(listen) && RACK::deaf(listen);
 }
 
 void show(GUI::Handle page) {

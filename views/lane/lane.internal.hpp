@@ -4,7 +4,8 @@
 
 #include "../views.hpp"
 #include "../views.tools.hpp"
-#include "lane.face.hpp"
+#include "lane.kept.hpp"
+#include "lane.scope.hpp"
 
 namespace SOUND::ARRANGEMENT {
 
@@ -41,13 +42,21 @@ void minimap(SHELL::Session &session);
 
 void slider();
 
+void fitted(GUI::Handle page, const String &id, const Overview &read);
+
 void strolled(GUI::Handle page, const String &id);
+
+void dashed(
+  GUI::Handle page, const String &bed, const Overview &read, Float scale,
+  Flag fresh);
 
 auto stored() -> Mark &;
 
 auto records() -> std::deque<Face> &;
 
 auto owns(const Face &one, const SOUND::ARRANGEMENT::Track &track) -> Flag;
+
+void migrate(const FIELDS::Map &face, Whole n, Face &one);
 
 void keep(FIELDS::Map &face, Whole n, Face &one);
 
@@ -62,16 +71,6 @@ void swap(Whole kind);
 void record();
 
 void forget();
-
-void settle();
-
-auto scoped(const Face &one) -> Whole;
-
-void unpin();
-
-void unpin(const Face &one);
-
-auto visited(const Face &one) -> Flag;
 
 auto held() -> Face *;
 

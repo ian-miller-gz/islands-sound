@@ -2,8 +2,7 @@
 #include <algorithm>
 #include <utility>
 
-#include <threads.hpp>
-
+#include "../baton.hpp"
 #include "../render.hpp"
 #include "master.internal.hpp"
 
@@ -20,7 +19,7 @@ struct Run {
 
 Run run;
 THREADS::Shared<Whole> made{0};
-THREADS::Signal finished{THREADS::EMPTY};
+Baton finished{.back = THREADS::Signal{THREADS::EMPTY}, .given = false};
 THREADS::Worker worker;
 Flag stands = false;
 
@@ -45,7 +44,7 @@ void render(THREADS::Token token) {
     at = RENDER::after(walk, span);
     ::made.store(done + span);
   }
-  ::finished.release();
+  BATON::pass(::finished);
 }
 
 }  // namespace
@@ -56,7 +55,7 @@ auto SOUND::MASTER::JOB::begin(
   if (::stands || RENDER::VOICE::standing() || sources.empty()) return false;
   for (const Source &source : sources)
     if (GRAPH::at(source.node) == NONE) return false;
-  readied();
+  readied(from);
   ::run = {sources, from, frames, tempos, {}, true};
   ::made.store(0);
   RENDER::VOICE::lend(true);
@@ -64,8 +63,6 @@ auto SOUND::MASTER::JOB::begin(
   ::worker = THREADS::Worker(::render);
   return true;
 }
-
-auto SOUND::MASTER::JOB::standing() -> Flag { return ::stands; }
 
 auto SOUND::MASTER::JOB::made() -> Whole { return ::made.load(); }
 
@@ -75,7 +72,7 @@ void SOUND::MASTER::JOB::cancel() {
 
 auto SOUND::MASTER::JOB::ended(Vector<Vector<Float>> &lanes, Flag &whole)
   -> Flag {
-  if (!::stands || !::finished.try_acquire()) return false;
+  if (!::stands || !BATON::taken(::finished)) return false;
   ::worker.join();
   lanes = std::move(::run.lanes);
   whole = ::run.whole;
@@ -88,7 +85,7 @@ auto SOUND::MASTER::JOB::ended(Vector<Vector<Float>> &lanes, Flag &whole)
 void SOUND::MASTER::JOB::close() {
   if (!::stands) return;
   ::worker.request_stop();
-  ::finished.acquire();
+  BATON::wait(::finished);
   ::worker.join();
   ::run = {};
   RENDER::VOICE::lend(false);

@@ -18,7 +18,7 @@ auto attended() -> Whole;
 
 auto walked() -> Vector<GRAPH::TRACE::Step>;
 
-void aimed(GUI::Handle page);
+void aimed(GUI::Handle page, const Vector<GRAPH::TRACE::Step> &steps);
 void aimed(SHELL::Session &session);
 
 void turned(GUI::Handle page);
@@ -44,6 +44,8 @@ auto adding() -> Whole;
 void lanes();
 
 void routes(GUI::Handle page, const String &cell, Whole track, Whole lane);
+
+void named(GUI::Handle page, const String &cell, Whole track, Whole lane);
 
 void rested(GUI::Handle page, const String &cell, Whole kind);
 

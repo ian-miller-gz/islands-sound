@@ -6,8 +6,9 @@
 #include "../../control.hpp"
 #include "../../graph.hpp"
 #include "../views.attention.hpp"
+#include "../views.refusals.hpp"
 #include "../views.split.regions.hpp"
-#include "graph.internal.hpp"
+#include "graph.pick.hpp"
 
 namespace SOUND::VIEWS::WIRED {
 namespace {
@@ -25,11 +26,8 @@ auto upper() -> VIEWS::ATTENTION::Slot & {
   return VIEWS::ATTENTION::get(VIEWS::ATTENTION::held(VIEWS::SPLIT::UPPER));
 }
 
-void open(const String &node) {
-  if (node.empty() || GRAPH::offered(node) == nullptr) return;
-  VIEWS::ATTENTION::aim(node);
-  VIEWS::ATTENTION::aim(upper(), node);
-  VIEWS::choose("params");
+auto device(const String &node) -> Flag {
+  return !GRAPH::rooted(node) && GRAPH::offered(node) != nullptr;
 }
 
 auto standing(Whole row) -> String {
@@ -45,7 +43,8 @@ void knobbed(GUI::Handle page, Whole row, const Node &node) {
       continue;
     const STRING::Hot refused =
       COMMANDS::bypassed(node.name, out, !node.outs[out].bypassed);
-    GUI::set(page, VIEWS::WIRED::NOTICE, GUI::Text{refused});
+    GUI::set(
+      page, VIEWS::WIRED::NOTICE, GUI::Text{VIEWS::REFUSALS::said(refused)});
   }
 }
 
@@ -67,11 +66,18 @@ void followed(GUI::Handle page) {
   if (row == marks().row) return;
   marks().row = row;
   const String node = standing(row);
-  if (node.empty() || GRAPH::offered(node) == nullptr) return;
+  if (!device(node)) return;
   VIEWS::ATTENTION::aim(node);
 }
 
 }  // namespace
+
+void open(const String &node) {
+  if (!device(node)) return;
+  VIEWS::ATTENTION::aim(node);
+  VIEWS::ATTENTION::aim(upper(), node);
+  VIEWS::choose("params");
+}
 
 void acts() {
   if (browsing()) return;
@@ -83,6 +89,7 @@ void acts() {
     if (GUI::GET::clicked(page, face(row).c_str())) open(node);
     knobbed(page, row, GRAPH::held().nodes[row]);
   }
+  picked(page);
   opened(page);
   followed(page);
 }

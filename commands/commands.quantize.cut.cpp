@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <cmath>
 
 #include "../inventory.hpp"
 #include "../onset.hpp"
 #include "../timeline.hpp"
+#include "../transport.hpp"
 #include "commands.quantize.hpp"
 
 namespace {
@@ -25,9 +25,10 @@ auto cuts(const Clip &clip, Float sense) -> Vector<Whole> {
 }
 
 auto sourced(const Clip &clip, Whole opens) -> Whole {
-  const Whole moved = Whole(std::lround(Float(opens) / clip.ratio));
-  const Whole length = INVENTORY::length(INVENTORY::held().stocks[clip.stock]);
-  return length == 0 ? clip.from + moved : (clip.from + moved) % length;
+  const Whole carried =
+    INVENTORY::carried(INVENTORY::held().stocks[clip.stock]);
+  const Whole from = TIMELINE::RATIO::advanced(clip, carried, Integer(opens));
+  return carried == 0 ? from : from % carried;
 }
 
 auto piece(const Clip &clip, Whole opens, Whole closes) -> Clip {
@@ -40,8 +41,11 @@ auto piece(const Clip &clip, Whole opens, Whole closes) -> Clip {
   return one;
 }
 
-auto snapped(Whole at, Whole grid) -> Whole {
-  return (at + grid / ::HALVED) / grid * grid;
+auto snapped(Whole at, const COMMANDS::Grid &grid) -> Whole {
+  if (grid.pulses != 0)
+    return TRANSPORT::framed(
+      TRANSPORT::snapped(TRANSPORT::pulsed(at), grid.pulses));
+  return (at + grid.frames / ::HALVED) / grid.frames * grid.frames;
 }
 
 void met(Vector<Clip> &pieces, const Clip &one) {
@@ -54,10 +58,10 @@ void met(Vector<Clip> &pieces, const Clip &one) {
 
 }  // namespace
 
-auto SOUND::COMMANDS::QUANTIZE::cut(const Clip &clip, Whole grid, Float sense)
-  -> Vector<Clip> {
+auto SOUND::COMMANDS::QUANTIZE::cut(
+  const Clip &clip, const Grid &grid, Float sense) -> Vector<Clip> {
   const Vector<Whole> offsets = ::cuts(clip, sense);
-  if (offsets.empty() || grid == 0) return {};
+  if (offsets.empty() || (grid.pulses == 0 && grid.frames == 0)) return {};
   Vector<Clip> pieces;
   Whole opens = 0;
   for (Whole at = 0; at <= offsets.size(); ++at) {

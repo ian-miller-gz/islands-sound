@@ -1,23 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../score.hpp"
+#include "../../text.hpp"
 #include "../../transport.hpp"
-#include "../views.internal.hpp"
+#include "../views.changes.hpp"
+#include "piano.doors.hpp"
 #include "piano.internal.hpp"
+#include "piano.keys.hpp"
 #include "piano.notation.hpp"
 
 namespace {
 using namespace SOUND;
+namespace CHANGES = SOUND::VIEWS::CHANGES;
 
-constexpr STRING::Hot TONICS = "piano.tonic";
-constexpr STRING::Hot SCALES = "piano.scale";
+constexpr STRING::Hot TONICS = "piano.tonic", SCALES = "piano.scale";
 constexpr STRING::Hot RESTING = "menu.scale.off";
 constexpr STRING::Hot TONE = "menu.tonic.hint", GAMUT = "menu.scale.hint";
-constexpr STRING::Hot FIRST = "major";
+constexpr STRING::Hot FIRST = "major", FORCE = "piano.bench.key",
+                      NONESUCH = "piano.bench.key.none";
 
 auto standing(const Key &key) -> Flag {
   return SCORE::degree(key, key.tonic) != NONE;
+}
+
+auto worded(const Key &key) -> String {
+  return ::standing(key) ? SCORE::named(key) : TEXT::get(::NONESUCH);
+}
+
+auto gamut(const Key &held) -> String {
+  return ::standing(held) ? held.scale : String(::FIRST);
 }
 
 auto section() -> Key { return TRANSPORT::keyed(VIEWS::ROLL::marked()); }
@@ -29,18 +39,22 @@ void raise(
   VIEWS::MENU::tips(lines);
 }
 
+auto tonics(const Key &held) -> Vector<String> {
+  Vector<String> rows;
+  for (Whole tonic = 0; tonic < CLASSES; ++tonic)
+    rows.push_back(SCORE::classed({held.at, tonic, ::gamut(held)}, tonic));
+  return rows;
+}
+
 void tonics(GUI::Handle page) {
   const Whole row = VIEWS::MENU::taken(::TONICS);
   if (row != NONE && row < CLASSES) {
     const Key held = ::section();
-    TRANSPORT::key(
-      held.at, row, ::standing(held) ? held.scale : String(::FIRST));
+    CHANGES::written({held.at, row, ::gamut(held)});
   }
   if (!GUI::GET::clicked(page, VIEWS::ROLL::TONIC)) return;
-  Vector<String> rows;
-  for (Whole tonic = 0; tonic < CLASSES; ++tonic)
-    rows.push_back(String(SCORE::classed(tonic)));
-  ::raise(VIEWS::ROLL::TONIC, ::TONICS, rows, {TEXT::get(::TONE)});
+  ::raise(
+    VIEWS::ROLL::TONIC, ::TONICS, ::tonics(::section()), {TEXT::get(::TONE)});
 }
 
 void scales(GUI::Handle page) {
@@ -48,8 +62,9 @@ void scales(GUI::Handle page) {
   const Whole row = VIEWS::MENU::taken(::SCALES);
   if (row != NONE && row <= names.size()) {
     const Key held = ::section();
-    TRANSPORT::key(
-      held.at, held.tonic, row < names.size() ? String(names[row]) : String());
+    CHANGES::written(
+      {held.at, held.tonic,
+       row < names.size() ? String(names[row]) : String()});
   }
   if (!GUI::GET::clicked(page, VIEWS::ROLL::SCALE)) return;
   Vector<String> rows;
@@ -70,18 +85,9 @@ void SOUND::VIEWS::ROLL::doors() {
   ::scales(page);
   const Key held = ::section();
   GUI::set(
-    page, VIEWS::ROLL::TONIC, GUI::Text{String(SCORE::classed(held.tonic))});
+    page, VIEWS::ROLL::TONIC, GUI::Text{SCORE::classed(held, held.tonic)});
   GUI::set(
     page, VIEWS::ROLL::SCALE,
     GUI::Text{::standing(held) ? held.scale : TEXT::get(::RESTING)});
-}
-
-void SOUND::VIEWS::ROLL::doors(SHELL::Session &session) {
-  const GUI::Handle page = TOOLS::page();
-  notate(session);
-  if (GET::notation() != TONAL) return;
-  session.print(
-    std::format(
-      "bench key {} {}", String(GUI::GET::text(page, VIEWS::ROLL::TONIC)),
-      String(GUI::GET::text(page, VIEWS::ROLL::SCALE))));
+  GUI::set(page, ::FORCE, GUI::Text{::worded(held)});
 }

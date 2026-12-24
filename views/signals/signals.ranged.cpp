@@ -35,6 +35,13 @@ auto SOUND::VIEWS::SIGNALS::ranged() -> Range {
   return {.least = published.least, .most = published.most, .bound = true};
 }
 
+auto SOUND::VIEWS::SIGNALS::choices() -> Vector<String> {
+  AUDIO::PLUGIN::Control published;
+  if (!::describes(published) || published.steps == 0) return {};
+  if (published.labels.size() == published.steps + 1) return published.labels;
+  return {};
+}
+
 auto SOUND::VIEWS::SIGNALS::unit() -> String {
   AUDIO::PLUGIN::Control published;
   return ::describes(published) ? published.unit : String();

@@ -2,8 +2,9 @@
 #include <format>
 
 #include "../views.quantize.hpp"
+#include "../views.tools.hpp"
 #include "../views.warp.hpp"
-#include "arrangement.internal.hpp"
+#include "ruler.internal.hpp"
 
 namespace {
 using namespace SOUND;
@@ -14,15 +15,18 @@ constexpr STRING::Hot PLAIN = "icon";
 
 VIEWS::WINDOWS::Each<Flag> standing{true};
 
-auto grid() -> Whole {
-  return ::standing() ? VIEWS::ARRANGEMENT::rung().span : 0;
+auto grid() -> COMMANDS::Grid {
+  if (!::standing()) return {};
+  return {
+    .pulses = VIEWS::ARRANGEMENT::step(),
+    .frames = VIEWS::ARRANGEMENT::rung().span};
 }
 
 [[maybe_unused]] const Flag stated = VIEWS::GRID::state(::grid);
 
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGEMENT::snapped() -> Flag { return ::standing(); }
+auto SOUND::VIEWS::ARRANGEMENT::gridded() -> Flag { return ::standing(); }
 
 auto SOUND::VIEWS::ARRANGEMENT::snapping() -> Flag {
   return ::standing() && !GUI::GET::chorded(VIEWS::document()).alt;

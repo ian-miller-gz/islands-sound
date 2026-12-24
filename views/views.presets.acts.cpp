@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../commands.hpp"
 #include "../text.hpp"
+#include "views.file.hpp"
 #include "views.presets.hpp"
+#include "views.refusals.hpp"
 
 namespace {
 using namespace SOUND;
@@ -13,6 +15,10 @@ constexpr STRING::Hot LOADED = "preset.note.loaded";
 constexpr STRING::Hot DELETED = "preset.note.deleted";
 
 Vector<String> held;
+
+auto refused(const COMMANDS::Answer &told) -> String {
+  return told.notice.empty() ? VIEWS::REFUSALS::said(told.line) : told.notice;
+}
 
 }  // namespace
 
@@ -26,9 +32,9 @@ void SOUND::VIEWS::PRESETS::listed(
 }
 
 void SOUND::VIEWS::PRESETS::kept(GUI::Handle page, const String &node) {
-  const String name = GUI::GET::text(page, NAME);
-  const STRING::Hot refused = PLUG::keep(node, name);
-  if (refused[0] != '\0') return void(GUI::set(page, NOTE, GUI::Text{refused}));
+  const String name = FILE::trimmed(GUI::GET::text(page, NAME));
+  const COMMANDS::Answer told = PLUG::keep(node, name);
+  if (!told.done) return void(GUI::set(page, NOTE, GUI::Text{::refused(told)}));
   listed(page, node, TEXT::fill(::SAVED, name));
 }
 
@@ -36,7 +42,9 @@ void SOUND::VIEWS::PRESETS::taken(
   GUI::Handle page, const String &node, const String &name) {
   const STRING::Hot refused = PLUG::load(node, name);
   GUI::set(page, NAME, GUI::Text{name});
-  listed(page, node, refused[0] != '\0' ? refused : TEXT::fill(::LOADED, name));
+  listed(
+    page, node,
+    refused[0] != '\0' ? REFUSALS::said(refused) : TEXT::fill(::LOADED, name));
 }
 
 void SOUND::VIEWS::PRESETS::shed(

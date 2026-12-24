@@ -2,7 +2,7 @@
 #include <format>
 
 #include "../../kind.hpp"
-#include "../views.internal.hpp"
+#include "../views.cycle.hpp"
 #include "signals.bend.hpp"
 #include "signals.events.hpp"
 #include "signals.overridden.hpp"

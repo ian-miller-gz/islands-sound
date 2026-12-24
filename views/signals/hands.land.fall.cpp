@@ -13,9 +13,8 @@ using VIEWS::SIGNALS::Point;
 using VIEWS::SIGNALS::Shift;
 
 auto framed(Float x) -> Whole {
-  const Float at = (x + VIEWS::SIGNALS::wide() * VIEWS::SIGNALS::HALF) *
-                   Float(VIEWS::SIGNALS::GRAIN);
-  return at <= 0.0f ? 0 : Whole(at);
+  return VIEWS::SIGNALS::framed(
+    x + VIEWS::SIGNALS::wide() * VIEWS::SIGNALS::HALF);
 }
 
 auto crossed(const Point &point) -> Integer {
@@ -30,8 +29,14 @@ auto moved(Whole at, Integer by) -> Whole {
   return wanted <= 0 ? 0 : Whole(wanted);
 }
 
+auto held(const Vector<Fall> &falls, const Point &point) -> Flag {
+  return std::ranges::any_of(falls, [&point](const Fall &one) {
+    return one.stock == point.stock && one.index == point.index;
+  });
+}
+
 void fell(Vector<Fall> &falls, const Point &point, const Shift &shift) {
-  if (point.index == NONE) return;
+  if (point.index == NONE || ::held(falls, point)) return;
   const VIEWS::SIGNALS::Row standing =
     VIEWS::SIGNALS::row(point.stock, point.index);
   if (standing.at == NONE) return;

@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
-
 #include "../../commands.hpp"
 #include "../../graph.hpp"
 #include "../../timeline.hpp"
@@ -11,7 +9,6 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot MAKE = "tracks.make";
-constexpr STRING::Hot STEM = "track";
 constexpr STRING::Hot DOOMED = "tracks.shed";
 constexpr STRING::Hot HEAD = "ask.shed.head", NOTE = "ask.shed.note";
 constexpr STRING::Hot DELETES = "ask.shed.delete", CANCELS = "ask.shed.cancel";
@@ -23,13 +20,6 @@ struct Doomed {
 };
 
 Doomed doomed;
-
-auto fresh() -> String {
-  const Vector<ARRANGEMENT::Track> &tracks = TIMELINE::held().tracks;
-  Whole count = 0;
-  for (const ARRANGEMENT::Track &track : tracks) count += track.bus ? 0 : 1;
-  return VIEWS::TRACKS::unique(std::format("{}{}", ::STEM, count + 1), NONE);
-}
 
 auto laden(Whole track) -> Whole {
   Whole clips = 0;
@@ -85,9 +75,5 @@ void SOUND::VIEWS::TRACKS::shed(Whole track) {
 
 void SOUND::VIEWS::TRACKS::made(GUI::Handle page) {
   if (VIEWS::ASK::taken(::DOOMED) == 0) ::dropped();
-  if (!GUI::GET::clicked(page, ::MAKE)) return;
-  const Whole track = COMMANDS::track(::fresh(), true);
-  if (track == NONE) return;
-  GUI::set(page, ROWS, GUI::Cursor{track});
-  edit(track);
+  if (GUI::GET::clicked(page, ::MAKE)) make(page);
 }

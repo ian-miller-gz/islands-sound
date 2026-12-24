@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include "../../history.hpp"
 #include "../../inventory.hpp"
 #include "../../score.hpp"
 #include "piano.acts.hpp"
+#include "piano.aim.hpp"
+#include "piano.bench.hpp"
+#include "piano.ledger.hpp"
 
 namespace {
 using namespace SOUND;

@@ -8,12 +8,6 @@ using namespace SOUND;
 Vector<Value> standing;
 Vector<Value> rests;
 
-auto stood(const Address &address) -> const Value * {
-  for (const Value &value : ::standing)
-    if (CONTROL::same(value.address, address)) return &value;
-  return nullptr;
-}
-
 }  // namespace
 
 auto SOUND::CONTROL::values() -> Vector<Value> & { return ::standing; }
@@ -23,8 +17,12 @@ auto SOUND::CONTROL::rests() -> Vector<Value> & { return ::rests; }
 auto SOUND::CONTROL::held() -> const Vector<Value> & { return ::standing; }
 
 void SOUND::CONTROL::adopt(const Vector<Value> &values) {
+  Live &live = CONTROL::standing();
   ::standing = values;
-  CONTROL::standing().routed.clear();
+  live.routed.clear();
+  live.touches.clear();
+  if (live.lane != NONE) drive(NONE);
+  arm(false);
   SCRIPT::release();
   MAP::adopt({});
 }
@@ -33,11 +31,16 @@ auto SOUND::CONTROL::same(const Address &one, const Address &two) -> Flag {
   return one.parameter == two.parameter && one.node == two.node;
 }
 
+auto SOUND::CONTROL::found(Vector<Value> &rows, const Address &address)
+  -> Value * {
+  for (Value &row : rows)
+    if (same(row.address, address)) return &row;
+  return nullptr;
+}
+
 auto SOUND::CONTROL::resting(const Address &address, Float memory) -> Float {
-  const Value *stood = ::stood(address);
-  if (stood != nullptr) return stood->value;
-  for (const Value &rest : ::rests)
-    if (same(rest.address, address)) return rest.value;
+  for (Vector<Value> *rows : {&::standing, &::rests})
+    if (const Value *held = found(*rows, address)) return held->value;
   ::rests.push_back({.address = address, .value = memory});
   return memory;
 }
@@ -52,7 +55,7 @@ auto SOUND::CONTROL::sounding(const Address &address, const Offer &offer)
 
 auto SOUND::CONTROL::SCRIPT::under(const Address &address, const Offer &offer)
   -> Sounded {
-  const Value *stood = ::stood(address);
+  const Value *stood = found(::standing, address);
   if (stood != nullptr && stood->overridden)
     return {.from = VALUE, .value = stood->value};
   if (offer.governed) return {.from = CURVE, .value = offer.curve};

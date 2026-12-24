@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "../views.letters.hpp"
 #include "arrangement.internal.hpp"
+#include "bands.internal.hpp"
 
 namespace SOUND::VIEWS::ARRANGEMENT {
 
@@ -15,8 +17,16 @@ struct Stand {
   Flag shelved = false;
   String root;
   String fold;
-  Flag bare = false;
 };
+
+auto berth(Whole row) -> String;
+
+struct Hands {
+  void (*hang)(const String &id) = nullptr;
+  void (*drop)(const String &id) = nullptr;
+};
+
+void pooled(Pool &pool, Whole count, const Hands &hands);
 
 void cells(const Vector<Stand> &stands);
 
@@ -27,6 +37,8 @@ void dress(const Vector<Stand> &stands);
 void parting();
 
 auto cell(const String &id) -> String;
+
+auto level() -> Float;
 
 void naming(const String &id);
 
@@ -73,6 +85,14 @@ auto hushers(Whole row) -> Vector<String>;
 void hang(Whole row);
 void hushes(const Ribbon &run, Whole row);
 auto doored(const String &id) -> Flag;
+
+namespace LEVEL {
+
+auto doors(Whole row) -> Vector<String>;
+void hang(Whole row);
+void run(const Ribbon &run, Whole row);
+
+}  // namespace LEVEL
 
 auto overridden() -> Vector<Row>;
 void wear();

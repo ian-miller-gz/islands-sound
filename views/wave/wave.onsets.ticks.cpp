@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
 
-#include <island/gui/nga.hpp>
-
+#include "../lane/lane.face.hpp"
 #include "wave.internal.hpp"
 
 namespace {
@@ -19,10 +18,10 @@ VIEWS::Sided<VIEWS::Pool> pool;
 auto tick(Whole at) -> String { return std::format("{}.{}", WAVE::ONSET, at); }
 
 auto shown(Float west, Float east) -> Vector<Whole> {
-  const LANE::Face &face = LANE::faced(WAVE::laned());
+  const LANE::Face &face = LANE::seen(WAVE::laned());
   if (face.onsets == 0) return {};
   Vector<Whole> frames;
-  for (const WAVE::Clip &clip : WAVE::placed())
+  for (const WAVE::Clip &clip : WAVE::drawn())
     for (Whole at : WAVE::onsets(clip, face.sense))
       if (Float(at) >= west && Float(at) <= east) frames.push_back(at);
   return frames;
@@ -52,7 +51,7 @@ void SOUND::VIEWS::WAVE::onsets() {
   const GUI::Handle page = document();
   const Float scale = scaled();
   if (scale <= ORIGIN) return;
-  const Float west = GUI::NGA::GET::pan(page, board().c_str()).x;
+  const Float west = AXIS::west(axis());
   const Vector<Whole> frames = ::shown(west, west + window());
   VIEWS::reborn(::pool());
   const Whole seats = VIEWS::sized(::pool(), frames.size(), window());
@@ -67,6 +66,6 @@ void SOUND::VIEWS::WAVE::onsets() {
 }
 
 void SOUND::VIEWS::WAVE::onsets(SHELL::Session &session) {
-  if (LANE::faced(laned()).onsets == 0) return;
+  if (LANE::seen(laned()).onsets == 0) return;
   session.print(std::format(::LINE, ::pool().lit));
 }

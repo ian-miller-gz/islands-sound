@@ -5,7 +5,8 @@
 namespace {
 using namespace SOUND;
 
-constexpr Float ROOM = 32.0f;
+const CONSTANTS::Constant ROOM{
+  "signals.handle.room", "Bend handle room", 32.0f, 8.0f, 160.0f};
 
 }  // namespace
 
@@ -21,7 +22,7 @@ auto SOUND::VIEWS::SIGNALS::middle(
   const Point &next = rows[closed(rows, row)];
   const Float opens = down(rows[row].value);
   const Float rise = down(next.value) - opens;
-  const Float part = SHAPE::reading(rows[row].shape, HALF, bowed(row));
+  const Float part = SHAPE::reading(rows[row].shape, HALF, bowed(rows, row));
   const Float west = across(rows[row].at);
   const Float east = across(rows[row].until);
   return {(west + east - size.w) * HALF, opens + rise * part - size.h * HALF};
