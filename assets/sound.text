@@ -5,6 +5,7 @@ told.session.saved.full notice Disk full: {} saved, recordings unwritten: {}
 told.session.saved.barred notice Folder unwritable: {} saved, recordings unwritten: {}
 told.session.saved.missing notice Audio files missing: {} saved, recordings not copied: {}
 told.session.unsaved notice {} not saved: disk refused
+told.session.uncopied notice {} not saved, recording not copied: {}
 told.session.opened notice Opened {}
 told.session.gone notice {} no longer exists
 told.session.standing notice {} open now, not deleted
@@ -405,7 +406,9 @@ left.drop name Discard
 left.drop.hint tooltip Delete unfinished recording
 
 told.stretching notice Stretching audio…
+told.reading notice Reading audio: {}
 told.await.running notice Stretching audio, then {} (Esc cancels)
+told.await.reading notice Reading audio, then {} (Esc cancels)
 told.await.left notice Cancelled: {}
 told.await.changed notice Cancelled, clip changed: {}
 told.await.bare notice Not done, clip has no audio: {}
@@ -701,6 +704,7 @@ export.note.running notice Another export still running
 export.told.made notice Files exported: {}
 export.told.cancelled notice Cancelled, files exported: {}
 export.told.awaiting notice Stretching audio, then exporting
+export.told.reading notice Reading audio, then exporting
 export.told.running notice Exporting {} {}%
 export.told.refused notice {}: {}
 export.told.bare notice no clips

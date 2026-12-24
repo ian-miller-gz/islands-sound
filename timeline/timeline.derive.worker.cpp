@@ -55,8 +55,9 @@ void landed() {
   std::erase_if(entries(), [&](const Entry &one) {
     return one.key == entry.key || !wanted(one.key);
   });
+  const Whole mark = entry.take.lanes.mark();
   entries().push_back(std::move(entry));
-  INVENTORY::derived(stock);
+  INVENTORY::derived(stock, mark);
 }
 
 void posted(Whole head) {

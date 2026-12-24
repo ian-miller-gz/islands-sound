@@ -20,6 +20,7 @@ struct Laid {
   Whole lane = 0;
   Whole at = 0, frames = 0;
   Vector<Excerpt> excerpts;
+  Whole mark = 0;
 };
 
 struct Dialled {

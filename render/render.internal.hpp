@@ -113,6 +113,22 @@ void forget();
 
 }  // namespace WRAP
 
+namespace LATE {
+
+auto arrived() -> Whole;
+
+void known();
+
+void opened(Whole frames);
+
+auto gain(Whole entry, Whole frame) -> Float;
+
+auto rising(Whole entry) -> Flag;
+
+}  // namespace LATE
+
+void supply();
+
 namespace STRUCK {
 
 void struck(const String &root, Whole out, const AUDIO::PLUGIN::Event &edge);

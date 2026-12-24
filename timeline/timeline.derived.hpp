@@ -36,6 +36,8 @@ struct Waited {
   Whole depth = 0;
 };
 
+auto deferred() -> Flag;
+
 void tend(Whole edits, Whole head);
 
 void first(const Vector<ARRANGEMENT::TRACK::LANE::Clip> &clips);

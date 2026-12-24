@@ -77,6 +77,8 @@ auto unbacked() -> Flag;
 auto unused() -> Whole;
 auto prune() -> Answer;
 
+auto absented() -> String;
+
 auto unfit(const String &name) -> Answer;
 
 void shed(Vector<String> paths);

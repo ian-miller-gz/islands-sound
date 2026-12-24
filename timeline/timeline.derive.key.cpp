@@ -42,10 +42,18 @@ auto SOUND::TIMELINE::DERIVE::found(const Recipe &key) -> const Entry * {
   return nullptr;
 }
 
+auto SOUND::TIMELINE::DERIVE::bare(Whole stock) -> Flag {
+  const Vector<Stock> &stocks = INVENTORY::held().stocks;
+  if (stock >= stocks.size()) return true;
+  const Samples &lanes = stocks[stock].take.lanes;
+  return lanes.empty() || lanes[0].empty();
+}
+
 auto SOUND::TIMELINE::DERIVE::entries() -> Vector<Entry> & { return ::cache; }
 
 auto SOUND::TIMELINE::DERIVE::wanted(const Recipe &key) -> Flag {
-  if (key.stirred != INVENTORY::stirred(key.stock)) return false;
+  if (key.stirred != INVENTORY::stirred(key.stock) || bare(key.stock))
+    return false;
   for (const ARRANGEMENT::Track &track : TIMELINE::held().tracks)
     for (const ARRANGEMENT::TRACK::Lane &lane : track.lanes)
       for (const Clip &clip : lane.clips)

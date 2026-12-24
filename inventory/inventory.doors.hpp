@@ -12,13 +12,15 @@ auto counted() -> Whole;
 
 auto stirred(Whole stock) -> Whole;
 
+auto edited(Whole stock) -> Whole;
+
 auto part(const String &path) -> String;
 
 auto touched() -> const Touched &;
 
 void settled();
 
-void derived(Whole stock);
+void derived(Whole stock, Whole mark);
 
 auto landed() -> Whole;
 
@@ -45,6 +47,8 @@ auto bring(const String &name, const String &path, Whole &stock) -> STRING::Hot;
 struct Heard {
   Whole channels = 0, rate = 0, frames = 0;
   STRING::Hot refusal = "";
+  Whole stands = 0;
+  Flag rough = false;
 };
 
 auto heard(const String &path) -> Heard;
@@ -66,6 +70,12 @@ auto bend(Whole stock, Whole row, Float bend) -> Flag;
 
 auto take(Whole stock, Samples lanes) -> STRING::Hot;
 
+auto opened(const String &path, Take &take) -> STRING::Hot;
+
+auto postponed(Whole stock) -> STRING::Hot;
+
+auto arrived(const Take &take) -> Vector<Whole>;
+
 auto missing(Whole stock) -> Flag;
 
 auto found(Whole stock, const String &path) -> STRING::Hot;
@@ -76,6 +86,7 @@ struct Housed {
   Whole lost = 0;
   Vector<String> left, missed;
   Refusal why = Refusal::NONE;
+  String barred;
 };
 
 auto house(const String &session, Flag follow = false) -> Housed;

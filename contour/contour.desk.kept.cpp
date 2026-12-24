@@ -27,6 +27,7 @@ auto SOUND::CONTOUR::DESK::Source::operator==(const Source &other) const
 }
 
 auto SOUND::CONTOUR::DESK::kept(const Source &source) -> const Vector<Found> * {
+  if (source.unread) return nullptr;
   if (source.lanes.empty()) return &::NOTHING;
   const auto at = std::ranges::find_if(::readings, [&](const Reading &one) {
     return one.mark == source.lanes.mark() && one.ratio == source.ratio &&

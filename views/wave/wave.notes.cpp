@@ -42,8 +42,9 @@ void bars(
 auto SOUND::VIEWS::WAVE::notes(const Clip &clip) -> Vector<CONTOUR::Found> {
   const Vector<Stock> &stocks = INVENTORY::held().stocks;
   if (clip.stock >= stocks.size()) return {};
-  const Vector<CONTOUR::Found> *founds = CONTOUR::DESK::found(
-    {stocks[clip.stock].take.lanes, clip.ratio, clip.cents});
+  const Take &take = stocks[clip.stock].take;
+  const Vector<CONTOUR::Found> *founds =
+    CONTOUR::DESK::found({take.lanes, clip.ratio, clip.cents, take.unread});
   return founds == nullptr ? Vector<CONTOUR::Found>{} : *founds;
 }
 

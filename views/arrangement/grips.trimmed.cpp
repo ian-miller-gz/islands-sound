@@ -22,7 +22,7 @@ auto SOUND::VIEWS::ARRANGEMENT::trimmed(const Box &box, Integer by) -> Whole {
   const Stock &stock = pool.stocks[box.stock];
   if (stock.kind == KIND::AUDIO)
     return TIMELINE::RATIO::advanced(
-      clip(box, box), INVENTORY::carried(stock), by);
+      clip(box, box), TIMELINE::READING::carried(box.stock), by);
   const Whole moved = stocked(box, Whole(by < 0 ? -by : by));
   return by < 0 ? ::earlier(box, stock, moved) : box.from + moved;
 }

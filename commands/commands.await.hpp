@@ -13,6 +13,7 @@ struct Act {
   void (*run)(const Vector<TIMELINE::Placed> &clips) = nullptr;
   auto (*dropped)(Whole why) -> Flag = nullptr;
   Flag sounding = true;
+  Flag complete = false;
 };
 
 void ask(const Act &act);
@@ -28,7 +29,8 @@ auto held() -> STRING::Hot;
 
 auto told() -> String;
 
-auto stand(const Vector<TIMELINE::Placed> &clips) -> Flag;
+auto stand(const Vector<TIMELINE::Placed> &clips, Flag complete = false)
+  -> Flag;
 
 auto song(const Vector<TIMELINE::Placed> &only = {})
   -> Vector<TIMELINE::Placed>;

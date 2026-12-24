@@ -48,10 +48,11 @@ auto SOUND::INVENTORY::loose() -> Whole {
 auto SOUND::INVENTORY::house(const String &session, Flag follow) -> Housed {
   HOUSING::wait();
   Housed told;
+  if (follow && !copied(session, told)) return told;
   for (Stock &stock : standing().stocks) {
     Take &take = stock.take;
     const Flag stays = !take.path.empty() && (!follow || !housed(take.path));
-    if (stock.kind != KIND::AUDIO || stays) continue;
+    if (stock.kind != KIND::AUDIO || stays || take.unread) continue;
     if (!take.lanes.empty() && !take.lanes[0].empty())
       ::housed(take, berth(session), told);
     else if (!take.path.empty())

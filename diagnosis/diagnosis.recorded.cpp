@@ -38,7 +38,7 @@ auto SOUND::DIAGNOSIS::clipped(
 auto SOUND::DIAGNOSIS::recorded(
   Voice &voice, const ARRANGEMENT::TRACK::LANE::Clip &clip, const Take &take)
   -> Cause {
-  if (take.lanes.empty() && !take.path.empty()) {
+  if (!take.unread && take.lanes.empty() && !take.path.empty()) {
     Cause lost = clipped(voice, ::LOST, clip);
     lost.said.push_back(std::filesystem::path(take.path).filename().string());
     return lost;

@@ -32,9 +32,13 @@ void fed(const Vector<TIMELINE::Sounding> &run) {
       note.root, note.lane, note.at, note.pitch, note.velocity, note.length);
 }
 
-void fed(const Vector<TIMELINE::Laid> &run) {
-  for (const TIMELINE::Laid &stretch : run)
+void fed(Vector<TIMELINE::Laid> run, const Vector<Whole> &entered) {
+  const Whole entry = entered.empty() ? 0 : RENDER::LATE::arrived();
+  for (TIMELINE::Laid &stretch : run) {
+    if (std::ranges::contains(entered, stretch.mark))
+      for (Excerpt &excerpt : stretch.excerpts) excerpt.entry = entry;
     GRAPH::develop(stretch.root, stretch.lane, stretch.at, stretch.excerpts);
+  }
 }
 
 void aimed(const TIMELINE::Sent &edge) {
@@ -72,6 +76,7 @@ auto SOUND::RENDER::moved() -> Whole {
 
 auto SOUND::RENDER::threading() -> Flag {
   METRICS::Scope span("sound.thread");
+  const Vector<Whole> entered = INVENTORY::touched().entered;
   const Vector<String> owed = claims();
   if (owed.empty()) return false;
   for (const String &node : owed) GRAPH::clear(node);
@@ -81,7 +86,7 @@ auto SOUND::RENDER::threading() -> Flag {
   ::fed(sustained(
     TIMELINE::roll(pool, 0, frames, TRANSPORT::held().tempos, owed), turns,
     frames));
-  ::fed(TIMELINE::lay(pool, 0, frames, owed));
+  ::fed(TIMELINE::lay(pool, 0, frames, owed), entered);
   ::fed(turns);
   ::fed(TIMELINE::dial(pool, 0, frames, RENDER::BLOCK, owed));
   rested(owed);
@@ -91,8 +96,11 @@ auto SOUND::RENDER::threading() -> Flag {
 }
 
 void SOUND::RENDER::spool() {
+  if (!TIMELINE::DERIVE::deferred()) TIMELINE::READING::finish();
+  supply();
   if (!VOICE::standing() && !VOICE::lent()) GRAPH::adopt();
   if (!GRAPH::spare()) return;
   if (threading()) GRAPH::publish();
+  LATE::known();
   ::stamp = moved();
 }

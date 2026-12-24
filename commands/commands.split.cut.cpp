@@ -19,7 +19,7 @@ auto opened(const Clip &span, Whole kind, Whole cut) -> Whole {
   const Vector<Stock> &stocks = INVENTORY::held().stocks;
   if (kind != KIND::AUDIO || span.stock >= stocks.size())
     return span.from + cut;
-  const Whole carried = INVENTORY::carried(stocks[span.stock]);
+  const Whole carried = TIMELINE::READING::carried(span.stock);
   const Whole cycle = RATIO::lasting(span, carried);
   const Whole opens = RATIO::lasting(span, span.from) + cut;
   if (cycle != 0 && opens % cycle == 0) return 0;

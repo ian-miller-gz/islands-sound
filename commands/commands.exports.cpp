@@ -16,6 +16,7 @@ namespace TAIL = COMMANDS::TAIL;
 
 constexpr STRING::Hot NAME = "await.export";
 constexpr STRING::Hot AWAITS = "export.told.awaiting";
+constexpr STRING::Hot READS = "export.told.reading";
 
 struct Batch {
   Vector<String> paths;
@@ -94,7 +95,8 @@ void awaited() {
      .clips = COMMANDS::AWAIT::song(::batch.form.clips),
      .run = ::stood,
      .dropped = ::dropped,
-     .sounding = false});
+     .sounding = false,
+     .complete = true});
 }
 
 void next() {
@@ -155,7 +157,8 @@ void SOUND::COMMANDS::EXPORTS::cancel(Flag wait) {
 
 auto SOUND::COMMANDS::EXPORTS::progress() -> String {
   if (!::batch.running) return {};
-  if (::batch.waiting) return TEXT::get(::AWAITS);
+  if (::batch.waiting)
+    return TEXT::get(TIMELINE::READING::pending() == 0 ? ::AWAITS : ::READS);
   return said(
     ::batch.track, MASTER::JOB::made(),
     ::batch.frames + TAIL::room(::batch.room, ::batch.bounded));

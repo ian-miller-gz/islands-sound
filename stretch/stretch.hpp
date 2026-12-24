@@ -32,4 +32,6 @@ auto resampled(
 
 auto rated(const Vector<Float> &lane, Whole from, Whole to) -> Vector<Float>;
 
+auto rated(Whole frames, Whole from, Whole to) -> Whole;
+
 }  // namespace SOUND::STRETCH

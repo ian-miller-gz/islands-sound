@@ -38,6 +38,7 @@ struct Offer {
   Flag clocked = false;
   Pace pace = {};
   Whole needs = NOTHING;
+  void (*supply)(void *instance) = nullptr;
 };
 
 namespace TRANSPORT {

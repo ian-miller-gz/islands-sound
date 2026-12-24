@@ -7,6 +7,7 @@
 #include "timeline/timeline.colour.hpp"
 #include "timeline/timeline.derived.hpp"
 #include "timeline/timeline.ratio.hpp"
+#include "timeline/timeline.reading.hpp"
 #include "timeline/timeline.shift.hpp"
 #include "timeline/timeline.tune.hpp"
 #include "timeline/timeline.lanes.hpp"

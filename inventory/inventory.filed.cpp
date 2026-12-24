@@ -7,18 +7,17 @@
 namespace {
 using namespace SOUND;
 namespace fs = std::filesystem;
+}  // namespace
 
-auto named(const String &from, const String &path) -> Flag {
+auto SOUND::INVENTORY::named(const String &from, const String &path) -> Flag {
   std::error_code slip;
   fs::create_hard_link(from, path, slip);
   if (!slip) return JOURNAL::secure(path);
   const String part = INVENTORY::part(path);
-  if (fs::copy_file(from, part, slip)) return INVENTORY::finished(part, path);
+  if (fs::copy_file(from, part, slip)) return finished(part, path);
   fs::remove(part, slip);
   return false;
 }
-
-}  // namespace
 
 auto SOUND::INVENTORY::whole(const Take &take) -> Flag {
   std::error_code slip;
@@ -37,5 +36,5 @@ auto SOUND::INVENTORY::written(
 }
 
 auto SOUND::INVENTORY::filed(const Take &take, const String &path) -> Flag {
-  return (whole(take) && ::named(take.path, path)) || written(take.lanes, path);
+  return (whole(take) && named(take.path, path)) || written(take.lanes, path);
 }

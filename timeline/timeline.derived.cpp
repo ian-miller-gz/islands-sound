@@ -4,6 +4,7 @@
 #include "../stretch.hpp"
 #include "timeline.derive.hpp"
 #include "timeline.internal.hpp"
+#include "timeline.reading.hpp"
 
 namespace {
 using namespace SOUND;
@@ -21,7 +22,11 @@ auto spans(const Vector<Tune> &tunes) -> Vector<STRETCH::Span> {
 auto answered(Whole stock, const Clip &clip, Flag wait) -> TIMELINE::Derived {
   const Inventory &pool = INVENTORY::held();
   if (stock >= pool.stocks.size()) return {};
-  if (neutral(clip))
+  if (pool.stocks[stock].take.unread) {
+    if (!wait) return {.pending = true};
+    TIMELINE::READING::need(stock);
+  }
+  if (neutral(clip) || bare(stock))
     return {&pool.stocks[stock].take, &PEAKS::GET::level(stock)};
   const Recipe key = keyed(stock, clip);
   if (const Entry *entry = found(key); entry != nullptr)

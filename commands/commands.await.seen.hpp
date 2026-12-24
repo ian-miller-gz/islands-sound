@@ -8,7 +8,7 @@ struct Seen {
   struct Row {
     TIMELINE::Placed at;
     ARRANGEMENT::TRACK::LANE::Clip clip;
-    Whole stirred = 0;
+    Whole edited = 0;
   };
   Vector<Row> rows;
   Vector<String> roots;

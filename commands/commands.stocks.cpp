@@ -12,8 +12,7 @@ using namespace SOUND;
 
 auto measured(const Stock &stock) -> String {
   if (stock.kind == KIND::AUDIO)
-    return std::format(
-      "frames {}", stock.take.lanes.empty() ? 0 : stock.take.lanes[0].size());
+    return std::format("frames {}", INVENTORY::carried(stock));
   if (stock.kind == KIND::LOGIC)
     return std::format(
       "points {} node {} parameter {}{}", stock.curve.points.size(),

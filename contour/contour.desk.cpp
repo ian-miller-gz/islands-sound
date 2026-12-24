@@ -65,6 +65,7 @@ void post(const Source &source) {
 auto SOUND::CONTOUR::DESK::found(const Source &source)
   -> const Vector<Found> * {
   if (const Vector<Found> *known = kept(source)) return known;
+  if (source.unread) return nullptr;
   if (!::running && ::idle()) ::post(source);
   if (::running && ::bench.source == source) ::missed = false;
   return nullptr;

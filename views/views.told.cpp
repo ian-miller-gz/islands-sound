@@ -18,7 +18,9 @@ constexpr STRING::Hot JOIN = ", ";
 constexpr Whole LONGEST = 76;
 
 constexpr STRING::Hot STRETCHING = "told.stretching";
+constexpr STRING::Hot READING = "told.reading";
 constexpr STRING::Hot AWAITS = "told.await.running";
+constexpr STRING::Hot FIRST = "told.await.reading";
 
 String standing, working;
 Flag fresh = false;
@@ -35,8 +37,12 @@ auto folded(const String &lines) -> String {
 namespace {
 
 auto worked() -> String {
+  const String file = TIMELINE::READING::named();
   if (VIEWS::TOLD::awaited())
-    return ::folded(TEXT::fill(::AWAITS, TEXT::get(COMMANDS::AWAIT::held())));
+    return ::folded(
+      TEXT::fill(
+        file.empty() ? ::AWAITS : ::FIRST, TEXT::get(COMMANDS::AWAIT::held())));
+  if (!file.empty()) return ::folded(TEXT::fill(::READING, file));
   if (TIMELINE::DERIVE::pending() == 0) return {};
   return ::folded(TEXT::get(::STRETCHING));
 }
@@ -49,8 +55,8 @@ void deriving() {
 }
 
 void dropped() {
-  const String line = COMMANDS::AWAIT::told();
-  if (!line.empty()) VIEWS::TOLD::say(line);
+  for (const String &line : {COMMANDS::absented(), COMMANDS::AWAIT::told()})
+    if (!line.empty()) VIEWS::TOLD::say(line);
 }
 
 }  // namespace
