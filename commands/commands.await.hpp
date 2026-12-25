@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include "../history.hpp"
 #include "../timeline.hpp"
 #include "commands.grid.hpp"
 
@@ -20,6 +21,8 @@ void ask(const Act &act);
 
 void quantize(const TIMELINE::Placed &at, const Grid &grid, Float sense);
 void join(Whole track, Whole lane, const Vector<Whole> &rows);
+
+void split(const Vector<Placement> &seats, Whole at);
 
 void tend();
 

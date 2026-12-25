@@ -408,6 +408,7 @@ told.await.changed notice Cancelled, clip changed: {}
 told.await.bare notice Not done, clip has no audio: {}
 await.quantize notice quantize
 await.join notice join
+await.split notice split
 await.export notice export
 await.why notice level check
 told.lent notice Unavailable during export

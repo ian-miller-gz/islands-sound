@@ -63,7 +63,9 @@ void join(Whole row) {
 
 void split(Whole row) {
   const ARRANGEMENT::Box &box = ARRANGEMENT::boxes()[row];
-  COMMANDS::split(box.track, box.lane, box.placement, ::asked);
+  COMMANDS::AWAIT::split(
+    {{.track = box.track, .lane = box.lane, .placement = box.placement}},
+    ::asked);
   ARRANGEMENT::chosen({});
 }
 
