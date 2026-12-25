@@ -38,7 +38,6 @@ void turned(const CONTROL::MAP::Turn &turn) {
 
 void route() {
   const Vector<Whole> delivered = COMMANDS::deliver();
-  COMMANDS::routes();
   COMMANDS::LIVE::loose(delivered);
   COMMANDS::LIVE::taken();
   CONTROL::taken();
@@ -77,5 +76,6 @@ void SOUND::COMMANDS::tend() {
   SING::tend();
   MEASURE::tend();
   fire();
+  routes();
   RENDER::plan();
 }

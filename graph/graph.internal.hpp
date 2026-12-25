@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <memory>
+
 #include "graph.hpp"
 #include "graph.faults.hpp"
 #include "graph.plan.hpp"
@@ -27,6 +29,7 @@ struct Stand {
   Tape tapes[2];
   Intake held;
   Intake intakes[FACES];
+  std::shared_ptr<Mark> mark;
   Vector<AUDIO::PLUGIN::Event> stood;
   Whole stamps[FACES] = {};
   Whole heard = 0;

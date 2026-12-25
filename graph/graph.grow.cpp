@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "../stage.hpp"
+#include "graph.intake.hpp"
 #include "graph.internal.hpp"
 
 namespace {
@@ -39,7 +40,9 @@ auto SOUND::GRAPH::grow(const String &root, const Port &port, Whole out)
   ::shifted(root, out);
   ::mirrored(root, port, out);
   outs.insert(outs.begin() + static_cast<Integer>(out), port);
-  for (Tape &tape : renew(stood).tapes)
+  Stand &fresh = renew(stood);
+  INTAKE::shifted(fresh, out, false);
+  for (Tape &tape : fresh.tapes)
     tape.runs.emplace(tape.runs.begin() + static_cast<Integer>(out));
   stir();
   return out;

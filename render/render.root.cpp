@@ -21,18 +21,14 @@ void handed(
   Vector<AUDIO::PLUGIN::Event> &into, const String &root, Whole out, Whole kind,
   Whole frames) {
   const GRAPH::Intake &intake = GRAPH::PLAN::taken(GRAPH::PLAN::at(root));
-  Flag struck[GRAPH::PITCHES] = {};
   for (Whole slot = 0; slot < intake.size; ++slot) {
     const AUDIO::PLUGIN::Event &edge = intake.handed[slot].edge;
     if (intake.handed[slot].out != out || !KIND::carries(kind, edge.kind))
       continue;
-    const Flag keyed = edge.index < GRAPH::PITCHES;
-    const Flag lifts = edge.kind == AUDIO::PLUGIN::Event::NOTE_OFF;
-    const Flag tapped = lifts && keyed && struck[edge.index] && frames > 0;
-    if (keyed) struck[edge.index] = edge.kind == AUDIO::PLUGIN::Event::NOTE_ON;
     into.push_back(edge);
-    into.back().offset = RENDER::placed(intake.handed[slot], tapped, frames);
-    if (lifts) RENDER::STRUCK::lifted(root, out, edge.index);
+    into.back().offset = RENDER::placed(intake, slot, frames);
+    if (edge.kind == AUDIO::PLUGIN::Event::NOTE_OFF)
+      RENDER::STRUCK::lifted(root, out, edge.index);
   }
 }
 

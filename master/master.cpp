@@ -19,6 +19,7 @@ auto rendered(Whole from, Whole frames, Flag cycling, Each each) -> Flag {
   for (Whole made = 0; whole && made < frames; made += RENDER::BLOCK) {
     const Whole span = std::min<Whole>(RENDER::BLOCK, frames - made);
     const RENDER::Walk walk = RENDER::walk(at, span, cycling);
+    GRAPH::PLAN::adopt();
     whole = RENDER::block(walk, span);
     if (whole) each(made, span);
     at = RENDER::after(walk, span);

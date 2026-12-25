@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
-#include "graph.plan.hpp"
+#include "../plugin.hpp"
+
+namespace SOUND::GRAPH {
+
+struct Stand;
+
+}  // namespace SOUND::GRAPH
 
 namespace SOUND::GRAPH::ROUTES {
 
@@ -12,18 +18,18 @@ struct Route {
   Flag sustains = true;
   const Stand *stand = nullptr;
   Whole outs[AUDIO::PLUGIN::Event::CHANNELS] = {};
+  auto operator==(const Route &) const -> Bool = default;
 };
 
 struct Table {
   Whole size = 0;
   Route routes[ROWS];
+  auto operator==(const Table &) const -> Bool = default;
 };
 
-auto spare() -> Table *;
+void state(const Table &routes);
 
-void publish();
-
-auto adopt() -> const Table &;
+auto stated() -> const Table &;
 
 auto routed(Whole port) -> Flag;
 

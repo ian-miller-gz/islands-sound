@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <threads.hpp>
 
+#include "graph.intake.hpp"
 #include "graph.internal.hpp"
 #include "../kind.hpp"
 
@@ -27,7 +28,10 @@ auto ported(const Vector<AUDIO::PLUGIN::Port> &declared) -> Vector<Port> {
 
 auto SOUND::GRAPH::added(const Node &node, const Stand &stand) -> String {
   ::wiring.nodes.push_back(node);
-  ::seated.push_back(&GRAPH::slot(stand));
+  Stand &fresh = slot(stand);
+  fresh.mark = std::make_shared<Mark>();
+  fresh.held.mark = fresh.mark.get();
+  ::seated.push_back(&fresh);
   stir();
   return node.name;
 }
@@ -47,15 +51,6 @@ void SOUND::GRAPH::retire(Whole at) {
 }
 
 auto SOUND::GRAPH::stands() -> Vector<Stand *> & { return ::seated; }
-
-auto SOUND::GRAPH::renew(Whole at) -> Stand & {
-  Stand &fresh = slot(*::seated[at]);
-  ::seated[at]->lent = ::wiring.nodes[at].seat == Node::ROOT;
-  retire(*::seated[at]);
-  ::seated[at] = &fresh;
-  PLAN::owe();
-  return fresh;
-}
 auto SOUND::GRAPH::held() -> const Graph & {
   ::touched = true;
   return ::wiring;

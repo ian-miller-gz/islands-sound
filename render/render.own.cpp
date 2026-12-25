@@ -7,18 +7,10 @@ namespace {
 using namespace SOUND;
 
 void handed(RENDER::Wave &wave, const GRAPH::Intake &intake, Whole frames) {
-  Flag struck[GRAPH::PITCHES] = {};
   for (Whole slot = 0; slot < intake.size; ++slot) {
-    const AUDIO::PLUGIN::Event &edge = intake.handed[slot].edge;
     if (intake.handed[slot].out != NONE) continue;
-    const Flag lifts = edge.kind == AUDIO::PLUGIN::Event::NOTE_OFF;
-    const Flag keyed = edge.index < GRAPH::PITCHES &&
-                       (lifts || edge.kind == AUDIO::PLUGIN::Event::NOTE_ON);
-    const Flag tapped = lifts && keyed && struck[edge.index] && frames > 0;
-    if (keyed) struck[edge.index] = !lifts;
-    wave.events.push_back(edge);
-    wave.events.back().offset =
-      RENDER::placed(intake.handed[slot], tapped, frames);
+    wave.events.push_back(intake.handed[slot].edge);
+    wave.events.back().offset = RENDER::placed(intake, slot, frames);
   }
 }
 

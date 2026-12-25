@@ -16,26 +16,29 @@ constexpr Whole INDEX = 3;
 constexpr Whole FRESH = INDEX + 1;
 
 THREADS::Shared<Whole> published{1};
-THREADS::Shared<Whole> applied{0};
 Whole writing = 0;
 Whole reading = 2;
 Whole counts[GRAPH::FACES] = {};
 Whole counted = 0;
-Whole done = 0;
 Flag standing = false;
 
 const GRAPH::Intake nothing;
 
-auto skipped(GRAPH::Intake &intake) -> Whole {
-  Whole kept = 0;
-  Whole top = ::done;
-  for (Whole slot = 0; slot < intake.size; ++slot) {
-    if (intake.handed[slot].number <= ::done) continue;
-    top = std::max(top, intake.handed[slot].number);
-    intake.handed[kept++] = intake.handed[slot];
-  }
-  intake.size = kept;
-  return top;
+void skipped(GRAPH::Intake &intake, Whole done) {
+  GRAPH::Handed *end = intake.handed + intake.size;
+  const auto old = [=](const GRAPH::Handed &entry) {
+    return entry.number <= done;
+  };
+  intake.size = std::remove_if(intake.handed, end, old) - intake.handed;
+}
+
+void taken(GRAPH::Intake &intake, GRAPH::Mark &mark) {
+  const Whole done = mark.taken.load(memory_order_relaxed);
+  ::skipped(intake, done);
+  if (intake.last <= done) return;
+  GRAPH::FAULTS::taken(intake.size);
+  GRAPH::FAULTS::dropped(intake.last - done - intake.size);
+  mark.taken.store(intake.last, memory_order_release);
 }
 
 }  // namespace
@@ -50,22 +53,21 @@ void SOUND::GRAPH::INTAKE::publish() {
     ::published.exchange(::writing | ::FRESH, memory_order_acq_rel) & ::INDEX;
 }
 
-auto SOUND::GRAPH::INTAKE::applied() -> Whole {
-  return ::applied.load(memory_order_acquire);
+auto SOUND::GRAPH::INTAKE::spent() -> Flag {
+  return (::published.load(memory_order_acquire) & ::FRESH) == 0;
+}
+
+auto SOUND::GRAPH::INTAKE::taken(const Intake &held) -> Whole {
+  return held.mark == nullptr ? 0 : held.mark->taken.load(memory_order_acquire);
 }
 
 void SOUND::GRAPH::take() {
   ::standing = (::published.load(memory_order_relaxed) & ::FRESH) != 0;
   if (!::standing) return;
   ::reading = ::published.exchange(::reading, memory_order_acq_rel) & ::INDEX;
-  Whole top = ::done;
-  for (Stand *stand : played().stands) {
-    if (stand->stamps[::reading] != ::counts[::reading]) continue;
-    top = std::max(top, ::skipped(stand->intakes[::reading]));
-    FAULTS::taken(stand->intakes[::reading].size);
-  }
-  ::done = top;
-  ::applied.store(::done, memory_order_release);
+  for (Stand *stand : played().stands)
+    if (stand->stamps[::reading] == ::counts[::reading])
+      ::taken(stand->intakes[::reading], *stand->mark);
 }
 
 auto SOUND::GRAPH::PLAN::taken(Whole node) -> const Intake & {

@@ -52,7 +52,6 @@ void SOUND::RENDER::settle() {
 void SOUND::RENDER::follow() {
   GRAPH::reap(GRAPH::PLAN::adopted());
   GRAPH::flush();
-  GRAPH::ROUTES::publish();
   supply();
   if (shifted()) threaded() = NONE;
   const TRANSPORT::Marker marker = TRANSPORT::marker();

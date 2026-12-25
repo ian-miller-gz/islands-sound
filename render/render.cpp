@@ -31,7 +31,6 @@ auto SOUND::RENDER::landed(const String &node, Whole in)
 }
 
 auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
-  GRAPH::PLAN::adopt();
   CUTS::owed();
   const GRAPH::Plan &plan = GRAPH::played();
   if (!plan.whole) return false;
