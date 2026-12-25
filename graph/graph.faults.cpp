@@ -7,16 +7,20 @@
 namespace {
 using namespace SOUND;
 
-Whole edits = 0, hands = 0, drops = 0;
-THREADS::Shared<Whole> takes{0};
+Whole edits = 0, hands = 0;
+THREADS::Shared<Whole> drops{0}, takes{0};
 
 }  // namespace
 
 void SOUND::GRAPH::FAULTS::COUNT::edited() { ++::edits; }
 void SOUND::GRAPH::FAULTS::COUNT::handed() { ++::hands; }
-void SOUND::GRAPH::FAULTS::COUNT::dropped() { ++::drops; }
-void SOUND::GRAPH::FAULTS::COUNT::taken(Whole events) { ::takes.fetch_add(events); }
+void SOUND::GRAPH::FAULTS::COUNT::dropped(Whole events) {
+  ::drops.fetch_add(events);
+}
+void SOUND::GRAPH::FAULTS::COUNT::taken(Whole events) {
+  ::takes.fetch_add(events);
+}
 
 auto SOUND::GRAPH::FAULTS::read() -> Counts {
-  return {::edits, ::hands, ::drops, ::takes.load()};
+  return {::edits, ::hands, ::drops.load(), ::takes.load()};
 }

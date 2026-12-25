@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "graph.intake.hpp"
 #include "graph.internal.hpp"
 
 namespace {
@@ -68,7 +69,9 @@ auto SOUND::GRAPH::shed(const String &root, Whole out) -> Flag {
   ::unfed(root, out);
   ::unmirrored(root, out);
   outs.erase(outs.begin() + static_cast<Integer>(out));
-  for (Tape &tape : renew(stood).tapes)
+  Stand &fresh = renew(stood);
+  INTAKE::shifted(fresh, out, true);
+  for (Tape &tape : fresh.tapes)
     if (out < tape.runs.size())
       tape.runs.erase(tape.runs.begin() + static_cast<Integer>(out));
   stir();

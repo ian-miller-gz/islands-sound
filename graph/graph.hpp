@@ -183,9 +183,13 @@ struct Handed {
   Whole number = 0;
 };
 
+struct Mark;
+
 struct Intake {
   Whole size = 0;
   Handed handed[SLOTS];
+  Whole last = 0;
+  const Mark *mark = nullptr;
 };
 
 auto hand(const String &node, Whole parameter, Float value) -> STRING::Hot;

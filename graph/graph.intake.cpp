@@ -8,27 +8,22 @@
 namespace {
 using namespace SOUND;
 
-Whole numbers = 0;
-Whole numbered = 0;
+Flag stirred = false;
 
-void settled(GRAPH::Stand &stand, Whole done) {
-  GRAPH::Intake &held = stand.held;
-  Whole gone = 0;
-  while (gone < held.size && held.handed[gone].number <= done) ++gone;
-  for (Whole slot = gone; slot < held.size; ++slot)
-    held.handed[slot - gone] = held.handed[slot];
-  held.size -= gone;
+template <typename Gone>
+void shed(GRAPH::Intake &held, Gone gone) {
+  GRAPH::Handed *end = held.handed + held.size;
+  held.size = std::remove_if(held.handed, end, gone) - held.handed;
 }
 
-auto pending(const GRAPH::Stand &stand) -> Flag {
-  const GRAPH::Intake &held = stand.held;
-  return held.size != 0 && held.handed[held.size - 1].number > ::numbered;
+void settled(GRAPH::Intake &held) {
+  const Whole done = GRAPH::INTAKE::taken(held);
+  ::shed(
+    held, [=](const GRAPH::Handed &entry) { return entry.number <= done; });
 }
 
-auto pending() -> Flag {
-  for (Whole node = 0; node < GRAPH::held().nodes.size(); ++node)
-    if (::pending(GRAPH::stand(node))) return true;
-  return false;
+auto waiting(const GRAPH::Stand &stand) -> Flag {
+  return stand.held.last > GRAPH::INTAKE::taken(stand.held);
 }
 
 auto dialled(const GRAPH::Handed &entry) -> Flag {
@@ -38,12 +33,11 @@ auto dialled(const GRAPH::Handed &entry) -> Flag {
 
 void published() {
   const GRAPH::INTAKE::Face face = GRAPH::INTAKE::writing();
-  for (Whole node = 0; node < GRAPH::held().nodes.size(); ++node) {
-    GRAPH::Stand &stand = GRAPH::stand(node);
-    stand.intakes[face.index] = stand.held;
-    stand.stamps[face.index] = face.count;
+  for (GRAPH::Stand *stand : GRAPH::stands()) {
+    stand->intakes[face.index] = stand->held;
+    stand->stamps[face.index] = face.count;
   }
-  ::numbered = ::numbers;
+  ::stirred = false;
   GRAPH::INTAKE::publish();
 }
 
@@ -53,42 +47,54 @@ auto SOUND::GRAPH::INTAKE::awaited(const Intake &held, Whole parameter)
   -> const Handed * {
   for (const Handed &entry :
        std::views::reverse(std::views::counted(held.handed, held.size))) {
-    if (entry.number <= applied()) return nullptr;
+    if (entry.number <= taken(held)) return nullptr;
     if (::dialled(entry) && entry.edge.index == parameter) return &entry;
   }
   return nullptr;
 }
 
+void SOUND::GRAPH::INTAKE::renewed(Stand &stand) {
+  std::ranges::fill(stand.stamps, 0);
+  ::stirred = ::stirred || ::waiting(stand);
+}
+
+void SOUND::GRAPH::INTAKE::shifted(Stand &stand, Whole out, Flag gone) {
+  ::settled(stand.held);
+  if (gone)
+    ::shed(stand.held, [=](const Handed &entry) { return entry.out == out; });
+  for (Handed &entry : std::views::counted(stand.held.handed, stand.held.size))
+    if (entry.out != NONE && entry.out >= out)
+      entry.out = gone ? entry.out - 1 : entry.out + 1;
+}
+
 void SOUND::GRAPH::append(Stand &stand, const Handed &entry) {
-  ::settled(stand, INTAKE::applied());
   GRAPH::Intake &held = stand.held;
+  ::settled(held);
   if (held.size == GRAPH::SLOTS) {
-    if (held.handed[0].number > ::numbered) FAULTS::dropped();
-    for (Whole slot = 1; slot < GRAPH::SLOTS; ++slot)
-      held.handed[slot - 1] = held.handed[slot];
+    std::ranges::copy(held.handed + 1, held.handed + held.size, held.handed);
     --held.size;
   }
   held.handed[held.size] = entry;
-  held.handed[held.size++].number = ++::numbers;
+  held.handed[held.size++].number = ++held.last;
+  ::stirred = true;
   FAULTS::handed();
 }
 
 void SOUND::GRAPH::flush() {
-  const Whole done = INTAKE::applied();
-  for (Whole node = 0; node < held().nodes.size(); ++node)
-    ::settled(stand(node), done);
-  if (::pending()) ::published();
+  for (Stand *stand : stands()) ::settled(stand->held);
+  if (
+    ::stirred ||
+    (INTAKE::spent() &&
+     std::ranges::any_of(stands(), [](auto *one) { return ::waiting(*one); })))
+    ::published();
 }
 
 void SOUND::GRAPH::discard() {
   Flag shed = false;
-  for (Whole node = 0; node < held().nodes.size(); ++node) {
-    GRAPH::Intake &held = stand(node).held;
-    GRAPH::Handed *end = held.handed + held.size;
-    const Whole kept =
-      std::remove_if(held.handed, end, ::dialled) - held.handed;
-    shed = shed || kept != held.size;
-    held.size = kept;
+  for (Stand *stand : stands()) {
+    const Whole size = stand->held.size;
+    ::shed(stand->held, ::dialled);
+    shed = shed || stand->held.size != size;
   }
   if (shed) ::published();
 }

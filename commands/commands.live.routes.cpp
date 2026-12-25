@@ -75,9 +75,9 @@ void routed(Table &table, const String &node) {
 }  // namespace
 
 void SOUND::COMMANDS::routes() {
-  Table *table = GRAPH::ROUTES::spare();
-  if (table == nullptr) return;
-  for (const String &node : GRAPH::inputs()) ::routed(*table, node);
+  Table table;
+  for (const String &node : GRAPH::inputs()) ::routed(table, node);
+  GRAPH::ROUTES::state(table);
 }
 
 auto SOUND::COMMANDS::direct(const MIDI::Message &message) -> Flag {

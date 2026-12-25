@@ -15,7 +15,7 @@ namespace COUNT {
 void carried(Stand &stand);
 void edited();
 void handed();
-void dropped();
+void dropped(Whole events);
 void taken(Whole events);
 
 }  // namespace COUNT
@@ -26,8 +26,8 @@ inline void carried(Stand &stand) {
 inline void handed() {
   if (COUNTED) COUNT::handed();
 }
-inline void dropped() {
-  if (COUNTED) COUNT::dropped();
+inline void dropped(Whole events) {
+  if (COUNTED) COUNT::dropped(events);
 }
 inline void taken(Whole events) {
   if (COUNTED) COUNT::taken(events);

@@ -39,6 +39,7 @@ void render(THREADS::Token token) {
     if (!::run.whole) break;
     const Whole span = std::min<Whole>(RENDER::BLOCK, ::run.frames - done);
     const RENDER::Walk walk = ::walked(at, span);
+    GRAPH::PLAN::adopt();
     ::run.whole = RENDER::block(walk, span);
     if (::run.whole) MASTER::gathered(::run.lanes, ::run.sources, done, span);
     at = RENDER::after(walk, span);

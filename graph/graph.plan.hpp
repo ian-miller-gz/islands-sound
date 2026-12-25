@@ -2,6 +2,7 @@
 #pragma once
 #include "graph.hpp"
 #include "graph.group.hpp"
+#include "graph.routes.hpp"
 
 namespace SOUND::GRAPH {
 
@@ -29,6 +30,7 @@ struct Plan {
   Vector<Vector<Cut>> cuts;
   Vector<Stand *> stands;
   Vector<Whole> order;
+  ROUTES::Table routes;
   Flag whole = false;
   Whole count = 0;
 };

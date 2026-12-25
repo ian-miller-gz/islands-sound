@@ -78,6 +78,7 @@ auto pulled(AUDIO::Sample *into, Whole frames, void *) -> Whole {
     const Whole run = std::min<Whole>(
       {frames - made, RENDER::BLOCK, hold == 0 ? RENDER::BLOCK : hold});
     call.made = made;
+    GRAPH::PLAN::adopt();
     LIVE::drain(run);
     const Flag walk = counted(into, made, run);
     LIVE::spend();
