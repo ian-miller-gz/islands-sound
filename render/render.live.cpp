@@ -17,8 +17,12 @@ constexpr Whole STALE = 4;
 Message messages[RENDER::LIVE::ROOM];
 Flag pressed[CONTROL::PITCHES] = {};
 
+auto strikes(const Message &message) -> Flag {
+  return message.kind == Message::NOTE_ON && message.second != 0;
+}
+
 auto stale(const Message &message) -> Flag {
-  if (message.arrived == MIDI::UNSTAMPED) return false;
+  if (!::strikes(message) || message.arrived == MIDI::UNSTAMPED) return false;
   const Whole period = RENDER::VOICE::granted * RENDER::LOAD::NANO / RATE;
   return message.arrived + ::STALE * period < RENDER::VOICE::call.head;
 }
