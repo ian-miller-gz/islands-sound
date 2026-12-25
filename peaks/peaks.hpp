@@ -19,6 +19,8 @@ struct Level {
 
 auto level(const Take &take) -> Level;
 
+void keep(Whole stock, Level level);
+
 auto peak(const Take &take, const Level &level, Whole from, Whole frames)
   -> Peak;
 

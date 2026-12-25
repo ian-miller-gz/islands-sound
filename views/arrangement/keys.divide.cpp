@@ -28,7 +28,7 @@ void SOUND::VIEWS::ARRANGEMENT::divide(GUI::Handle) {
       {.track = box.track, .lane = box.lane, .placement = box.placement});
   }
   if (seats.empty()) seats = ::under(LANE::marked(), at);
-  COMMANDS::split(seats, at);
+  COMMANDS::AWAIT::split(seats, at);
   chosen({});
 }
 

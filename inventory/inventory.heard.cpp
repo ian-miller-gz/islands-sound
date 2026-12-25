@@ -58,7 +58,8 @@ auto SOUND::INVENTORY::heard(const String &path) -> Heard {
   if (!file) return {.refusal = UNREADABLE};
   if (!RIFF::told(file)) {
     const DECODE::Head head = DECODE::heard(path);
-    return {head.channels, head.rate, head.frames, head.refusal};
+    return {head.channels, head.rate,   head.frames,
+            head.refusal,  head.frames, true};
   }
   RIFF::Shape shape;
   const STRING::Hot why = refused(file, shape);
@@ -66,5 +67,6 @@ auto SOUND::INVENTORY::heard(const String &path) -> Heard {
   return {
     .channels = shape.channels,
     .rate = shape.rate,
-    .frames = Whole(shape.declared / (shape.channels * shape.width))};
+    .frames = Whole(shape.declared / (shape.channels * shape.width)),
+    .stands = Whole(shape.size / (shape.channels * shape.width))};
 }

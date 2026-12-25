@@ -5,6 +5,7 @@ told.session.saved.full notice Disk full: {} saved, recordings unwritten: {}
 told.session.saved.barred notice Folder unwritable: {} saved, recordings unwritten: {}
 told.session.saved.missing notice Audio files missing: {} saved, recordings not copied: {}
 told.session.unsaved notice {} not saved: disk refused
+told.session.uncopied notice {} not saved, recording not copied: {}
 told.session.opened notice Opened {}
 told.session.gone notice {} no longer exists
 told.session.standing notice {} open now, not deleted
@@ -82,11 +83,11 @@ views.crumbs.2.hint tooltip Open clip in editor
 views.crumbs.3.hint tooltip Current device
 deck.tempo.unit name BPM
 deck.behind.hint tooltip Previous
-deck.play.hint tooltip Play, or record when armed ({})
+deck.play.hint tooltip Play ({})
 deck.stop.hint tooltip Stop
 deck.ahead.hint tooltip Next
 deck.record.hint tooltip Arm recording ({})
-deck.loop.hint tooltip Turn loop on/off ({})
+deck.loop.hint tooltip Loop ({})
 deck.chase.hint tooltip Follow playhead
 deck.position.hint tooltip Switch bars/seconds
 deck.tempo.hint tooltip Tempo
@@ -153,8 +154,8 @@ tools.fold.hint tooltip Fold/unfold toolbar
 arranger.session.hint tooltip Arranger
 arrangement.snap.hint tooltip Snap Grid
 arrangement.rename.hint tooltip Type clip name
-arrangement.draw.hint tooltip Drag to draw clips ({})
-arrangement.select.hint tooltip Select clips ({})
+arrangement.draw.hint tooltip Draw ({})
+arrangement.select.hint tooltip Select ({})
 lane.return.hint tooltip Show whole lane
 piano.bench.snap.label name Snap
 piano.bench.length.label name Length
@@ -276,12 +277,6 @@ settings.keys.tab name Shortcuts
 settings.keys.tab.hint tooltip Keyboard shortcuts
 settings.audio.tab name Audio
 settings.audio.tab.hint tooltip Audio devices and buffer size
-settings.developer.tab name Developer
-settings.developer.tab.hint tooltip Developer mode
-settings.developed name Developer mode
-settings.developer.hint tooltip Turn developer mode on/off
-settings.developer.on name On
-settings.developer.off name Off
 settings.themed name Theme
 settings.shaded name Appearance
 settings.moved name Motion
@@ -405,12 +400,15 @@ left.drop name Discard
 left.drop.hint tooltip Delete unfinished recording
 
 told.stretching notice Stretching audio…
+told.reading notice Reading audio: {}
 told.await.running notice Stretching audio, then {} (Esc cancels)
+told.await.reading notice Reading audio, then {} (Esc cancels)
 told.await.left notice Cancelled: {}
 told.await.changed notice Cancelled, clip changed: {}
 told.await.bare notice Not done, clip has no audio: {}
 await.quantize notice quantize
 await.join notice join
+await.split notice split
 await.export notice export
 await.why notice level check
 told.lent notice Unavailable during export
@@ -701,6 +699,7 @@ export.note.running notice Another export still running
 export.told.made notice Files exported: {}
 export.told.cancelled notice Cancelled, files exported: {}
 export.told.awaiting notice Stretching audio, then exporting
+export.told.reading notice Reading audio, then exporting
 export.told.running notice Exporting {} {}%
 export.told.refused notice {}: {}
 export.told.bare notice no clips
@@ -1361,84 +1360,3 @@ song.program.125 name Helicopter
 song.program.126 name Applause
 song.program.127 name Gunshot
 
-developer.title name Developer
-developer.fold.hint tooltip Fold/unfold panel
-developer.off.hint tooltip Turn off developer mode, keep changes
-developer.pick name Pick
-developer.pick.hint tooltip Click to inspect, drag to move (hold F9)
-developer.undo name Undo
-developer.undo.hint tooltip Undo interface change
-developer.redo name Redo
-developer.redo.hint tooltip Redo interface change
-developer.export name Export
-developer.export.hint tooltip Export changes to file
-developer.control.tab name Control
-developer.control.tab.hint tooltip Selected control and style
-developer.constants.tab name Constants
-developer.constants.tab.hint tooltip Interface constants
-developer.changes.tab name Changes
-developer.changes.tab.hint tooltip List of changes
-developer.empty name Press Pick, then click a control
-developer.parent name Parent
-developer.parent.hint tooltip Select parent control
-developer.beneath name Beneath
-developer.beneath.hint tooltip Select control beneath
-developer.shown name Hide
-developer.shown.hint tooltip Show/hide control
-developer.restore name Restore
-developer.restore.hint tooltip Undo all changes to control
-developer.label.keyed notice Text, {}
-developer.label.literal notice Text, from the layout
-developer.label.none notice Text, composed in code
-developer.label.hint tooltip Edit text wherever its key appears
-developer.tooltip.keyed notice Tooltip, {}
-developer.tooltip.none notice Tooltip, none in the catalogue
-developer.tooltip.hint tooltip Edit tooltip, braces stand for shortcut
-developer.x.name name X
-developer.x.hint tooltip Drag or type horizontal offset
-developer.y.name name Y
-developer.y.hint tooltip Drag or type vertical offset
-developer.w.name name Width
-developer.w.margin name Right gap
-developer.w.hint tooltip Drag or type width or right gap
-developer.h.name name Height
-developer.h.margin name Lower gap
-developer.h.hint tooltip Drag or type height or lower gap
-developer.pad.name name Padding
-developer.pad.hint tooltip Drag or type padding
-developer.size.name name Type size
-developer.size.hint tooltip Drag or type text size
-developer.pitch.name name Row height
-developer.pitch.hint tooltip Drag or type row height
-developer.style.name name Style
-developer.style.hint tooltip Type style name
-developer.shared notice Other controls: {}
-developer.kind notice {} in {}
-developer.swatch.hint tooltip Choose colour for sliders
-developer.value.hint tooltip Type value for whole style
-developer.dial.hint tooltip Drag or type value for whole style
-developer.hue.name name Hue
-developer.hue.hint tooltip Set hue
-developer.saturation.name name Saturation
-developer.saturation.hint tooltip Set saturation
-developer.lightness.name name Lightness
-developer.lightness.hint tooltip Set lightness
-developer.opacity.name name Opacity
-developer.opacity.hint tooltip Set opacity
-constantrow.dial.hint tooltip Drag or type value
-constantrow.restore.hint tooltip Restore normal value
-developer.revert name Restore all
-developer.revert.hint tooltip Undo all changes
-changerow.restore.hint tooltip Undo change
-developer.ranged notice {}, {}, from {} to {}, normally {}
-developer.changed notice {} to {}
-developer.detail notice {}, {}, {}
-developer.where.sheet notice {} line {}
-developer.where.unstated notice {} line {}, not stated there
-developer.where.composed notice composed in code
-developer.counted notice Changes: {}
-developer.exported notice Written to {}
-developer.unwritten notice The file could not be written
-developer.unstyled notice No style is named {}
-developer.unread notice {} does not fit {}
-developer.shown.show name Show

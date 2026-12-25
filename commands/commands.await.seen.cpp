@@ -47,6 +47,7 @@ auto empty(const Take &take) -> Flag {
 
 auto bared(const Clip &clip) -> Flag {
   if (clip.stock >= INVENTORY::held().stocks.size()) return false;
+  if (INVENTORY::missing(clip.stock)) return true;
   const Take *take = TIMELINE::derived(clip.stock, clip).take;
   return take != nullptr && ::empty(*take) &&
          !::empty(INVENTORY::held().stocks[clip.stock].take);
@@ -59,7 +60,7 @@ auto SOUND::COMMANDS::AWAIT::seen(const Vector<TIMELINE::Placed> &clips)
   Seen now = {.rows = {}, .roots = ::rooted()};
   for (const TIMELINE::Placed &at : clips)
     if (const Clip *clip = ::placed(at); clip != nullptr)
-      now.rows.push_back({at, *clip, INVENTORY::stirred(clip->stock)});
+      now.rows.push_back({at, *clip, INVENTORY::edited(clip->stock)});
   return now;
 }
 
@@ -71,7 +72,7 @@ auto SOUND::COMMANDS::AWAIT::unmoved(const Seen &was) -> Flag {
   return std::ranges::all_of(was.rows, [](const Seen::Row &row) {
     const Clip *now = ::placed(row.at);
     return now != nullptr && ::same(*now, row.clip) &&
-           INVENTORY::stirred(now->stock) == row.stirred;
+           INVENTORY::edited(now->stock) == row.edited;
   });
 }
 
@@ -95,9 +96,9 @@ auto SOUND::COMMANDS::AWAIT::bare(const Vector<TIMELINE::Placed> &clips)
   });
 }
 
-auto SOUND::COMMANDS::AWAIT::stand(const Vector<TIMELINE::Placed> &clips)
-  -> Flag {
-  Flag all = true;
+auto SOUND::COMMANDS::AWAIT::stand(
+  const Vector<TIMELINE::Placed> &clips, Flag complete) -> Flag {
+  Flag all = !complete || TIMELINE::READING::settled();
   for (const TIMELINE::Placed &at : clips)
     if (const Clip *clip = ::placed(at); clip != nullptr)
       all = !TIMELINE::derived(clip->stock, *clip).pending && all;

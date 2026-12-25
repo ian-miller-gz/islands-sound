@@ -21,7 +21,8 @@ auto ended(const Vector<Note> &notes) -> Whole {
 
 auto SOUND::INVENTORY::carried(const Stock &stock) -> Whole {
   if (stock.kind == KIND::AUDIO)
-    return stock.take.lanes.empty() ? 0 : stock.take.lanes[0].size();
+    return stock.take.lanes.empty() ? stock.take.stated
+                                    : Whole(stock.take.lanes[0].size());
   if (stock.kind == KIND::LOGIC)
     return std::max(::ended(stock.curve.points), ::ended(stock.events));
   if (stock.kind == KIND::CONTROL) return ::ended(stock.turns);

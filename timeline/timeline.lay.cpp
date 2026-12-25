@@ -26,7 +26,8 @@ void stretched(
     run.push_back(
       {track, root, lane, begins - from, length,
        TIMELINE::excerpts(
-         take, span, {begins - span.at, reads, carried}, guards, length)});
+         take, span, {begins - span.at, reads, carried}, guards, length),
+       take.lanes.mark()});
     begins += length;
   }
 }

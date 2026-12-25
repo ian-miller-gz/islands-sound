@@ -43,6 +43,7 @@ auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
     .swapped = GRAPH::adopt()};
   pass.stated = stated(pass);
   pass.risen = WRAP::opened(walk, frames, pass.jumped);
+  LATE::opened(frames);
   TAP::adopt();
   ::handed = 0;
   STAGE::opened(pass);

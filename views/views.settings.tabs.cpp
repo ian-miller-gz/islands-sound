@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <format>
-#include <span>
 
 #include "../kind.hpp"
 #include "views.hotkeys.hpp"
 #include "views.settings.colours.hpp"
 #include "views.settings.hpp"
+#include "views.settings.tabs.hpp"
 
 namespace {
 using namespace SOUND;
+using VIEWS::TABS::Tab;
 
 constexpr STRING::Hot THEMED[] = {"settings.themed",     "settings.own",
                                   "settings.shaded",     "settings.shade",
@@ -30,9 +31,6 @@ constexpr STRING::Hot HEARD[] = {
   "settings.cache.off",        "settings.cache.1",
   "settings.cache.4",          "settings.cache.16",
   "settings.cache.clear"};
-constexpr STRING::Hot DEVELOPED[] = {
-  "settings.developed", "settings.developer"};
-static_assert(SOUND::KIND::named(DEVELOPED));
 static_assert(SOUND::KIND::named(THEMED));
 static_assert(SOUND::KIND::named(LISTED));
 static_assert(SOUND::KIND::named(HEARD));
@@ -45,22 +43,15 @@ struct Dress {
 constexpr Dress RESTING = {"tab", "tabword"};
 constexpr Dress STANDING = {"standing", "standingword"};
 
-void idle(GUI::Handle) {}
-
-struct Tab {
-  STRING::Hot id = "";
-  std::span<const STRING::Hot> shows;
-  void (*stood)(GUI::Handle page) = ::idle;
-  void (*turn)(GUI::Handle page) = ::idle;
-};
-
-const Tab PAGES[] = {
-  {"settings.theme.tab", ::THEMED, VIEWS::COLOURS::stood,
-   VIEWS::COLOURS::turned},
-  {"settings.keys.tab", ::LISTED, VIEWS::HOTKEYS::stood,
-   VIEWS::HOTKEYS::turned},
-  {"settings.audio.tab", ::HEARD, VIEWS::AUDIO::stood, VIEWS::AUDIO::turned},
-  {"settings.developer.tab", ::DEVELOPED, ::idle, VIEWS::DEVELOPED::turned}};
+auto pages() -> Vector<Tab> & {
+  static Vector<Tab> held = {
+    {"settings.theme.tab", ::THEMED, VIEWS::COLOURS::stood,
+     VIEWS::COLOURS::turned},
+    {"settings.keys.tab", ::LISTED, VIEWS::HOTKEYS::stood,
+     VIEWS::HOTKEYS::turned},
+    {"settings.audio.tab", ::HEARD, VIEWS::AUDIO::stood, VIEWS::AUDIO::turned}};
+  return held;
+}
 
 Whole standing = VIEWS::TABS::THEME;
 
@@ -74,15 +65,20 @@ void tabbed(GUI::Handle page, const Tab &tab, Flag on) {
 
 }  // namespace
 
+auto SOUND::VIEWS::TABS::offer(const Tab &tab) -> Flag {
+  ::pages().push_back(tab);
+  return true;
+}
+
 void SOUND::VIEWS::TABS::paged(GUI::Handle page, Whole tab) {
   ::standing = tab;
-  for (Whole at = 0; at < std::size(::PAGES); ++at)
-    ::tabbed(page, ::PAGES[at], at == tab);
-  ::PAGES[tab].stood(page);
+  for (Whole at = 0; at < ::pages().size(); ++at)
+    ::tabbed(page, ::pages()[at], at == tab);
+  ::pages()[tab].stood(page);
 }
 
 void SOUND::VIEWS::TABS::turned(GUI::Handle page) {
-  for (Whole at = 0; at < std::size(::PAGES); ++at)
-    if (GUI::GET::clicked(page, ::PAGES[at].id)) paged(page, at);
-  ::PAGES[::standing].turn(page);
+  for (Whole at = 0; at < ::pages().size(); ++at)
+    if (GUI::GET::clicked(page, ::pages()[at].id)) paged(page, at);
+  ::pages()[::standing].turn(page);
 }

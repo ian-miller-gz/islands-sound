@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <island/graphics/windows.hpp>
 
-#include "developer/developer.hpp"
 #include "levels/levels.hpp"
 #include "views.attention.hpp"
 #include "views.automate.hpp"
@@ -11,6 +10,7 @@
 #include "views.frame.hpp"
 #include "views.internal.hpp"
 #include "views.menu.acts.hpp"
+#include "views.overlay.hpp"
 #include "views.plates.hpp"
 #include "views.pull.hpp"
 #include "views.reborn.hpp"
@@ -46,7 +46,7 @@ void run(Whole row) {
 }  // namespace
 
 auto SOUND::VIEWS::open(STRING::Hot assets) -> Status {
-  DEVELOPER::open(assets);
+  OVERLAY::get().open(assets);
   sheet() = GUI::mount(assets, ::LAYOUT);
   if (sheet() == GUI::NONE) return 1;
   GUI::wary(true);
@@ -102,7 +102,7 @@ void SOUND::VIEWS::frame() {
   doors();
   for (Whole row = 0; row < registry().size(); ++row)
     if (::running(row)) ::run(row);
-  DEVELOPER::frame();
+  OVERLAY::get().frame();
   show();
   TOOLS::settle();
   draw(viewport);
@@ -110,7 +110,7 @@ void SOUND::VIEWS::frame() {
 
 void SOUND::VIEWS::close() {
   WINDOWS::shut();
-  DEVELOPER::close();
+  OVERLAY::get().close();
   if (sheet() != GUI::NONE) GUI::remove(sheet());
   sheet() = GUI::NONE;
 }

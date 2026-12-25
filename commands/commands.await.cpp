@@ -34,7 +34,7 @@ void off(Whole why) {
 }
 
 void settle() {
-  if (!stand(::waiting.act.clips)) return;
+  if (!stand(::waiting.act.clips, ::waiting.act.complete)) return;
   if (::waiting.act.sounding && bare(::waiting.act.clips)) return ::off(BARE);
   const Act act = ::taken();
   act.run(act.clips);

@@ -37,7 +37,8 @@ auto stands() -> Flag {
 auto SOUND::COMMANDS::TUNE::sourced(const Clip &clip) -> CONTOUR::DESK::Source {
   const Vector<Stock> &stocks = INVENTORY::held().stocks;
   if (clip.stock >= stocks.size()) return {};
-  return {stocks[clip.stock].take.lanes, clip.ratio, clip.cents};
+  const Take &take = stocks[clip.stock].take;
+  return {take.lanes, clip.ratio, clip.cents, take.unread};
 }
 
 void SOUND::COMMANDS::TUNE::ask(

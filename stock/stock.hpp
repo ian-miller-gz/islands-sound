@@ -49,6 +49,8 @@ struct Take {
   String path;
   Samples lanes;
   Flag cut = false;
+  Flag unread = false, rough = false;
+  Whole stated = 0;
 };
 
 struct Point {
@@ -88,6 +90,7 @@ struct Event {
 struct Touched {
   Flag whole = false;
   Vector<Whole> stocks;
+  Vector<Whole> entered;
 };
 
 struct Stock {

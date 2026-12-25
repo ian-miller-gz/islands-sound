@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
+#include <limits>
 #include <optional>
 
 #include "../cache.hpp"
@@ -36,6 +37,8 @@ auto keyed(Whole stock, const ARRANGEMENT::TRACK::LANE::Clip &clip) -> Recipe;
 auto neutral(const ARRANGEMENT::TRACK::LANE::Clip &clip) -> Flag;
 auto found(const Recipe &key) -> const Entry *;
 
+auto bare(Whole stock) -> Flag;
+
 auto wanted(const Recipe &key) -> Flag;
 
 auto entries() -> Vector<Entry> &;
@@ -46,10 +49,17 @@ void ahead(Whole edits);
 
 void ordered(Vector<Recipe> &keys, Whole head);
 
+struct Wait {
+  Flag passed = true;
+  Whole frames = std::numeric_limits<Whole>::max();
+  auto operator<=>(const Wait &) const = default;
+};
+
+auto waited(const ARRANGEMENT::TRACK::LANE::Clip &clip, Whole head) -> Wait;
+
 auto awaited(const Recipe &key) -> Flag;
+auto awaited(Whole stock) -> Flag;
 
 void joined(const Recipe &key);
-
-auto deferred() -> Flag;
 
 }  // namespace SOUND::TIMELINE::DERIVE

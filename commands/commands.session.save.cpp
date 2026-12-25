@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <filesystem>
 #include <format>
 
 #include "../control.hpp"
@@ -23,6 +24,7 @@ constexpr STRING::Hot FULL = "told.session.saved.full";
 constexpr STRING::Hot BARRED = "told.session.saved.barred";
 constexpr STRING::Hot MISSED = "told.session.saved.missing";
 constexpr STRING::Hot FAILED = "told.session.unsaved";
+constexpr STRING::Hot UNCOPIED = "told.session.uncopied";
 
 auto why(INVENTORY::Refusal refusal) -> STRING::Hot {
   if (refusal == INVENTORY::Refusal::LONG) return ::LONG;
@@ -34,6 +36,13 @@ auto missed(const Vector<String> &files, const String &name)
   String line = std::format("saved {}", name);
   for (const String &file : files) line += "\ntake missing: " + file;
   return {line, TEXT::fill(::MISSED, name, files.size())};
+}
+
+auto barred(const String &file, const String &name) -> COMMANDS::Answer {
+  const String leaf = std::filesystem::path(file).filename().string();
+  return {
+    "save refused: take not copied: " + file,
+    TEXT::fill(::UNCOPIED, name, leaf), false};
 }
 
 auto told(const INVENTORY::Housed &housed) -> COMMANDS::Answer {
@@ -68,6 +77,7 @@ auto SOUND::COMMANDS::save(const String &name) -> Answer {
   owed();
   const String before = SESSION::held().name;
   const INVENTORY::Housed housed = INVENTORY::house(name, name != before);
+  if (!housed.barred.empty()) return ::barred(housed.barred, name);
   const Vector<String> gone =
     name == before ? SESSION::takes(name) : housed.left;
   if (!::stored(name))

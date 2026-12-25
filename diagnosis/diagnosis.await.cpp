@@ -37,14 +37,15 @@ auto SOUND::DIAGNOSIS::awaited() -> Flag {
 }
 
 auto SOUND::DIAGNOSIS::wait(const Vector<TIMELINE::Placed> &clips) -> Flag {
-  if (AWAIT::stand(clips)) return false;
+  if (AWAIT::stand(clips, true)) return false;
   ::waiting = true;
   AWAIT::ask(
     {.name = ::NAME,
      .clips = clips,
      .run = ::stood,
      .dropped = ::dropped,
-     .sounding = false});
+     .sounding = false,
+     .complete = true});
   return true;
 }
 

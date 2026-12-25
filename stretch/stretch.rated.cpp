@@ -57,11 +57,16 @@ auto summed(
 
 }  // namespace
 
+auto SOUND::STRETCH::rated(Whole frames, Whole from, Whole to) -> Whole {
+  if (from == to || from == 0 || to == 0) return frames;
+  return Whole(std::ceil(Exact(frames) / (Exact(from) / Exact(to))));
+}
+
 auto SOUND::STRETCH::rated(const Vector<Float> &lane, Whole from, Whole to)
   -> Vector<Float> {
   if (from == to || from == 0 || to == 0 || lane.empty()) return lane;
   const Exact step = Exact(from) / Exact(to);
-  const auto frames = Whole(std::ceil(Exact(lane.size()) / step));
+  const Whole frames = rated(Whole(lane.size()), from, to);
   if (to / std::gcd(from, to) > frames) return resampled(lane, step, frames);
   const Table table = ::tabled(from, to);
   Vector<Float> made(frames);

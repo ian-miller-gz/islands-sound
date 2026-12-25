@@ -48,6 +48,7 @@ struct Samples {
 struct Excerpt {
   Samples lanes;
   Whole at = 0, from = 0, frames = 0;
+  Whole entry = 0;
 };
 
 }  // namespace SOUND

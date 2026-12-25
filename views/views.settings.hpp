@@ -27,22 +27,6 @@ void put(const String &key, const String &value);
 
 }  // namespace SOUND::VIEWS::KEPT
 
-namespace SOUND::VIEWS::TABS {
-
-constexpr Whole THEME = 0;
-
-void paged(GUI::Handle page, Whole tab);
-
-void turned(GUI::Handle page);
-
-}  // namespace SOUND::VIEWS::TABS
-
-namespace SOUND::VIEWS::DEVELOPED {
-
-void turned(GUI::Handle page);
-
-}  // namespace SOUND::VIEWS::DEVELOPED
-
 namespace SOUND::VIEWS::AUDIO {
 
 void settled();

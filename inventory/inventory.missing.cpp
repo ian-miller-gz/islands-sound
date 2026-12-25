@@ -12,7 +12,8 @@ auto SOUND::INVENTORY::missing(Whole stock) -> Flag {
   const Vector<Stock> &stocks = held().stocks;
   if (stock >= stocks.size() || stocks[stock].kind != KIND::AUDIO) return false;
   const auto &take = stocks[stock].take;
-  return !take.path.empty() && (take.lanes.empty() || take.lanes[0].empty());
+  return !take.unread && !take.path.empty() &&
+         (take.lanes.empty() || take.lanes[0].empty());
 }
 
 auto SOUND::INVENTORY::found(Whole stock, const String &path) -> STRING::Hot {

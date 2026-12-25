@@ -11,7 +11,6 @@ using namespace SOUND;
 
 constexpr STRING::Hot OWN = "own";
 constexpr STRING::Hot SHADE = "shade";
-constexpr STRING::Hot DEVELOPER = "developer";
 constexpr STRING::Hot OFFSET = "offset";
 constexpr STRING::Hot MEASURED = "measure";
 constexpr STRING::Hot ON = "on";
@@ -19,8 +18,11 @@ constexpr STRING::Hot OFF = "off";
 constexpr STRING::Hot NIGHT = "dark";
 constexpr STRING::Hot DAY = "light";
 constexpr STRING::Hot USAGE =
-  "settings [own on|off | shade light|dark | developer [on|off] | "
-  "offset [<ms>|measure]]";
+  "settings [own on|off | shade light|dark | {}offset [<ms>|measure]]";
+
+auto usage() -> String {
+  return std::format(::USAGE, VIEWS::OVERLAY::get().usage);
+}
 
 void dress(GUI::Theme shade) {
   if (TRANSPORT::acting()) return VIEWS::TRIAL::wear(shade);
@@ -41,16 +43,10 @@ void shift(SHELL::Session &session) {
   const Whole lag = RENDER::VOICE::sight(TRANSPORT::marker().made).lag;
   for (const Integer delay : COMMANDS::MEASURE::outcome().delays)
     session.print(std::format("click late {}", delay));
-  session.print(std::format(
-    "offset {:.1f} ms lag {} {}", VIEWS::OFFSET::kept(), lag,
-    COMMANDS::MEASURE::running() ? "measuring" : "idle"));
-}
-
-void develop(SHELL::Session &session) {
-  const Vector<String> &given = session.arguments;
-  if (given.size() > 2 && !::switched(given[2])) return session.print(::USAGE);
-  if (given.size() > 2) VIEWS::DEVELOPER::stand(given[2] == ::ON);
-  VIEWS::DEVELOPER::state(session);
+  session.print(
+    std::format(
+      "offset {:.1f} ms lag {} {}", VIEWS::OFFSET::kept(), lag,
+      COMMANDS::MEASURE::running() ? "measuring" : "idle"));
 }
 
 }  // namespace
@@ -58,9 +54,10 @@ void develop(SHELL::Session &session) {
 void SOUND::COMMANDS::settings(SHELL::Session &session) {
   const Vector<String> &words = session.arguments;
   if (words.size() == 1) return VIEWS::settings(session);
-  if (words[1] == ::DEVELOPER) return ::develop(session);
+  const VIEWS::OVERLAY::Overlay &over = VIEWS::OVERLAY::get();
+  if (words[1] == over.name) return over.told(session, ::usage());
   if (words[1] == ::OFFSET) return ::shift(session);
-  if (words.size() != 3) return session.print(::USAGE);
+  if (words.size() != 3) return session.print(::usage());
   if (words[1] == ::OWN && ::switched(words[2])) {
     VIEWS::owned(words[2] == ::ON);
     return VIEWS::settings(session);
@@ -69,5 +66,5 @@ void SOUND::COMMANDS::settings(SHELL::Session &session) {
     ::dress(words[2] == ::NIGHT ? GUI::DARK : GUI::LIGHT);
     return session.print("shading " + words[2]);
   }
-  session.print(::USAGE);
+  session.print(::usage());
 }

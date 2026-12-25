@@ -11,6 +11,9 @@ using namespace SOUND;
 constexpr STRING::Hot NAME = "deriving";
 constexpr STRING::Hot HELP = "counts the stretched takes being made";
 constexpr STRING::Hot LINE = "deriving {} pending {} made {}";
+constexpr STRING::Hot READS = "recordings";
+constexpr STRING::Hot TELLS = "counts the recordings still being read";
+constexpr STRING::Hot WAITING = "recordings {} pending {} read {}";
 constexpr STRING::Hot STORE = "cache", LIMIT = "limit";
 constexpr STRING::Hot KEEPS =
   "cache [limit <bytes>]: the stretched audio kept on disk";
@@ -28,6 +31,14 @@ void deriving(SHELL::Session &session) {
       TIMELINE::DERIVE::made()));
 }
 
+void recordings(SHELL::Session &session) {
+  const Whole pending = TIMELINE::READING::pending();
+  session.print(
+    std::format(
+      ::WAITING, pending == 0 ? ::IDLE : ::BUSY, pending,
+      TIMELINE::READING::read()));
+}
+
 void cache(SHELL::Session &session) {
   const Vector<String> &said = session.arguments;
   if (said.size() == ::STATED && said[1] == ::LIMIT)
@@ -39,7 +50,9 @@ void cache(SHELL::Session &session) {
       GET::files(), GET::read(), GET::written()));
 }
 
-[[maybe_unused]] const Flag offered =
-  COMMANDS::offer({{::NAME, ::HELP, ::deriving}, {::STORE, ::KEEPS, ::cache}});
+[[maybe_unused]] const Flag offered = COMMANDS::offer(
+  {{::NAME, ::HELP, ::deriving},
+   {::READS, ::TELLS, ::recordings},
+   {::STORE, ::KEEPS, ::cache}});
 
 }  // namespace

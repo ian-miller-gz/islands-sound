@@ -6,6 +6,7 @@
 #include "views.plates.hpp"
 #include "views.settings.colours.hpp"
 #include "views.settings.hpp"
+#include "views.settings.tabs.hpp"
 #include "views.trial.hpp"
 #include "views.windows.internal.hpp"
 

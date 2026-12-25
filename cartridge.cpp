@@ -16,6 +16,7 @@ auto initialize(STRING::Hot assets) -> Status {
 
 void frame() {
   const SOUND::TIMELINE::DERIVE::Deferred deferred;
+  SOUND::TIMELINE::READING::tend(SOUND::TRANSPORT::marker().position);
   SOUND::TIMELINE::DERIVE::tend(
     SOUND::HISTORY::counted() + SOUND::INVENTORY::counted(),
     SOUND::TRANSPORT::marker().position);
@@ -37,6 +38,7 @@ void close() {
   SOUND::CACHE::close();
   SOUND::JOURNAL::shut();
   SOUND::GRAPH::close();
+  SOUND::TIMELINE::READING::close();
   SOUND::TIMELINE::DERIVE::close();
   SOUND::TIMELINE::close();
   SOUND::SPECTRUM::close();

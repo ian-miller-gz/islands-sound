@@ -71,6 +71,12 @@ void SOUND::GRAPH::rest() {
   rebind();
 }
 
+void SOUND::GRAPH::supplied() {
+  for (const Stand *half : stands())
+    if (half->offer != nullptr && half->offer->supply != nullptr)
+      half->offer->supply(half->instance);
+}
+
 auto SOUND::GRAPH::restore(const String &node, Whole parameter, Float value)
   -> Flag {
   if (vetted(node, parameter)[0] != '\0') return false;

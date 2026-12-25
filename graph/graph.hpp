@@ -134,6 +134,8 @@ auto berth(const String &node, const String &page) -> Berth;
 
 auto unberth(const String &node, const String &page) -> Flag;
 
+void supplied();
+
 auto develop(
   const String &node, Whole out, Whole at, Whole pitch, Float velocity,
   Whole length) -> Flag;

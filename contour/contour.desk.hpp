@@ -8,6 +8,7 @@ struct Source {
   Samples lanes;
   Float ratio = 0.0f;
   Integer cents = 0;
+  Flag unread = false;
   auto operator==(const Source &other) const -> Flag;
 };
 

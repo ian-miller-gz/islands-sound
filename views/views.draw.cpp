@@ -6,10 +6,10 @@
 #include <island/graphics/backend/passes.hpp>
 
 #include "../boards.hpp"
-#include "developer/developer.hpp"
 #include "views.draw.hpp"
 #include "views.dropped.hpp"
 #include "views.internal.hpp"
+#include "views.overlay.hpp"
 #include "views.split.hpp"
 
 namespace {
@@ -35,7 +35,7 @@ auto SOUND::VIEWS::drawn(const GFX::Viewport &viewport) -> GFX::Pass {
   }
   TOOLTIPS::rows(sheet());
   METRICS::Scope span("sound.flush");
-  DEVELOPER::flush(sheet(), pass);
+  OVERLAY::get().flush(sheet(), pass);
   return pass;
 }
 
@@ -45,6 +45,6 @@ void SOUND::VIEWS::draw(const GFX::Viewport &viewport) {
   Vector<GFX::Pass> passes;
   WINDOWS::frame(passes);
   passes.push_back(drawn(viewport));
-  DEVELOPER::draw(passes.back());
+  OVERLAY::get().draw(passes.back());
   GFX::PASSES::submit(std::move(passes));
 }

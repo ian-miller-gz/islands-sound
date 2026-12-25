@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
-#include <limits>
 #include <utility>
 
 #include "../inventory.hpp"
@@ -14,36 +13,29 @@ using namespace SOUND::TIMELINE::DERIVE;
 using ARRANGEMENT::TRACK::LANE::Clip;
 
 Whole seen = NONE;
-Vector<Recipe> firsts;
-
-struct Wait {
-  Flag passed = true;
-  Whole frames = std::numeric_limits<Whole>::max();
-  auto operator<=>(const Wait &) const = default;
-};
+Vector<Clip> firsts;
 
 struct Waiting {
   Wait wait;
   Recipe key;
 };
 
-auto waited(const Clip &clip, Whole head) -> Wait {
-  if (clip.at + clip.frames <= head) return {true, clip.at};
-  return {false, clip.at > head ? clip.at - head : 0};
-}
-
 template <typename Visit>
 void altered(Visit visit) {
-  const Whole stocks = INVENTORY::held().stocks.size();
   for (const ARRANGEMENT::Track &track : TIMELINE::held().tracks)
     for (const ARRANGEMENT::TRACK::Lane &lane : track.lanes) {
       if (lane.kind != KIND::AUDIO) continue;
       for (const Clip &clip : lane.clips)
-        if (clip.stock < stocks && !neutral(clip)) visit(clip);
+        if (!neutral(clip) && !bare(clip.stock)) visit(clip);
     }
 }
 
 }  // namespace
+
+auto SOUND::TIMELINE::DERIVE::waited(const Clip &clip, Whole head) -> Wait {
+  if (clip.at + clip.frames <= head) return {true, clip.at};
+  return {false, clip.at > head ? clip.at - head : 0};
+}
 
 void SOUND::TIMELINE::DERIVE::ahead(Whole edits) {
   if (std::exchange(::seen, edits) == edits) return;
@@ -57,13 +49,17 @@ void SOUND::TIMELINE::DERIVE::ahead(Whole edits) {
 }
 
 void SOUND::TIMELINE::DERIVE::first(const Vector<Clip> &clips) {
-  ::firsts.clear();
-  for (const Clip &clip : clips)
-    if (!neutral(clip)) ::firsts.push_back(keyed(clip.stock, clip));
+  ::firsts = clips;
 }
 
 auto SOUND::TIMELINE::DERIVE::awaited(const Recipe &key) -> Flag {
-  return std::ranges::contains(::firsts, key);
+  return std::ranges::any_of(::firsts, [&key](const Clip &clip) {
+    return !neutral(clip) && keyed(clip.stock, clip) == key;
+  });
+}
+
+auto SOUND::TIMELINE::DERIVE::awaited(Whole stock) -> Flag {
+  return std::ranges::contains(::firsts, stock, &Clip::stock);
 }
 
 void SOUND::TIMELINE::DERIVE::ordered(Vector<Recipe> &keys, Whole head) {
