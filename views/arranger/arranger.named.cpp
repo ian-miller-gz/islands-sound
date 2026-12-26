@@ -27,12 +27,11 @@ auto named(const VIEWS::LANE::Mark &mark) -> String {
          VIEWS::AUTOMATE::titled(mark.track, mark.lane);
 }
 
-auto scoped(const String &named) -> String {
+auto clipped() -> String {
   const VIEWS::LANE::Clip *clip = VIEWS::LANE::GET::scoped();
   const Inventory &pool = INVENTORY::held();
-  if (named.empty() || clip == nullptr || clip->stock >= pool.stocks.size())
-    return named;
-  return named + ::SEPARATOR + TIMELINE::called(pool, *clip);
+  if (clip == nullptr || clip->stock >= pool.stocks.size()) return {};
+  return TIMELINE::called(pool, *clip);
 }
 
 }  // namespace
@@ -41,10 +40,12 @@ void SOUND::VIEWS::ARRANGER::label() {
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();
   const Whole kind = turned();
-  const String text =
-    kind == NONE ? String() : ::scoped(::named(LANE::edited(kind)));
+  const String lane = kind == NONE ? String() : ::named(LANE::edited(kind));
+  const String clip = lane.empty() ? String() : ::clipped();
+  const String text = clip.empty() ? lane : lane + ::SEPARATOR + clip;
   const Float wide = LANE::GET::scoped() == nullptr ? ::WIDE : ::SCOPED;
-  const String shown = VIEWS::LETTERS::cropped(text, wide, ::LETTER);
+  const String shown =
+    VIEWS::LETTERS::cropped(clip.empty() ? lane : clip, wide, ::LETTER);
   const Float deep = GUI::GET::extent(page, ::LABEL.c_str()).h;
   GUI::set(page, ::LABEL.c_str(), GUI::Extent{wide, deep});
   GUI::set(page, ::LABEL.c_str(), GUI::Visibility{!text.empty()});
