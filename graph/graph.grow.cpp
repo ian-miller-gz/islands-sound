@@ -6,6 +6,8 @@
 namespace {
 using namespace SOUND;
 
+Whole numbered = 0;
+
 auto strands() -> Vector<Vector<Wire> *> {
   return {&GRAPH::standing().wires, &GRAPH::standing().slack};
 }
@@ -40,6 +42,7 @@ auto SOUND::GRAPH::grow(const String &root, const Port &port, Whole out)
   ::shifted(root, out);
   ::mirrored(root, port, out);
   outs.insert(outs.begin() + static_cast<Integer>(out), port);
+  if (port.number == NONE) outs[out].number = ::numbered++;
   Stand &fresh = renew(stood);
   INTAKE::shifted(fresh, out, false);
   for (Tape &tape : fresh.tapes)
@@ -52,7 +55,8 @@ auto SOUND::GRAPH::grow(const String &root, Whole kind) -> Whole {
   if (!rooted(root)) return NONE;
   const Whole node = at(root);
   Vector<Port> &outs = standing().nodes[node].outs;
-  outs.push_back({.kind = kind, .name = KIND::spoken(kind)});
+  outs.push_back(
+    {.kind = kind, .name = KIND::spoken(kind), .number = ::numbered++});
   for (Tape &tape : renew(node).tapes) tape.runs.push_back({});
   const String taking = recorder(root);
   if (!taking.empty())

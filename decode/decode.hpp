@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include <common.hpp>
+#include <threads/shared.hpp>
 
 namespace SOUND::DECODE {
 
@@ -34,7 +35,9 @@ auto kind(const Vector<Byte> &bytes) -> Whole;
 
 auto heard(const String &path) -> Head;
 
-auto read(const Vector<Byte> &bytes) -> Sound;
+using Halt = const THREADS::Shared<Flag> *;
+
+auto read(const Vector<Byte> &bytes, Halt halt = nullptr) -> Sound;
 
 auto named(const String &path) -> Flag;
 

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include <format>
 #include <iterator>
 
 #include <island/gui/nga.hpp>
@@ -7,6 +6,7 @@
 #include "../../kind.hpp"
 #include "../../text.hpp"
 #include "../views.controls.hpp"
+#include "../views.glyphs.hpp"
 #include "../views.menu.marked.hpp"
 #include "piano.internal.hpp"
 #include "piano.notation.hpp"
@@ -18,9 +18,12 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 constexpr STRING::Hot DOOR = "piano.bench.notation";
 constexpr STRING::Hot WHOSE = "piano.notation";
 constexpr STRING::Hot FORCE = "piano.bench.key";
-constexpr STRING::Hot LINE = "bench notation {} map {}";
-constexpr STRING::Hot APART = " ";
 constexpr Whole COUNT = std::size(ROLL::SHOWN::DRAWINGS);
+
+constexpr STRING::Hot FACES[] = {
+  VIEWS::GLYPH::ROLL, VIEWS::GLYPH::STAFF, VIEWS::GLYPH::DRUMS,
+  VIEWS::GLYPH::KIT};
+static_assert(std::size(FACES) == COUNT);
 
 VIEWS::Sided<Whole> pinned = {{NONE, NONE}};
 
@@ -43,14 +46,10 @@ void raise() {
 
 void shown(GUI::Handle page, Whole notation) {
   const Flag tonal = notation == ROLL::TONAL;
-  GUI::set(page, ::FORCE, GUI::Visibility{tonal && !ROLL::MODE::editing()});
-  GUI::set(page, ROLL::MAP, GUI::Visibility{!tonal});
-}
-
-auto joined(const Vector<String> &names) -> String {
-  String said;
-  for (const String &name : names) said += (said.empty() ? "" : ::APART) + name;
-  return said.empty() ? String(ROLL::ABSENT) : said;
+  const Flag resting = !ROLL::MODE::editing();
+  GUI::set(page, ::FORCE, GUI::Visibility{tonal && resting});
+  for (STRING::Hot id : {ROLL::MAP, ROLL::MAPPED})
+    GUI::set(page, id, GUI::Visibility{!tonal && resting});
 }
 
 auto hosted() -> const VIEWS::View * {
@@ -87,12 +86,6 @@ void SOUND::VIEWS::ROLL::notate() {
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();
   if (GUI::GET::clicked(page, ::DOOR)) ::raise();
-  GUI::set(page, ::DOOR, GUI::Text{TEXT::get(SHOWN::DRAWINGS[::row()])});
+  GUI::set(page, ::DOOR, GUI::Text{::FACES[::row()]});
   ::shown(page, notation);
-}
-
-void SOUND::VIEWS::ROLL::notate(SHELL::Session &session) {
-  session.print(
-    std::format(::LINE, NOTATIONS[GET::notation()], ::joined(GET::mapped())));
-  present(session);
 }

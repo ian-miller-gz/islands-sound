@@ -23,7 +23,7 @@ auto skipped(const Part &part) -> Whole;
 
 constexpr Whole BLOCK = 4096;
 using Pull = Whole (*)(void *decoder, Float *into, Whole frames);
-void pour(Sound &sound, Whole channels, Pull pull, void *decoder);
+void pour(Sound &sound, Whole channels, Pull pull, void *decoder, Halt halt);
 
 void closed(Sound &sound, Flag cut);
 
@@ -31,9 +31,9 @@ auto refusal(Whole channels, Whole rate, Whole frames) -> STRING::Hot;
 
 auto refused(STRING::Hot why) -> Sound;
 
-auto flac(const Part &part) -> Sound;
-auto mp3(const Part &part) -> Sound;
-auto vorbis(const Part &part) -> Sound;
+auto flac(const Part &part, Halt halt) -> Sound;
+auto mp3(const Part &part, Halt halt) -> Sound;
+auto vorbis(const Part &part, Halt halt) -> Sound;
 
 struct Frame {
   Whole at = ABSENT;

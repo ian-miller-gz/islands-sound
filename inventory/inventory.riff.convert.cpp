@@ -3,9 +3,9 @@
 #include "inventory.internal.hpp"
 #include "inventory.riff.hpp"
 
-auto SOUND::INVENTORY::RIFF::converted(const Vector<Float> &lane, Whole rate)
-  -> Vector<Float> {
-  return STRETCH::rated(lane, rate, RATE);
+auto SOUND::INVENTORY::RIFF::converted(
+  const Vector<Float> &lane, Whole rate, Halt halt) -> Vector<Float> {
+  return STRETCH::rated(lane, rate, RATE, halt);
 }
 
 void SOUND::INVENTORY::RIFF::rated(Vector<Vector<Float>> &lanes, Whole rate) {

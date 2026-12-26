@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <algorithm>
 #include <cmath>
 
 #include <island/gui/stroke.hpp>
@@ -17,11 +18,13 @@ namespace LANE = SOUND::VIEWS::LANE;
 auto slipped(const WAVE::Clip &clip, Float travel) -> Whole {
   const Inventory &pool = INVENTORY::held();
   if (clip.stock >= pool.stocks.size()) return clip.from;
-  const Integer length = Integer(INVENTORY::length(pool.stocks[clip.stock]));
+  const Stock &stock = pool.stocks[clip.stock];
+  const Integer length = Integer(INVENTORY::length(stock));
   if (length == 0) return clip.from;
-  const Integer moved = Integer(std::lround(travel / clip.ratio)) % length;
-  const Integer at = (Integer(clip.from % Whole(length)) - moved) % length;
-  return Whole(at < 0 ? at + length : at);
+  const Integer at =
+    Integer(clip.from) - Integer(std::lround(travel / clip.ratio));
+  if (stock.take.rough) return Whole(std::max<Integer>(at, 0));
+  return Whole((at % length + length) % length);
 }
 
 auto slip(

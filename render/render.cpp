@@ -8,6 +8,29 @@ namespace {
 using namespace SOUND;
 
 Whole handed = 0;
+Flag behind = false;
+
+auto opened(const RENDER::Walk &walk, Flag jumped, Flag swapped, Whole plan)
+  -> Flag {
+  const Flag caught = swapped && ::behind && walk.start != NONE;
+  if (swapped) ::behind = false;
+  if (jumped && !swapped) ::behind = GRAPH::awaits(plan);
+  return jumped || caught;
+}
+
+auto passed(const RENDER::Walk &walk, Whole frames, Whole plan)
+  -> RENDER::Pass {
+  const Flag jumped = RENDER::STRUCK::jumped(walk, frames);
+  const Flag swapped = GRAPH::adopt(plan);
+  RENDER::Pass pass = {
+    .walk = walk,
+    .frames = frames,
+    .jumped = ::opened(walk, jumped, swapped, plan),
+    .swapped = swapped};
+  pass.stated = RENDER::stated(pass);
+  pass.risen = RENDER::WRAP::opened(walk, frames, pass.jumped);
+  return pass;
+}
 
 }  // namespace
 
@@ -35,13 +58,7 @@ auto SOUND::RENDER::block(const Walk &walk, Whole frames) -> Flag {
   const GRAPH::Plan &plan = GRAPH::played();
   if (!plan.whole) return false;
   GRAPH::take();
-  Pass pass = {
-    .walk = walk,
-    .frames = frames,
-    .jumped = STRUCK::jumped(walk, frames),
-    .swapped = GRAPH::adopt()};
-  pass.stated = stated(pass);
-  pass.risen = WRAP::opened(walk, frames, pass.jumped);
+  const Pass pass = ::passed(walk, frames, plan.count);
   LATE::opened(frames);
   TAP::adopt();
   ::handed = 0;

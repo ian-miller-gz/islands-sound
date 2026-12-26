@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "../views.warp.hpp"
 #include "arrangement.internal.hpp"
@@ -25,11 +26,17 @@ auto ended(const Box &box, Whole at) -> Whole {
   return closes <= opens ? 1 : 0;
 }
 
+auto offered(const Box &box) -> Vector<Whole> {
+  const Vector<Stock> &stocks = INVENTORY::held().stocks;
+  if (box.stock < stocks.size() && stocks[box.stock].take.rough) return {};
+  return VIEWS::ARRANGEMENT::marks(box);
+}
+
 auto settled(const Box &box, Whole at) -> Whole {
   const Whole step = VIEWS::ARRANGEMENT::rung().span;
   Whole best = VIEWS::ARRANGEMENT::runged(at);
   Whole closest = step + 1;
-  for (const Whole mark : VIEWS::ARRANGEMENT::marks(box)) {
+  for (const Whole mark : ::offered(box)) {
     const Whole notch = box.at + mark;
     const Whole gap = notch < at ? at - notch : notch - at;
     if (gap <= step && gap < closest) {

@@ -26,7 +26,8 @@ void turned(const CONTROL::MAP::Turn &turn) {
   const Float value = CONTROL::MAP::scaled(control, turn.fraction);
   const Float step = CONTROL::MAP::stepped(control, value);
   const Float present = COMMANDS::sounded(address).value;
-  if (!CONTROL::MAP::caught(address, value, present, step)) return;
+  const Flag caught = CONTROL::MAP::caught(address, value, present, step);
+  if (!caught || RENDER::VOICE::lent()) return;
   CONTROL::SCRIPT::release(address);
   if (COMMANDS::played(
         address.node, address.parameter, value, CONTROL::Hand::RESTS))
@@ -37,8 +38,7 @@ void turned(const CONTROL::MAP::Turn &turn) {
 }
 
 void route() {
-  const Vector<Whole> delivered = COMMANDS::deliver();
-  COMMANDS::LIVE::loose(delivered);
+  if (!RENDER::VOICE::lent()) COMMANDS::LIVE::loose(COMMANDS::deliver());
   COMMANDS::LIVE::taken();
   CONTROL::taken();
   for (const CONTROL::MAP::Turn &turn : CONTROL::MAP::drained()) ::turned(turn);

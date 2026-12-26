@@ -36,13 +36,14 @@ auto SOUND::INVENTORY::RIFF::little(
 
 auto SOUND::INVENTORY::RIFF::laned(
   std::istream &file, const Shape &shape, std::uint64_t from,
-  Vector<Vector<Float>> &lanes) -> Flag {
+  Vector<Vector<Float>> &lanes, Halt halt) -> Flag {
   const Whole align = shape.channels * shape.width;
   const Whole frames = lanes[0].size();
   Vector<Byte> bytes;
   file.clear();
   file.seekg(std::streamoff(shape.at + from * align));
   for (Whole at = 0; at < frames; at += STRIDE) {
+    if (halt != nullptr && halt->load()) return false;
     const Whole count = std::min(STRIDE, frames - at);
     bytes.resize(count * align);
     if (!file.read(bytes.data(), std::streamsize(bytes.size()))) return false;

@@ -54,7 +54,10 @@ void SOUND::RENDER::gather(Whole node, const Pass &pass) {
   STAGE::played(wave, node, pass.frames);
   ordered(wave.events);
   if (held.seat != Node::ROOT) return;
-  for (Vector<AUDIO::PLUGIN::Event> &out : wave.outs) ordered(out);
+  for (Whole out = 0; out < wave.outs.size(); ++out) {
+    ordered(wave.outs[out]);
+    STRUCK::sounded(held.name, out, wave.outs[out]);
+  }
   for (const Vector<Vector<AUDIO::PLUGIN::Sample>> &in : wave.ins)
     GATHER::sum(in, wave.lanes, pass.frames);
   pour(wave, node, pass);

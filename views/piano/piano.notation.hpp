@@ -65,6 +65,7 @@ static_assert(std::size(DRAWINGS) <= std::size(ROLL::DRAWINGS));
 constexpr STRING::Hot TONIC = "piano.bench.tonic";
 constexpr STRING::Hot SCALE = "piano.bench.scale";
 constexpr STRING::Hot MAP = "piano.bench.map";
+constexpr STRING::Hot MAPPED = "piano.bench.mapped";
 
 namespace GET {
 

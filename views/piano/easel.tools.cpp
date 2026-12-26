@@ -26,9 +26,9 @@ constexpr Door DOORS[] = {
   {"piano.edit", SOUND::VIEWS::ROLL::MODE::EDIT}};
 
 constexpr STRING::Hot NOTES[] = {
-  "piano.bench.length.label", "piano.bench.length", "piano.bench.loud.label",
+  "piano.bench.length.label", "piano.bench.length", "piano.rule.values",
   "piano.bench.loud",         "piano.invert",       "piano.reverse",
-  "piano.loudness.door"};
+  "piano.loudness.door",      "piano.rule.tools"};
 
 constexpr STRING::Hot SONG[] = {"piano.bench.tonic", "piano.bench.scale"};
 

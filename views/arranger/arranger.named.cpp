@@ -14,6 +14,7 @@ using namespace SOUND;
 constexpr STRING::Hot LEAF = "lane";
 constexpr STRING::Hot SEPARATOR = " · ";
 constexpr Float LETTER = 14.0f;
+constexpr Float WIDE = 156.0f, SCOPED = 124.0f;
 
 const String LABEL = String(VIEWS::ARRANGER::NAME) + "." + ::LEAF;
 
@@ -42,8 +43,10 @@ void SOUND::VIEWS::ARRANGER::label() {
   const Whole kind = turned();
   const String text =
     kind == NONE ? String() : ::scoped(::named(LANE::edited(kind)));
-  const String shown = VIEWS::LETTERS::cropped(
-    text, GUI::GET::extent(page, ::LABEL.c_str()).w, ::LETTER);
+  const Float wide = LANE::GET::scoped() == nullptr ? ::WIDE : ::SCOPED;
+  const String shown = VIEWS::LETTERS::cropped(text, wide, ::LETTER);
+  const Float deep = GUI::GET::extent(page, ::LABEL.c_str()).h;
+  GUI::set(page, ::LABEL.c_str(), GUI::Extent{wide, deep});
   GUI::set(page, ::LABEL.c_str(), GUI::Visibility{!text.empty()});
   GUI::set(page, ::LABEL.c_str(), GUI::Text{shown});
   GUI::TIP::note(page, ::LABEL.c_str(), shown == text ? String() : text);

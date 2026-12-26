@@ -7,7 +7,7 @@ namespace {
 using namespace SOUND;
 
 constexpr STRING::Hot DOOR = "piano.loudness.door";
-constexpr STRING::Hot PLACE = "place";
+constexpr STRING::Hot ICON = "icon";
 
 }  // namespace
 
@@ -15,5 +15,5 @@ void SOUND::VIEWS::ROLL::LOUDNESS::door() {
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();
   if (GUI::GET::clicked(page, ::DOOR)) toggle();
-  VIEWS::light(page, ::DOOR, GET::opened() ? VIEWS::MARK : ::PLACE);
+  VIEWS::light(page, ::DOOR, GET::opened() ? VIEWS::MARK : ::ICON);
 }

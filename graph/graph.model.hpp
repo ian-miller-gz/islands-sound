@@ -13,6 +13,7 @@ struct Port {
   Flag bypassed = false;
   Whole channel = NONE;
   Force force;
+  Whole number = NONE;
 };
 
 struct Berth {

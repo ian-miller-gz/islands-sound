@@ -33,8 +33,8 @@ void copied(Vector<Event> &into, Whole node, Whole out, Whole frames) {
   for (Whole at = 0; at < ::list.size; ++at) {
     const RENDER::LIVE::Entry &entry = ::list.entries[at];
     if (entry.stand != stands[node] || entry.out != out) continue;
-    into.push_back(entry.event);
-    into.back().offset = std::min(entry.event.offset, frames - 1);
+    into.push_back(entry.edge);
+    into.back().offset = std::min(entry.edge.offset, frames - 1);
   }
 }
 
@@ -55,18 +55,19 @@ auto SOUND::RENDER::LIVE::admitted(
 
 void SOUND::RENDER::LIVE::route(
   const GRAPH::ROUTES::Table &table, const MIDI::Message &message, Whole kind,
-  Whole frames, Flag tapped) {
+  Whole frames) {
   const Whole from = ::list.size;
-  const AUDIO::PLUGIN::Event edge = ::event(message, kind);
+  AUDIO::PLUGIN::Event edge = ::event(message, kind);
+  edge.offset = RENDER::placed(CONTROL::arrival(message), frames);
   for (Whole row = 0; row < table.size; ++row)
     ::placed(table.routes[row], message, edge);
+  if (kind == ::Event::NOTE_OFF || ::list.size != from) followed(message, kind);
   if (::list.size == from) return;
-  const Whole offset = RENDER::placed(
-    {.edge = edge, .arrived = CONTROL::arrival(message)}, tapped, frames);
-  for (Whole at = from; at < ::list.size; ++at)
-    ::list.entries[at].event.offset = offset;
+  ::list.entries[from].leads = true;
   if (kind == AUDIO::PLUGIN::Event::NOTE_ON) ::direct.fetch_add(1);
 }
+
+void SOUND::RENDER::LIVE::settle(Whole frames) { settle(::list, frames); }
 
 void SOUND::RENDER::LIVE::spend() { ::list.size = 0; }
 
@@ -78,11 +79,7 @@ void SOUND::RENDER::LIVE::give(
 void SOUND::RENDER::LIVE::give(
   Vector<AUDIO::PLUGIN::Event> &into, const String &root, Whole out,
   Whole frames) {
-  const Whole from = into.size();
   ::copied(into, GRAPH::PLAN::at(root), out, frames);
-  for (Whole at = from; at < into.size(); ++at)
-    if (into[at].kind == AUDIO::PLUGIN::Event::NOTE_OFF)
-      STRUCK::lifted(root, out, into[at].index);
 }
 
 void SOUND::RENDER::LIVE::count() { ++::handed; }

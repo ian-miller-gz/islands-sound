@@ -12,10 +12,10 @@ namespace WAVE = SOUND::VIEWS::WAVE;
 namespace RIG = SOUND::VIEWS::RIG;
 
 constexpr STRING::Hot HIDDEN[] = {
-  "head",        RIG::STEPPED,  RIG::BOUND,    RIG::BYPASSED,
-  "mark",        RIG::RESTORED, RIG::WARNED,   RIG::ARMED,
-  RIG::HINTS[0], RIG::HINTS[1], RIG::HINTS[2], "ground",
-  "title",       "c1",          "c2",          "c3"};
+  "head",        RIG::STEPPED, RIG::BOUND, RIG::BYPASSED, "mark",
+  RIG::RESTORED, RIG::WARNED,  RIG::ARMED, RIG::HINTS[0], RIG::HINTS[1],
+  RIG::HINTS[2], "ground",     "title",    "group",       "c1",
+  "c2",          "c3"};
 static_assert(SOUND::KIND::named(HIDDEN));
 
 auto leading() -> Vector<RIG::Source> {

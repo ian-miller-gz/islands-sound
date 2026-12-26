@@ -133,12 +133,14 @@ namespace STRUCK {
 
 void struck(const String &root, Whole out, const AUDIO::PLUGIN::Event &edge);
 
-void lifted(const String &root, Whole out, Whole pitch);
-
-auto held(const String &root, Whole out, Whole pitch) -> Flag;
-
 void cut(
   const String &root, Whole out, Whole at, Vector<AUDIO::PLUGIN::Event> &into);
+
+void sounded(
+  const String &root, Whole out, const Vector<AUDIO::PLUGIN::Event> &events);
+
+void silenced(
+  const String &root, Whole out, Vector<AUDIO::PLUGIN::Event> &into);
 
 void swapped(
   const String &root, Whole out, Whole start,

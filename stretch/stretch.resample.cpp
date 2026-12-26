@@ -11,7 +11,6 @@ using namespace SOUND;
 constexpr Exact PI = std::numbers::pi_v<Exact>;
 constexpr Exact UNIT = 1.0;
 constexpr Exact HALF = 0.5;
-constexpr Whole WATCH = 4096;
 
 auto sampled(const Vector<Float> &lane, Exact place, Exact cutoff) -> Float {
   const Exact reach = STRETCH::CROSSINGS / cutoff;
@@ -44,7 +43,7 @@ auto SOUND::STRETCH::resampled(
   if (lane.empty() || step <= 0.0) return made;
   const Exact cutoff = std::min(::UNIT, ::UNIT / step);
   for (Whole at = 0; at < frames; ++at) {
-    if (at % ::WATCH == 0 && halted(halt)) break;
+    if (at % WATCH == 0 && halted(halt)) break;
     made[at] = ::sampled(lane, Exact(at) * step, cutoff);
   }
   return made;

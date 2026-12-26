@@ -30,7 +30,8 @@ auto resampled(
   const Vector<Float> &lane, Exact step, Whole frames, Halt halt = nullptr)
   -> Vector<Float>;
 
-auto rated(const Vector<Float> &lane, Whole from, Whole to) -> Vector<Float>;
+auto rated(const Vector<Float> &lane, Whole from, Whole to, Halt halt = nullptr)
+  -> Vector<Float>;
 
 auto rated(Whole frames, Whole from, Whole to) -> Whole;
 

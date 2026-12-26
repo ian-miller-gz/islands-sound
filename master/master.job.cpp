@@ -56,6 +56,7 @@ auto SOUND::MASTER::JOB::begin(
   if (::stands || RENDER::VOICE::standing() || sources.empty()) return false;
   for (const Source &source : sources)
     if (GRAPH::at(source.node) == NONE) return false;
+  GRAPH::purge();
   readied(from);
   ::run = {sources, from, frames, tempos, {}, true};
   ::made.store(0);

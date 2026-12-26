@@ -78,6 +78,7 @@ auto SOUND::COMMANDS::exported(Whole track, const String &path) -> Export {
   const TIMELINE::DERIVE::Waited waited;
   const Flag stood = RENDER::VOICE::standing();
   RENDER::VOICE::drop();
+  GRAPH::purge();
   RENDER::spool();
   const Flag whole = bounced(leaving(tracks[track].root), span, lanes);
   if (stood) RENDER::VOICE::claim();

@@ -170,7 +170,9 @@ auto spare() -> Flag;
 
 void publish();
 
-auto adopt() -> Flag;
+auto adopt(Whole plan) -> Flag;
+
+auto awaits(Whole plan) -> Flag;
 
 constexpr Whole PITCHES = 128;
 
@@ -209,6 +211,8 @@ auto handed(const String &node) -> const Intake &;
 void flush();
 
 void discard();
+
+void purge();
 
 void take();
 

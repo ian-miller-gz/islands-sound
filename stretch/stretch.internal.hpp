@@ -6,6 +6,8 @@ namespace SOUND::STRETCH {
 
 constexpr Float SAME = 1.0f;
 
+constexpr Whole WATCH = 4096;
+
 auto length(const Take &take) -> Whole;
 
 auto summed(const Take &take) -> Vector<Float>;

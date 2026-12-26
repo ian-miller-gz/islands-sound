@@ -13,7 +13,8 @@ constexpr Whole ENTRIES = GRAPH::SLOTS;
 struct Entry {
   const GRAPH::Stand *stand = nullptr;
   Whole out = NONE;
-  AUDIO::PLUGIN::Event event;
+  AUDIO::PLUGIN::Event edge;
+  Flag leads = false;
 };
 
 struct List {
@@ -42,7 +43,11 @@ auto read() -> Reading;
 
 void route(
   const GRAPH::ROUTES::Table &table, const MIDI::Message &message, Whole kind,
-  Whole frames, Flag tapped);
+  Whole frames);
+
+void settle(Whole frames);
+
+void settle(List &list, Whole frames);
 
 auto admitted(const GRAPH::ROUTES::Route &route, const MIDI::Message &message)
   -> Flag;
@@ -57,5 +62,13 @@ void release(
 void pedal(
   const GRAPH::ROUTES::Table &table, const MIDI::Message &message,
   Whole frames);
+
+void raised(const GRAPH::ROUTES::Table &table, Whole arrived, Whole frames);
+
+void followed(const MIDI::Message &message, Whole kind);
+
+void ended(const GRAPH::ROUTES::Table &table, Whole frames);
+
+void caught(const GRAPH::ROUTES::Table &table, Whole drained, Whole frames);
 
 }  // namespace SOUND::RENDER::LIVE
