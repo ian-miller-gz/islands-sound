@@ -27,8 +27,6 @@ void handed(
       continue;
     into.push_back(edge);
     into.back().offset = RENDER::placed(intake, slot, frames);
-    if (edge.kind == AUDIO::PLUGIN::Event::NOTE_OFF)
-      RENDER::STRUCK::lifted(root, out, edge.index);
   }
 }
 
@@ -79,12 +77,13 @@ void SOUND::RENDER::rooted(Whole node, const Pass &pass) {
   for (Vector<AUDIO::PLUGIN::Event> &out : wave.outs) out.clear();
   if (held.quiet) return;
   for (Whole out = 0; out < held.outs.size(); ++out) {
-    if (wave.rest.whole)
-      STRUCK::cut(held.name, out, 0, wave.outs[out]);
-    else
-      ::passed(
-        wave.outs[out], held.name, out, held.outs[out], still(wave, held, out),
-        pass);
+    if (wave.rest.whole) {
+      STRUCK::silenced(held.name, out, wave.outs[out]);
+      continue;
+    }
+    ::passed(
+      wave.outs[out], held.name, out, held.outs[out], still(wave, held, out),
+      pass);
     stamped(wave.outs[out], held.outs[out]);
   }
 }

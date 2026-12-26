@@ -15,6 +15,7 @@ struct Desk {
   Take take;
   PEAKS::Level level;
   THREADS::Signal asked{THREADS::EMPTY};
+  THREADS::Shared<Flag> halt{false};
   Baton free;
   THREADS::Worker worker;
 };
@@ -24,7 +25,8 @@ Flag held = false, running = false;
 Whole count = 0;
 
 void filled(Take &take, PEAKS::Level &level) {
-  if (INVENTORY::opened(take.path, take)[0] != '\0') take.lanes = {};
+  if (INVENTORY::opened(take.path, take, &::desk.halt)[0] != '\0')
+    take.lanes = {};
   level = PEAKS::level(take);
 }
 
@@ -92,12 +94,14 @@ auto SOUND::TIMELINE::READING::named() -> String {
 
 void SOUND::TIMELINE::READING::close() {
   if (!::desk.worker.joinable()) return;
+  ::desk.halt.store(true);
   if (::running && !std::exchange(::held, true)) BATON::wait(::desk.free);
   ::running = false;
   ::desk.worker.request_stop();
   ::desk.asked.release();
   ::desk.worker.join();
   ::desk.worker = {};
+  ::desk.halt.store(false);
   ::desk.take = {};
   ::desk.level = {};
 }

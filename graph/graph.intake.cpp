@@ -26,6 +26,8 @@ auto waiting(const GRAPH::Stand &stand) -> Flag {
   return stand.held.last > GRAPH::INTAKE::taken(stand.held);
 }
 
+auto every(const GRAPH::Handed &) -> Flag { return true; }
+
 auto dialled(const GRAPH::Handed &entry) -> Flag {
   return entry.out == NONE &&
          entry.edge.kind == AUDIO::PLUGIN::Event::CONTROLLER;
@@ -39,6 +41,16 @@ void published() {
   }
   ::stirred = false;
   GRAPH::INTAKE::publish();
+}
+
+void discarded(Flag (*gone)(const GRAPH::Handed &)) {
+  Flag shed = false;
+  for (GRAPH::Stand *stand : GRAPH::stands()) {
+    const Whole size = stand->held.size;
+    ::shed(stand->held, gone);
+    shed = shed || stand->held.size != size;
+  }
+  if (shed) ::published();
 }
 
 }  // namespace
@@ -89,12 +101,6 @@ void SOUND::GRAPH::flush() {
     ::published();
 }
 
-void SOUND::GRAPH::discard() {
-  Flag shed = false;
-  for (Stand *stand : stands()) {
-    const Whole size = stand->held.size;
-    ::shed(stand->held, ::dialled);
-    shed = shed || stand->held.size != size;
-  }
-  if (shed) ::published();
-}
+void SOUND::GRAPH::discard() { ::discarded(::dialled); }
+
+void SOUND::GRAPH::purge() { ::discarded(::every); }

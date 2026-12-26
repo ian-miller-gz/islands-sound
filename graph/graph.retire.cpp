@@ -32,6 +32,7 @@ auto SOUND::GRAPH::slot(const Stand &stand) -> Stand & {
   Stand &spare = *::spares.back();
   ::spares.pop_back();
   spare = stand;
+  PLAN::reseat();
   spare.born = PLAN::written();
   spare.shaped = NONE;
   spare.kept = nullptr;
@@ -40,6 +41,7 @@ auto SOUND::GRAPH::slot(const Stand &stand) -> Stand & {
 }
 
 void SOUND::GRAPH::retire(Stand &stand) {
+  PLAN::reseat();
   ::retirees.push_back({.stand = &stand, .stamp = PLAN::written()});
 }
 

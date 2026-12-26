@@ -143,6 +143,7 @@ namespace SOUND::VIEWS::WIRED::PALETTE {
 
 struct Door {
   String word, filing;
+  STRING::Hot face = "";
 };
 
 auto doors() -> Vector<Door>;

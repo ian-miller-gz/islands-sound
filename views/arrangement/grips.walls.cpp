@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include <algorithm>
 
+#include "../../inventory.hpp"
 #include "../../timeline.hpp"
 #include "grips.internal.hpp"
 
@@ -30,10 +31,16 @@ auto crossed(const Box &cut, const Vector<Clip> &others) -> Flag {
   });
 }
 
+auto opened(const Box &box) -> Whole {
+  const Vector<Stock> &stocks = INVENTORY::held().stocks;
+  if (box.stock >= stocks.size() || !stocks[box.stock].take.rough) return 0;
+  const Clip span = VIEWS::ARRANGEMENT::clip(box, box);
+  return box.at - std::min(box.at, TIMELINE::RATIO::lasting(span, span.from));
+}
+
 }  // namespace
 
-auto SOUND::VIEWS::ARRANGEMENT::crowded(const Vector<Carry> &carried)
-  -> Flag {
+auto SOUND::VIEWS::ARRANGEMENT::crowded(const Vector<Carry> &carried) -> Flag {
   Vector<Whole> group;
   for (const Carry &carry : carried) group.push_back(carry.row);
   return std::any_of(carried.begin(), carried.end(), [&](const Carry &carry) {
@@ -44,7 +51,7 @@ auto SOUND::VIEWS::ARRANGEMENT::crowded(const Vector<Carry> &carried)
 auto SOUND::VIEWS::ARRANGEMENT::walled(const Claim &claim, Whole landed)
   -> Whole {
   const Box &box = boxes()[claim.row];
-  Whole held = landed;
+  Whole held = claim.end == 0 ? std::max(landed, ::opened(box)) : landed;
   for (const Clip &other : ::strangers(box, {claim.row})) {
     if (claim.end == 1 && other.at > box.at) held = std::min(held, other.at);
     if (claim.end == 0 && other.at < box.at)

@@ -12,6 +12,12 @@ using namespace SOUND;
 using Clip = ARRANGEMENT::TRACK::LANE::Clip;
 namespace RATIO = SOUND::TIMELINE::RATIO;
 
+auto lasts(Whole stock) -> Whole {
+  const Flag rough = INVENTORY::held().stocks[stock].take.rough;
+  if (rough && TIMELINE::DERIVE::deferred()) return 0;
+  return TIMELINE::READING::carried(stock);
+}
+
 auto opened(const Clip &span, Whole kind, Whole cut) -> Whole {
   if (kind == KIND::NOTES)
     return span.from + TRANSPORT::pulsed(span.at + cut) -
@@ -19,7 +25,7 @@ auto opened(const Clip &span, Whole kind, Whole cut) -> Whole {
   const Vector<Stock> &stocks = INVENTORY::held().stocks;
   if (kind != KIND::AUDIO || span.stock >= stocks.size())
     return span.from + cut;
-  const Whole carried = TIMELINE::READING::carried(span.stock);
+  const Whole carried = ::lasts(span.stock);
   const Whole cycle = RATIO::lasting(span, carried);
   const Whole opens = RATIO::lasting(span, span.from) + cut;
   if (cycle != 0 && opens % cycle == 0) return 0;

@@ -62,17 +62,19 @@ auto SOUND::STRETCH::rated(Whole frames, Whole from, Whole to) -> Whole {
   return Whole(std::ceil(Exact(frames) / (Exact(from) / Exact(to))));
 }
 
-auto SOUND::STRETCH::rated(const Vector<Float> &lane, Whole from, Whole to)
-  -> Vector<Float> {
+auto SOUND::STRETCH::rated(
+  const Vector<Float> &lane, Whole from, Whole to, Halt halt) -> Vector<Float> {
   if (from == to || from == 0 || to == 0 || lane.empty()) return lane;
   const Exact step = Exact(from) / Exact(to);
   const Whole frames = rated(Whole(lane.size()), from, to);
-  if (to / std::gcd(from, to) > frames) return resampled(lane, step, frames);
+  if (to / std::gcd(from, to) > frames)
+    return resampled(lane, step, frames, halt);
   const Table table = ::tabled(from, to);
   Vector<Float> made(frames);
   Whole place = 0, phase = 0;
-  for (Float &sample : made) {
-    sample = ::summed(lane, table, place, phase);
+  for (Whole at = 0; at < frames; ++at) {
+    if (at % WATCH == 0 && halted(halt)) break;
+    made[at] = ::summed(lane, table, place, phase);
     phase += table.from;
     place += phase / table.to;
     phase %= table.to;

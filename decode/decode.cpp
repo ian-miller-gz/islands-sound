@@ -31,12 +31,12 @@ auto SOUND::DECODE::kind(const Vector<Byte> &bytes) -> Whole {
   return spotted(body).at == ABSENT ? NEITHER : MP3;
 }
 
-auto SOUND::DECODE::read(const Vector<Byte> &bytes) -> Sound {
+auto SOUND::DECODE::read(const Vector<Byte> &bytes, Halt halt) -> Sound {
   const Part whole = part(bytes);
   const Part body = whole.from(skipped(whole));
-  if (tagged(body, 0, ::FRESH)) return flac(body);
-  if (tagged(body, 0, ::PAGED)) return vorbis(body);
-  return mp3(body);
+  if (tagged(body, 0, ::FRESH)) return flac(body, halt);
+  if (tagged(body, 0, ::PAGED)) return vorbis(body, halt);
+  return mp3(body, halt);
 }
 
 auto SOUND::DECODE::named(const String &path) -> Flag {
@@ -68,10 +68,11 @@ void SOUND::DECODE::closed(Sound &sound, Flag cut) {
 }
 
 void SOUND::DECODE::pour(
-  Sound &sound, Whole channels, Pull pull, void *decoder) {
+  Sound &sound, Whole channels, Pull pull, void *decoder, Halt halt) {
   Vector<Float> block(BLOCK * channels);
   sound.lanes.assign(channels, {});
   while (const Whole made = pull(decoder, block.data(), BLOCK)) {
+    if (halt != nullptr && halt->load()) break;
     if (!fits(sound.lanes[0].size() + made, sound.rate)) {
       sound = refused(LONG);
       return;

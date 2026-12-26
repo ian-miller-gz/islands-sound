@@ -10,8 +10,8 @@ struct Stand;
 
 struct Cut {
   String root;
-  Whole out = 0;
-  Whole channel = NONE;
+  Whole number = NONE;
+  Whole lane = NONE;
 };
 
 struct Exit {
@@ -62,6 +62,10 @@ void adopt();
 auto adopted() -> Whole;
 
 auto written() -> Whole;
+
+void reseat();
+
+auto due() -> Whole;
 
 auto side() -> Whole;
 

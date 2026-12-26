@@ -1,32 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-#include "render.internal.hpp"
+#include "render.rails.hpp"
 
 namespace SOUND::RENDER::STRUCK {
 namespace {
 
-struct Rail {
-  String root;
-  Whole out = 0;
-  Flag held[GRAPH::PITCHES] = {};
-};
-
-constexpr Whole RAILS = 256;
-
-auto roomy() -> Vector<Rail> {
-  Vector<Rail> held;
-  held.reserve(RAILS);
-  return held;
-}
-
-Vector<Rail> rails = roomy();
 Whole ahead = NONE;
-
-auto rail(const String &root, Whole out) -> Rail & {
-  for (Rail &one : rails)
-    if (one.out == out && one.root == root) return one;
-  rails.push_back({root, out});
-  return rails.back();
-}
 
 void opened(
   const String &root, Whole out, Whole before,
@@ -59,17 +37,6 @@ void SOUND::RENDER::STRUCK::struck(
     rail(root, out).held[edge.index] = false;
 }
 
-auto SOUND::RENDER::STRUCK::held(const String &root, Whole out, Whole pitch)
-  -> Flag {
-  for (const Rail &one : rails)
-    if (one.out == out && one.root == root) return one.held[pitch];
-  return false;
-}
-
-void SOUND::RENDER::STRUCK::lifted(const String &root, Whole out, Whole pitch) {
-  if (pitch < GRAPH::PITCHES) rail(root, out).held[pitch] = false;
-}
-
 void SOUND::RENDER::STRUCK::cut(
   const String &root, Whole out, Whole at, Vector<AUDIO::PLUGIN::Event> &into) {
   Rail &held = rail(root, out);
@@ -94,7 +61,7 @@ auto SOUND::RENDER::STRUCK::jumped(const Walk &walk, Whole frames) -> Flag {
 }
 
 void SOUND::RENDER::forget() {
-  STRUCK::rails.clear();
+  STRUCK::cleared();
   STRUCK::ahead = NONE;
   WRAP::forget();
 }

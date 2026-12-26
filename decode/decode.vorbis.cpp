@@ -23,7 +23,7 @@ auto pulled(void *drawn, Float *into, Whole frames) -> Whole {
 
 }  // namespace
 
-auto SOUND::DECODE::vorbis(const Part &part) -> Sound {
+auto SOUND::DECODE::vorbis(const Part &part, Halt halt) -> Sound {
   if (part.size > Whole(std::numeric_limits<int>::max())) return refused(LARGE);
   const Pages pages = paged(part);
   if (pages.several || (pages.ends != 0 && opening(part) == ABSENT))
@@ -40,7 +40,8 @@ auto SOUND::DECODE::vorbis(const Part &part) -> Sound {
   drawn.channels = Whole(info.channels);
   Sound sound = {.lanes = {}, .rate = info.sample_rate};
   sound.refusal = refusal(drawn.channels, sound.rate, pages.frames);
-  if (sound.refusal[0] == '\0') pour(sound, drawn.channels, ::pulled, &drawn);
+  if (sound.refusal[0] == '\0')
+    pour(sound, drawn.channels, ::pulled, &drawn, halt);
   stb_vorbis_close(drawn.decoder);
   closed(sound, !pages.closed);
   return sound;

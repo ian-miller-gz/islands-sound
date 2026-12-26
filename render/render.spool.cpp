@@ -98,7 +98,7 @@ auto SOUND::RENDER::threading() -> Flag {
 void SOUND::RENDER::spool() {
   if (!TIMELINE::DERIVE::deferred()) TIMELINE::READING::finish();
   supply();
-  if (!VOICE::standing() && !VOICE::lent()) GRAPH::adopt();
+  if (!VOICE::standing() && !VOICE::lent()) GRAPH::adopt(NONE);
   if (!GRAPH::spare()) return;
   if (threading()) GRAPH::publish();
   LATE::known();

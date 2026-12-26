@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #pragma once
 #include <cstdint>
+#include <threads/shared.hpp>
 
 #include "inventory.hpp"
 
@@ -70,7 +71,9 @@ auto bend(Whole stock, Whole row, Float bend) -> Flag;
 
 auto take(Whole stock, Samples lanes) -> STRING::Hot;
 
-auto opened(const String &path, Take &take) -> STRING::Hot;
+auto opened(
+  const String &path, Take &take, const THREADS::Shared<Flag> *halt = nullptr)
+  -> STRING::Hot;
 
 auto postponed(Whole stock) -> STRING::Hot;
 

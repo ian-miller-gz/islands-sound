@@ -4,6 +4,7 @@
 #include <iosfwd>
 
 #include <common.hpp>
+#include <threads/shared.hpp>
 
 namespace SOUND::INVENTORY::RIFF {
 
@@ -23,15 +24,18 @@ auto told(std::istream &file) -> Flag;
 
 auto survey(std::istream &file, Shape &shape) -> Flag;
 
+using Halt = const THREADS::Shared<Flag> *;
+
 auto laned(
   std::istream &file, const Shape &shape, std::uint64_t from,
-  Vector<Vector<Float>> &lanes) -> Flag;
+  Vector<Vector<Float>> &lanes, Halt halt = nullptr) -> Flag;
 
 auto little(const Vector<Byte> &bytes, Whole at, Whole width) -> std::uint64_t;
 
 auto head(Whole rate, Whole channels, Whole frames, Whole depth)
   -> Vector<Byte>;
 
-auto converted(const Vector<Float> &lane, Whole rate) -> Vector<Float>;
+auto converted(const Vector<Float> &lane, Whole rate, Halt halt = nullptr)
+  -> Vector<Float>;
 
 }  // namespace SOUND::INVENTORY::RIFF

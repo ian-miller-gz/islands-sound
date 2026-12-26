@@ -12,6 +12,8 @@ Message held[CONTROL::PITCHES];
 Whole holding = 0;
 Flag sustained = false;
 
+Message pressed;
+
 auto found(const Message &message) -> Whole {
   for (Whole at = 0; at < ::holding; ++at)
     if (
@@ -31,10 +33,10 @@ auto routed(const Table &table, const Message &message, Flag pedal) -> Flag {
   return false;
 }
 
-void sent(const Table &table, Whole at, const Message &message, Whole frames) {
+void sent(const Table &table, Whole at, Whole arrived, Whole frames) {
   Message off = ::held[at];
-  off.arrived = message.arrived;
-  RENDER::LIVE::route(table, off, Event::NOTE_OFF, frames, false);
+  off.arrived = arrived;
+  RENDER::LIVE::route(table, off, Event::NOTE_OFF, frames);
 }
 
 }  // namespace
@@ -53,15 +55,24 @@ void SOUND::RENDER::LIVE::release(
   const Table &table, const Message &message, Whole frames) {
   const Whole at = ::found(message);
   if (at == NONE) return;
-  ::sent(table, at, message, frames);
+  ::sent(table, at, message.arrived, frames);
   ::held[at] = ::held[--::holding];
+}
+
+void SOUND::RENDER::LIVE::raised(
+  const Table &table, Whole arrived, Whole frames) {
+  ::sustained = false;
+  for (Whole at = 0; at < ::holding; ++at) ::sent(table, at, arrived, frames);
+  ::holding = 0;
 }
 
 void SOUND::RENDER::LIVE::pedal(
   const Table &table, const Message &message, Whole frames) {
-  if (!::routed(table, message, true)) return;
-  ::sustained = message.second >= CONTROL::HALF;
-  if (::sustained) return;
-  for (Whole at = 0; at < ::holding; ++at) ::sent(table, at, message, frames);
-  ::holding = 0;
+  const Flag down = message.second >= CONTROL::HALF;
+  const Flag own =
+    message.port == ::pressed.port && message.channel == ::pressed.channel;
+  if (!::routed(table, message, true) && (down || !own)) return;
+  if (!down) return raised(table, message.arrived, frames);
+  ::sustained = true;
+  ::pressed = message;
 }

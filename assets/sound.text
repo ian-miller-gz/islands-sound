@@ -157,31 +157,25 @@ arrangement.rename.hint tooltip Type clip name
 arrangement.draw.hint tooltip Draw ({})
 arrangement.select.hint tooltip Select ({})
 lane.return.hint tooltip Show whole lane
-piano.bench.snap.label name Snap
 piano.bench.length.label name Length
-piano.bench.loud.label name Velocity
-piano.loudness.door name Velocity
-piano.bench.notation.hint tooltip Choose piano roll, staff or drums
-piano.bench.map.hint tooltip Choose drum instruments
+piano.bench.notation.hint tooltip Note view
+piano.bench.map.hint tooltip Drum instruments
 piano.bench.tonic.hint tooltip Set key root at playhead
 piano.bench.scale.hint tooltip Choose scale at playhead
 piano.bench.key.none name No key
 piano.draw.hint tooltip Draw notes ({})
 piano.pick.hint tooltip Select notes ({})
 piano.edit.hint tooltip Edit clips, keys, tempos, markers ({})
-piano.change.key name + Key
-piano.change.key.hint tooltip Add key change at playhead bar
-piano.change.tempo name + Tempo
-piano.change.tempo.hint tooltip Add tempo change at playhead bar
-piano.change.metre name + Time signature
-piano.change.metre.hint tooltip Add time signature at playhead bar
+piano.change.key.hint tooltip Add key change
+piano.change.tempo.hint tooltip Add tempo change
+piano.change.metre.hint tooltip Add time signature
 piano.bench.snap.hint tooltip Set snap grid
 piano.bench.snapping.hint tooltip Snap Grid
 piano.bench.length.hint tooltip Set length of new notes
 piano.bench.loud.hint tooltip Set velocity of new notes
 piano.invert.hint tooltip Invert selected notes ({})
 piano.reverse.hint tooltip Reverse selected notes ({})
-piano.loudness.door.hint tooltip Show/hide velocity ({})
+piano.loudness.door.hint tooltip Velocity ({})
 piano.loudness.edge.hint tooltip Drag to resize velocity
 lane.number.label name CC number
 signals.step.hint tooltip Hold value until next point
@@ -994,9 +988,9 @@ piano.notice.quantize.covered notice Notes covered by quantize: {}
 piano.notice.adrift notice Place playhead inside clip first
 piano.notice.outside notice Nothing added outside clip
 piano.notice.floating notice Paste unplaced: drag, press Enter
+piano.bench.mapped.nothing name none
 piano.notice.laneless notice Track without MIDI lane
 piano.notice.lacks notice Track without instrument
-piano.bench.map.unmapped name none
 menu.scale.off row off
 menu.scale.off.hint tooltip Show all notes, no scale
 menu.scale.hint tooltip Show only notes in scale
@@ -1041,6 +1035,7 @@ menu.signals.delete.hint tooltip Delete point, or all selected ({})
 menu.bend.straighten row Straighten
 menu.bend.straighten.hint tooltip Remove bend
 lane.number.name.nothing name none
+lane.number.name.unnamed name Choose parameter
 lane.number.name.missing name {} missing
 lane.mapping.rows.nonesuch name none
 lane.mapping.rows.bare name No parameters

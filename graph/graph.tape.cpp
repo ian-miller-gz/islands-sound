@@ -12,6 +12,7 @@ using std::memory_order_release;
 THREADS::Shared<Whole> face{0};
 THREADS::Shared<Whole> taken{0};
 Whole counts[2] = {0, 0};
+Whole plans[2] = {0, 0};
 Whole counted = 0;
 Whole writing = 0;
 Whole reading = 0;
@@ -45,11 +46,17 @@ auto SOUND::GRAPH::spare() -> Flag {
 
 void SOUND::GRAPH::publish() {
   ::counts[::writing] = ++::counted;
+  ::plans[::writing] = PLAN::due();
   ::face.store(::writing, memory_order_release);
 }
 
-auto SOUND::GRAPH::adopt() -> Flag {
+auto SOUND::GRAPH::awaits(Whole plan) -> Flag {
+  return plan < ::plans[::face.load(memory_order_acquire)];
+}
+
+auto SOUND::GRAPH::adopt(Whole plan) -> Flag {
   const Whole live = ::face.load(memory_order_acquire);
+  if (plan < ::plans[live]) return false;
   const Flag fresh = ::counts[live] != ::taken.load(memory_order_relaxed);
   ::reading = live;
   ::taken.store(::counts[live], memory_order_release);

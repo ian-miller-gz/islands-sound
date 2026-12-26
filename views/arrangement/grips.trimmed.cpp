@@ -14,13 +14,6 @@ auto earlier(const Box &box, const Stock &stock, Whole moved) -> Whole {
   return (box.from % cycle + cycle - moved % cycle) % cycle;
 }
 
-auto carried(const Box &box, const Stock &stock, Integer by) -> Whole {
-  const auto span = VIEWS::ARRANGEMENT::clip(box, box);
-  const Whole opens = TIMELINE::RATIO::lasting(span, box.from);
-  return Integer(opens) + by < 0 ? TIMELINE::READING::carried(box.stock)
-                                 : INVENTORY::carried(stock);
-}
-
 }  // namespace
 
 auto SOUND::VIEWS::ARRANGEMENT::trimmed(const Box &box, Integer by) -> Whole {
@@ -29,7 +22,7 @@ auto SOUND::VIEWS::ARRANGEMENT::trimmed(const Box &box, Integer by) -> Whole {
   const Stock &stock = pool.stocks[box.stock];
   if (stock.kind == KIND::AUDIO)
     return TIMELINE::RATIO::advanced(
-      clip(box, box), ::carried(box, stock, by), by);
+      clip(box, box), INVENTORY::carried(stock), by);
   const Whole moved = stocked(box, Whole(by < 0 ? -by : by));
   return by < 0 ? ::earlier(box, stock, moved) : box.from + moved;
 }

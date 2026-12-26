@@ -16,6 +16,7 @@ THREADS::Shared<Whole> taken{0};
 Whole counted = 0;
 Whole built = NONE;
 Flag owing = true;
+Flag seated = false;
 Whole reading = 0;
 
 void copied(GRAPH::Plan &plan, const Vector<Whole> &order, Flag whole) {
@@ -48,6 +49,12 @@ auto SOUND::GRAPH::played() -> const Plan & { return ::plans[::reading]; }
 
 void SOUND::GRAPH::PLAN::owe() { ::owing = true; }
 
+void SOUND::GRAPH::PLAN::reseat() { ::seated = true; }
+
+auto SOUND::GRAPH::PLAN::due() -> Whole {
+  return ::seated ? ::counted + 1 : ::counted;
+}
+
 auto SOUND::GRAPH::PLAN::spare() -> Whole {
   if (!::owing && ::built == GRAPH::counted()) return NONE;
   if (::taken.load(memory_order_acquire) != ::counted) return NONE;
@@ -61,6 +68,7 @@ void SOUND::GRAPH::plan(const Vector<Whole> &order, Flag whole) {
   GRAPH::cuts(::plans[(side + 1) % PLAN::SIDES], ::plans[side]);
   ::built = GRAPH::counted();
   ::owing = false;
+  ::seated = false;
   ::face.store(side, memory_order_release);
 }
 

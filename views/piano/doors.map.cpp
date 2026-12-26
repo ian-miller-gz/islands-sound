@@ -6,6 +6,7 @@
 #include "../../kind.hpp"
 #include "../../text.hpp"
 #include "../../timeline.hpp"
+#include "../views.letters.hpp"
 #include "../views.menu.marked.hpp"
 #include "piano.internal.hpp"
 #include "piano.notation.hpp"
@@ -17,7 +18,7 @@ namespace ROLL = SOUND::VIEWS::ROLL;
 
 constexpr STRING::Hot MAPS = "piano.map", TIP = "menu.map.hint";
 constexpr STRING::Hot LACKS = "piano.notice.lacks";
-constexpr STRING::Hot UNMAPPED = "piano.bench.map.unmapped";
+constexpr STRING::Hot UNMAPPED = "piano.bench.mapped.nothing";
 constexpr STRING::Hot MORE = "{} +{}";
 constexpr Whole SHOWN = 1;
 
@@ -80,7 +81,7 @@ void SOUND::VIEWS::ROLL::map() {
   if (row < nodes.size()) ::toggle(nodes[row]);
   if (!TOOLS::serves()) return;
   const GUI::Handle page = TOOLS::page();
-  GUI::set(page, MAP, GUI::Text{::said(GET::mapped())});
+  VIEWS::LETTERS::fit(page, MAPPED, ::said(GET::mapped()));
   if (!GUI::GET::clicked(page, MAP)) return;
   if (nodes.empty())
     GUI::set(document(), NOTICE, GUI::Text{TEXT::get(::LACKS)});

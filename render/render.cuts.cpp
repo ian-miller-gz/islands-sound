@@ -1,39 +1,46 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "render.cuts.hpp"
 #include "render.gather.hpp"
+#include "render.rails.hpp"
 
 namespace {
 using namespace SOUND;
 
 struct Slot {
   Whole node = NONE;
-  Whole channel = NONE;
-  Flag pitches[GRAPH::PITCHES] = {};
+  Whole lane = NONE;
+  RENDER::STRUCK::Rail::Notes notes;
 };
 
 Slot slots[RENDER::CUTS::ROOM];
 Whole count = 0;
 Whole stamp = NONE;
 
+auto left(const Node &sink, const GRAPH::Cut &cut)
+  -> RENDER::STRUCK::Rail::Notes {
+  const Flag plugged = cut.root.empty();
+  const RENDER::STRUCK::Rail *fed =
+    RENDER::STRUCK::found(plugged ? sink.outs[cut.lane].number : cut.number);
+  if (fed == nullptr) return {};
+  RENDER::STRUCK::Rail::Notes notes = fed->sounds;
+  for (Whole pitch = 0; plugged && pitch < GRAPH::PITCHES; ++pitch)
+    if (fed->held[pitch])
+      RENDER::STRUCK::counted(notes, sink.outs[cut.lane].channel, pitch, false);
+  return notes;
+}
+
 void staged(Whole node, const GRAPH::Cut &cut) {
   if (::count >= RENDER::CUTS::ROOM) return;
-  Slot &slot = ::slots[::count++];
-  slot.node = node;
-  slot.channel = cut.channel;
-  for (Whole pitch = 0; pitch < GRAPH::PITCHES; ++pitch)
-    slot.pitches[pitch] = RENDER::STRUCK::held(cut.root, cut.out, pitch);
+  ::slots[::count++] = {
+    node, cut.lane, ::left(GRAPH::played().nodes[node], cut)};
 }
 
 void ended(
   const Slot &slot, const Node &sink, Vector<AUDIO::PLUGIN::Event> &into) {
-  for (Whole pitch = 0; pitch < GRAPH::PITCHES; ++pitch) {
-    if (!slot.pitches[pitch]) continue;
-    const AUDIO::PLUGIN::Event off = {
-      .kind = AUDIO::PLUGIN::Event::NOTE_OFF,
-      .index = pitch,
-      .channel = slot.channel};
-    if (RENDER::GATHER::admitted(sink, off)) into.push_back(off);
-  }
+  RENDER::STRUCK::ended(slot.notes, [&](const AUDIO::PLUGIN::Event &off) {
+    if (RENDER::GATHER::admitted(sink, off))
+      into.insert(slot.lane == NONE ? into.end() : into.begin(), off);
+  });
 }
 
 }  // namespace
@@ -50,6 +57,11 @@ void SOUND::RENDER::CUTS::owed() {
 
 void SOUND::RENDER::CUTS::ended(Wave &wave, Whole node) {
   const Node &sink = GRAPH::played().nodes[node];
-  for (Whole slot = 0; slot < ::count; ++slot)
-    if (::slots[slot].node == node) ::ended(::slots[slot], sink, wave.events);
+  for (Whole at = 0; at < ::count; ++at) {
+    const Slot &slot = ::slots[at];
+    if (slot.node != node) continue;
+    if (slot.lane == NONE) ::ended(slot, sink, wave.events);
+    if (slot.lane < wave.outs.size() && !wave.rest.whole)
+      ::ended(slot, sink, wave.outs[slot.lane]);
+  }
 }
