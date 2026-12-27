@@ -818,7 +818,7 @@ settings.own.follows name Follow launcher
 settings.own.owns name Set here
 settings.shade.light name Light
 settings.shade.dark name Dark
-settings.theme.note.follows notice Light or dark follows the launcher, the colours are Sound's own
+settings.theme.note.follows notice Light or dark follows the launcher, the colours are Cantifex's own
 settings.theme.note.owns notice Light or dark is set here, and so are the colours
 settings.highlight.follows name Match accent
 settings.highlight.paired name Own colour
@@ -845,7 +845,7 @@ settings.cache.used.giga name {} GB used
 
 routes.channel name ch {}
 
-windows.away.title name Sound
+windows.away.title name Cantifex
 
 deck.position.seconds name {} s
 
