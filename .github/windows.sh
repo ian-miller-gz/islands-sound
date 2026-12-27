@@ -22,9 +22,11 @@ command -v gendef >/dev/null || refuse "no gendef beside the compiler (llvm-ming
 
 manifest="$(git -C "$bundle" show "$ref:manifest.yaml")"
 row() { sed -n "s/^$1:[[:space:]]*//p" <<<"$manifest" | head -1; }
-leaf="$(row name)" release="$(row release)" islands="$(row islands)"
+home="$(git -C "$bundle" remote get-url origin 2>/dev/null || echo "$bundle")"
+home="${home%/}"; home="${home##*/}"; home="${home%.git}"; leaf="${home#islands-}"
+release="$(row release)" islands="$(row islands)"
 entry="$(sed -n '/^platforms:/,$p' <<<"$manifest" | sed -n '/^  windows:/,/^  [a-z]/s/^    entry:[[:space:]]*//p' | head -1)"
-[[ -n "$leaf" && -n "$release" && -n "$islands" ]] || refuse "the manifest lacks name:, release: or islands:"
+[[ -n "$leaf" && -n "$release" && -n "$islands" ]] || refuse "the manifest lacks release: or islands:"
 [[ -n "$entry" ]] || refuse "the manifest has no platforms: windows: entry: row"
 grep -qE '^  platform:.*windows' <<<"$manifest" || refuse "engine: platform: does not list windows"
 
@@ -51,6 +53,25 @@ fi
 python="$engine/.venv/bin/python3"; [[ -x "$python" ]] || python=python3
 (cd "$engine" && "$python" -c "from make.make import Make; from make.preprocessor import Preprocessor; Preprocessor(Make(configuration='windows-ship')).generate()") > "$work/render.log" 2>&1 ||
   { tail -5 "$work/render.log" >&2; refuse "the engine's settings do not render"; }
+
+if git -C "$bundle" grep -q 'STORE::open' "$ref" -- '*.cpp'; then
+  echo "== the engine's storage"
+  (cd "$engine"
+   [[ -f libs/windows/release/sqlite/libsqlite3.a ]] || libs/recipes/sqlite.sh release windows
+   mkdir -p "$work/store" "$seat/src/store"
+   flags=(-std=c++23 -O2 -DNDEBUG -D_WIN32_WINNT=0x0A00 -DWIN32_LEAN_AND_MEAN
+          -I build/include -isystem libs/windows/release/sqlite/include)
+   while IFS= read -r folder; do flags+=(-isystem "$folder"); done < <(
+     find src -name '*.hpp' -exec dirname {} \; | sort -u; echo src; echo src/core)
+   while IFS= read -r row; do flags+=(-I "$row"); done < <(
+     sed -n '/^includes:/,/^[a-z]/s/^[[:space:]]*-[[:space:]]*//p' configs/make.yaml)
+   for unit in src/store/sqlite/*.cpp; do
+     x86_64-w64-mingw32-g++ "${flags[@]}" -c "$unit" -o "$work/store/$(basename "$unit").o"
+   done
+   rm -f "$seat/src/store/libstore.a"
+   x86_64-w64-mingw32-ar rcs "$seat/src/store/libstore.a" "$work/store/"*.o) > "$work/store.log" 2>&1 ||
+    { tail -30 "$work/store.log" >&2; refuse "the engine's storage does not build"; }
+fi
 
 echo "== compile $leaf $release"
 mkdir -p "$work/$leaf"
