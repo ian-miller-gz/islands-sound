@@ -58,6 +58,9 @@ if git -C "$bundle" grep -q 'STORE::open' "$ref" -- '*.cpp'; then
   echo "== the engine's storage"
   (cd "$engine"
    [[ -f libs/windows/release/sqlite/libsqlite3.a ]] || libs/recipes/sqlite.sh release windows
+   zone="$(sed -n 's/^[[:space:]]*SR_PROFILE:[[:space:]]*SR_\([A-Z]*\).*/\L\1/p' configs/make.yaml | head -1)"
+   [[ -f "libs/windows/$zone/sqlite/libsqlite3.a" ]] || {
+     mkdir -p "libs/windows/$zone"; cp -r libs/windows/release/sqlite "libs/windows/$zone/"; }
    mkdir -p "$work/store" "$seat/src/store"
    flags=(-std=c++23 -O2 -DNDEBUG -D_WIN32_WINNT=0x0A00 -DWIN32_LEAN_AND_MEAN
           -I build/include -isystem libs/windows/release/sqlite/include)
