@@ -24,7 +24,7 @@ struct Limit {
 
 constexpr Limit LIMITS[] = {
   {"settings.cache.off", "off", 0},
-  {"settings.cache.1", "", BILLION},
+  {"settings.cache.1", "1", BILLION},
   {"settings.cache.4", "4", 4 * BILLION},
   {"settings.cache.16", "16", 16 * BILLION}};
 constexpr Whole RESTING = 2;

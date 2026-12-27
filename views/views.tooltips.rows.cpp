@@ -28,7 +28,7 @@ constexpr List LISTS[] = {
   {"trace.edit.to", "torow"},
   {"lane.mapping.rows", "maprow"},
   {"lane.numbers.rows", "numberrow"},
-  {"wave.rows", "", BARE},
+  {"wave.rows", "rig", BARE},
   {"graph.catalog.rows", "quickrow"},
   {"graph.browse.rows", "browserow"},
   {"params.rows", "rig", LINED, COLUMNED},
@@ -36,15 +36,15 @@ constexpr List LISTS[] = {
   {"params.choices.rows", ""},
   {"automate.rows", ""},
   {"export.rows", "exportrow"},
-  {"scan.roots", "", BARE},
-  {"scan.rows", "", BARE},
+  {"scan.roots", "scanroot", BARE},
+  {"scan.rows", "scanrow", BARE},
   {"shelf.rows", "shelfrow"},
   {"files.rows", ""},
   {"settings.outputs", ""},
   {"settings.inputs", ""},
   {"preset.rows", "presetrow"},
   {"sing.rows", ""},
-  {"settings.keys", "", BARE},
+  {"settings.keys", "keyrow", BARE},
   {"split.keys", "", BARE}};
 
 Map<String, Vector<Cell>> known;
