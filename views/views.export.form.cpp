@@ -29,9 +29,9 @@ constexpr Option OPTIONS[] = {
   {"range",
    "export.range",
    &Form::range,
-   {{"song", "", EXPORTS::SONG},
-    {"loop", "", EXPORTS::LOOP},
-    {"clips", "", EXPORTS::CLIPS}}},
+   {{"song", "export.range.song", EXPORTS::SONG},
+    {"loop", "export.range.loop", EXPORTS::LOOP},
+    {"clips", "export.range.clips", EXPORTS::CLIPS}}},
   {"depth",
    "export.depth",
    &Form::depth,
@@ -48,9 +48,9 @@ constexpr Option OPTIONS[] = {
   {"tail",
    "export.tail",
    &Form::tail,
-   {{"automatic", "", EXPORTS::AUTOMATIC},
-    {"silence", "", EXPORTS::RINGING},
-    {"none", "", EXPORTS::CUT}}}};
+   {{"automatic", "export.tail.automatic", EXPORTS::AUTOMATIC},
+    {"silence", "export.tail.silence", EXPORTS::RINGING},
+    {"none", "export.tail.none", EXPORTS::CUT}}}};
 
 VIEWS::EXPORT::Chosen clips = nullptr;
 Flag whole = false;
