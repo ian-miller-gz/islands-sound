@@ -112,6 +112,13 @@ auto surface(const String &plugin, const String &device) -> String;
 auto surface(const String &plugin, const String &device, const String &name)
   -> String;
 
+auto remember(const String &plugin, const String &device, const String &name)
+  -> String;
+
+auto returned() -> Flag;
+
+void regain();
+
 auto unwire(const String &from, Whole out, const String &to, Whole in) -> Flag;
 
 auto joined(const String &node, Side side, Whole port) -> Whole;

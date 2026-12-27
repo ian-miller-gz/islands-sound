@@ -27,7 +27,7 @@ auto stood(const Node &planned, const Graph &plan) -> String {
     return GRAPH::record(planned.claim, planned.name);
   if (planned.clock) return GRAPH::clock(planned.device, planned.name);
   if (!planned.device.empty())
-    return GRAPH::surface(planned.plugin, planned.device, planned.name);
+    return GRAPH::remember(planned.plugin, planned.device, planned.name);
   return COMMANDS::held(planned, plan);
 }
 

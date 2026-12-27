@@ -76,7 +76,7 @@ auto SOUND::COMMANDS::exported(Whole track, const String &path) -> Export {
   if (span.to <= span.from) return {.refusal = "nothing placed"};
   Vector<Vector<Float>> lanes;
   const TIMELINE::DERIVE::Waited waited;
-  const Flag stood = RENDER::VOICE::standing();
+  const Flag stood = RENDER::VOICE::due();
   RENDER::VOICE::drop();
   GRAPH::purge();
   RENDER::spool();

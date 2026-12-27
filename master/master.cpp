@@ -11,7 +11,7 @@ using namespace SOUND;
 template <typename Each>
 auto rendered(Whole from, Whole frames, Flag cycling, Each each) -> Flag {
   if (RENDER::VOICE::lent()) return false;
-  const Flag stood = RENDER::VOICE::standing();
+  const Flag stood = RENDER::VOICE::due();
   RENDER::VOICE::drop();
   MASTER::readied(from);
   Flag whole = true;

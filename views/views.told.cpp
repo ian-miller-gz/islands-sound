@@ -15,7 +15,6 @@ using namespace SOUND;
 constexpr STRING::Hot PANEL = "told";
 constexpr STRING::Hot LABEL = "told.label";
 constexpr STRING::Hot JOIN = ", ";
-constexpr Whole LONGEST = 76;
 
 constexpr STRING::Hot STRETCHING = "told.stretching";
 constexpr STRING::Hot READING = "told.reading";
@@ -29,12 +28,8 @@ auto folded(const String &lines) -> String {
   String line;
   for (const char letter : lines)
     line += letter == '\n' ? String(::JOIN) : String(1, letter);
-  return VIEWS::FILE::fitted(line, ::LONGEST);
+  return VIEWS::FILE::fitted(line, VIEWS::TOLD::LONGEST);
 }
-
-}  // namespace
-
-namespace {
 
 auto worked() -> String {
   const String file = TIMELINE::READING::named();
@@ -55,7 +50,8 @@ void deriving() {
 }
 
 void dropped() {
-  for (const String &line : {COMMANDS::absented(), COMMANDS::AWAIT::told()})
+  for (const String &line :
+       {VIEWS::TOLD::astray(), COMMANDS::absented(), COMMANDS::AWAIT::told()})
     if (!line.empty()) VIEWS::TOLD::say(line);
 }
 

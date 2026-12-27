@@ -6,11 +6,11 @@ namespace {
 
 auto initialize(STRING::Hot assets) -> Status {
   if (const Status refused = SOUND::DRESS::open(assets)) return refused;
+  if (const Status refused = SOUND::TEXT::open(assets)) return refused;
   SOUND::VIEWS::settled();
   SOUND::COMMANDS::fresh();
   SOUND::INVENTORY::swept();
   SOUND::SPECTRUM::open();
-  if (const Status refused = SOUND::TEXT::open(assets)) return refused;
   return SOUND::VIEWS::open(assets);
 }
 
@@ -21,6 +21,7 @@ void frame() {
     SOUND::HISTORY::counted() + SOUND::INVENTORY::counted(),
     SOUND::TRANSPORT::marker().position);
   SOUND::CACHE::tend();
+  if (SOUND::RENDER::VOICE::tend()) SOUND::CONTROL::replugged();
   SOUND::CONTOUR::DESK::tend();
   SOUND::COMMANDS::TUNE::tend();
   SOUND::COMMANDS::tend();

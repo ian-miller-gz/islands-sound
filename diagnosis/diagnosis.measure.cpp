@@ -21,7 +21,7 @@ struct Work {
   Vector<DIAGNOSIS::Probe> probes;
   Vector<Float> peaks;
   Whole moved = 0;
-  Flag running = false, stood = false, whole = false;
+  Flag running = false, stood = false, due = false, whole = false;
 };
 
 Work work;
@@ -44,7 +44,7 @@ auto output(Whole node) -> Flag {
 }
 
 void ended() {
-  if (std::exchange(::work.running, false) && ::work.stood)
+  if (std::exchange(::work.running, false) && ::work.due)
     RENDER::VOICE::claim();
 }
 
@@ -70,6 +70,7 @@ auto SOUND::DIAGNOSIS::measure(const Subject &subject, const Voice &voice)
   -> Cause {
   ::work = {.voice = voice, .name = about(), .probes = probed(subject, voice)};
   ::work.stood = RENDER::VOICE::standing();
+  ::work.due = RENDER::VOICE::due();
   ::work.running = true;
   ::work.moved = HISTORY::counted();
   const Whole node = ::work.probes[0].node;

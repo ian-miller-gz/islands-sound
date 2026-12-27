@@ -35,6 +35,18 @@ void stood(GUI::Handle page);
 
 void turned(GUI::Handle page);
 
+namespace SYSTEM {
+
+void settled();
+
+void stood(GUI::Handle page);
+
+void turned(GUI::Handle page);
+
+auto named() -> String;
+
+}  // namespace SYSTEM
+
 namespace DEVICES {
 
 void settled();

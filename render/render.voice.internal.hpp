@@ -3,14 +3,25 @@
 #include <island/audio.hpp>
 #include <threads.hpp>
 
+#include "../graph.hpp"
 #include "../pace.hpp"
 #include "../score.hpp"
+#include "render.voice.hpp"
 
 namespace SOUND::RENDER::VOICE {
 
 inline String clock;
 inline Whole width = CHANNELS;
 inline Whole lane = 0;
+
+inline String wanted;
+inline Route route;
+
+auto named(const Node &node) -> const String &;
+
+auto routed(const Node &node) -> AUDIO::OUTPUT::Device;
+
+auto paired(const Node &node) -> Whole;
 inline Whole granted = 0;
 inline THREADS::Shared<Whole> begun{0};
 inline THREADS::Shared<Whole> ended{0};

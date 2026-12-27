@@ -88,6 +88,10 @@ auto chosen() -> Input;
 
 void listen(Flag on);
 
+void relisten();
+
+void replugged();
+
 void offset(Integer frames);
 auto offset() -> Integer;
 

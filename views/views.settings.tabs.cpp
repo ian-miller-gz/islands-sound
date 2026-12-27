@@ -17,6 +17,9 @@ constexpr STRING::Hot THEMED[] = {"settings.themed",     "settings.own",
                                   "settings.moved",      "settings.motion"};
 constexpr STRING::Hot LISTED[] = {"settings.keys"};
 constexpr STRING::Hot HEARD[] = {
+  "settings.system.head",      "settings.system.0",
+  "settings.system.1",         "settings.system.2",
+  "settings.system.3",         "settings.system.4",
   "settings.buffered",         "settings.buffer.64",
   "settings.buffer.128",       "settings.buffer.256",
   "settings.buffer.512",       "settings.buffer.1024",

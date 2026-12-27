@@ -74,7 +74,7 @@ void advanced() {
 
 void stood(const Vector<TIMELINE::Placed> &) {
   ::batch.waiting = false;
-  ::batch.stood = ::batch.stood || RENDER::VOICE::standing();
+  ::batch.stood = ::batch.stood || RENDER::VOICE::due();
   RENDER::VOICE::drop();
   if (!std::exchange(::batch.opened, true)) ::alone(::batch.form.clips);
   ::advanced();
