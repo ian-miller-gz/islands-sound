@@ -57,10 +57,11 @@ void dressed(GUI::Handle page) {
 void fetched(GUI::Handle page) {
   ::spans(page);
   const ::AUDIO::Report report = ::AUDIO::GET::report();
-  const String text =
-    report.driver.empty()
-      ? TEXT::get(::ABSENT)
-      : TEXT::fill(::READING, report.driver, report.rate, report.granted);
+  const String text = report.driver.empty()
+                        ? TEXT::get(::ABSENT)
+                        : TEXT::fill(
+                            ::READING, VIEWS::AUDIO::SYSTEM::named(),
+                            report.granted, report.rate);
   GUI::set(page, ::DEVICE, GUI::Text{text});
 }
 
@@ -75,6 +76,7 @@ void taken(GUI::Handle page, Whole size) {
 }  // namespace
 
 void SOUND::VIEWS::AUDIO::settled() {
+  SYSTEM::settled();
   const String kept = KEPT::get(::KEY);
   ::chosen = VOICE::RESTING;
   for (Whole size : VOICE::SIZES)
@@ -85,6 +87,7 @@ void SOUND::VIEWS::AUDIO::settled() {
 }
 
 void SOUND::VIEWS::AUDIO::stood(GUI::Handle page) {
+  SYSTEM::stood(page);
   ::dressed(page);
   ::timed = NONE;
   ::fetched(page);
@@ -94,6 +97,7 @@ void SOUND::VIEWS::AUDIO::stood(GUI::Handle page) {
 }
 
 void SOUND::VIEWS::AUDIO::turned(GUI::Handle page) {
+  SYSTEM::turned(page);
   for (Whole size : VOICE::SIZES)
     if (GUI::GET::clicked(page, ::button(size).c_str())) ::taken(page, size);
   ::fetched(page);

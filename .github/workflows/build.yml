@@ -60,3 +60,52 @@ jobs:
         with:
           name: logs-${{ github.run_id }}
           path: engine/logs/build
+  windows:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: bundle
+      - id: asked
+        run: |
+          ref="$(sed -n 's/^islands:\s*//p' bundle/manifest.yaml)"
+          asked=0
+          if grep -qE '^  platform:.*windows' bundle/manifest.yaml; then
+            asked=1
+            curl -fsSLI --retry 3 -o /dev/null \
+              "https://github.com/ian-miller-gz/islands-packages/releases/download/$ref/islands-$ref-windows-x64.zip" || {
+              said="Engine $ref is not published for Windows yet"
+              case "$GITHUB_REF" in refs/tags/*) echo "::error::$said"; exit 1 ;; esac
+              echo "::warning::$said, so nothing was compiled for it"
+              asked=0
+            }
+          fi
+          echo "asked=$asked" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+      - if: steps.asked.outputs.asked == '1'
+        run: |
+          file=llvm-mingw-20260922-ucrt-ubuntu-22.04-x86_64.tar.xz
+          curl -fsSL --retry 3 -o "$file" "https://github.com/mstorsjo/llvm-mingw/releases/download/20260922/$file"
+          echo "bb7bb7654b33d5aa8712acb837c963b2e0c56352560c76105270a3268c665c21  $file" | sha256sum -c
+          mkdir mingw && tar -xf "$file" -C mingw --strip-components=1
+          echo "$PWD/mingw/bin" >> "$GITHUB_PATH"
+      - if: steps.asked.outputs.asked == '1'
+        run: |
+          git clone --quiet --branch "${{ steps.asked.outputs.ref }}" --depth 1 \
+            --recurse-submodules --shallow-submodules https://github.com/ian-miller-gz/islands engine
+          python3 -m venv engine/.venv
+          engine/.venv/bin/python3 -m pip install --quiet pyyaml -e engine/submodules/islands-tools
+      - if: steps.asked.outputs.asked == '1'
+        run: bash bundle/.github/windows.sh --engine engine --bundle bundle --out dist
+      - if: steps.asked.outputs.asked == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows
+          path: dist/*.zip
+          if-no-files-found: error
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-logs-${{ github.run_id }}
+          path: dist/*.log

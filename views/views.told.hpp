@@ -4,9 +4,13 @@
 
 namespace SOUND::VIEWS::TOLD {
 
+constexpr Whole LONGEST = 76;
+
 void say(const String &lines);
 
 void frame();
+
+auto astray() -> String;
 
 auto awaited() -> Flag;
 

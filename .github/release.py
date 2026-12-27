@@ -87,7 +87,8 @@ def exists(commit):
 
 
 def tip(line):
-  return git('rev-parse', '--verify', f'refs/remotes/origin/{line}').strip()
+  ref = f'refs/remotes/origin/{line}'
+  return git('rev-parse', '--verify', ref).strip() if exists(ref) else None
 
 
 def parent(commit):
@@ -243,7 +244,9 @@ def check_stable(before, head, now):
 def check_latest(before, head):
   release = version(head)
   previous = numbered(before) if exists(before) else None
-  return (latest_advance(release, previous) + latest_stable(release, numbered(tip('stable')))
+  stable = tip('stable')
+  return (latest_advance(release, previous)
+          + latest_stable(release, numbered(stable) if stable else None)
           + released(release, tagged(head)))
 
 
@@ -289,7 +292,7 @@ def ancestor(base, head):
 
 
 def forward(base, head):
-  return [] if ancestor(base, head) else [f'{name(version(head))} does not descend from the line']
+  return [] if base is None or ancestor(base, head) else [f'{name(version(head))} does not descend from the line']
 
 
 def check_promote(line, label, now):

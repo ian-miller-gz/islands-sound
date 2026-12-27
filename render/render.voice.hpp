@@ -19,6 +19,8 @@ auto blocks() -> Blocks;
 
 auto standing() -> Flag;
 
+auto due() -> Flag;
+
 struct Sight {
   Whole instant = 0, lag = 0;
 };
@@ -35,6 +37,16 @@ void claim();
 void drop();
 
 void prefer(const String &device);
+
+struct Route {
+  String asked, taken;
+};
+
+auto routes() -> Route;
+
+auto tend() -> Flag;
+
+auto system(const String &name) -> Status;
 
 auto buffer(Whole frames) -> Status;
 

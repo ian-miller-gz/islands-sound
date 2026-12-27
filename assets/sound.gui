@@ -603,28 +603,39 @@ panel root style=clear anchor=stretch
     label settings.own.hint visible=false
     label settings.shade.hint visible=false
     label settings.motion.hint visible=false
-    label settings.buffered style=muted size=12 x=10 y=72 w=440 h=16 visible=false
-    button settings.buffer.64 style=place size=14 x=10 y=90 w=80 h=26 text="64" visible=false
+    label settings.system.head style=muted size=12 x=10 y=68 w=440 h=16 visible=false
+    button settings.system.0 style=place size=14 x=10 y=86 w=80 h=26 visible=false
+    label settings.system.0.hint visible=false
+    button settings.system.1 style=place size=14 x=98 y=86 w=80 h=26 visible=false
+    label settings.system.1.hint visible=false
+    button settings.system.2 style=place size=14 x=186 y=86 w=80 h=26 visible=false
+    label settings.system.2.hint visible=false
+    button settings.system.3 style=place size=14 x=274 y=86 w=80 h=26 visible=false
+    label settings.system.3.hint visible=false
+    button settings.system.4 style=place size=14 x=362 y=86 w=80 h=26 visible=false
+    label settings.system.4.hint visible=false
+    label settings.buffered style=muted size=12 x=10 y=122 w=80 h=16 visible=false
+    button settings.buffer.64 style=place size=14 x=10 y=140 w=80 h=26 text="64" visible=false
     label settings.buffer.64.hint visible=false
-    button settings.buffer.128 style=place size=14 x=98 y=90 w=80 h=26 text="128" visible=false
+    button settings.buffer.128 style=place size=14 x=98 y=140 w=80 h=26 text="128" visible=false
     label settings.buffer.128.hint visible=false
-    button settings.buffer.256 style=place size=14 x=186 y=90 w=80 h=26 text="256" visible=false
+    button settings.buffer.256 style=place size=14 x=186 y=140 w=80 h=26 text="256" visible=false
     label settings.buffer.256.hint visible=false
-    button settings.buffer.512 style=place size=14 x=274 y=90 w=80 h=26 text="512" visible=false
+    button settings.buffer.512 style=place size=14 x=274 y=140 w=80 h=26 text="512" visible=false
     label settings.buffer.512.hint visible=false
-    button settings.buffer.1024 style=place size=14 x=362 y=90 w=80 h=26 text="1024" visible=false
+    button settings.buffer.1024 style=place size=14 x=362 y=140 w=80 h=26 text="1024" visible=false
     label settings.buffer.1024.hint visible=false
-    label settings.buffer.64.time style=muted size=12 x=10 y=120 w=80 h=16 visible=false
-    label settings.buffer.128.time style=muted size=12 x=98 y=120 w=80 h=16 visible=false
-    label settings.buffer.256.time style=muted size=12 x=186 y=120 w=80 h=16 visible=false
-    label settings.buffer.512.time style=muted size=12 x=274 y=120 w=80 h=16 visible=false
-    label settings.buffer.1024.time style=muted size=12 x=362 y=120 w=80 h=16 visible=false
-    label settings.device style=muted size=12 x=10 y=150 w=440 h=16 visible=false
-    label settings.outputs.head style=muted size=12 x=10 y=180 w=215 h=16 visible=false
-    list settings.outputs style=clear visible=false x=10 y=198 w=215 h=135 pitch=24 pad=3 mark=selected plain=row
+    label settings.buffer.64.time style=muted size=12 x=10 y=168 w=80 h=16 visible=false
+    label settings.buffer.128.time style=muted size=12 x=98 y=168 w=80 h=16 visible=false
+    label settings.buffer.256.time style=muted size=12 x=186 y=168 w=80 h=16 visible=false
+    label settings.buffer.512.time style=muted size=12 x=274 y=168 w=80 h=16 visible=false
+    label settings.buffer.1024.time style=muted size=12 x=362 y=168 w=80 h=16 visible=false
+    label settings.device style=muted size=12 x=98 y=122 w=352 h=16 visible=false
+    label settings.outputs.head style=muted size=12 x=10 y=194 w=215 h=16 visible=false
+    list settings.outputs style=clear visible=false x=10 y=212 w=215 h=123 pitch=24 pad=3 mark=selected plain=row
     label settings.outputs.hint visible=false
-    label settings.inputs.head style=muted size=12 x=235 y=180 w=215 h=16 visible=false
-    list settings.inputs style=clear visible=false x=235 y=198 w=215 h=135 pitch=24 pad=3 mark=selected plain=row
+    label settings.inputs.head style=muted size=12 x=235 y=194 w=215 h=16 visible=false
+    list settings.inputs style=clear visible=false x=235 y=212 w=215 h=123 pitch=24 pad=3 mark=selected plain=row
     label settings.inputs.hint visible=false
     label settings.offset.head style=muted size=12 x=10 y=346 w=440 h=16 visible=false
     field settings.offset style=typed size=14 pad=6 x=10 y=364 w=80 h=26 visible=false

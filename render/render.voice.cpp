@@ -14,15 +14,7 @@ namespace {
 
 Whole voice = AUDIO::OUTPUT::NONE;
 Flag loaned = false;
-String wanted;
-
-auto routed(const Node &node) -> AUDIO::OUTPUT::Device {
-  const String &name = node.device.empty() ? wanted : node.device;
-  if (!name.empty())
-    for (const AUDIO::OUTPUT::Device &row : AUDIO::OUTPUT::GET::devices())
-      if (row.name == name) return row;
-  return {.name = node.device};
-}
+Flag wished = false;
 
 }  // namespace
 }  // namespace SOUND::RENDER::VOICE
@@ -35,6 +27,8 @@ auto SOUND::RENDER::VOICE::standing() -> Flag {
   return voice != AUDIO::OUTPUT::NONE;
 }
 
+auto SOUND::RENDER::VOICE::due() -> Flag { return wished; }
+
 auto SOUND::RENDER::VOICE::lent() -> Flag { return loaned; }
 
 void SOUND::RENDER::VOICE::lend(Flag on) { loaned = on; }
@@ -44,10 +38,12 @@ void SOUND::RENDER::VOICE::claim() {
   RENDER::plan();
   clock = GRAPH::clock();
   if (clock.empty()) return;
+  wished = true;
   const Node &node = GRAPH::held().nodes[GRAPH::at(clock)];
   const AUDIO::OUTPUT::Device row = routed(node);
   width = row.channels != 0 ? std::min(row.channels, AUDIO::LANES) : CHANNELS;
-  lane = std::min(node.lane, width - 1);
+  route = {.asked = named(node), .taken = row.name};
+  lane = paired(node);
   const AUDIO::Report report = AUDIO::GET::report();
   granted = report.granted;
   ahead = report.rate == 0 ? granted : granted * RATE / report.rate;
@@ -56,24 +52,48 @@ void SOUND::RENDER::VOICE::claim() {
 }
 
 void SOUND::RENDER::VOICE::drop() {
+  wished = false;
   if (voice == AUDIO::OUTPUT::NONE) return;
   AUDIO::OUTPUT::remove(voice);
   voice = AUDIO::OUTPUT::NONE;
   TRANSPORT::detach();
 }
 
+auto SOUND::RENDER::VOICE::tend() -> Flag {
+  if (lent() || !AUDIO::replugged()) return false;
+  const Flag stood = due();
+  const Flag mute = stood && !standing();
+  const Flag moved =
+    standing() &&
+    routed(GRAPH::held().nodes[GRAPH::at(clock)]).name != route.taken;
+  if (!mute && !moved && !GRAPH::returned()) return true;
+  drop();
+  GRAPH::regain();
+  if (stood) claim();
+  return true;
+}
+
 void SOUND::RENDER::VOICE::prefer(const String &device) {
   if (device == wanted) return;
   wanted = device;
-  if (!standing()) return;
+  if (!due()) return;
   drop();
   claim();
 }
 
 auto SOUND::RENDER::VOICE::buffer(Whole frames) -> Status {
-  const Flag stood = standing();
+  const Flag stood = due();
   drop();
   const Status status = AUDIO::buffer(frames);
+  if (stood) claim();
+  return status;
+}
+
+auto SOUND::RENDER::VOICE::system(const String &name) -> Status {
+  const Flag stood = due();
+  drop();
+  const Status status = AUDIO::choose(name);
+  GRAPH::regain();
   if (stood) claim();
   return status;
 }

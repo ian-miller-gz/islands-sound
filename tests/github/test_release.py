@@ -271,6 +271,16 @@ def test_latest_takes_a_tagged_advance_ahead_of_stable(repo):
   assert release.check_latest(head, behind)
 
 
+def test_a_new_repository_opens_latest_before_it_has_a_stable(repo):
+  head = repo.commit('0.1.0', NOW - 60)
+  repo.git('tag', '0.1.0')
+  assert release.check_promote('latest', '0.1.0', NOW) == []
+  repo.line('latest', head)
+  assert release.check_line('latest', release.NONE, head, NOW) == []
+  assert release.check_promote('stable', '0.1.0', NOW)
+  assert release.check_promote('stable', '0.1.0', NOW + 8 * DAY) == []
+
+
 def test_a_tag_names_the_tree_version_and_the_tree_is_clean(repo):
   head = repo.commit('0.4.0', NOW - 60)
   assert release.named('0.4.0', release.version(head)) == []

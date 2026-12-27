@@ -37,6 +37,7 @@ struct Stand {
   Whole born = 0;
   Whole shaped = NONE;
   void *kept = nullptr;
+  Flag lacking = false;
   Flag lent = false;
 };
 

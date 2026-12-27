@@ -5,6 +5,7 @@
 
 #include "../journal.hpp"
 #include "control.internal.hpp"
+#include "control.missed.hpp"
 
 namespace {
 using namespace SOUND;
@@ -16,6 +17,8 @@ struct Intake {
 
 Intake intake;
 PACE::Line line;
+
+String opened;
 
 auto wide(const String &device) -> Whole {
   for (const AUDIO::INPUT::Device &row : CONTROL::inputs())
@@ -33,6 +36,7 @@ auto laid(const AUDIO::Sample *from, Whole frames) -> Whole {
 
 void pushed(const AUDIO::Sample *from, Whole frames, void *) {
   if (::intake.muted.load()) return;
+  JOURNAL::streamed(CONTROL::missed(::line, JOURNAL::GET::stood() + frames));
   const Whole at = ::laid(from, frames);
   PACE::told(::line, PACE::instant(), at + frames);
   CONTROL::PROBE::taken(from, frames, ::intake.lanes, at);
@@ -45,7 +49,27 @@ void shut(CONTROL::Live &live) {
   ::intake.picked = 0;
 }
 
+auto taken(const CONTROL::Live &live) -> String {
+  return CONTROL::offered(live.input.device) ? live.input.device : String();
+}
+
+void hearken(CONTROL::Live &live) {
+  ::opened = ::taken(live);
+  ::intake.lanes = ::wide(::opened);
+  ::intake.picked = std::min(live.input.channel, ::intake.lanes - 1);
+  live.stream =
+    AUDIO::INPUT::create(RATE, ::intake.lanes, ::opened, ::pushed, nullptr);
+  if (live.stream == AUDIO::INPUT::NONE) ::shut(live);
+}
+
 }  // namespace
+
+void SOUND::CONTROL::relisten() {
+  Live &live = standing();
+  if (live.stream == AUDIO::INPUT::NONE || ::taken(live) == ::opened) return;
+  ::shut(live);
+  ::hearken(live);
+}
 
 auto SOUND::CONTROL::intake() -> const PACE::Line & { return ::line; }
 
@@ -56,16 +80,8 @@ void SOUND::CONTROL::listen(Flag on) {
   if (!on) return live.stream == AUDIO::INPUT::NONE ? void() : ::shut(live);
   JOURNAL::stand();
   PACE::clear(::line);
-  const String device =
-    offered(live.input.device) ? live.input.device : String();
   ::intake.muted.store(false);
-  ::intake.lanes = ::wide(device);
-  ::intake.picked = std::min(live.input.channel, ::intake.lanes - 1);
-  live.stream =
-    AUDIO::INPUT::create(RATE, ::intake.lanes, device, ::pushed, nullptr);
-  if (live.stream != AUDIO::INPUT::NONE) return;
-  ::intake.lanes = CHANNELS;
-  ::intake.picked = 0;
+  ::hearken(live);
 }
 
 auto SOUND::CONTROL::hear(const AUDIO::Sample *from, Whole frames) -> Whole {

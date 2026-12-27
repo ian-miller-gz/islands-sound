@@ -298,6 +298,13 @@ settings.ready.3.hint tooltip Use preset colours
 settings.ready.4.hint tooltip Use preset colours
 settings.ready.5.hint tooltip Use preset colours
 settings.motion.hint tooltip Turn toolbar animation on/off
+settings.system.head name Audio system
+settings.system.0 name Automatic
+settings.system.0.hint tooltip First system that works
+settings.system.1.hint tooltip Play and record through this system
+settings.system.2.hint tooltip Play and record through this system
+settings.system.3.hint tooltip Play and record through this system
+settings.system.4.hint tooltip Play and record through this system
 settings.buffered name Buffer size
 settings.buffer.64.hint tooltip Lowest latency, highest dropout risk
 settings.buffer.128.hint tooltip Low latency, some dropout risk
@@ -393,6 +400,9 @@ left.take.hint tooltip Put recording where played
 left.drop name Discard
 left.drop.hint tooltip Delete unfinished recording
 
+told.system.refused notice {} did not open, still on {}
+told.system.silent notice {} did not open, no audio device found
+told.output.away notice {} is not connected, playing through {}
 told.stretching notice Stretching audio…
 told.reading notice Reading audio: {}
 told.await.running notice Stretching audio, then {} (Esc cancels)
@@ -828,7 +838,7 @@ settings.motion.on name On
 settings.motion.off name Off
 
 settings.buffer.span name {} ms
-settings.device.reading name {} {} Hz {} samples
+settings.device.reading name {} grants {} samples, {} Hz
 settings.device.absent name No device
 settings.cache.used.mega name {} MB used
 settings.cache.used.giga name {} GB used
