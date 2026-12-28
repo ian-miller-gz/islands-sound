@@ -24,13 +24,6 @@ void keyed(SHEET::Bar &bar, const Vector<Key> &keys) {
   }
 }
 
-void looped(SHEET::Bar &bar, const Vector<Span> &loops) {
-  for (const Span &loop : loops) {
-    bar.opens = bar.opens || loop.from == bar.at;
-    bar.closes = bar.closes || loop.to == bar.at + bar.length;
-  }
-}
-
 auto stood(const Vector<TRANSPORT::Section> &metres, Whole at) -> Whole {
   Whole held = 0;
   for (Whole one = 1; one < metres.size(); ++one)
@@ -58,7 +51,6 @@ auto opened(const SHEET::Source &source, const SHEET::Bar *last) -> SHEET::Bar {
     last == nullptr || SHEET::lettered(SHEET::closing(*last), bar.key) != 0.0f;
   if (!source.drums) ::keyed(bar, source.keys);
   bar.spare = at >= source.close;
-  ::looped(bar, source.loops);
   return bar;
 }
 

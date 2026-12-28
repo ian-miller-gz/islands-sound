@@ -29,7 +29,7 @@ auto placed(Whole frames) -> Float {
 auto pulsed(Float place) -> Whole {
   const Float across = place / VIEWS::ROLL::scaled() + ::west();
   const Float down =
-    VIEWS::ROLL::SYSTEMS::GET::systems()[::laying().system].top;
+    VIEWS::ROLL::SYSTEMS::GET::systems()[::laying().system].north;
   return VIEWS::ROLL::SYSTEMS::timed({std::max(across, 0.0f), down});
 }
 

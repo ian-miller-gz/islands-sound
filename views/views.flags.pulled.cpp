@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+#include <island/window/backend.hpp>
+
 #include "../transport.hpp"
 #include "views.flags.internal.hpp"
 #include "views.pull.hpp"
@@ -28,6 +30,12 @@ auto SOUND::VIEWS::FLAGS::walled(Span pair, Flag closing) -> Span {
   else
     pair.from = pair.to > step ? pair.to - step : 0;
   return pair;
+}
+
+void SOUND::VIEWS::FLAGS::worn(const Post &post) {
+  shaped(
+    document(), post.id,
+    post.kind == Post::TAGGED ? WINDOW::MOVE : WINDOW::ACROSS);
 }
 
 void SOUND::VIEWS::FLAGS::take(const String &strip, const Post &post) {

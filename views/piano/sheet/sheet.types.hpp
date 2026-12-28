@@ -25,7 +25,7 @@ struct Source {
   Vector<SOUND::Span> loops;
   Vector<Tempo> tempos;
   Vector<Tag> tags;
-  Flag drums = false, looping = false, bare = false;
+  Flag drums = false, bare = false;
   Whole close = 0, reach = 0, gathered = 0, lining = 0;
   Float wide = 0.0f, zone = 0.0f, edge = 0.0f, density = 0.0f, least = 1.0f;
 };
@@ -44,7 +44,6 @@ struct Bar {
   Whole split = 0;
   Vector<Turn> turns;
   Flag metred = false, keyed = false, spare = false;
-  Flag opens = false, closes = false;
 };
 
 struct Tone {

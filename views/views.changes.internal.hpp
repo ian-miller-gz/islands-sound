@@ -53,6 +53,11 @@ auto mark(const String &strip, const Seats &seats, Whole at) -> String;
 
 void build(GUI::Handle page, const Tape &tape, Seats &seats, Whole count);
 
+constexpr Float RIDDEN = HANDLE + 1.0f;
+
+void beside(
+  GUI::Handle page, const String &grip, const String &mark, Flag carries);
+
 void cleared(GUI::Handle page, const Tape &tape, Laid &seats);
 
 }  // namespace SOUND::VIEWS::CHANGES

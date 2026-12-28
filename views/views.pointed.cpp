@@ -18,13 +18,18 @@ auto plate(const String &rest) -> Flag {
 
 }  // namespace
 
-void SOUND::VIEWS::pointed(GUI::Handle page, const String &board, Flag carries) {
+void SOUND::VIEWS::pointed(
+  GUI::Handle page, const String &board, Flag carries) {
   const String hover(GUI::GET::hover(page));
   if (!hover.starts_with(board + ".")) return;
   for (const STRING::Hot end : ::ENDS)
     if (hover.ends_with(end)) return GUI::wear(page, WINDOW::ACROSS);
   if (carries && ::plate(hover.substr(board.size() + 1)))
     GUI::wear(page, WINDOW::MOVE);
+}
+
+void SOUND::VIEWS::shaped(GUI::Handle page, const String &id, Whole shape) {
+  if (id == GUI::GET::hover(page)) GUI::wear(page, shape);
 }
 
 auto SOUND::VIEWS::pointing() -> STRING::Hot {

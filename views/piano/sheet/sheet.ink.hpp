@@ -57,8 +57,6 @@ void clefs(const Hand &hand);
 void signs(const Hand &hand);
 void marks(const Hand &hand);
 
-void looped(const Hand &hand, const SOUND::Span &loop, Float y);
-
 auto west(const Hand &hand) -> Float;
 auto east(const Hand &hand) -> Float;
 

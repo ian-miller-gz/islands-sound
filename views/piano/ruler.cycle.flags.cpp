@@ -69,8 +69,8 @@ auto SOUND::VIEWS::ROLL::RULER::unfolded(
 void SOUND::VIEWS::ROLL::RULER::cycle(
   const Vector<Band> &bands, const GUI::SAC::LADDER::Rung &step) {
   const Band &front = bands.front();
-  lit(bands, papered() && MODE::editing());
-  if (papered() && !MODE::editing()) return bared(bands);
+  lit(bands, papered() && answers());
+  if (!answers()) return bared(bands);
   const ::Folds &laid = ::folds();
   VIEWS::handled(front.id, ::west(), scaled(), laid.unfold);
   VIEWS::flagged(
@@ -81,9 +81,10 @@ void SOUND::VIEWS::ROLL::RULER::cycle(
 }
 
 void SOUND::VIEWS::ROLL::RULER::bared(const Vector<Band> &bands) {
-  VIEWS::FLAGS::Seat &seat = VIEWS::FLAGS::seated(bands.front().id);
-  VIEWS::FLAGS::loops(seat, 0);
-  VIEWS::FLAGS::tags(seat, 0);
+  const Band &front = bands.front();
+  const ::Folds &laid = ::folds();
+  VIEWS::cloaked(front.id, ::west(), scaled(), ::down(), laid.fold, laid.shut);
+  laid.washed(front);
   for (const Band &band : bands) VIEWS::CHANGES::shed(tape(band));
 }
 

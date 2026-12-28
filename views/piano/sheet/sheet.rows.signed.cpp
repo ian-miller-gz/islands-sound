@@ -80,6 +80,5 @@ auto SOUND::VIEWS::ROLL::SHEET::final(const Sheet &sheet, Whole bar) -> Flag {
 auto SOUND::VIEWS::ROLL::SHEET::reached(const Sheet &sheet, Whole bar)
   -> Float {
   const Float thin = FENCE::THICK + FENCE::APART;
-  if (sheet.bars[bar].closes) return thin + FENCE::DOTS + FENCE::SPOT;
   return final(sheet, bar) ? thin + HALF * WEIGHTS::BAR : 0.0f;
 }

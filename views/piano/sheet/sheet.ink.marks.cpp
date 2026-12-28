@@ -12,7 +12,7 @@ namespace SHEET = SOUND::VIEWS::ROLL::SHEET;
 namespace INK = SOUND::VIEWS::ROLL::SHEET::INK;
 namespace WEIGHTS = SOUND::VIEWS::ROLL::WEIGHTS;
 
-constexpr Float LETTER = 1.15f, ADVANCE = 0.5172f, LIFT = 0.6f, TIER = 1.75f;
+constexpr Float LETTER = 1.15f, ADVANCE = 0.5172f, TIER = 1.75f;
 constexpr Float PAD = 0.3f, CLIMB = 1.05f, DROP = 0.35f;
 constexpr Float APART = 0.8f;
 
@@ -70,11 +70,6 @@ void paced(Pen &pen, const Tempo &tempo) {
     ::stood(pen.hand, tempo.at), INK::NOTE);
 }
 
-auto barred(const SHEET::Sheet &sheet, Whole pulse) -> Flag {
-  const SHEET::Bar &bar = sheet.bars[SHEET::barring(pulse)];
-  return bar.at == pulse || pulse >= bar.at + bar.length;
-}
-
 }  // namespace
 
 void SOUND::VIEWS::ROLL::SHEET::INK::marks(const Hand &hand) {
@@ -85,10 +80,7 @@ void SOUND::VIEWS::ROLL::SHEET::INK::marks(const Hand &hand) {
   for (const Tag &tag : source.tags)
     if (::owns(hand, tag.at)) ::boxed(upper, tag.text, ::stood(hand, tag.at));
   for (const Tempo &tempo : source.tempos) ::paced(lower, tempo);
-  for (const SOUND::Span &loop : source.loops) {
+  for (const SOUND::Span &loop : source.loops)
     if (::owns(hand, loop.from) && !loop.text.empty())
       ::lettered(lower, loop.text, ::stood(hand, loop.from), QUIET);
-    if (!::barred(hand.sheet, loop.from) || !::barred(hand.sheet, loop.to))
-      looped(hand, loop, foot + ::LIFT * SPACE);
-  }
 }

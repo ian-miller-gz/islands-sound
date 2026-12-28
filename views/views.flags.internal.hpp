@@ -18,6 +18,8 @@ void bounded(const Seat &seat);
 
 auto walled(Span pair, Flag closing) -> Span;
 
+void worn(const Post &post);
+
 void take(const String &strip, const Post &post);
 
 void follow(

@@ -20,8 +20,7 @@ auto squeezed(Float loose, Float ink, Float pull) -> Float {
 
 auto lead(const SHEET::Sheet &sheet, Whole bar, Flag inside) -> Float {
   const Float left = sheet.measures[bar].columns.front().left;
-  const Float opens = sheet.bars[bar].opens ? RATIO::OPENING : 0.0f;
-  return RATIO::LEAD - RATIO::HEAD + left + opens +
+  return RATIO::LEAD - RATIO::HEAD + left +
          (inside ? SHEET::cleared(sheet, bar) / SHEET::SPACES : 0.0f);
 }
 
@@ -29,12 +28,11 @@ auto gap(const SHEET::Sheet &sheet, Whole bar, Whole at, Float pull) -> Float {
   const Vector<SHEET::Column> &columns = sheet.measures[bar].columns;
   const Flag last = at + 1 == columns.size();
   const Whole to = last ? sheet.bars[bar].length : columns[at + 1].at;
-  const Float close = sheet.bars[bar].closes ? RATIO::REPEAT : RATIO::TAIL;
-  const Float east = last ? close : columns[at + 1].left;
+  const Float east = last ? RATIO::TAIL : columns[at + 1].left;
   const Float rest = columns.size() == 1 ? RATIO::EMPTY : 0.0f;
   const Float spring = std::max(rest, SHEET::sprung(to - columns[at].at));
   const Float least = columns[at].right + east + RATIO::PAD;
-  const Float line = std::max(close, SHEET::reached(sheet, bar));
+  const Float line = std::max(RATIO::TAIL, SHEET::reached(sheet, bar));
   const Float next = last ? line : columns[at + 1].west;
   if (pull < ::SLACK) return ::squeezed(least, columns[at].east + next, pull);
   return std::max(least, spring * pull);

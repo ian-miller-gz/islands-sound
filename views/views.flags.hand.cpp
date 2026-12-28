@@ -81,6 +81,7 @@ void SOUND::VIEWS::handled(
   Whole taken = NONE;
   for (Whole at = 0; at < standing.size(); ++at) {
     ::worded(standing[at]);
+    FLAGS::worn(standing[at]);
     if (taken == NONE && GUI::GET::moved(page, standing[at].id.c_str()))
       taken = at;
   }

@@ -34,6 +34,10 @@ void flagged(
   const String &strip, Float west, Float scale, Float down, Fold fold,
   Fold shut, Flag still = false);
 
+void cloaked(
+  const String &strip, Float west, Float scale, Float down, Fold fold,
+  Fold shut);
+
 void flagged(
   SHELL::Session &session, Whole cells, Float west, Float scale, Fold fold);
 

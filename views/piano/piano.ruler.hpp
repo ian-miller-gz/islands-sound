@@ -37,6 +37,8 @@ void cycle(const Vector<Band> &bands, const GUI::SAC::LADDER::Rung &step);
 
 void bared(const Vector<Band> &bands);
 
+auto answers() -> Flag;
+
 void lit(const Vector<Band> &bands, Flag editing);
 
 void asked(const Band &band, const GUI::SAC::LADDER::Rung &step);

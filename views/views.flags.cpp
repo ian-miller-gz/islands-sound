@@ -65,3 +65,19 @@ void SOUND::VIEWS::flagged(
   flown(strip, above);
   flown(strip, under);
 }
+
+void SOUND::VIEWS::cloaked(
+  const String &strip, Float west, Float scale, Float down, Fold fold,
+  Fold shut) {
+  FLAGS::Seat &seat = FLAGS::seated(strip);
+  FLAGS::stilled(seat, true);
+  FLAGS::loops(seat, TRANSPORT::held().loops.size());
+  FLAGS::tags(seat, 0);
+  const FLAGS::Laid laid{strip, west, scale, fold, shut};
+  Vector<Cloth> above, under;
+  ::bounds(laid, above);
+  for (Cloth &end : above) end.flight.shown = false;
+  FLAGS::washes(seat, laid, down, under);
+  flown(strip, above);
+  flown(strip, under);
+}

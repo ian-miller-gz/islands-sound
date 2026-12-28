@@ -11,7 +11,7 @@ constexpr Float STEM = 0.535f, STRESS = 0.9f, RING = 0.8f;
 constexpr Float LEAD = 1.35f, TAIL = 0.5f, CLEAR = 1.5f;
 constexpr Float EDGE = 1.3f, CLEF = 3.1f, BENT = 1.05f;
 constexpr Float STROKED = 2.1f, DIGIT = 0.825f, BEARING = 0.125f;
-constexpr Float REPEAT = 1.1f, OPENING = 2.25f, SIGNED = 0.35f, LETTER = 0.95f;
+constexpr Float SIGNED = 0.35f, LETTER = 0.95f;
 constexpr Float CLOSE = 0.1f;
 constexpr Float EMPTY = 7.0f, SHORT = 1.25f;
 

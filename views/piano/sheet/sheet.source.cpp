@@ -57,7 +57,6 @@ auto SOUND::VIEWS::ROLL::SHEET::sourced() -> Source {
     song.tempos,
     song.tags,
     !ROLL::GET::pitched(),
-    song.looping,
     ROLL::MODE::editing(),
     close,
     ::reached(close),

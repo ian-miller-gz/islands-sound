@@ -74,6 +74,7 @@ auto SOUND::VIEWS::ROLL::opening() -> TRANSPORT::Section {
 
 auto SOUND::VIEWS::ROLL::RULER::marks(const Band &band)
   -> Vector<GUI::SAC::LADDER::Mark> {
+  if (!answers()) return {};
   if (papered()) return paced(band);
   return VIEWS::dressed(
     sections(), ::ladder, scaled() / grain(), CROWD, band.from, band.seen);

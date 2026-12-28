@@ -33,6 +33,8 @@ auto document() -> GUI::Handle;
 
 void pointed(GUI::Handle page, const String &board, Flag carries);
 
+void shaped(GUI::Handle page, const String &id, Whole shape);
+
 auto pointing() -> STRING::Hot;
 
 auto spot() -> GUI::Position;

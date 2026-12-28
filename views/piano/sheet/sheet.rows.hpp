@@ -11,7 +11,7 @@ constexpr Float TIGHT = -1.0f, SHUT = -2.0f;
 auto spread(const Sheet &sheet, Whole bar, Flag inside, Float pull) -> Float;
 
 namespace FENCE {
-constexpr Float THICK = 0.45f, APART = 0.4f, DOTS = 0.45f, SPOT = 0.2f;
+constexpr Float THICK = 0.45f, APART = 0.4f;
 }
 
 auto final(const Sheet &sheet, Whole bar) -> Flag;

@@ -10,7 +10,6 @@ namespace CHANGES = VIEWS::CHANGES;
 constexpr STRING::Hot GRIP = "grip";
 constexpr STRING::Hot DRESS = "handle";
 constexpr Float OVER = 2.0f;
-constexpr Float AIR = 1.0f;
 
 struct Held {
   String strip;
@@ -57,8 +56,11 @@ void rebuilt(
 }
 
 void pressing(GUI::Handle page, const Held &held) {
+  const Flag mine =
+    std::ranges::find(held.grips, ::carrying()) != held.grips.end();
+  if (mine && (GUI::GET::pressed(page) || !GUI::GET::held(page)))
+    ::carrying().clear();
   if (!GUI::GET::pressed(page)) return;
-  ::carrying().clear();
   for (const GUI::Event &event : GUI::GET::events(page))
     for (const String &id : held.grips)
       if (event.kind == GUI::Event::PRESSED && id == String(event.id))
@@ -70,8 +72,8 @@ void landed(const CHANGES::Tape &tape, const CHANGES::Mark &mark) {
   const String id = ::grip(mark);
   if (!GUI::GET::moved(page, id.c_str())) return;
   ::carrying().clear();
-  const Float place = GUI::GET::position(page, id.c_str()).x + CHANGES::HANDLE +
-                      ::AIR - mark.east;
+  const Float place =
+    GUI::GET::position(page, id.c_str()).x + CHANGES::RIDDEN - mark.east;
   Whole pulses = tape.pulsed(place);
   if (tape.frames && mark.lifted != nullptr)
     pulses = mark.lifted(mark.at, VIEWS::framed(pulses));
@@ -91,8 +93,6 @@ void SOUND::VIEWS::CHANGES::handled(
   for (const Mark &mark : marks) {
     const String id = ::grip(mark);
     ::landed(tape, mark);
-    if (id == ::carrying()) continue;
-    const GUI::Position at = GUI::GET::position(page, mark.id.c_str());
-    GUI::set(page, id.c_str(), GUI::Position{at.x - HANDLE - ::AIR, at.y});
+    beside(page, id, mark.id, id == ::carrying());
   }
 }

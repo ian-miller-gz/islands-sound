@@ -14,6 +14,10 @@ VIEWS::Sided<Ground> grounds;
 
 }  // namespace
 
+auto SOUND::VIEWS::ROLL::RULER::answers() -> Flag {
+  return !papered() || MODE::editing();
+}
+
 void SOUND::VIEWS::ROLL::RULER::lit(const Vector<Band> &bands, Flag editing) {
   const GUI::Handle page = document();
   ::Ground &ground = ::grounds();

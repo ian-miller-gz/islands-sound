@@ -21,7 +21,7 @@ auto SOUND::VIEWS::ROLL::SHEET::narrowed(
   const Sheet &sheet, Whole bar, const Ends &tight, Float pull) -> Ends {
   const Float wide = tight.before + tight.after;
   const Float bare = ::BARE + reached(sheet, bar);
-  const Float narrow = sheet.bars[bar].opens ? wide : std::min(bare, wide);
+  const Float narrow = std::min(bare, wide);
   const Float share = (narrow + (wide - narrow) * (pull - SHUT)) / wide;
   return {tight.before * share, tight.after * share};
 }

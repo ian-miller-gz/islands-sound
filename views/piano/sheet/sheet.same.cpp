@@ -37,9 +37,8 @@ auto SOUND::VIEWS::ROLL::SHEET::roomed(const Source &one, const Source &two)
 
 auto SOUND::VIEWS::ROLL::SHEET::same(const Source &one, const Source &two)
   -> Flag {
-  return one.lining == two.lining && one.looping == two.looping &&
-         one.bare == two.bare && one.close == two.close &&
-         one.reach == two.reach &&
+  return one.lining == two.lining && one.bare == two.bare &&
+         one.close == two.close && one.reach == two.reach &&
          std::ranges::equal(one.metres, two.metres, ::alike) &&
          std::ranges::equal(one.keys, two.keys, ::keyed) &&
          std::ranges::equal(one.loops, two.loops, ::looped) &&
