@@ -60,6 +60,42 @@ jobs:
         with:
           name: logs-${{ github.run_id }}
           path: engine/logs/build
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: bundle
+      - id: asked
+        run: |
+          ref="$(sed -n 's/^islands:\s*//p' bundle/manifest.yaml)"
+          asked=1
+          curl -fsSLI --retry 3 -o /dev/null \
+            "https://github.com/ian-miller-gz/islands-packages/releases/download/$ref/islands-$ref-linux-x64.tar.gz" || {
+            said="Engine $ref is not published for Linux yet"
+            case "$GITHUB_REF" in refs/tags/*) echo "::error::$said"; exit 1 ;; esac
+            echo "::warning::$said, so nothing was packed for it"
+            asked=0
+          }
+          echo "asked=$asked" >> "$GITHUB_OUTPUT"
+      - if: steps.asked.outputs.asked == '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers xvfb
+      - if: steps.asked.outputs.asked == '1'
+        run: bash bundle/.github/linux.sh --bundle bundle --out dist --try
+      - if: steps.asked.outputs.asked == '1'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux
+          path: dist/*.zip
+          if-no-files-found: error
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-logs-${{ github.run_id }}
+          path: dist/*.log
   windows:
     runs-on: ubuntu-24.04
     timeout-minutes: 120

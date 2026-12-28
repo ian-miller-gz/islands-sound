@@ -40,6 +40,18 @@ jobs:
             gh release view "${{ github.ref_name }}" >/dev/null 2>&1 ||
               gh release create "${{ github.ref_name }}" --verify-tag \
                 --title "${{ github.ref_name }}" --notes-file notes.md
+      - id: linux
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: linux
+          path: linux
+      - if: steps.linux.outcome == 'success'
+        run: |
+          stands="$(gh release view "${{ github.ref_name }}" --json assets --jq '.assets[].name')"
+          for file in linux/*.zip; do
+            grep -qx "$(basename "$file")" <<<"$stands" || gh release upload "${{ github.ref_name }}" "$file"
+          done
       - id: windows
         continue-on-error: true
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
@@ -50,5 +62,15 @@ jobs:
         run: |
           stands="$(gh release view "${{ github.ref_name }}" --json assets --jq '.assets[].name')"
           for file in windows/*.zip; do
+            grep -qx "$(basename "$file")" <<<"$stands" || gh release upload "${{ github.ref_name }}" "$file"
+          done
+      - id: standalone
+        run: |
+          stands="$(gh release view "${{ github.ref_name }}" --json assets --jq '.assets[].name')"
+          for system in linux windows; do
+            ls "$system"/*.zip >/dev/null 2>&1 || continue
+            python3 .github/standalone.py --system "$system" --package "$system"/*.zip --out standalone
+          done
+          for file in standalone/*; do
             grep -qx "$(basename "$file")" <<<"$stands" || gh release upload "${{ github.ref_name }}" "$file"
           done

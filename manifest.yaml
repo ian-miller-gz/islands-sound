@@ -5,7 +5,7 @@ splash: true
 size: 1280x800
 version: 5
 islands: 0.4.27
-release: 0.2.25
+release: 0.2.26
 gui:
   tip: true
   ladder: true
@@ -16,6 +16,7 @@ gui:
   playhead: true
   seat: true
 summary: Digital Audio Workstation
+author: Intermodal Software LLC
 engine:
   platform: [posix, windows]
 platforms:
