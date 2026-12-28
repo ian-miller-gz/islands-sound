@@ -39,11 +39,6 @@ void SOUND::TRANSPORT::state() {
   works.deck.publish(works.want);
 }
 
-void SOUND::TRANSPORT::play() {
-  works.want.playing = true;
-  state();
-}
-
 void SOUND::TRANSPORT::stop() {
   works.want.playing = false;
   state();

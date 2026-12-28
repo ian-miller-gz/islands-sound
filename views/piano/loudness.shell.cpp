@@ -29,7 +29,7 @@ constexpr STRING::Hot SHEET = "sheet";
 constexpr STRING::Hot WRITTEN = "lists notes as the page writes them: sheet";
 constexpr STRING::Hot SYSTEM = "loudness system {}";
 constexpr STRING::Hot CHOSEN = "chosen";
-constexpr STRING::Hot CHOICE = "counts chosen notes, states span: chosen";
+constexpr STRING::Hot CHOICE = "counts chosen notes: chosen";
 
 void loudness(SHELL::Session &session) {
   if (session.arguments.size() > 1) {
@@ -51,5 +51,5 @@ auto SOUND::VIEWS::ROLL::words() -> Vector<SHELL::Command> {
     {::DENSITY, ::SPREAD, VIEWS::ROLL::density},
     {::LAYOUT, ::LAID, VIEWS::ROLL::SYSTEMS::systems},
     {::SHEET, ::WRITTEN, VIEWS::ROLL::SHEET::sheet},
-    {::CHOSEN, ::CHOICE, VIEWS::ROLL::HANDS::span}};
+    {::CHOSEN, ::CHOICE, VIEWS::ROLL::HANDS::counted}};
 }

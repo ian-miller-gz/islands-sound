@@ -54,7 +54,7 @@ constexpr STRING::Hot LENT = "told.lent";
 void SOUND::VIEWS::DECK::play() {
   if (RENDER::VOICE::lent()) return TOLD::say(TEXT::get(::LENT));
   RENDER::spool();
-  TRANSPORT::play(CONTROL::reel().armed);
+  TRANSPORT::play();
 }
 
 void SOUND::VIEWS::DECK::halt() { ::halted(); }

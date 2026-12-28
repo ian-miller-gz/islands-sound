@@ -55,9 +55,9 @@ auto SOUND::TRANSPORT::clicked(Whole pulse, const Click &stood) -> Click {
   return click;
 }
 
-void SOUND::TRANSPORT::play(Flag counted) {
+void SOUND::TRANSPORT::play() {
   Clockwork &works = clockwork();
-  if (counted && ::bars != 0 && !works.want.playing) {
+  if (::bars != 0 && !works.want.playing) {
     const Span bar = barred(pulsed(marker().position));
     const Whole frames = framed(bar.to) - framed(bar.from);
     const Whole beats = std::max(metred(bar.from).numerator, ::FIRST);
@@ -65,7 +65,8 @@ void SOUND::TRANSPORT::play(Flag counted) {
     works.want.click.stroke = std::max(frames / beats, ::FIRST);
     ++works.want.click.counts;
   }
-  play();
+  works.want.playing = true;
+  state();
 }
 
 void SOUND::TRANSPORT::CLICK::tend(Flag voiced) {

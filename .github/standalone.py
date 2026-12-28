@@ -14,7 +14,6 @@ PACKAGES = 'https://github.com/ian-miller-gz/islands-packages/releases/download'
 SOURCE = 'https://github.com/ian-miller-gz/{}/tree/{}'
 OLDEST = '0.4.29'
 LAUNCHER = 'cartridges/.core/launcher'
-HOLDER = 'Ian Miller, Intermodal Software LLC'
 SOURCES = {'.c', '.h', '.cpp', '.hpp', '.sh', '.cmd', '.hlsl', '.glsl', '.comp', '.frag', '.vert', '.py'}
 RUN = {'scheme.sh', 'scheme.cmd'}
 SYSTEMS = {
@@ -129,12 +128,16 @@ def main():
       beside += [host, reef]
     for each in beside:
       shutil.copy2(laid / 'build' / each, home / each)
+      if each.endswith('.exe'):
+        windowed(home / each)
     shutil.copytree(laid / 'assets', home / 'assets')
     for each in ('LICENSE', 'NOTICES.md'):
       shutil.copy2(laid / each, home / each)
     if said.edition:
       shutil.copytree(laid / LAUNCHER, home / LAUNCHER)
       trimmed(home / LAUNCHER, system['other'])
+      own = home / LAUNCHER / 'manifest.yaml'
+      own.write_text(re.sub(r'(?m)^name: .*', lambda _: f'name: {name}', own.read_text(), count=1))
       (home / 'configs' / 'edition.yaml').write_text(f'name: {name}\n')
     else:
       (home / 'configs' / 'start.yaml').write_text(f'cartridge: cartridges/{programs[0][0]}\n')
@@ -148,7 +151,10 @@ def main():
     if said.edition:
       carried = (laid / LAUNCHER / 'manifest.yaml').read_text()
       origins.append(('Islands Launcher', 'islands-launcher', row(carried, 'release')))
-    lines = [name, f'Copyright 2025-2026 {HOLDER}', '',
+    held = re.search(r'© (\d+) (.+?) \(`LICENSE`\)', (laid / 'NOTICES.md').read_text())
+    if not held:
+      refuse('NOTICES.md names no holder')
+    lines = [name, f'Copyright {held.group(1)}-2026 {held.group(2)}', '',
              'Free software under the GNU Affero General Public License, version 3 or',
              'later. LICENSE holds its text, and NOTICES.md names the libraries inside.',
              'The source of what is in this folder:', '']

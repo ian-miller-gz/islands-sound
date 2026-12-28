@@ -34,12 +34,6 @@ auto SOUND::VIEWS::ROLL::HANDS::GET::stroke() -> const Stroke & {
   return ::strokes();
 }
 
-auto SOUND::VIEWS::ROLL::HANDS::crossed() -> Flag {
-  const Stroke &hand = ::strokes();
-  if (!hand.opened) return false;
-  return SYSTEMS::GET::held(hand.from.y) != SYSTEMS::GET::held(hand.to.y);
-}
-
 auto SOUND::VIEWS::ROLL::HANDS::grown(
   GUI::Handle page, Whole row, const Pip &pip) -> Integer {
   if (papered())

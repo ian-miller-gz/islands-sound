@@ -42,7 +42,6 @@ void SOUND::VIEWS::ROLL::hands() {
   grasped(page);
   HANDS::drop(page);
   HANDS::grab(page);
-  HANDS::spanned(page);
   HANDS::erased(page);
   HANDS::grip(page, plates());
 }

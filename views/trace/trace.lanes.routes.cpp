@@ -52,5 +52,5 @@ void SOUND::VIEWS::TRACE::routes(
   else if (KIND::channelled(kind))
     LETTERS::fit(page, id.c_str(), said(route, page, id.c_str()));
   else
-    GUI::set(page, id.c_str(), GUI::Text{::kinded(track, lane, kind)});
+    LETTERS::fit(page, id.c_str(), ::kinded(track, lane, kind));
 }

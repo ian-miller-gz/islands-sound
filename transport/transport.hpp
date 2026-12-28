@@ -53,8 +53,6 @@ struct Statement {
 };
 
 void play();
-
-void play(Flag counted);
 void stop();
 void locate(Whole frame);
 

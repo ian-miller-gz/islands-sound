@@ -4,8 +4,8 @@ assets: assets
 splash: true
 size: 1280x800
 version: 5
-islands: 0.4.27
-release: 0.2.26
+islands: 0.4.31
+release: 0.2.27
 gui:
   tip: true
   ladder: true

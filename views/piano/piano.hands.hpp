@@ -30,8 +30,6 @@ struct Stroke {
 
 void sense(GUI::Handle page);
 
-auto crossed() -> Flag;
-
 void grab(GUI::Handle page);
 
 void release();
@@ -52,9 +50,7 @@ void lift(Vector<Pip> &wanted);
 
 void followed(GUI::Handle page, const Vector<Pip> &wanted);
 
-void spanned(GUI::Handle page);
-
-void span(SHELL::Session &session);
+void counted(SHELL::Session &session);
 
 auto travelled(Float units) -> Integer;
 
