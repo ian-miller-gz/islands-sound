@@ -50,6 +50,14 @@ def fetched(name, version, kept):
   return file
 
 
+def compared(archive, version, sums):
+  wanted = row(sums.read_text(), re.escape(f'islands-packages/{version}/{archive.name}'))
+  if not re.fullmatch('[0-9a-f]{64}', wanted):
+    refuse(f'{sums.name} states no sum for {archive.name}: write it anew')
+  if hashlib.sha256(archive.read_bytes()).hexdigest() != wanted:
+    refuse(f'{archive.name} is not the engine this release was made for: its sum differs from {sums.name}')
+
+
 def unpacked(archive, seat):
   if archive.suffix == '.zip':
     with zipfile.ZipFile(archive) as pack:
@@ -85,6 +93,7 @@ def main():
   ask.add_argument('--engines', type=pathlib.Path)
   ask.add_argument('--out', type=pathlib.Path, default=pathlib.Path('dist'))
   ask.add_argument('--edition', default='')
+  ask.add_argument('--sums', type=pathlib.Path)
   said = ask.parse_args()
   system = SYSTEMS[said.system]
   if len(said.package) > 1 and not said.edition:
@@ -113,6 +122,9 @@ def main():
     version = re.search(r'\d+\.\d+\.\d+', engine.name).group(0)
     if number(version) < number(OLDEST):
       refuse(f'engine {version} reads no configs/start.yaml; {OLDEST} does')
+    sums = said.sums or pathlib.Path(__file__).with_name('engine.sums')
+    if said.sums or sums.exists():
+      compared(engine, version, sums)
     laid = unpacked(engine, work / 'engine')
     laid = next(path.parent for path in laid.rglob('LICENSE') if (path.parent / 'build').is_dir())
 

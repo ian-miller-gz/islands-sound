@@ -40,6 +40,14 @@ if [[ ! -f "$kept/$file" ]]; then
   mv "$work/$file.part" "$kept/$file"
 fi
 
+sums="$(git -C "$bundle" show "$ref:.github/engine.sums" 2>/dev/null || true)"
+if [[ -n "$sums" ]]; then
+  wanted="$(sed -n "s|^islands-packages/$islands/$file: ||p" <<<"$sums")"
+  [[ "$wanted" =~ ^[0-9a-f]{64}$ ]] || refuse ".github/engine.sums states no sum for $file: write it anew"
+  [[ "$(sha256sum "$kept/$file" | cut -d' ' -f1)" == "$wanted" ]] ||
+    refuse "$file is not the engine this release was made for: its sum differs from .github/engine.sums"
+fi
+
 tar -xzf "$kept/$file" -C "$work"
 engine="$work/islands"
 [[ -f "$engine/cartridges/build.sh" ]] || refuse "$file holds no cartridges/build.sh"

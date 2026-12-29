@@ -5,7 +5,7 @@ splash: true
 size: 1280x800
 version: 5
 islands: 0.4.32
-release: 0.2.28
+release: 0.2.29
 gui:
   tip: true
   ladder: true

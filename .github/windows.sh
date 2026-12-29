@@ -30,6 +30,15 @@ entry="$(sed -n '/^platforms:/,$p' <<<"$manifest" | sed -n '/^  windows:/,/^  [a
 [[ -n "$entry" ]] || refuse "the manifest has no platforms: windows: entry: row"
 grep -qE '^  platform:.*windows' <<<"$manifest" || refuse "engine: platform: does not list windows"
 
+file="islands-$islands-windows-x64.zip" wanted=""
+sums="$(git -C "$bundle" show "$ref:.github/engine.sums" 2>/dev/null || true)"
+if [[ -n "$sums" ]]; then
+  wanted="$(sed -n "s|^islands-packages/$islands/$file: ||p" <<<"$sums")"
+  [[ "$wanted" =~ ^[0-9a-f]{64}$ ]] || refuse ".github/engine.sums states no sum for $file: write it anew"
+  grep -qxF "islands-packages/$islands/commit: $(git -C "$engine" rev-parse HEAD)" <<<"$sums" ||
+    refuse "$engine is not at the commit of $islands that .github/engine.sums names"
+fi
+
 work="$(mktemp -d "${TMPDIR:-/tmp}/windows.XXXXXX")"
 seated="$engine/cartridges/$leaf"
 [[ ! -e "$seated" ]] || refuse "$seated is taken"
@@ -37,18 +46,20 @@ trap 'rm -rf "$work" "$seated"' EXIT
 
 echo "== the published engine $islands"
 seat="$engine/build/windows/outputs"
-if [[ "$(cat "$seat/published" 2>/dev/null)" != "$islands" ]]; then
-  file="islands-$islands-windows-x64.zip"
+stands="$islands${wanted:+ $wanted}"
+if [[ "$(cat "$seat/published" 2>/dev/null)" != "$stands" ]]; then
   for name in "$file" "$file.sha256"; do
     curl -fsSL --retry 3 -o "$work/$name" "$packages/$islands/$name" || refuse "no $name at $packages/$islands"
   done
   (cd "$work" && sha256sum -c --quiet "$file.sha256") || refuse "$file is not what was published"
+  [[ -z "$wanted" || "$(sha256sum "$work/$file" | cut -d' ' -f1)" == "$wanted" ]] ||
+    refuse "$file is not the engine this release was made for: its sum differs from .github/engine.sums"
   unzip -q "$work/$file" -d "$work/published"
   mkdir -p "$seat"
   cp "$work/published/islands/build/"islands.{exe,dll} "$seat/"
   (cd "$work" && gendef "$seat/islands.dll" >/dev/null 2>&1 && x86_64-w64-mingw32-dlltool \
     -m i386:x86-64 -D islands.dll -d islands.def -l "$seat/libislands.dll.a")
-  echo "$islands" > "$seat/published"
+  echo "$stands" > "$seat/published"
 fi
 python="$engine/.venv/bin/python3"; [[ -x "$python" ]] || python=python3
 (cd "$engine" && "$python" -c "from make.make import Make; from make.preprocessor import Preprocessor; Preprocessor(Make(configuration='windows-ship')).generate()") > "$work/render.log" 2>&1 ||

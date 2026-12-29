@@ -33,8 +33,9 @@ auto SOUND::VIEWS::folded(Whole code) -> Whole {
 
 auto SOUND::VIEWS::matched(const Chord &chord, const INPUT::KEYS::Event &key)
   -> Flag {
+  const Flag shifted = key.shift && key.codepoint != INPUT::KEYS::TAB;
   return key.action == chord.action && folded(key.codepoint) == chord.code &&
-         key.control == chord.control && key.shift == chord.shift;
+         key.control == chord.control && shifted == chord.shift;
 }
 
 auto SOUND::VIEWS::undoing(const INPUT::KEYS::Event &key) -> Flag {
