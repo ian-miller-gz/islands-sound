@@ -22,8 +22,7 @@ String opened;
 
 auto wide(const String &device) -> Whole {
   for (const AUDIO::INPUT::Device &row : CONTROL::inputs())
-    if (row.name == device && row.channels != 0)
-      return std::min(row.channels, AUDIO::LANES);
+    if (row.name == device && row.channels != 0) return row.channels;
   return CHANNELS;
 }
 
@@ -55,10 +54,13 @@ auto taken(const CONTROL::Live &live) -> String {
 
 void hearken(CONTROL::Live &live) {
   ::opened = ::taken(live);
-  ::intake.lanes = ::wide(::opened);
-  ::intake.picked = std::min(live.input.channel, ::intake.lanes - 1);
-  live.stream =
-    AUDIO::INPUT::create(RATE, ::intake.lanes, ::opened, ::pushed, nullptr);
+  const Whole wide = ::wide(::opened);
+  const Whole channel = std::min(live.input.channel, wide - 1);
+  const Whole first = channel - channel % AUDIO::LANES;
+  ::intake.lanes = std::min(wide - first, AUDIO::LANES);
+  ::intake.picked = channel - first;
+  live.stream = AUDIO::INPUT::create(
+    RATE, ::intake.lanes, ::opened, first, ::pushed, nullptr);
   if (live.stream == AUDIO::INPUT::NONE) ::shut(live);
 }
 
